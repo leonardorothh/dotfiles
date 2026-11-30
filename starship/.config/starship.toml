@@ -1,0 +1,367 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+# Insert a blank line between shell prompts
+add_newline = true
+
+format = """
+[╭─](bold red)\
+$os\
+$directory\
+$time\
+$line_break\
+[╰─](bold red)$character"""
+
+# ==============================================================================
+# Core Prompt Modules
+# ==============================================================================
+
+[os]
+disabled = false
+style = "bg:red fg:black bold"
+format = "[ $symbol Arch ]($style)"
+
+[os.symbols]
+AIX = " "
+AlmaLinux = " "
+Alpaquita = " "
+Alpine = " "
+ALTLinux = " "
+Amazon = " "
+Android = " "
+AOSC = " "
+Arch = " "
+Artix = " "
+Bazzite = " "
+Bluefin = " "
+CachyOS = " "
+CentOS = " "
+Debian = " "
+DragonFly = " "
+Elementary = " "
+Emscripten = " "
+EndeavourOS = " "
+Fedora = " "
+FreeBSD = " "
+Garuda = " "
+Gentoo = " "
+HardenedBSD = "󰞌 "
+Hurd = " "
+Illumos = " "
+InstantOS = " "
+Ios = "󰀷 "
+Kali = " "
+KDENeon = " "
+Linux = " "
+Mabox = " "
+Macos = " "
+Manjaro = " "
+Mariner = " "
+MidnightBSD = " "
+Mint = " "
+NetBSD = " "
+NixOS = " "
+Nobara = " "
+OpenBSD = " "
+OpenCloudOS = " "
+openEuler = " "
+openSUSE = " "
+OracleLinux = "󰺡 "
+PikaOS = " "
+Pop = " "
+Raspbian = " "
+Redhat = "󱄛 "
+RedHatEnterprise = "󱄛 "
+Redox = "󰀘 "
+RockyLinux = " "
+Solus = " "
+SUSE = " "
+Ubuntu = " "
+Ultramarine = " "
+Unknown = " "
+Uos = " "
+Void = " "
+Windows = "󰍲 "
+Zorin = " "
+
+[directory]
+style = "dimmed white"
+format = " [󰉋 $path]($style)"
+truncation_length = 2
+read_only = " 󰌾"
+
+[time]
+disabled = false
+time_format = "%H:%M"         # 24-hour format
+style = "dimmed white"
+format = " [󰥔 $time]($style)"
+
+[character]
+success_symbol = "[󰅂](bold red)"
+error_symbol = "[](bold fg:red)"
+
+# ==============================================================================
+# Version Control Symbols
+# ==============================================================================
+
+[fossil_branch]
+symbol = " "
+
+[git_branch]
+symbol = " "
+
+[git_commit]
+tag_symbol = "  "
+
+[hg_branch]
+symbol = " "
+
+[jj_bookmark]
+symbol = " "
+
+[pijul_channel]
+symbol = " "
+
+# ==============================================================================
+# Programming Languages & Runtimes
+# ==============================================================================
+
+[bun]
+symbol = " "
+
+[c]
+symbol = " "
+
+[cpp]
+symbol = " "
+
+[cobol]
+symbol = " "
+
+[crystal]
+symbol = " "
+
+[dart]
+symbol = " "
+
+[deno]
+symbol = " "
+
+[dotnet]
+symbol = " "
+
+[elixir]
+symbol = " "
+
+[elm]
+symbol = " "
+
+[erlang]
+symbol = " "
+
+[fennel]
+symbol = " "
+
+[fortran]
+symbol = " "
+
+[gleam]
+symbol = " "
+
+[golang]
+symbol = " "
+
+[haskell]
+symbol = " "
+
+[haxe]
+symbol = " "
+
+[java]
+symbol = " "
+
+[julia]
+symbol = " "
+
+[kotlin]
+symbol = " "
+
+[lua]
+symbol = " "
+
+[mojo]
+symbol = "󰈸 "
+
+[nim]
+symbol = " "
+
+[nodejs]
+symbol = " "
+
+[ocaml]
+symbol = " "
+
+[odin]
+symbol = "󰟢 "
+
+[perl]
+symbol = " "
+
+[php]
+symbol = " "
+
+[purescript]
+symbol = " "
+
+[python]
+symbol = " "
+
+[raku]
+symbol = "󱖊 "
+
+[red]
+symbol = "󱍼 "
+
+[rlang]
+symbol = "󰟔 "
+
+[ruby]
+symbol = " "
+
+[rust]
+symbol = "󱘗 "
+
+[scala]
+symbol = " "
+
+[solidity]
+symbol = " "
+
+[swift]
+symbol = " "
+
+[vlang]
+symbol = " "
+
+[zig]
+symbol = " "
+
+# ==============================================================================
+# Build Tools, Package Managers & Documents
+# ==============================================================================
+
+[buf]
+symbol = " "
+
+[cmake]
+symbol = " "
+
+[conda]
+symbol = " "
+
+[gradle]
+symbol = " "
+
+[maven]
+symbol = " "
+
+[meson]
+symbol = "󰔷 "
+
+[package]
+symbol = "󰏗 "
+
+[pixi]
+symbol = "󰏗 "
+
+[spack]
+symbol = " "
+
+[typst]
+symbol = " "
+
+[xmake]
+symbol = " "
+
+# ==============================================================================
+# Cloud, Containers & Infrastructure
+# ==============================================================================
+
+[aws]
+symbol = " "
+
+[azure]
+symbol = " "
+
+[container]
+symbol = " "
+
+[docker_context]
+symbol = " "
+
+[gcloud]
+symbol = "󱇶 "
+
+[guix_shell]
+symbol = " "
+
+[helm]
+symbol = " "
+
+[kubernetes]
+symbol = "󱃾 "
+
+[nats]
+symbol = " "
+
+[nix_shell]
+symbol = " "
+
+[opa]
+symbol = " "
+
+[openstack]
+symbol = " "
+
+[pulumi]
+symbol = " "
+
+[singularity]
+symbol = " "
+
+[terraform]
+symbol = " "
+
+[vagrant]
+symbol = " "
+
+# ==============================================================================
+# System, Shell & Hardware
+# ==============================================================================
+
+[battery]
+full_symbol = "󰁹 "
+charging_symbol = "󰂄 "
+discharging_symbol = "󰂃 "
+unknown_symbol = "󰂑 "
+empty_symbol = "󰂎 "
+
+[direnv]
+symbol = " "
+
+[hostname]
+ssh_symbol = " "
+
+[memory_usage]
+symbol = "󰍛 "
+
+[netns]
+symbol = "󰛳 "
+
+[shlvl]
+symbol = "󰹍 "
+
+[status]
+symbol = " "
+
+[sudo]
+symbol = " "

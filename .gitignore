@@ -1,0 +1,4 @@
+fish/.config/fish/fish_variables
+fish/.config/fish/completions/
+*.bak
+*.swp
