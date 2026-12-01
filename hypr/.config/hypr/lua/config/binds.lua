@@ -7,6 +7,7 @@ hl.bind(mod .. " + T", hl.dsp.exec_cmd(vars.terminal))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd(vars.fileManager))
 hl.bind(mod .. " + R", hl.dsp.exec_cmd(vars.menu))
 hl.bind(mod .. " + B", hl.dsp.exec_cmd(vars.browser))
+hl.bind(mod .. " + L", hl.dsp.exec_cmd(vars.lock))
 
 -- Screenshot
 hl.bind("Print", hl.dsp.exec_cmd("hyprshot -z -m region -o ~/Pictures/Screenshots"))

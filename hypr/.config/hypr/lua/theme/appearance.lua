@@ -40,5 +40,8 @@ hl.config({
     misc       = {
         force_default_wallpaper = -1,
         disable_hyprland_logo   = false,
+        -- If the shell (Quickshell lockscreen) dies while locked, a new
+        -- `qs` can take the lock over instead of the session staying stuck.
+        allow_session_lock_restore = true,
     },
 })
