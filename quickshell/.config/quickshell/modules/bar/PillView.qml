@@ -3,7 +3,8 @@ import qs.components
 import qs.config
 import qs.services
 
-// Resting state: the time only (plus the focus timer while one runs).
+// Resting state: the time only (plus the focus timer while one runs, and
+// an audio equalizer left of the time while music plays).
 Row {
     id: root
 
@@ -36,6 +37,11 @@ Row {
         width: 1
         height: Appearance.font.size.normal
         color: Colors.border
+    }
+
+    Equalizer {
+        anchors.verticalCenter: parent.verticalCenter
+        visible: Media.isPlaying && Visualizer.available
     }
 
     StyledText {

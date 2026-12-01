@@ -51,8 +51,11 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - System tray built (2026-12-01): `modules/bar/TrayRow.qml` (horizontal row, right-aligned under the calendar in the Overview tab, 22 px icons; the row and its 32 px exist only while some app has a tray item; left = activate or menu for menu-only items, right = menu, middle = secondaryActivate, wheel = scroll; passive items not dimmed, Spotify always reports Passive), `TrayMenu.qml` (QML menu card above the row via `QsMenuOpener`, submenus drill down with a back header, check/radio states, disabled entries, `_` mnemonics stripped; outside click or Esc closes it). Open item in `ShellState.trayMenuItem`. IPC `qs ipc call tray menu <index>|close`. `island.maxHeight` 420 -> 440.
   - Verified: Spotify + a test AppIndicator render, both menus open via IPC (checkbox, separator, submenu chevron, disabled entry), log clean. Not verified by click: activate, submenu drill-down, entry trigger, Esc/outside close.
 
+- Pill equalizer (2026-12-01, user request): `services/Visualizer.qml` runs `cava` (raw ASCII, config `assets/cava/pill.conf`, 5 bars, 30 fps, PipeWire) only while `Media.isPlaying`; `components/Equalizer.qml` draws 5 rounded bars (3 px wide, up to 14 px, primary color) left of the time in `PillView`. Hidden if cava is missing or exits. `cava` installed from `extra`.
+  - Verified: bars move with Spotify playing, cava stops on pause, log clean. Approved by the user.
+
 ## Next
-- User test of the tray by clicking, then commit. Then the settings module (behind the General tab's settings button).
+- The settings module the settings module (behind the General tab's settings button).
 
 ## Gotchas learned
 - `matugen image <wallpaper>` without a terminal fails ("Multiple source colors found"). Always pass `--source-color-index 0` (index 0 reproduces the current colors: primary #ffb688). Current wallpaper: `~/Pictures/Wallpapers/retro-room.png`.
