@@ -20,3 +20,12 @@ hl.layer_rule({
   },
   no_anim = true,
 })
+
+-- Quickshell dynamic island: it animates itself, so skip Hyprland's layer animation.
+hl.layer_rule({
+  name = "rice-bar-noanim",
+  match = {
+    namespace = "rice-bar",
+  },
+  no_anim = true,
+})
