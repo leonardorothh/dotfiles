@@ -28,8 +28,17 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Bar slice 4 built (2026-12-01): service `Wallpaper` (FolderListModel over `Config.wallpaper.directory`, current from `awww query`, apply through matugen, thumbnail cache in `~/.cache/rice/wallpapers` via `magick`, IPC `qs ipc call wallpaper random|set <path>|current`), `WallpaperTab` (4-column scrollable grid, accent border on current, spinner + dimming while applying, random button). `Cover` gained `fallbackIcon` and `status`.
   - Verified: grid renders, scroll to current, random and set apply (palette changed live and back), spinner/dimming, thumbnails load instantly after a cold restart, log clean. Not verified by click: thumbnail click, random button click, hover.
 
+- Bar slice 5 built (2026-12-01): service `Focus` (countdowns + Pomodoro 25/5 x4, long break 15; absolute end time in PersistentProperties so reloads keep it; phase end sends a critical `notify-send` so it shows with DND on; IPC `qs ipc call focus start <min>|pomodoro|toggle|stop|skip`), `FocusTab` (ring + time, -/+ minutes, Start, Pause/Skip/Stop, preset chips), pill segment (ring + mm:ss) while a timer runs. `PowerTab`: Lock (disabled until the custom lock module), Suspend, Logout (`hl.dsp.exit()`), Restart, Shutdown; inline confirm with a 5 s countdown ring; uptime line. New components `ProgressRing`, `PillButton`. All five control center tabs are now enabled.
+  - Verified by screenshot/IPC: both tabs render, pomodoro, skip to break (green), pause, pill segment, 1 min timer end notification, log clean. Not verified by click: tab buttons, chips, -/+, power confirm flow (nothing was run).
+
+- Slice 5 tweaks (2026-12-01, user request): pill shows only the time (no weather, date or clock icon; focus timer segment stays). Media events: announced once per player and track (resume, pause, seek and browser buffering no longer re-announce); when everything pauses the shell keeps the last playing player instead of jumping to Spotify. Notification event: 400x80, more padding and line spacing.
+
+- Notification event reworked (2026-12-01, user request): compact pill (230x36) with app icon + generic "Notification received", 2.5 s; content only in the control center. Critical ones show their summary in red (6 s). Media: resume announces again after a pause of at least `Config.island.resumeAnnounceMs` (3 s); shorter pauses (browser seek/buffering) do not. Verified with Spotify via playerctl.
+
+- Esc closes the expanded island (`Bar.qml`: layer keyboard focus OnDemand only while expanded + `Keys.onEscapePressed`). Not verified here (no key injection tool): user test pending.
+
 ## Next
-- Slice 5: Focus tab (countdown + Pomodoro templates + notification at the end) and Power tab (shutdown / lock / restart with confirmation).
+- User click test of slice 5. Then the bar is done: next module per build order is OSD/notifications (already inside the island) -> launcher.
 
 ## Gotchas learned
 - `matugen image <wallpaper>` without a terminal fails ("Multiple source colors found"). Always pass `--source-color-index 0` (index 0 reproduces the current colors: primary #ffb688). Current wallpaper: `~/Pictures/Wallpapers/retro-room.png`.
@@ -42,3 +51,5 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Notifications live only in memory: kept across config reloads (`keepOnReload`), lost when `qs` restarts.
 - `Repeater` is itself a child of its `Row`: use `repeater.itemAt(i)` (guarded by `repeater.count`) instead of `row.children[i]`.
 - The base `colors.json` path is hardcoded in `services/Colors.qml` (`basePath`) because the file is temporary.
+- Do not name a QML id after an Item property (`focus`, `visible`, ...): use `focusTab`.
+- A 360 degree `PathAngleArc` with `Shape.CurveRenderer` renders with seams: draw full circles as a bordered `Rectangle`.
