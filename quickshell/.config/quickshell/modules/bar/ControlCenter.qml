@@ -25,7 +25,7 @@ Item {
         {
             name: "Focus",
             icon: "\u{f051b}", // timer-outline
-            ready: false
+            ready: true
         },
         {
             name: "Wallpaper",
@@ -35,13 +35,13 @@ Item {
         {
             name: "Power",
             icon: "\u{f0425}", // power
-            ready: false
+            ready: true
         }
     ]
 
     property int current: 0
     // Indexed like `tabs`; null for tabs not built yet.
-    readonly property var pages: [overview, general, null, wallpaper, null]
+    readonly property var pages: [overview, general, focusTab, wallpaper, powerTab]
     readonly property Item currentPage: pages[current] ?? overview
 
     // Width follows the current tab too (Overview is wider than General).
@@ -120,10 +120,24 @@ Item {
             }
         }
         IslandView {
+            active: root.current === 2
+            anchors.top: parent.top
+            FocusTab {
+                id: focusTab
+            }
+        }
+        IslandView {
             active: root.current === 3
             anchors.top: parent.top
             WallpaperTab {
                 id: wallpaper
+            }
+        }
+        IslandView {
+            active: root.current === 4
+            anchors.top: parent.top
+            PowerTab {
+                id: powerTab
             }
         }
     }

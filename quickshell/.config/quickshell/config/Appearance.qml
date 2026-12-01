@@ -74,8 +74,8 @@ Singleton {
         readonly property int expandedWidth: 460   // control center width (General tab)
         readonly property int overviewWidth: 620   // Overview tab is wider: notifications + calendar
         readonly property int maxWidth: 620        // widest state, sizes the window
-        readonly property int notificationWidth: 380
-        readonly property int notificationHeight: 64
+        readonly property int notificationWidth: 230
+        readonly property int notificationHeight: 36
         readonly property int maxHeight: 420       // tallest control center tab, sizes the window
         readonly property int headerHeight: 44     // control center tab icons
         readonly property int footerHeight: 30     // workspace dots

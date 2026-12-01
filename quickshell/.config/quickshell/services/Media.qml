@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import qs.config
 
 // MPRIS media players. `active` is the player the shell shows and controls:
 // a player picked by the user (`select`) wins, otherwise a playing one,
@@ -14,11 +15,17 @@ Singleton {
     readonly property var players: Mpris.players.values
     property var pinned: null
 
+    // Last player seen playing. When everything pauses, the shell keeps
+    // showing it instead of jumping to another (paused) player.
+    property var _lastPlaying: null
+
     readonly property var active: {
         const list = players;
         if (pinned && list.indexOf(pinned) >= 0)
             return pinned;
         const playing = list.filter(p => p.isPlaying);
+        if (playing.length === 0 && _lastPlaying && list.indexOf(_lastPlaying) >= 0)
+            return _lastPlaying;
         const pool = playing.length > 0 ? playing : list;
         const spotify = pool.find(p => (p.identity || "").toLowerCase().includes("spotify"));
         return spotify ?? pool[0] ?? null;
@@ -59,28 +66,55 @@ Singleton {
             active.previous();
     }
 
-    // Announce when playback starts, the track changes while playing, or a
-    // playing player appears. Watching title/artist instead of the player's
-    // own trackChanged signal also covers resume and new players.
+    // Announce when a player starts a title/artist it has not announced
+    // yet, or resumes after a real pause (Config.island.resumeAnnounceMs).
+    // Browsers toggle the playback state for a moment on every control
+    // (seek, buffering): those short pauses do not announce.
     readonly property string _trackKey: active ? active.trackTitle + "\u0001" + active.trackArtist : ""
-    property string _lastKey: ""
-    property bool _wasPlaying: false
+    // Per player (by D-Bus name): last announced key, and when it paused.
+    property var _announced: ({})
+    property var _pausedAt: ({})
 
+    function _keyOf(p) {
+        return p.trackTitle + "\u0001" + p.trackArtist;
+    }
     function _check() {
-        const key = _trackKey;
-        const started = isPlaying && !_wasPlaying;
-        const changed = key !== _lastKey;
-        _wasPlaying = isPlaying;
-        _lastKey = key;
-        if (isPlaying && active?.trackTitle && (started || changed))
-            trackChanged();
+        const p = active;
+        if (!p)
+            return;
+        const id = p.dbusName;
+        if (!p.isPlaying) {
+            if (_pausedAt[id] === undefined)
+                _pausedAt[id] = Date.now();
+            return;
+        }
+        if (!p.trackTitle)
+            return;
+        _lastPlaying = p;
+        const pausedAt = _pausedAt[id];
+        delete _pausedAt[id];
+        const resumed = pausedAt !== undefined && Date.now() - pausedAt >= Config.island.resumeAnnounceMs;
+        const key = _keyOf(p);
+        if (_announced[id] === key && !resumed)
+            return;
+        _announced[id] = key;
+        trackChanged();
     }
     // callLater merges title, artist and state updates that arrive together.
     on_TrackKeyChanged: Qt.callLater(_check)
     onIsPlayingChanged: Qt.callLater(_check)
+    onActiveChanged: Qt.callLater(_check)
+    // Tracks already playing at startup or reload are not announced; paused
+    // ones announce when they resume.
     Component.onCompleted: {
-        _lastKey = _trackKey;
-        _wasPlaying = isPlaying;
+        for (const p of players) {
+            if (p.trackTitle)
+                _announced[p.dbusName] = _keyOf(p);
+            if (p.isPlaying)
+                _lastPlaying = p;
+            else
+                _pausedAt[p.dbusName] = 0;
+        }
     }
 
     // `qs ipc call media seek 0.5` etc. (for keybinds and scripts).

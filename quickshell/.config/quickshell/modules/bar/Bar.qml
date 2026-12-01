@@ -30,9 +30,18 @@ Scope {
 
             WlrLayershell.namespace: "rice-bar"
             WlrLayershell.layer: WlrLayer.Top
+            // Take the keyboard only while expanded, so Esc can close it.
+            WlrLayershell.keyboardFocus: island.expanded ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             mask: Region {
                 item: island
+            }
+
+            // Esc closes the expanded island.
+            Item {
+                anchors.fill: parent
+                focus: island.expanded
+                Keys.onEscapePressed: island.collapse()
             }
 
             Island {

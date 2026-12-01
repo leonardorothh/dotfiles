@@ -101,7 +101,7 @@ Item {
             return {
                 w: notificationView.implicitWidth,
                 h: notificationView.implicitHeight,
-                r: Appearance.island.expandedRadius
+                r: notificationView.implicitHeight / 2
             };
         case "osd":
             return {

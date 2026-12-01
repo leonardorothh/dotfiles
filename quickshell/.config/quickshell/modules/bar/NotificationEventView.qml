@@ -3,8 +3,10 @@ import qs.components
 import qs.config
 import qs.services
 
-// Temporary event: a new notification arrived. Image (or app icon), app
-// name, summary and the first line of the body.
+// Temporary event: a notification arrived. Compact, a little larger than
+// the pill: app icon and a generic "Notification received". The content is
+// read in the control center (click opens Overview). Critical ones (alarms
+// like the focus timer) show their summary instead, in red.
 Item {
     id: root
 
@@ -12,43 +14,24 @@ Item {
 
     readonly property bool critical: notification ? Notifs.isCritical(notification) : false
 
-    implicitWidth: Appearance.island.notificationWidth
+    implicitWidth: Math.max(Appearance.island.notificationWidth, row.implicitWidth + Appearance.spacing.lg * 2)
     implicitHeight: Appearance.island.notificationHeight
 
-    AppIcon {
-        id: icon
-        anchors.left: parent.left
-        anchors.leftMargin: Appearance.spacing.md
-        anchors.verticalCenter: parent.verticalCenter
-        size: parent.height - Appearance.spacing.md * 2
-        source: root.notification?.image || root.notification?.appIcon || ""
-    }
+    Row {
+        id: row
+        anchors.centerIn: parent
+        spacing: Appearance.spacing.sm
 
-    Column {
-        anchors.left: icon.right
-        anchors.leftMargin: Appearance.spacing.sm
-        anchors.right: parent.right
-        anchors.rightMargin: Appearance.spacing.lg
-        anchors.verticalCenter: parent.verticalCenter
-
-        StyledText {
-            width: parent.width
-            text: root.notification?.appName || "Notification"
-            color: root.critical ? Colors.red : Colors.foregroundMuted
-            font.pixelSize: Appearance.font.size.small
+        AppIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            size: 20
+            source: root.notification?.appIcon || root.notification?.image || ""
         }
         StyledText {
-            width: parent.width
-            text: root.notification?.summary ?? ""
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.critical ? (root.notification?.summary || "Notification received") : "Notification received"
+            color: root.critical ? Colors.red : Colors.foreground
             font.weight: Appearance.font.weight.semibold
-        }
-        StyledText {
-            width: parent.width
-            visible: text !== ""
-            text: (root.notification?.body ?? "").split("\n")[0]
-            textFormat: Text.PlainText
-            color: Colors.foregroundMuted
-            font.pixelSize: Appearance.font.size.small
         }
     }
 }

@@ -25,9 +25,12 @@ Singleton {
         // How long a temporary event stays expanded before going back to the pill.
         readonly property int mediaTimeout: 4000
         readonly property int osdTimeout: 1500
-        // Notifications: at most this long (or the app's own shorter timeout).
-        readonly property int notificationTimeout: 5000
-        readonly property int criticalTimeout: 10000
+        // Notifications: the compact "Notification received" event.
+        readonly property int notificationTimeout: 2500
+        readonly property int criticalTimeout: 6000
+        // Resuming a track announces it again only after a pause this long
+        // (browsers pause for a moment on every seek or control).
+        readonly property int resumeAnnounceMs: 3000
         // Ignore volume/brightness changes this long after startup or a device
         // change, so the island does not pop up on login.
         readonly property int settleMs: 1500
@@ -52,6 +55,26 @@ Singleton {
         // Small JPEG copies for the gallery (made with ImageMagick).
         readonly property string thumbDirectory: Quickshell.env("HOME") + "/.cache/rice/wallpapers"
         readonly property int thumbWidth: 320
+    }
+
+    // Focus timer (control center Focus tab).
+    readonly property QtObject focus: QtObject {
+        // Countdown chips, in minutes.
+        readonly property var presets: [15, 25, 50]
+        readonly property int defaultMinutes: 25
+        readonly property int stepMinutes: 5
+        readonly property int maxMinutes: 180
+        // Pomodoro: focus / short break / long break (minutes) and the number
+        // of focus rounds before the long break.
+        readonly property int pomodoroFocus: 25
+        readonly property int pomodoroBreak: 5
+        readonly property int pomodoroLongBreak: 15
+        readonly property int pomodoroRounds: 4
+    }
+
+    // Power tab: seconds a confirmation stays armed before it cancels.
+    readonly property QtObject power: QtObject {
+        readonly property int confirmSeconds: 5
     }
 
     // UI text locale (English, 12-hour clock, as the bar brief asks).
