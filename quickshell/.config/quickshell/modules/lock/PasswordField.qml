@@ -14,7 +14,7 @@ Item {
 
     // Field is shown (instead of the hint).
     property bool revealed: false
-    readonly property bool hasError: lock.error !== ""
+    readonly property bool hasError: lock.error !== "" || Faillock.locked
 
     implicitWidth: Appearance.lock.fieldWidth
     implicitHeight: Appearance.lock.fieldHeight + message.height + Appearance.spacing.sm
@@ -198,6 +198,10 @@ Item {
         font.pixelSize: Appearance.font.size.small
         color: Colors.red
         text: {
+            // A faillock lockout (from sudo, polkit or here) refuses every
+            // password until it ends: say so, with a countdown.
+            if (Faillock.locked)
+                return Faillock.message;
             if (!root.hasError)
                 return " ";
             // pam_faillock locks the account after 3 failures by default.

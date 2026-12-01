@@ -51,36 +51,8 @@ command="${argv[*]:i}"
 # Nothing left (sudo -v, sudo -s): show the whole sudo call.
 [ -n "$command" ] || command="${argv[*]}"
 
-# pam_faillock locks the account after `deny` failures within `fail_interval`
-# until `unlock_time` after the last one; every password fails meanwhile.
-# Tell the shell, so it can say so instead of looping on "wrong password".
-conf_value() {
-    local v
-    v=$(sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\([0-9]*\).*/\1/p" /etc/security/faillock.conf 2>/dev/null | tail -n1)
-    echo "${v:-$2}"
-}
-locked_until=0
-if command -v faillock >/dev/null 2>&1; then
-    deny=$(conf_value deny 3)
-    interval=$(conf_value fail_interval 900)
-    unlock=$(conf_value unlock_time 600)
-    now=$(date +%s)
-    count=0
-    last=0
-    while read -r day time _ _ valid; do
-        [ "$valid" = V ] || continue
-        t=$(date -d "$day $time" +%s 2>/dev/null) || continue
-        [ $((now - t)) -le "$interval" ] || continue
-        count=$((count + 1))
-        [ "$t" -gt "$last" ] && last=$t
-    done < <(faillock --user "$(id -un)" 2>/dev/null | tail -n +3)
-    if [ "$deny" -gt 0 ] && [ "$count" -ge "$deny" ] && [ "$unlock" -gt 0 ] && [ $((last + unlock)) -gt "$now" ]; then
-        locked_until=$((last + unlock))
-    fi
-fi
-
 # `--`: the command and prompt may start with "-" (e.g. "-k true").
-if ! qs ipc call askpass request -- "$fifo" "$PPID" "$command" "$prompt" "$locked_until" >/dev/null 2>&1; then
+if ! qs ipc call askpass request -- "$fifo" "$PPID" "$command" "$prompt" >/dev/null 2>&1; then
     trap - EXIT
     rm -f "$fifo"
     ask_tty

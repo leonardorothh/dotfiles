@@ -168,7 +168,7 @@ Item {
             radius: height / 2
             color: Colors.surfaceContainer
             border.width: 1
-            border.color: Auth.error !== "" ? Colors.red : (input.activeFocus ? Colors.alpha(Colors.primary, 0.7) : Colors.alpha(Colors.foreground, 0.12))
+            border.color: Auth.error !== "" || Faillock.locked ? Colors.red : (input.activeFocus ? Colors.alpha(Colors.primary, 0.7) : Colors.alpha(Colors.foreground, 0.12))
 
             property real shakeX: 0
             transform: Translate {
@@ -269,8 +269,9 @@ Item {
         // Own line, so long messages (faillock lockout) are not cut.
         StyledText {
             width: parent.width
-            visible: Auth.error !== ""
-            text: Auth.error
+            // A faillock lockout explains every failure while it lasts.
+            visible: text !== ""
+            text: Faillock.message || Auth.error
             color: Colors.red
             font.pixelSize: Appearance.font.size.small
             wrapMode: Text.Wrap

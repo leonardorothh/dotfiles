@@ -36,6 +36,7 @@ Scope {
 
     function fail(message) {
         error = message;
+        Faillock.refresh();
         failures++;
         failSerial++;
         password = "";
@@ -94,6 +95,7 @@ Scope {
         onLockedChanged: {
             if (locked) {
                 root.reset();
+                Faillock.refresh();
             } else if (Session.locked && !root.unlocking) {
                 // The compositor refused or dropped the lock (e.g. another
                 // locker is running). Keep the flag honest.

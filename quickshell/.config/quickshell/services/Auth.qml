@@ -56,6 +56,10 @@ Singleton {
             return !(flow?.isResponseRequired ?? false);
         return _sudoSubmitted;
     }
+    // A new prompt checks for a faillock lockout (shown instead of errors).
+    onKindChanged: if (kind !== "")
+        Faillock.refresh()
+
     // Last error to show under the field ("" when none).
     property string error: ""
     // Bumped on every failed attempt; the view shakes on change.
@@ -98,6 +102,7 @@ Singleton {
         ignoreUnknownSignals: true
 
         function onAuthenticationFailed() {
+            Faillock.refresh();
             root.error = root.flow?.supplementaryMessage || "Wrong password";
             root.failSerial++;
         }
@@ -174,13 +179,12 @@ Singleton {
         target: "askpass"
 
         // Called by scripts/askpass.sh.
-        function request(fifo: string, pid: int, command: string, prompt: string, lockedUntil: int): void {
+        function request(fifo: string, pid: int, command: string, prompt: string): void {
             const req = {
                 fifo: fifo,
                 pid: pid,
                 command: command,
-                prompt: prompt,
-                lockedUntil: lockedUntil
+                prompt: prompt
             };
             // sudo asks again (same pid) after a wrong password: the retry
             // replaces the request just answered, with an error.
@@ -188,7 +192,8 @@ Singleton {
                 retryWindow.stop();
                 root.sudo = req;
                 root._sudoSubmitted = false;
-                root.error = root._lockMessage(req) || "Wrong password, try again";
+                root.error = "Wrong password, try again";
+                Faillock.refresh();
                 root.failSerial++;
                 return;
             }
@@ -234,15 +239,6 @@ Singleton {
         _advance();
     }
 
-    // pam_faillock lockout reported by the helper (epoch seconds, 0 = none):
-    // every password fails until then, so say it instead of "wrong password".
-    function _lockMessage(req) {
-        const until = (req?.lockedUntil ?? 0) * 1000;
-        if (until <= Date.now())
-            return "";
-        return "Too many failed attempts. Locked until " + new Date(until).toLocaleTimeString(Config.locale, "h:mm:ss AP");
-    }
-
     function _advance() {
         if (kind !== "")
             return;
@@ -253,7 +249,6 @@ Singleton {
             sudo = _queue[0];
             _queue = _queue.slice(1);
             kind = "sudo";
-            error = _lockMessage(sudo);
         }
     }
 }
