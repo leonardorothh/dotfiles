@@ -1,0 +1,73 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Services.UPower
+
+// Battery (UPower display device) and power profile (power-profiles-daemon).
+Singleton {
+    id: root
+
+    readonly property var battery: UPower.displayDevice
+    readonly property bool hasBattery: battery?.isLaptopBattery ?? false
+    readonly property real percentage: battery?.percentage ?? 0 // 0..1
+    readonly property bool charging: battery?.state === UPowerDeviceState.Charging || battery?.state === UPowerDeviceState.PendingCharge
+    readonly property bool full: battery?.state === UPowerDeviceState.FullyCharged
+    readonly property bool onBattery: UPower.onBattery
+
+    readonly property string batteryIcon: {
+        if (charging)
+            return "\u{f0084}"; // battery-charging
+        const level = Math.round(percentage * 10);
+        if (level >= 10 || full)
+            return "\u{f0079}";
+        if (level <= 0)
+            return "\u{f008e}"; // outline
+        return String.fromCodePoint(0xf007a + level - 1); // battery-10 .. battery-90
+    }
+
+    function _duration(seconds) {
+        if (!seconds || seconds <= 0)
+            return "";
+        const h = Math.floor(seconds / 3600);
+        const m = Math.round((seconds % 3600) / 60);
+        return h > 0 ? h + "h " + m + "m" : m + "m";
+    }
+
+    readonly property string batteryStatus: {
+        if (full)
+            return "Full";
+        if (charging) {
+            const t = _duration(battery?.timeToFull);
+            return t ? "Full in " + t : "Charging";
+        }
+        const t = _duration(battery?.timeToEmpty);
+        return t ? t + " left" : "On battery";
+    }
+
+    // Profiles in display order. `available` hides Performance on machines
+    // without it.
+    readonly property var profiles: [
+        {
+            value: PowerProfile.PowerSaver,
+            label: "Saver",
+            icon: "\u{f032a}" // leaf
+        },
+        {
+            value: PowerProfile.Balanced,
+            label: "Balanced",
+            icon: "\u{f05d1}" // scale-balance
+        },
+        {
+            value: PowerProfile.Performance,
+            label: "Performance",
+            icon: "\u{f04c5}" // speedometer
+        }
+    ].filter(p => p.value !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
+
+    readonly property int profile: PowerProfiles.profile
+
+    function setProfile(p) {
+        PowerProfiles.profile = p;
+    }
+}

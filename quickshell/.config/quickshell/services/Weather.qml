@@ -1,0 +1,116 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.config
+
+// Current weather from Open-Meteo, refreshed periodically.
+// Exposes the raw values plus the icon glyph and temperature band used by
+// the bar (icon shape and color follow the temperature).
+Singleton {
+    id: root
+
+    property bool ready: false
+    property real temperature: 0
+    property int code: -1
+    property bool isDay: true
+
+    // "cold" | "mild" | "hot"
+    readonly property string band: temperature < Config.weather.coldBelow ? "cold" : (temperature > Config.weather.hotAbove ? "hot" : "mild")
+
+    readonly property string temperatureText: ready ? Math.round(temperature) + "°C" : "--°C"
+    readonly property string description: ready ? _describe(code) : "Loading"
+
+    // Material Design glyphs from the Nerd Font.
+    readonly property string icon: {
+        if (!ready)
+            return "\u{f050f}"; // thermometer
+        // Clear or mainly clear: the shape follows the temperature.
+        if (code <= 1) {
+            if (!isDay)
+                return "\u{f0594}"; // night
+            if (band === "cold")
+                return "\u{f10c3}"; // thermometer-low
+            if (band === "hot")
+                return "\u{f0f37}"; // sunny-alert
+            return "\u{f0599}"; // sunny
+        }
+        if (code === 2)
+            return isDay ? "\u{f0595}" : "\u{f0f31}"; // partly cloudy
+        if (code === 3)
+            return "\u{f0590}"; // cloudy
+        if (code === 45 || code === 48)
+            return "\u{f0591}"; // fog
+        if (code >= 95)
+            return "\u{f0593}"; // thunderstorm
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86)
+            return "\u{f0598}"; // snow
+        if (code === 56 || code === 57 || code === 66 || code === 67)
+            return "\u{f067f}"; // freezing rain
+        if (code === 65 || code === 82)
+            return "\u{f0596}"; // heavy rain
+        return "\u{f0597}"; // drizzle / rain / showers
+    }
+
+    function _describe(c) {
+        if (c === 0) return "Clear sky";
+        if (c === 1) return "Mainly clear";
+        if (c === 2) return "Partly cloudy";
+        if (c === 3) return "Overcast";
+        if (c === 45 || c === 48) return "Fog";
+        if (c >= 51 && c <= 57) return "Drizzle";
+        if (c >= 61 && c <= 67) return "Rain";
+        if (c >= 71 && c <= 77) return "Snow";
+        if (c >= 80 && c <= 82) return "Showers";
+        if (c === 85 || c === 86) return "Snow showers";
+        if (c >= 95) return "Thunderstorm";
+        return "Unknown";
+    }
+
+    readonly property string _url: "https://api.open-meteo.com/v1/forecast" + "?latitude=" + Config.weather.latitude + "&longitude=" + Config.weather.longitude + "&current=temperature_2m,weather_code,is_day" + "&timezone=" + encodeURIComponent(Config.weather.timezone)
+
+    function refresh() {
+        if (!fetcher.running)
+            fetcher.running = true;
+    }
+
+    Process {
+        id: fetcher
+        command: ["curl", "-sf", "--max-time", "10", root._url]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const cur = JSON.parse(text).current;
+                    root.temperature = cur.temperature_2m;
+                    root.code = cur.weather_code;
+                    root.isDay = cur.is_day === 1;
+                    root.ready = true;
+                } catch (e) {
+                    console.warn("Weather: bad response -", e);
+                    retry.restart();
+                }
+            }
+        }
+        onExited: (exitCode) => {
+            if (exitCode !== 0) {
+                console.warn("Weather: curl exited with", exitCode, "- retrying");
+                retry.restart();
+            }
+        }
+    }
+
+    Timer {
+        interval: Config.weather.refreshMinutes * 60 * 1000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.refresh()
+    }
+
+    Timer {
+        id: retry
+        interval: Config.weather.retrySeconds * 1000
+        onTriggered: root.refresh()
+    }
+}

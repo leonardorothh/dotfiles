@@ -1,0 +1,83 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+
+// Shell-wide design tokens: fonts, sizes, radius, spacing and motion.
+// Every component reads these instead of hardcoding values, so the whole
+// shell can be retuned from one place.
+Singleton {
+    id: root
+
+    // Typography. San Francisco for UI text, a separate font for icons
+    // (SF has no icon glyphs). If a family is missing, fontconfig falls back
+    // to the closest installed font, so the shell still renders.
+    readonly property QtObject font: QtObject {
+        readonly property string text: "SF Pro Text"      // body and small text
+        readonly property string display: "SF Pro Display" // large text, titles
+        readonly property string rounded: "SF Pro Rounded" // optional friendly accents
+        readonly property string mono: "JetBrainsMono Nerd Font Mono"
+        readonly property string icon: "JetBrainsMono Nerd Font"
+
+        readonly property QtObject size: QtObject {
+            readonly property int small: 11
+            readonly property int normal: 13
+            readonly property int large: 15
+            readonly property int title: 20
+            readonly property int icon: 16
+        }
+
+        readonly property QtObject weight: QtObject {
+            readonly property int regular: Font.Normal
+            readonly property int medium: Font.Medium
+            readonly property int semibold: Font.DemiBold
+            readonly property int bold: Font.Bold
+        }
+    }
+
+    // Corner radius scale.
+    readonly property QtObject rounding: QtObject {
+        readonly property int small: 6
+        readonly property int normal: 10
+        readonly property int large: 16
+        readonly property int full: 999
+    }
+
+    // Spacing scale, used for padding, margins and gaps.
+    readonly property QtObject spacing: QtObject {
+        readonly property int xs: 4
+        readonly property int sm: 8
+        readonly property int md: 12
+        readonly property int lg: 16
+        readonly property int xl: 24
+    }
+
+    // Motion. Animate state changes with these durations and curve.
+    readonly property QtObject anim: QtObject {
+        readonly property int fast: 150
+        readonly property int normal: 250
+        readonly property int slow: 400
+        readonly property int curve: Easing.OutCubic
+        // Shape morphs (the island) overshoot a little, like a spring.
+        readonly property int morphCurve: Easing.OutBack
+        readonly property real morphOvershoot: 0.9
+    }
+
+    // Dynamic island (bar) geometry. Must fit a 1366x768 screen.
+    readonly property QtObject island: QtObject {
+        readonly property int gap: 6              // space above the island
+        readonly property int pillHeight: 30
+        readonly property int pillPadding: 14     // horizontal padding of the pill
+        readonly property int eventHeight: 40     // media / OSD events
+        readonly property int mediaWidth: 340
+        readonly property int osdWidth: 280
+        readonly property int expandedWidth: 460   // control center width
+        readonly property int maxHeight: 420       // tallest control center tab, sizes the window
+        readonly property int headerHeight: 44     // control center tab icons
+        readonly property int footerHeight: 30     // workspace dots
+        readonly property int overviewHeight: 112
+        readonly property int expandedRadius: 28
+        readonly property int coverSize: 40
+        readonly property int clockSize: 36       // big clock in the expanded view
+    }
+}
