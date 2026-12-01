@@ -55,7 +55,7 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
   - Verified: bars move with Spotify playing, cava stops on pause, log clean. Approved by the user.
 
 ## Next
-- The settings module the settings module (behind the General tab's settings button).
+- The settings module (behind the General tab's settings button).
 
 ## Gotchas learned
 - `matugen image <wallpaper>` without a terminal fails ("Multiple source colors found"). Always pass `--source-color-index 0` (index 0 reproduces the current colors: primary #ffb688). Current wallpaper: `~/Pictures/Wallpapers/retro-room.png`.
