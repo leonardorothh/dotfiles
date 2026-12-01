@@ -25,8 +25,11 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
   - Verified by screenshot: popup, grouped list, critical border, action buttons render, DND suppresses popup, theme icons, log clean. Not verified by click: action buttons, dismiss, clear all button, calendar arrows, list scroll.
   - Tested by the user by clicking (actions, dismiss, clear all, calendar arrows, scroll): all OK.
 
+- Bar slice 4 built (2026-12-01): service `Wallpaper` (FolderListModel over `Config.wallpaper.directory`, current from `awww query`, apply through matugen, thumbnail cache in `~/.cache/rice/wallpapers` via `magick`, IPC `qs ipc call wallpaper random|set <path>|current`), `WallpaperTab` (4-column scrollable grid, accent border on current, spinner + dimming while applying, random button). `Cover` gained `fallbackIcon` and `status`.
+  - Verified: grid renders, scroll to current, random and set apply (palette changed live and back), spinner/dimming, thumbnails load instantly after a cold restart, log clean. Not verified by click: thumbnail click, random button click, hover.
+
 ## Next
-- Slice 4: Wallpaper tab (gallery from `~/Pictures/Wallpapers`, applies through matugen with `--source-color-index 0`).
+- Slice 5: Focus tab (countdown + Pomodoro templates + notification at the end) and Power tab (shutdown / lock / restart with confirmation).
 
 ## Gotchas learned
 - `matugen image <wallpaper>` without a terminal fails ("Multiple source colors found"). Always pass `--source-color-index 0` (index 0 reproduces the current colors: primary #ffb688). Current wallpaper: `~/Pictures/Wallpapers/retro-room.png`.
@@ -39,6 +42,3 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Notifications live only in memory: kept across config reloads (`keepOnReload`), lost when `qs` restarts.
 - `Repeater` is itself a child of its `Row`: use `repeater.itemAt(i)` (guarded by `repeater.count`) instead of `row.children[i]`.
 - The base `colors.json` path is hardcoded in `services/Colors.qml` (`basePath`) because the file is temporary.
-
-## Not committed yet
-Everything above except `colors.json` (already pushed): `.claude/`, `design/`, `docs/`, `quickshell/`, matugen template, `.gitignore`. Commit per module when the user asks.
