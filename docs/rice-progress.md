@@ -44,8 +44,12 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 
   - Tested by the user: all OK. Tweaks after the test: Left/Right switch tabs (move in the grid on the Emoji tab); Calculator history has a Clear button, a per-row delete button and Delete on the selected row. Clipboard thumbnail decode re-runs when new entries arrive during a run. Not verified by click/keys: the tweaks.
 
+- Lockscreen built (2026-12-01), brief in `design/references/lock/brief.md`. `modules/lock/` (`LockScreen` = WlSessionLock + PamContext `login`; `LockSurface`, `PasswordField`, `LockMedia`, `LockPower`). New services: `Settings` (user prefs JSON in `~/.config/rice/settings.json`, base for the future settings module; weather location moved there), `Session` (lock flag persistent across reloads, power actions, DPMS, IPC `qs ipc call lock lock|isLocked`, no unlock call), `Idle` (IdleMonitors from `Settings.idle`). Components `Avatar`, `Cover` (moved from bar). Power tab Lock tile enabled. Hyprland: SUPER+L, hypridle autostart (`hypr/.config/hypr/hypridle.conf`, only before sleep), `misc.allow_session_lock_restore`.
+  - Tested by the user (real lock, PAM, idle...): all OK. Tweaks: status icons removed; power buttons bigger (44 px round) with SVG icons (`assets/icons/`, `components/SvgIcon.qml`).
+  - Verified: log clean, settings file created with defaults, lock UI in a preview window (hint, media card, status, power buttons, wrong-password state), DPMS off/on dispatch. Not verified: real lock + PAM unlock, typing, idle timers, lock before suspend, power buttons click (needs the user).
+
 ## Next
-- User test of the launcher tweaks, then commit. Then next module per build order: lockscreen (custom, `WlSessionLock`), or tray placement (open question in the bar brief).
+- User test of the lockscreen (real lock), then commit launcher tweaks + lock. Then tray placement (open question in the bar brief) or the settings module.
 
 ## Gotchas learned
 - `matugen image <wallpaper>` without a terminal fails ("Multiple source colors found"). Always pass `--source-color-index 0` (index 0 reproduces the current colors: primary #ffb688). Current wallpaper: `~/Pictures/Wallpapers/retro-room.png`.
@@ -61,4 +65,5 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Do not name a QML id after an Item property (`focus`, `visible`, ...): use `focusTab`.
 - Do not switch a layer to `WlrKeyboardFocus.Exclusive` together with `HyprlandFocusGrab`: the surface change clears the grab at once. Use `OnDemand`; the grab hands the panel the keyboard.
 - `qml6` test runs log to journald when stderr is not a tty: set `QT_FORCE_STDERR_LOGGING=1`.
+- Hyprland Lua DPMS: `hl.dsp.dpms({ action = "off" | "on" })` (verified with `dpmsStatus`).
 - A 360 degree `PathAngleArc` with `Shape.CurveRenderer` renders with seams: draw full circles as a bordered `Rectangle`.
