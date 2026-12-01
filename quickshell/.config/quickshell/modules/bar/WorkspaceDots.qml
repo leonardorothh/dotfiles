@@ -19,7 +19,7 @@ Row {
 
     // Hyprland with a Lua config takes Lua dispatcher calls instead of the
     // classic "workspace N" syntax.
-    function focus(id) {
+    function focusWorkspace(id) {
         Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.focus({ workspace = " + id + " })" : "workspace " + id);
     }
 
@@ -62,7 +62,7 @@ Row {
                 anchors.margins: -4
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.focus(dot.wsId)
+                onClicked: root.focusWorkspace(dot.wsId)
             }
         }
     }
