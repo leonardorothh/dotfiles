@@ -2,3 +2,7 @@ fish/.config/fish/fish_variables
 fish/.config/fish/completions/
 *.bak
 *.swp
+
+# local only: design references and Claude Code config
+design/
+.claude/
