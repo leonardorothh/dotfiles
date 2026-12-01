@@ -1,0 +1,12 @@
+-- ~/.config/hypr/hyprland.lua
+package.path = os.getenv("HOME") .. "/.config/hypr/lua/?.lua;" .. package.path
+
+require("config.env")
+require("config.monitors")
+require("theme.appearance")
+require("theme.animations")
+require("config.input")
+require("rules.windows")
+require("rules.layers")
+require("config.binds")
+require("config.autostart")

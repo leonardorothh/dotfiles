@@ -64,4 +64,6 @@
   "[lua]": {
     "editor.defaultFormatter": "sumneko.lua",
   },
+  "security.workspace.trust.untrustedFiles": "open",
+  "editor.linkedEditing": true,
 }

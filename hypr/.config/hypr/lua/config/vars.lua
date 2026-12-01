@@ -1,0 +1,10 @@
+-- ~/.config/hypr/lua/config/vars.lua
+local M       = {}
+
+M.mainMod     = "SUPER"
+M.terminal    = "kitty"
+M.fileManager = "nemo"
+M.browser     = "firefox"
+M.menu        = "wofi --show drun"
+
+return M

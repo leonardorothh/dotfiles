@@ -1,0 +1,7 @@
+[general]
+fullscreen = false
+early-exit = true
+initial-tool = "brush"
+copy-command = "wl-copy"
+save-after-copy = true
+output-filename = "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
