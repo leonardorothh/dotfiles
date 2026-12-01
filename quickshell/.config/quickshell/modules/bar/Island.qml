@@ -175,7 +175,7 @@ Item {
         width: root.current.w
         height: root.current.h
         radius: root.current.r
-        color: Colors.background
+        color: Colors.alpha(Colors.background, Appearance.island.backgroundOpacity)
         border.width: 1
         border.color: Colors.alpha(Colors.border, 0.6)
         clip: true

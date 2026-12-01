@@ -21,11 +21,16 @@ hl.layer_rule({
   no_anim = true,
 })
 
--- Quickshell dynamic island: it animates itself, so skip Hyprland's layer animation.
+-- Quickshell dynamic island: it animates itself, so skip Hyprland's layer
+-- animation. Blur behind it: the surface is much larger than the island and
+-- transparent around it, so ignore_alpha limits the blur to the island's own
+-- (translucent) pixels.
 hl.layer_rule({
-  name = "rice-bar-noanim",
+  name = "rice-bar",
   match = {
     namespace = "rice-bar",
   },
   no_anim = true,
+  blur = true,
+  ignore_alpha = 0.2,
 })

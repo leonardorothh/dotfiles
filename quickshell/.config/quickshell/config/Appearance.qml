@@ -88,6 +88,10 @@ Singleton {
         readonly property int wallpaperColumns: 4
         readonly property int wallpaperGridHeight: 268 // about 3 rows of thumbnails, scrolls
         readonly property int expandedRadius: 28
+        // Island fill opacity. Below 1 the Hyprland blur behind the layer
+        // shows through (layer rule `rice-bar`: blur + ignore_alpha 0.2, so
+        // keep this above 0.2).
+        readonly property real backgroundOpacity: 0.72
         readonly property int coverSize: 40
         readonly property int clockSize: 36       // big clock in the expanded view
     }

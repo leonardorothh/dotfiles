@@ -58,6 +58,9 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
   - Verified: polkit agent registers (no other agent was running), `pkexec true` succeeded with the password typed by the user, sudo prompt shows the command, cancel ends sudo ("no password was provided"), queue of 2, prompt kept across a reload, log clean. Not verified: real sudo password, wrong password retry (sudo and polkit), Esc, Ctrl+C in the terminal while the prompt is open.
   - Tested by the user: real sudo password works after the faillock lockout expired; wrong password shows the error; Esc and Ctrl+C cancel.
 
+- Blur (2026-12-01, user request): layer rule `rice-bar` now has `blur = true, ignore_alpha = 0.2` (only the island's pixels get blurred, not the whole 660x466 surface); island fill at `Appearance.island.backgroundOpacity` 0.72. Verified by screenshot (at 0.3 the text behind turns into a blur). The lockscreen is a session lock, not a layer: it keeps its own MultiEffect blur.
+- Fix: `WorkspaceDots.focus()` clashed with `Item.focus`, so clicking a workspace dot did nothing; renamed `focusWorkspace()`.
+
 ## Next
 - The settings module (behind the General tab's settings button).
 
