@@ -1,0 +1,154 @@
+import QtQuick
+import qs.components
+import qs.config
+import qs.services
+
+// Control center, Overview tab: big clock, date and weather on the left,
+// the current track on the right with cover, seekable progress and
+// controls. Page dots switch between MPRIS players.
+// Slice 3 adds notifications and a calendar here.
+Item {
+    id: root
+
+    implicitWidth: Appearance.island.expandedWidth
+    implicitHeight: Appearance.island.overviewHeight
+
+    readonly property int pad: Appearance.spacing.lg + 4
+
+    // Left: clock and date
+    Column {
+        anchors.left: parent.left
+        anchors.leftMargin: root.pad
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 0
+
+        Row {
+            spacing: Appearance.spacing.xs
+
+            StyledText {
+                id: bigClock
+                text: Time.timeShort
+                font.family: Appearance.font.display
+                font.pixelSize: Appearance.island.clockSize
+                font.weight: Appearance.font.weight.bold
+                font.features: { "tnum": 1 }
+            }
+            StyledText {
+                anchors.baseline: bigClock.baseline
+                text: Time.ampm
+                color: Colors.foregroundMuted
+                font.pixelSize: Appearance.font.size.normal
+                font.weight: Appearance.font.weight.semibold
+            }
+        }
+        StyledText {
+            text: Time.dateLong
+            color: Colors.foregroundMuted
+            font.pixelSize: Appearance.font.size.small
+        }
+        Row {
+            topPadding: Appearance.spacing.xs
+            spacing: Appearance.spacing.xs
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                icon: Weather.icon
+                color: Weather.band === "cold" ? Colors.blue : (Weather.band === "hot" ? Colors.red : Colors.yellow)
+                font.pixelSize: Appearance.font.size.normal
+            }
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Weather.temperatureText + "  " + Weather.description
+                color: Colors.foregroundMuted
+                font.pixelSize: Appearance.font.size.small
+            }
+        }
+    }
+
+    // Right: media
+    Item {
+        id: media
+        anchors.right: parent.right
+        anchors.rightMargin: root.pad
+        anchors.top: parent.top
+        anchors.topMargin: Appearance.spacing.md
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Appearance.spacing.sm
+        width: 210
+
+        Cover {
+            id: cover
+            anchors.right: parent.right
+            anchors.top: parent.top
+            width: Appearance.island.coverSize
+            height: width
+            source: Media.artUrl
+        }
+
+        Column {
+            anchors.right: cover.left
+            anchors.rightMargin: Appearance.spacing.sm
+            anchors.left: parent.left
+            anchors.verticalCenter: cover.verticalCenter
+
+            StyledText {
+                width: parent.width
+                horizontalAlignment: Text.AlignRight
+                text: Media.title
+                font.weight: Appearance.font.weight.semibold
+            }
+            StyledText {
+                width: parent.width
+                horizontalAlignment: Text.AlignRight
+                text: Media.artist
+                color: Colors.foregroundMuted
+                font.pixelSize: Appearance.font.size.small
+            }
+        }
+
+        ProgressLine {
+            id: progress
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: cover.bottom
+            anchors.topMargin: Appearance.spacing.sm
+            value: Media.progress
+            visible: Media.hasPlayer
+            interactive: Media.canSeek
+            onReleased: value => Media.seekTo(value)
+        }
+
+        Row {
+            id: controls
+            anchors.left: parent.left
+            anchors.bottom: parent.bottom
+            visible: Media.hasPlayer
+
+            IconButton {
+                icon: "\u{f04ae}" // skip-previous
+                enabled: Media.active?.canGoPrevious ?? false
+                onClicked: Media.previous()
+            }
+            IconButton {
+                icon: Media.isPlaying ? "\u{f03e4}" : "\u{f040a}" // pause / play
+                color: Colors.primary
+                enabled: Media.active?.canTogglePlaying ?? false
+                onClicked: Media.togglePlaying()
+            }
+            IconButton {
+                icon: "\u{f04ad}" // skip-next
+                enabled: Media.active?.canGoNext ?? false
+                onClicked: Media.next()
+            }
+        }
+
+        PageDots {
+            anchors.right: parent.right
+            anchors.verticalCenter: controls.verticalCenter
+            count: Media.players.length
+            current: Media.activeIndex
+            visible: count > 1
+            onPicked: index => Media.select(index)
+        }
+    }
+}
