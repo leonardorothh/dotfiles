@@ -17,5 +17,7 @@ ShellRoot {
         console.info("rice: shell loaded, ui font", Appearance.font.text, "- colors from", Colors.generatedPath);
         // Start the idle timers (lock, screen off, suspend).
         Idle.idle;
+        // Register the polkit agent and the askpass IPC.
+        Auth.active;
     }
 }

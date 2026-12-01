@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.services
+import qs.modules.auth
 import qs.modules.launcher
 
 // The dynamic island: one shape that morphs between states.
@@ -11,6 +12,8 @@ import qs.modules.launcher
 //   notification temporary: a notification arrived (Config.island.notificationTimeout)
 //   expanded  click: control center with tabs (until closed)
 //   launcher  SUPER+R: app launcher, calculator, emoji, clipboard (until closed)
+//   auth      a password prompt (polkit / sudo): takes over any state and
+//             blocks the others until it ends
 //
 // Temporary events never interrupt the expanded state. Every view is laid
 // out at its own target size and only fades, so nothing reflows while the
@@ -18,20 +21,27 @@ import qs.modules.launcher
 Item {
     id: root
 
-    property string mode: "pill"
+    // Starts on a pending password prompt (it survives config reloads).
+    property string mode: Auth.active ? "auth" : "pill"
     property string osdKind: "volume"
     property var notification: null
 
     readonly property bool expanded: mode === "expanded"
     readonly property bool launcherOpen: mode === "launcher"
+    readonly property bool authOpen: mode === "auth"
     // States that stay until closed and take the keyboard.
-    readonly property bool interactive: expanded || launcherOpen
+    readonly property bool interactive: expanded || launcherOpen || authOpen
 
     function expand() {
+        if (Auth.active)
+            return;
         eventTimer.stop();
         mode = "expanded";
     }
     function collapse() {
+        // A password prompt only ends through Auth (submit/cancel).
+        if (Auth.active)
+            return;
         eventTimer.stop();
         ShellState.trayMenuItem = null;
         mode = "pill";
@@ -40,6 +50,8 @@ Item {
         interactive ? collapse() : expand();
     }
     function openLauncher(tab) {
+        if (Auth.active)
+            return;
         eventTimer.stop();
         launcher.open(tab ?? 0);
         mode = "launcher";
@@ -67,6 +79,14 @@ Item {
         onTriggered: root.mode = "pill"
     }
 
+    Connections {
+        target: Auth
+        function onActiveChanged() {
+            eventTimer.stop();
+            ShellState.trayMenuItem = null;
+            root.mode = Auth.active ? "auth" : "pill";
+        }
+    }
     Connections {
         target: Media
         function onTrackChanged() {
@@ -99,6 +119,12 @@ Item {
     // Target geometry per state.
     readonly property var current: {
         switch (mode) {
+        case "auth":
+            return {
+                w: authView.implicitWidth,
+                h: authView.implicitHeight,
+                r: Appearance.island.expandedRadius
+            };
         case "launcher":
             return {
                 w: launcher.implicitWidth,
@@ -195,12 +221,12 @@ Item {
             id: shapeArea
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: root.launcherOpen ? Qt.ArrowCursor : Qt.PointingHandCursor
+            cursorShape: root.launcherOpen || root.authOpen ? Qt.ArrowCursor : Qt.PointingHandCursor
             // A notification event opens the list it belongs to. Clicks on
             // the launcher background do nothing (it closes with Esc,
             // SUPER+R or a click outside).
             onClicked: {
-                if (root.launcherOpen)
+                if (root.launcherOpen || root.authOpen)
                     return;
                 root.mode === "notification" ? root.openTab("overview") : root.toggle();
             }
@@ -249,6 +275,14 @@ Item {
             Launcher {
                 id: launcher
                 onCloseRequested: root.collapse()
+            }
+        }
+        IslandView {
+            active: root.mode === "auth"
+            anchors.top: parent.top
+            AuthView {
+                id: authView
+                shown: root.mode === "auth"
             }
         }
     }

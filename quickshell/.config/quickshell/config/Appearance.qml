@@ -114,6 +114,14 @@ Singleton {
         readonly property int shakeDistance: 10
     }
 
+    // Password prompt (an island mode).
+    readonly property QtObject auth: QtObject {
+        readonly property int width: 420
+        readonly property int iconSize: 36
+        readonly property int fieldHeight: 36
+        readonly property int shakeDistance: 10
+    }
+
     // Launcher (an island mode). Height stays fixed across tabs so the
     // island does not jump while typing or switching tabs.
     readonly property QtObject launcher: QtObject {

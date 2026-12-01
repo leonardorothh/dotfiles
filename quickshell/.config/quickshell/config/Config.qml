@@ -85,6 +85,13 @@ Singleton {
         readonly property int emojiColumns: 10
     }
 
+    // Password prompts (polkit agent + sudo askpass) in the island.
+    readonly property QtObject auth: QtObject {
+        // After a sudo password is sent, keep the prompt this long: sudo asks
+        // again within it when the password was wrong.
+        readonly property int retryWindowMs: 600
+    }
+
     // UI text locale (English, 12-hour clock, as the bar brief asks).
     readonly property var locale: Qt.locale("en_US")
 }

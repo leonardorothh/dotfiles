@@ -60,7 +60,9 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
             }
 
-            // Click outside closes the expanded island.
+            // Click outside closes the expanded island. A password prompt
+            // stays (collapse ignores it); clicking its field takes the
+            // keyboard back.
             HyprlandFocusGrab {
                 windows: [panel]
                 active: island.interactive

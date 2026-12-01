@@ -54,6 +54,10 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Pill equalizer (2026-12-01, user request): `services/Visualizer.qml` runs `cava` (raw ASCII, config `assets/cava/pill.conf`, 5 bars, 30 fps, PipeWire) only while `Media.isPlaying`; `components/Equalizer.qml` draws 5 rounded bars (3 px wide, up to 14 px, primary color) left of the time in `PillView`. Hidden if cava is missing or exits. `cava` installed from `extra`.
   - Verified: bars move with Spotify playing, cava stops on pause, log clean. Approved by the user.
 
+- Auth prompts (2026-12-01), brief in `design/references/auth/brief.md`. Service `Auth` (polkit agent via `PolkitAgent` + sudo askpass queue, one request shown at a time, pending sudo requests kept across config reloads in PersistentProperties), island mode `auth` (`modules/auth/AuthView.qml`) that takes over any state. `scripts/askpass.sh`: FIFO in `$XDG_RUNTIME_DIR/rice-askpass`, `qs ipc call askpass request -- ...`, answer line `+<password>` or `-`, 300 s timeout, terminal fallback. A wrong sudo password is detected by sudo asking again with the same pid within `Config.auth.retryWindowMs`. fish: `sudo` = `sudo -A` when `SUDO_ASKPASS` and Wayland are set. IPC `qs ipc call askpass cancel|state`. The helper reads `faillock` and passes the lockout end; the prompt says "Too many failed attempts. Locked until ..." instead of looping.
+  - Verified: polkit agent registers (no other agent was running), `pkexec true` succeeded with the password typed by the user, sudo prompt shows the command, cancel ends sudo ("no password was provided"), queue of 2, prompt kept across a reload, log clean. Not verified: real sudo password, wrong password retry (sudo and polkit), Esc, Ctrl+C in the terminal while the prompt is open.
+  - Tested by the user: real sudo password works after the faillock lockout expired; wrong password shows the error; Esc and Ctrl+C cancel.
+
 ## Next
 - The settings module (behind the General tab's settings button).
 
@@ -67,6 +71,9 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Hover on a card that has child buttons: use a passive `HoverHandler`, not `MouseArea.containsMouse` (child MouseAreas steal the hover).
 - Notifications live only in memory: kept across config reloads (`keepOnReload`), lost when `qs` restarts.
 - `Repeater` is itself a child of its `Row`: use `repeater.itemAt(i)` (guarded by `repeater.count`) instead of `row.children[i]`.
+- Quickshell reloads the config on any file save under it, scripts included: singleton state is lost unless kept in `PersistentProperties`.
+- pam_faillock (Arch default deny=3, unlock_time=600): a cancelled sudo askpass ("no password was provided") counts as a failure. Three test cancels locked the user out of sudo for 10 min. Test the sudo prompt by running `scripts/askpass.sh` directly (no PAM), and end a real test sudo with `pkill -KILL` (no failure recorded), never with cancel.
+- `qs ipc call` parses arguments starting with `-` as options: pass `--` before them.
 - The base `colors.json` path is hardcoded in `services/Colors.qml` (`basePath`) because the file is temporary.
 - Do not name a QML id after an Item property (`focus`, `visible`, ...): use `focusTab`.
 - Do not switch a layer to `WlrKeyboardFocus.Exclusive` together with `HyprlandFocusGrab`: the surface change clears the grab at once. Use `OnDemand`; the grab hands the panel the keyboard.
