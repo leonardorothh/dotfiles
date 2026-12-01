@@ -30,7 +30,7 @@ Item {
         {
             name: "Wallpaper",
             icon: "\u{f03d8}", // palette
-            ready: false
+            ready: true
         },
         {
             name: "Power",
@@ -40,7 +40,8 @@ Item {
     ]
 
     property int current: 0
-    readonly property var pages: [overview, general]
+    // Indexed like `tabs`; null for tabs not built yet.
+    readonly property var pages: [overview, general, null, wallpaper, null]
     readonly property Item currentPage: pages[current] ?? overview
 
     // Width follows the current tab too (Overview is wider than General).
@@ -116,6 +117,13 @@ Item {
             anchors.top: parent.top
             GeneralTab {
                 id: general
+            }
+        }
+        IslandView {
+            active: root.current === 3
+            anchors.top: parent.top
+            WallpaperTab {
+                id: wallpaper
             }
         }
     }

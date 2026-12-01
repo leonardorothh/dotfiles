@@ -43,6 +43,17 @@ Singleton {
         readonly property int temperature: 4000
     }
 
+    // Wallpaper gallery (control center Wallpaper tab).
+    readonly property QtObject wallpaper: QtObject {
+        readonly property string directory: Quickshell.env("HOME") + "/Pictures/Wallpapers"
+        // matugen needs an explicit index without a terminal; 0 is the most
+        // dominant source color.
+        readonly property int sourceColorIndex: 0
+        // Small JPEG copies for the gallery (made with ImageMagick).
+        readonly property string thumbDirectory: Quickshell.env("HOME") + "/.cache/rice/wallpapers"
+        readonly property int thumbWidth: 320
+    }
+
     // UI text locale (English, 12-hour clock, as the bar brief asks).
     readonly property var locale: Qt.locale("en_US")
 }

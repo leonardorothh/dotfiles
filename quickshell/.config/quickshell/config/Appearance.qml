@@ -81,6 +81,8 @@ Singleton {
         readonly property int footerHeight: 30     // workspace dots
         readonly property int overviewHeight: 112  // top strip: clock, weather, media
         readonly property int overviewListHeight: 220 // notifications + calendar below it
+        readonly property int wallpaperColumns: 4
+        readonly property int wallpaperGridHeight: 268 // about 3 rows of thumbnails, scrolls
         readonly property int expandedRadius: 28
         readonly property int coverSize: 40
         readonly property int clockSize: 36       // big clock in the expanded view

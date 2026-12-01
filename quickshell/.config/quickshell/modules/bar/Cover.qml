@@ -4,12 +4,14 @@ import qs.components
 import qs.config
 import qs.services
 
-// Album art with rounded corners and a music-note fallback.
+// Image with rounded corners and an icon fallback (album art by default).
 Item {
     id: root
 
     property string source: ""
     property int radius: Appearance.rounding.small
+    readonly property alias status: art.status
+    property string fallbackIcon: "\u{f0387}" // music-note
 
     Rectangle {
         anchors.fill: parent
@@ -19,7 +21,7 @@ Item {
 
         Icon {
             anchors.centerIn: parent
-            icon: "\u{f0387}" // music-note
+            icon: root.fallbackIcon
             color: Colors.foregroundMuted
         }
     }
