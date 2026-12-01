@@ -108,6 +108,11 @@ Singleton {
         readonly property int fieldHeight: 32
         readonly property int mediaWidth: 320
         readonly property int mediaHeight: 64
+        // Media card after a click: big cover, album, seek bar with times.
+        readonly property int mediaExpandedWidth: 440
+        readonly property int mediaExpandedCover: 128
+        // Volume / brightness pill at the top while locked (island position).
+        readonly property int osdTop: 6
         readonly property int edgeMargin: 24      // power buttons
         readonly property int powerButton: 44
         readonly property int powerIcon: 20

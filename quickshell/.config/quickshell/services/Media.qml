@@ -37,10 +37,23 @@ Singleton {
     readonly property string title: active?.trackTitle || "Nothing playing"
     readonly property string artist: active?.trackArtist || (active?.identity ?? "")
     readonly property string artUrl: active?.trackArtUrl ?? ""
+    readonly property string album: active?.trackAlbum ?? ""
+    readonly property string playerName: active?.identity ?? ""
+    // Seconds; 0 when the player does not report a length.
+    readonly property real length: active && active.lengthSupported ? active.length : 0
+    readonly property real position: active?.position ?? 0
     readonly property real progress: active && active.lengthSupported && active.length > 0 ? Math.min(1, active.position / active.length) : 0
 
     // Emitted when the shown player starts a new track (drives the island).
     signal trackChanged
+
+    // 83 -> "1:23", 3725 -> "1:02:05".
+    function formatTime(seconds) {
+        const t = Math.max(0, Math.floor(seconds));
+        const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+        const ss = (sec < 10 ? "0" : "") + sec;
+        return h > 0 ? h + ":" + (m < 10 ? "0" : "") + m + ":" + ss : m + ":" + ss;
+    }
 
     function select(index) {
         if (index >= 0 && index < players.length)

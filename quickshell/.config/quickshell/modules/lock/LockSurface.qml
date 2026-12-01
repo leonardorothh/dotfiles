@@ -8,7 +8,8 @@ import qs.services
 //   blurred, dimmed wallpaper; date + big clock top center; the playing
 //   track under the clock; avatar, name and "press any key" hint at the
 //   bottom (the hint turns into the password field on the first key);
-//   power buttons bottom right.
+//   power buttons bottom right; volume / brightness pill at the top while
+//   the media keys are used.
 Item {
     id: root
 
@@ -112,6 +113,14 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             lock: root.lock
         }
+    }
+
+    // ---- Volume / brightness ----------------------------------------------
+
+    LockOsd {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: Appearance.lock.osdTop
     }
 
     // ---- Corners ----------------------------------------------------------
