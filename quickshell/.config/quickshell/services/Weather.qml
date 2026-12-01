@@ -68,7 +68,20 @@ Singleton {
         return "Unknown";
     }
 
-    readonly property string _url: "https://api.open-meteo.com/v1/forecast" + "?latitude=" + Config.weather.latitude + "&longitude=" + Config.weather.longitude + "&current=temperature_2m,weather_code,is_day" + "&timezone=" + encodeURIComponent(Config.weather.timezone)
+    readonly property string _url: "https://api.open-meteo.com/v1/forecast" + "?latitude=" + Settings.weather.latitude + "&longitude=" + Settings.weather.longitude + "&current=temperature_2m,weather_code,is_day" + "&timezone=" + encodeURIComponent(Settings.weather.timezone)
+
+    // A new location in Settings fetches again (debounced: the settings file
+    // updates several keys at once).
+    on_UrlChanged: locationChange.restart()
+
+    Timer {
+        id: locationChange
+        interval: 500
+        onTriggered: {
+            root.ready = false;
+            root.refresh();
+        }
+    }
 
     function refresh() {
         if (!fetcher.running)

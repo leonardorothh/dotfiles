@@ -7,12 +7,9 @@ import Quickshell
 Singleton {
     id: root
 
-    // Weather from Open-Meteo (free, no API key). Fixed coordinates, no IP
-    // geolocation. Chapeco, SC, Brazil (confirmed with the geocoding API).
+    // Weather from Open-Meteo (free, no API key). The location is a user
+    // setting (`Settings.weather`); these are the fetch rules.
     readonly property QtObject weather: QtObject {
-        readonly property real latitude: -27.09639
-        readonly property real longitude: -52.61833
-        readonly property string timezone: "America/Sao_Paulo"
         readonly property int refreshMinutes: 15
         readonly property int retrySeconds: 60
         // Temperature bands (Celsius) for the weather icon shape and color.

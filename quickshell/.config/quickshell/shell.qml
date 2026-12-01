@@ -4,14 +4,18 @@ import Quickshell
 import qs.services
 import qs.config
 import qs.modules.bar
+import qs.modules.lock
 
 // Entry point: instantiates modules only. Modules are added here as they
 // are built (bar, osd, notifications, launcher, ...).
 ShellRoot {
     Bar {}
+    LockScreen {}
 
     Component.onCompleted: {
         // Touch Colors so the singleton starts loading at startup.
         console.info("rice: shell loaded, ui font", Appearance.font.text, "- colors from", Colors.generatedPath);
+        // Start the idle timers (lock, screen off, suspend).
+        Idle.idle;
     }
 }

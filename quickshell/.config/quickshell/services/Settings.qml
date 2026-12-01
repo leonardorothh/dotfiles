@@ -1,0 +1,104 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// User preferences that a future settings module will edit at runtime
+// (profile picture, weather city, idle timeouts, ...).
+//
+// They live in a JSON file outside the repo, so editing them never dirties
+// the dotfiles. The defaults below are used when the file or a key is
+// missing, and the file is created with them on first run. Edits to the file
+// apply live; QML that assigns a property (e.g. `Settings.idle.lockMinutes = 10`)
+// is written back to the file.
+//
+// Static behavior and design tokens stay in `config/Config.qml` and
+// `config/Appearance.qml`: put a value here only if the user should be able
+// to change it from the UI.
+Singleton {
+    id: root
+
+    readonly property string path: Quickshell.env("HOME") + "/.config/rice/settings.json"
+
+    readonly property alias profile: adapter.profile
+    readonly property alias weather: adapter.weather
+    readonly property alias idle: adapter.idle
+
+    // Display name and avatar shown on the lockscreen, with fallbacks.
+    readonly property string userName: Quickshell.env("USER") ?? ""
+    readonly property string displayName: profile.name || userName
+    // An empty avatar falls back to ~/.face (the freedesktop convention),
+    // then to "" (the Avatar component shows an icon).
+    readonly property string avatarPath: profile.avatar || (_hasFace ? faceFile.path : "")
+    property bool _hasFace: false
+
+    // Only probes whether ~/.face exists (no warning when it does not).
+    FileView {
+        id: faceFile
+        path: Quickshell.env("HOME") + "/.face"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root._hasFace = true
+        onLoadFailed: root._hasFace = false
+    }
+
+    FileView {
+        id: file
+        path: root.path
+        watchChanges: true
+        // Keep the file readable when edited by hand.
+        atomicWrites: true
+
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+        onLoadFailed: error => {
+            // First run: create the file with the defaults so the user can
+            // see and edit every key. `mkdir` because FileView does not
+            // create parent directories.
+            if (error === FileViewError.FileNotFound)
+                mkdir.running = true;
+            else
+                console.warn("Settings: cannot read", root.path, "-", FileViewError.toString(error));
+        }
+
+        JsonAdapter {
+            id: adapter
+
+            property JsonObject profile: JsonObject {
+                // Empty name: use the login name.
+                property string name: ""
+                // Absolute path to an image. Empty: ~/.face, then an icon.
+                property string avatar: ""
+            }
+
+            // Open-Meteo location (no API key, no IP geolocation).
+            property JsonObject weather: JsonObject {
+                property string city: "Chapecó"
+                property real latitude: -27.09639
+                property real longitude: -52.61833
+                property string timezone: "America/Sao_Paulo"
+            }
+
+            // Idle actions, in minutes after the last input. 0 disables one.
+            // Apps that inhibit idle (video players, browsers playing video)
+            // pause these timers. Locking before suspend is handled by
+            // hypridle, not by these timers.
+            property JsonObject idle: JsonObject {
+                property int lockMinutes: 5
+                property int screenOffMinutes: 7
+                property int suspendMinutes: 0
+            }
+        }
+    }
+
+    Process {
+        id: mkdir
+        command: ["mkdir", "-p", root.path.substring(0, root.path.lastIndexOf("/"))]
+        onExited: code => {
+            if (code === 0)
+                file.writeAdapter();
+        }
+    }
+}

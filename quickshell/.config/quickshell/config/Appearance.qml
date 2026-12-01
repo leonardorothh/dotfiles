@@ -88,6 +88,28 @@ Singleton {
         readonly property int clockSize: 36       // big clock in the expanded view
     }
 
+    // Lockscreen: big clock top center, user at the bottom (macOS-like).
+    readonly property QtObject lock: QtObject {
+        readonly property int clockSize: 112
+        readonly property int dateSize: 22
+        readonly property int clockTop: 72        // date baseline area from the top
+        readonly property int avatarSize: 52
+        readonly property int nameSize: 15
+        readonly property int bottomMargin: 64    // hint/field baseline from the bottom
+        readonly property int fieldWidth: 220
+        readonly property int fieldHeight: 32
+        readonly property int mediaWidth: 320
+        readonly property int mediaHeight: 64
+        readonly property int edgeMargin: 24      // power buttons
+        readonly property int powerButton: 44
+        readonly property int powerIcon: 20
+        readonly property real blur: 1.0          // MultiEffect blur amount (0..1)
+        readonly property int blurMax: 64
+        readonly property real dim: 0.28          // black overlay on the wallpaper
+        readonly property int hideFieldMs: 15000  // empty field goes back to the hint
+        readonly property int shakeDistance: 10
+    }
+
     // Launcher (an island mode). Height stays fixed across tabs so the
     // island does not jump while typing or switching tabs.
     readonly property QtObject launcher: QtObject {

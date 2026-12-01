@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 import qs.components
 import qs.config
@@ -14,15 +13,14 @@ Item {
 
     readonly property int pad: Appearance.spacing.lg + 4
 
-    // `available: false` tiles are dimmed (Lock waits for the custom
-    // Quickshell lockscreen module).
+    // `available: false` tiles are dimmed.
     readonly property var actions: [
         {
             id: "lock",
             label: "Lock",
             icon: "\u{f033e}", // lock
             confirm: false,
-            available: false
+            available: true
         },
         {
             id: "suspend",
@@ -76,23 +74,7 @@ Item {
         confirmTimer.stop();
     }
     function run(id) {
-        switch (id) {
-        case "suspend":
-            runner.command = ["systemctl", "suspend"];
-            break;
-        case "reboot":
-            runner.command = ["systemctl", "reboot"];
-            break;
-        case "poweroff":
-            runner.command = ["systemctl", "poweroff"];
-            break;
-        case "logout":
-            Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.exit()" : "exit");
-            return;
-        default:
-            return;
-        }
-        runner.running = true;
+        Session.run(id);
     }
 
     // Leaving the tab cancels a pending confirmation.
@@ -107,10 +89,6 @@ Item {
             if (root.countdown <= 0)
                 root.disarm();
         }
-    }
-
-    Process {
-        id: runner
     }
 
     implicitWidth: Appearance.island.expandedWidth
