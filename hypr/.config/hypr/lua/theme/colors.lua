@@ -1,6 +1,5 @@
--- ~/.config/hypr/lua/theme/colors.lua
 return {
-    active_border   = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
-    inactive_border = "rgba(595959aa)",
-    shadow          = 0xee1a1a1a,
+    active_border   = { colors = { "rgba(ffb688ee)", "rgba(e5bfa9ee)" }, angle = 45 },
+    inactive_border = "rgba(383838aa)",
+    shadow          = 0xee141414,
 }

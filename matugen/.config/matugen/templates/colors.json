@@ -1,0 +1,18 @@
+{
+  "surfaces": {
+    "background": "#141414",
+    "surface": "#1A1A1A",
+    "surface_container": "#222222",
+    "border_inactive": "#383838"
+  },
+  "text": {
+    "foreground": "#EEEEEE",
+    "foreground_muted": "#A1A1AA",
+    "on_accent": "#20242C"
+  },
+  "accents": {
+    "primary": "{{colors.primary.default.hex}}",
+    "secondary": "{{colors.secondary.default.hex}}",
+    "tertiary": "{{colors.tertiary.default.hex}}"
+  }
+}
