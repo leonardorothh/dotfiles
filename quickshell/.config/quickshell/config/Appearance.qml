@@ -71,11 +71,16 @@ Singleton {
         readonly property int eventHeight: 40     // media / OSD events
         readonly property int mediaWidth: 340
         readonly property int osdWidth: 280
-        readonly property int expandedWidth: 460   // control center width
+        readonly property int expandedWidth: 460   // control center width (General tab)
+        readonly property int overviewWidth: 620   // Overview tab is wider: notifications + calendar
+        readonly property int maxWidth: 620        // widest state, sizes the window
+        readonly property int notificationWidth: 380
+        readonly property int notificationHeight: 64
         readonly property int maxHeight: 420       // tallest control center tab, sizes the window
         readonly property int headerHeight: 44     // control center tab icons
         readonly property int footerHeight: 30     // workspace dots
-        readonly property int overviewHeight: 112
+        readonly property int overviewHeight: 112  // top strip: clock, weather, media
+        readonly property int overviewListHeight: 220 // notifications + calendar below it
         readonly property int expandedRadius: 28
         readonly property int coverSize: 40
         readonly property int clockSize: 36       // big clock in the expanded view

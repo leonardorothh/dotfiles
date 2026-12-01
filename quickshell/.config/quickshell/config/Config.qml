@@ -25,6 +25,9 @@ Singleton {
         // How long a temporary event stays expanded before going back to the pill.
         readonly property int mediaTimeout: 4000
         readonly property int osdTimeout: 1500
+        // Notifications: at most this long (or the app's own shorter timeout).
+        readonly property int notificationTimeout: 5000
+        readonly property int criticalTimeout: 10000
         // Ignore volume/brightness changes this long after startup or a device
         // change, so the island does not pop up on login.
         readonly property int settleMs: 1500

@@ -43,7 +43,8 @@ Item {
     readonly property var pages: [overview, general]
     readonly property Item currentPage: pages[current] ?? overview
 
-    implicitWidth: Appearance.island.expandedWidth
+    // Width follows the current tab too (Overview is wider than General).
+    implicitWidth: currentPage.implicitWidth
     implicitHeight: Appearance.island.headerHeight + currentPage.implicitHeight + Appearance.island.footerHeight
 
     // Header: tab icons with a sliding accent highlight.

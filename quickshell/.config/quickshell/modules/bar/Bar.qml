@@ -23,7 +23,7 @@ Scope {
 
             anchors.top: true
             // Slack for the spring overshoot of the morph animation.
-            implicitWidth: Appearance.island.expandedWidth + 40
+            implicitWidth: Appearance.island.maxWidth + 40
             implicitHeight: Appearance.island.gap + Appearance.island.maxHeight + 20
             exclusiveZone: Appearance.island.gap + Appearance.island.pillHeight
             color: "transparent"

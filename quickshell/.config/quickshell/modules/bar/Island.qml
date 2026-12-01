@@ -7,6 +7,7 @@ import qs.services
 //   pill      resting: weather | date, time
 //   media     temporary: a new track started        (Config.island.mediaTimeout)
 //   osd       temporary: volume/brightness changed  (Config.island.osdTimeout)
+//   notification temporary: a notification arrived (Config.island.notificationTimeout)
 //   expanded  click: control center with tabs (until closed)
 //
 // Temporary events never interrupt the expanded state. Every view is laid
@@ -17,6 +18,7 @@ Item {
 
     property string mode: "pill"
     property string osdKind: "volume"
+    property var notification: null
 
     readonly property bool expanded: mode === "expanded"
 
@@ -58,6 +60,14 @@ Item {
         }
     }
     Connections {
+        target: Notifs
+        function onPopup(n) {
+            root.notification = n;
+            const t = n.expireTimeout > 0 ? n.expireTimeout : Config.island.notificationTimeout;
+            root.showEvent("notification", Notifs.isCritical(n) ? Config.island.criticalTimeout : Math.min(t, Config.island.notificationTimeout));
+        }
+    }
+    Connections {
         target: Audio
         function onChanged() {
             root.osdKind = "volume";
@@ -86,6 +96,12 @@ Item {
                 w: mediaView.implicitWidth,
                 h: mediaView.implicitHeight,
                 r: mediaView.implicitHeight / 2
+            };
+        case "notification":
+            return {
+                w: notificationView.implicitWidth,
+                h: notificationView.implicitHeight,
+                r: Appearance.island.expandedRadius
             };
         case "osd":
             return {
@@ -160,7 +176,8 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.toggle()
+            // A notification event opens the list it belongs to.
+            onClicked: root.mode === "notification" ? root.openTab("overview") : root.toggle()
         }
 
         IslandView {
@@ -183,6 +200,14 @@ Item {
             OsdView {
                 id: osdView
                 kind: root.osdKind
+            }
+        }
+        IslandView {
+            active: root.mode === "notification"
+            anchors.top: parent.top
+            NotificationEventView {
+                id: notificationView
+                notification: root.notification
             }
         }
         IslandView {
