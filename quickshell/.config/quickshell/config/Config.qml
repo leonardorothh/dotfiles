@@ -77,6 +77,17 @@ Singleton {
         readonly property int confirmSeconds: 5
     }
 
+    // Launcher (island mode, SUPER+R).
+    readonly property QtObject launcher: QtObject {
+        // App launch counts, used to rank the Apps tab.
+        readonly property string usageFile: Quickshell.env("HOME") + "/.cache/rice/launcher-usage.json"
+        // Emoji names and order (package `unicode-emoji`).
+        readonly property string emojiFile: "/usr/share/unicode/emoji/emoji-test.txt"
+        // Decoded clipboard images for thumbnails.
+        readonly property string clipboardCache: Quickshell.env("HOME") + "/.cache/rice/clipboard"
+        readonly property int emojiColumns: 10
+    }
+
     // UI text locale (English, 12-hour clock, as the bar brief asks).
     readonly property var locale: Qt.locale("en_US")
 }

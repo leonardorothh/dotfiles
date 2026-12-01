@@ -30,8 +30,11 @@ Scope {
 
             WlrLayershell.namespace: "rice-bar"
             WlrLayershell.layer: WlrLayer.Top
-            // Take the keyboard only while expanded, so Esc can close it.
-            WlrLayershell.keyboardFocus: island.expanded ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            // Take the keyboard only while open (Esc closes; the launcher types
+            // into its search). OnDemand, not Exclusive: switching to Exclusive
+            // remaps the surface and clears the focus grab at once. The grab
+            // itself hands the keyboard to the panel.
+            WlrLayershell.keyboardFocus: island.interactive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             mask: Region {
                 item: island
@@ -54,7 +57,7 @@ Scope {
             // Click outside closes the expanded island.
             HyprlandFocusGrab {
                 windows: [panel]
-                active: island.expanded
+                active: island.interactive
                 onCleared: island.collapse()
             }
 
@@ -73,6 +76,20 @@ Scope {
                 }
                 function open(tab: string): void {
                     island.openTab(tab);
+                }
+            }
+
+            // `qs ipc call launcher toggle` (SUPER+R), `qs ipc call launcher open emoji`.
+            IpcHandler {
+                target: "launcher"
+                function toggle(): void {
+                    island.toggleLauncher();
+                }
+                function open(tab: string): void {
+                    island.openLauncher(Math.max(0, ["apps", "calculator", "emoji", "clipboard"].indexOf(tab.toLowerCase())));
+                }
+                function close(): void {
+                    island.collapse();
                 }
             }
         }

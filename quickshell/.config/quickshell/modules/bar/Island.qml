@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.services
+import qs.modules.launcher
 
 // The dynamic island: one shape that morphs between states.
 //
@@ -9,6 +10,7 @@ import qs.services
 //   osd       temporary: volume/brightness changed  (Config.island.osdTimeout)
 //   notification temporary: a notification arrived (Config.island.notificationTimeout)
 //   expanded  click: control center with tabs (until closed)
+//   launcher  SUPER+R: app launcher, calculator, emoji, clipboard (until closed)
 //
 // Temporary events never interrupt the expanded state. Every view is laid
 // out at its own target size and only fades, so nothing reflows while the
@@ -21,6 +23,9 @@ Item {
     property var notification: null
 
     readonly property bool expanded: mode === "expanded"
+    readonly property bool launcherOpen: mode === "launcher"
+    // States that stay until closed and take the keyboard.
+    readonly property bool interactive: expanded || launcherOpen
 
     function expand() {
         eventTimer.stop();
@@ -31,7 +36,15 @@ Item {
         mode = "pill";
     }
     function toggle() {
-        expanded ? collapse() : expand();
+        interactive ? collapse() : expand();
+    }
+    function openLauncher(tab) {
+        eventTimer.stop();
+        launcher.open(tab ?? 0);
+        mode = "launcher";
+    }
+    function toggleLauncher() {
+        launcherOpen ? collapse() : openLauncher(0);
     }
     // Open the control center on a tab by name ("Overview", "General", ...).
     function openTab(name) {
@@ -41,7 +54,7 @@ Item {
         expand();
     }
     function showEvent(kind, timeout) {
-        if (expanded)
+        if (interactive)
             return;
         mode = kind;
         eventTimer.interval = timeout;
@@ -85,6 +98,12 @@ Item {
     // Target geometry per state.
     readonly property var current: {
         switch (mode) {
+        case "launcher":
+            return {
+                w: launcher.implicitWidth,
+                h: launcher.implicitHeight,
+                r: Appearance.island.expandedRadius
+            };
         case "expanded":
             return {
                 w: controlCenter.implicitWidth,
@@ -160,7 +179,7 @@ Item {
             anchors.fill: parent
             radius: parent.radius
             color: Colors.foreground
-            opacity: shapeArea.containsMouse && !root.expanded ? 0.05 : 0
+            opacity: shapeArea.containsMouse && !root.interactive ? 0.05 : 0
 
             Behavior on opacity {
                 NumberAnimation {
@@ -175,9 +194,15 @@ Item {
             id: shapeArea
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            // A notification event opens the list it belongs to.
-            onClicked: root.mode === "notification" ? root.openTab("overview") : root.toggle()
+            cursorShape: root.launcherOpen ? Qt.ArrowCursor : Qt.PointingHandCursor
+            // A notification event opens the list it belongs to. Clicks on
+            // the launcher background do nothing (it closes with Esc,
+            // SUPER+R or a click outside).
+            onClicked: {
+                if (root.launcherOpen)
+                    return;
+                root.mode === "notification" ? root.openTab("overview") : root.toggle();
+            }
         }
 
         IslandView {
@@ -215,6 +240,14 @@ Item {
             anchors.top: parent.top
             ControlCenter {
                 id: controlCenter
+            }
+        }
+        IslandView {
+            active: root.mode === "launcher"
+            anchors.top: parent.top
+            Launcher {
+                id: launcher
+                onCloseRequested: root.collapse()
             }
         }
     }

@@ -5,6 +5,6 @@ M.mainMod     = "SUPER"
 M.terminal    = "kitty"
 M.fileManager = "nemo"
 M.browser     = "firefox"
-M.menu        = "wofi --show drun"
+M.menu        = "qs ipc call launcher toggle"
 
 return M

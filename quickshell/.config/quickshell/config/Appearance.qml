@@ -87,4 +87,18 @@ Singleton {
         readonly property int coverSize: 40
         readonly property int clockSize: 36       // big clock in the expanded view
     }
+
+    // Launcher (an island mode). Height stays fixed across tabs so the
+    // island does not jump while typing or switching tabs.
+    readonly property QtObject launcher: QtObject {
+        readonly property int width: 560
+        readonly property int searchHeight: 52
+        readonly property int tabsHeight: 36
+        readonly property int listHeight: 316
+        readonly property int rowHeight: 50
+        readonly property int iconSize: 32
+        readonly property int emojiCell: 52
+        readonly property int emojiSize: 28
+        readonly property string emojiFont: "Noto Color Emoji"
+    }
 }
