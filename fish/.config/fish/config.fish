@@ -57,6 +57,21 @@ if status is-interactive
     abbr -a ff fastfetch
 end
 
+# sudo asks for the password in the Quickshell island (askpass helper).
+# The helper falls back to a terminal prompt when the shell is not running.
+set -l askpass $HOME/.config/quickshell/scripts/askpass.sh
+if test -x $askpass
+    set -gx SUDO_ASKPASS $askpass
+end
+
+function sudo --wraps sudo --description "sudo, asking for the password in the island"
+    if set -q SUDO_ASKPASS; and set -q WAYLAND_DISPLAY
+        command sudo -A $argv
+    else
+        command sudo $argv
+    end
+end
+
 # Custom Functions
 
 function fastfetch --description "Run fastfetch with a random GIF logo if available"
