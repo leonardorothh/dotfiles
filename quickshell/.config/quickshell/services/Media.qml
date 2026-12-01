@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import Quickshell.Wayland
 import qs.config
 
 // MPRIS media players. `active` is the player the shell shows and controls:
@@ -19,11 +20,46 @@ Singleton {
     // showing it instead of jumping to another (paused) player.
     property var _lastPlaying: null
 
+    // Path of a youtube.com page ("/watch", "/results", ...), or null when
+    // the player is not on YouTube (YouTube Music included).
+    function _youtubePath(p) {
+        const url = (p?.metadata?.["xesam:url"] ?? "").toString();
+        const m = url.match(/^https?:\/\/(www\.|m\.)?youtube\.com(\/[^?#]*)?/);
+        return m ? (m[2] ?? "/") : null;
+    }
+
+    // YouTube plays a muted preview while the pointer rests on a thumbnail,
+    // and Firefox reports it as a normal track (title of the video, the
+    // listing page as xesam:url, no length). Media on a YouTube page that is
+    // not a player page is such a preview: it neither counts as playing nor
+    // announces.
+    function isPreview(p) {
+        const path = _youtubePath(p);
+        return path !== null && !/^\/(watch|shorts|live|embed)(\/|$)/.test(path);
+    }
+
+    // During an ad YouTube puts the advertiser's title and artist in the
+    // media session, on the same /watch URL, with nothing marking it as an
+    // ad. The tab title keeps the real video, so a YouTube track whose
+    // title is in no window title is an ad: it plays and can be controlled
+    // as usual, but does not announce. (A video playing in a background tab
+    // does not announce either.)
+    function isAd(p) {
+        if (_youtubePath(p) === null || !p.trackTitle)
+            return false;
+        const title = p.trackTitle;
+        return !ToplevelManager.toplevels.values.some(w => (w.title ?? "").indexOf(title) >= 0);
+    }
+
+    function _playing(p) {
+        return p.isPlaying && !isPreview(p);
+    }
+
     readonly property var active: {
         const list = players;
         if (pinned && list.indexOf(pinned) >= 0)
             return pinned;
-        const playing = list.filter(p => p.isPlaying);
+        const playing = list.filter(p => _playing(p));
         if (playing.length === 0 && _lastPlaying && list.indexOf(_lastPlaying) >= 0)
             return _lastPlaying;
         const pool = playing.length > 0 ? playing : list;
@@ -33,7 +69,7 @@ Singleton {
     readonly property int activeIndex: active ? players.indexOf(active) : -1
 
     readonly property bool hasPlayer: active !== null
-    readonly property bool isPlaying: active?.isPlaying ?? false
+    readonly property bool isPlaying: active ? _playing(active) : false
     readonly property string title: active?.trackTitle || "Nothing playing"
     readonly property string artist: active?.trackArtist || (active?.identity ?? "")
     readonly property string artUrl: active?.trackArtUrl ?? ""
@@ -96,7 +132,8 @@ Singleton {
         if (!p)
             return;
         const id = p.dbusName;
-        if (!p.isPlaying) {
+        // A thumbnail preview counts as paused (see isPreview).
+        if (!_playing(p)) {
             if (_pausedAt[id] === undefined)
                 _pausedAt[id] = Date.now();
             return;
@@ -104,6 +141,9 @@ Singleton {
         if (!p.trackTitle)
             return;
         _lastPlaying = p;
+        // Not marked as announced: the video after the ad announces.
+        if (isAd(p))
+            return;
         const pausedAt = _pausedAt[id];
         delete _pausedAt[id];
         const resumed = pausedAt !== undefined && Date.now() - pausedAt >= Config.island.resumeAnnounceMs;
@@ -117,13 +157,16 @@ Singleton {
     on_TrackKeyChanged: Qt.callLater(_check)
     onIsPlayingChanged: Qt.callLater(_check)
     onActiveChanged: Qt.callLater(_check)
+    // The tab title can change after the track (navigation, ad ending).
+    readonly property bool _activeIsAd: active ? isAd(active) : false
+    on_ActiveIsAdChanged: Qt.callLater(_check)
     // Tracks already playing at startup or reload are not announced; paused
     // ones announce when they resume.
     Component.onCompleted: {
         for (const p of players) {
             if (p.trackTitle)
                 _announced[p.dbusName] = _keyOf(p);
-            if (p.isPlaying)
+            if (_playing(p))
                 _lastPlaying = p;
             else
                 _pausedAt[p.dbusName] = 0;
@@ -138,6 +181,17 @@ Singleton {
         }
         function toggle(): void {
             root.togglePlaying();
+        }
+        // Debug: how each player is classified.
+        function info(): string {
+            return JSON.stringify(root.players.map(p => ({
+                player: p.identity,
+                title: p.trackTitle,
+                playing: p.isPlaying,
+                preview: root.isPreview(p),
+                ad: root.isAd(p),
+                active: p === root.active
+            })));
         }
     }
 

@@ -67,6 +67,8 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Service `Faillock` (2026-12-01, user request): parses `faillock --user $USER` (no root needed) with deny / fail_interval / unlock_time from `/etc/security/faillock.conf`; `locked`, `message` ("Too many failed attempts. Try again in m:ss", ticking). The tally is shared by sudo, polkit and the lockscreen, so all three prompts show it: refreshed when a prompt opens and after each failure. Replaces the check that lived in `askpass.sh`.
   - Verified: parser against the real 04:39 lockout (ends 04:49:12, same as PAM), lock preview with a faked lockout shows the countdown, log clean. Not verified: a real lockout on the real lock / polkit prompt.
 
+- YouTube thumbnail previews (2026-12-01, user request): Firefox reports them over MPRIS as normal tracks, with the listing page as `xesam:url` and no length (checked with dbus-monitor). `Media.isPreview(p)`: media on a youtube.com page other than /watch, /shorts, /live, /embed. A preview counts as paused: it does not announce, does not become the active player and does not drive the equalizer. Clicking into the video announces it. Ads: YouTube puts the advertiser's title/artist in the media session on the same /watch URL; `Media.isAd(p)` = a YouTube track whose title is in no window title (`ToplevelManager`; the tab title keeps the real video). Ads still play and are controllable but do not announce; the video after the ad does. Trade-off: a YouTube video in a background tab does not announce. Debug: `qs ipc call media info`.
+
 ## Next
 - The settings module (behind the General tab's settings button).
 
