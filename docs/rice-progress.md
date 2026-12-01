@@ -48,8 +48,11 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
   - Tested by the user (real lock, PAM, idle...): all OK. Tweaks: status icons removed; power buttons bigger (44 px round) with SVG icons (`assets/icons/`, `components/SvgIcon.qml`).
   - Verified: log clean, settings file created with defaults, lock UI in a preview window (hint, media card, status, power buttons, wrong-password state), DPMS off/on dispatch. Not verified: real lock + PAM unlock, typing, idle timers, lock before suspend, power buttons click (needs the user).
 
+- System tray built (2026-12-01): `modules/bar/TrayRow.qml` (horizontal row, right-aligned under the calendar in the Overview tab, 22 px icons; the row and its 32 px exist only while some app has a tray item; left = activate or menu for menu-only items, right = menu, middle = secondaryActivate, wheel = scroll; passive items not dimmed, Spotify always reports Passive), `TrayMenu.qml` (QML menu card above the row via `QsMenuOpener`, submenus drill down with a back header, check/radio states, disabled entries, `_` mnemonics stripped; outside click or Esc closes it). Open item in `ShellState.trayMenuItem`. IPC `qs ipc call tray menu <index>|close`. `island.maxHeight` 420 -> 440.
+  - Verified: Spotify + a test AppIndicator render, both menus open via IPC (checkbox, separator, submenu chevron, disabled entry), log clean. Not verified by click: activate, submenu drill-down, entry trigger, Esc/outside close.
+
 ## Next
-- User test of the lockscreen (real lock), then commit launcher tweaks + lock. Then tray placement (open question in the bar brief) or the settings module.
+- User test of the tray by clicking, then commit. Then the settings module (behind the General tab's settings button).
 
 ## Gotchas learned
 - `matugen image <wallpaper>` without a terminal fails ("Multiple source colors found"). Always pass `--source-color-index 0` (index 0 reproduces the current colors: primary #ffb688). Current wallpaper: `~/Pictures/Wallpapers/retro-room.png`.
@@ -66,4 +69,5 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Do not switch a layer to `WlrKeyboardFocus.Exclusive` together with `HyprlandFocusGrab`: the surface change clears the grab at once. Use `OnDemand`; the grab hands the panel the keyboard.
 - `qml6` test runs log to journald when stderr is not a tty: set `QT_FORCE_STDERR_LOGGING=1`.
 - Hyprland Lua DPMS: `hl.dsp.dpms({ action = "off" | "on" })` (verified with `dpmsStatus`).
+- Do not write another property from `onXChanged` of a binding-backed property that other bindings read: the first lazy read fires the handler mid-evaluation (binding loop). Use `Connections` on the source instead.
 - A 360 degree `PathAngleArc` with `Shape.CurveRenderer` renders with seams: draw full circles as a bordered `Rectangle`.

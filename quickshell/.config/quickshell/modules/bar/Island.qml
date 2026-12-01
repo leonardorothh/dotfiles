@@ -33,6 +33,7 @@ Item {
     }
     function collapse() {
         eventTimer.stop();
+        ShellState.trayMenuItem = null;
         mode = "pill";
     }
     function toggle() {

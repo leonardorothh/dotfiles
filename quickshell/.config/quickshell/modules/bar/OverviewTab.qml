@@ -8,12 +8,15 @@ import qs.services
 //              on the right with cover, seekable progress and controls
 //              (page dots switch between MPRIS players)
 //   below:     notifications grouped by app on the left, month calendar
-//              on the right
+//              on the right, system tray icons under the calendar (the row
+//              exists only while some app has a tray item)
 Item {
     id: root
 
+    readonly property int trayHeight: tray.count > 0 ? Appearance.island.trayHeight : 0
+
     implicitWidth: Appearance.island.overviewWidth
-    implicitHeight: Appearance.island.overviewHeight + Appearance.island.overviewListHeight
+    implicitHeight: Appearance.island.overviewHeight + Appearance.island.overviewListHeight + trayHeight
 
     readonly property int pad: Appearance.spacing.lg + 4
 
@@ -190,5 +193,28 @@ Item {
         anchors.leftMargin: root.pad
         anchors.right: calendar.left
         anchors.rightMargin: Appearance.spacing.lg
+    }
+
+    TrayRow {
+        id: tray
+        anchors.right: parent.right
+        anchors.rightMargin: root.pad
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 2
+    }
+
+    // Click anywhere else in the tab closes an open tray menu.
+    MouseArea {
+        anchors.fill: parent
+        visible: ShellState.trayMenuItem !== null
+        onClicked: ShellState.trayMenuItem = null
+    }
+
+    TrayMenu {
+        anchors.right: parent.right
+        anchors.rightMargin: root.pad
+        anchors.bottom: tray.top
+        anchors.bottomMargin: Appearance.spacing.xs
+        maxHeight: root.height - Appearance.spacing.sm * 2 - tray.height
     }
 }

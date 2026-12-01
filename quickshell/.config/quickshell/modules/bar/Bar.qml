@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
+import qs.services
 
 // The bar: a dynamic island floating at the top center of each screen.
 // The layer surface is sized for the largest state; only the island shape
@@ -40,11 +41,16 @@ Scope {
                 item: island
             }
 
-            // Esc closes the expanded island.
+            // Esc closes an open tray menu first, then the expanded island.
             Item {
                 anchors.fill: parent
                 focus: island.expanded
-                Keys.onEscapePressed: island.collapse()
+                Keys.onEscapePressed: {
+                    if (ShellState.trayMenuItem)
+                        ShellState.trayMenuItem = null;
+                    else
+                        island.collapse();
+                }
             }
 
             Island {

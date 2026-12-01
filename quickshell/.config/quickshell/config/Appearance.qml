@@ -76,11 +76,15 @@ Singleton {
         readonly property int maxWidth: 620        // widest state, sizes the window
         readonly property int notificationWidth: 230
         readonly property int notificationHeight: 36
-        readonly property int maxHeight: 420       // tallest control center tab, sizes the window
+        readonly property int maxHeight: 440       // tallest control center tab, sizes the window
         readonly property int headerHeight: 44     // control center tab icons
         readonly property int footerHeight: 30     // workspace dots
         readonly property int overviewHeight: 112  // top strip: clock, weather, media
         readonly property int overviewListHeight: 220 // notifications + calendar below it
+        readonly property int trayHeight: 32      // tray row under the calendar (only with items)
+        readonly property int trayIcon: 22
+        readonly property int trayMenuWidth: 220
+        readonly property int trayMenuRow: 30
         readonly property int wallpaperColumns: 4
         readonly property int wallpaperGridHeight: 268 // about 3 rows of thumbnails, scrolls
         readonly property int expandedRadius: 28
