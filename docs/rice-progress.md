@@ -37,8 +37,15 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 
 - Esc closes the expanded island (`Bar.qml`: layer keyboard focus OnDemand only while expanded + `Keys.onEscapePressed`). Not verified here (no key injection tool): user test pending.
 
+- Slice 5 and Esc tested by the user: all OK. The bar is done.
+
+- Launcher built (2026-12-01), brief in `design/references/launcher/brief.md`. Island mode `launcher` (`modules/launcher/`: `Launcher` with search field + tab strip, `AppsPage`, `CalcPage`, `EmojiPage`, `ClipboardPage`, `LauncherList`, `LauncherRow`). Services `Apps` (DesktopEntries, fuzzy + usage counts in `~/.cache/rice/launcher-usage.json`), `Calc` (own recursive descent parser, no eval), `Emoji` (`unicode-emoji` emoji-test.txt, 1923 entries), `Clipboard` (cliphist list/decode/delete/wipe, image thumbnails in `~/.cache/rice/clipboard`). SUPER+R = `qs ipc call launcher toggle` (`vars.menu`, wofi no longer bound). IPC `qs ipc call launcher open <apps|calculator|emoji|clipboard>`.
+  - Verified: all four tabs render (screenshots), clipboard thumbnails, calculator parser (17 cases in a qml6 offscreen test), log clean. Not verified: typing, keyboard navigation, Enter/Delete actions, launching an app, copying (no key injection tool here). User test pending.
+
+  - Tested by the user: all OK. Tweaks after the test: Left/Right switch tabs (move in the grid on the Emoji tab); Calculator history has a Clear button, a per-row delete button and Delete on the selected row. Clipboard thumbnail decode re-runs when new entries arrive during a run. Not verified by click/keys: the tweaks.
+
 ## Next
-- User click test of slice 5. Then the bar is done: next module per build order is OSD/notifications (already inside the island) -> launcher.
+- User test of the launcher tweaks, then commit. Then next module per build order: lockscreen (custom, `WlSessionLock`), or tray placement (open question in the bar brief).
 
 ## Gotchas learned
 - `matugen image <wallpaper>` without a terminal fails ("Multiple source colors found"). Always pass `--source-color-index 0` (index 0 reproduces the current colors: primary #ffb688). Current wallpaper: `~/Pictures/Wallpapers/retro-room.png`.
@@ -52,4 +59,6 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - `Repeater` is itself a child of its `Row`: use `repeater.itemAt(i)` (guarded by `repeater.count`) instead of `row.children[i]`.
 - The base `colors.json` path is hardcoded in `services/Colors.qml` (`basePath`) because the file is temporary.
 - Do not name a QML id after an Item property (`focus`, `visible`, ...): use `focusTab`.
+- Do not switch a layer to `WlrKeyboardFocus.Exclusive` together with `HyprlandFocusGrab`: the surface change clears the grab at once. Use `OnDemand`; the grab hands the panel the keyboard.
+- `qml6` test runs log to journald when stderr is not a tty: set `QT_FORCE_STDERR_LOGGING=1`.
 - A 360 degree `PathAngleArc` with `Shape.CurveRenderer` renders with seams: draw full circles as a bordered `Rectangle`.
