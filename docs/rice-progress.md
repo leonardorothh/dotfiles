@@ -20,8 +20,13 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Bar slice 2 built (2026-12-01): the expanded island is now the control center (`modules/bar/ControlCenter.qml`): header with 5 tab icons (Focus, Wallpaper, Power dimmed until their slices), `OverviewTab` (former ExpandedView), `GeneralTab` (Wi-Fi, Bluetooth, DND, Night Light tiles; power profile; battery; volume/mic/brightness sliders), `WorkspaceDots` footer. New services `Network`, `BluetoothStatus`, `Power`, `NightLight` (owns a hyprsunset process), `ShellState` (DND, survives reloads only). IPC: `qs ipc call island open <tab>`.
   - Verified by screenshot: both tabs render, log clean. Not verified by click: toggles, profile switch, sliders, workspace click, night light.
 
+- Slice 2 tested by the user by clicking: all OK.
+- Bar slice 3 built (2026-12-01): service `Notifs` (NotificationServer, owns `org.freedesktop.Notifications`; tracks every notification until dismissed; DND suppresses the popup except critical; IPC `qs ipc call notifs clear|dnd`). Island mode `notification` (`NotificationEventView`, click opens Overview). Overview tab is now 620 px wide (control center width follows the tab): top strip unchanged, below it `NotificationList` (grouped by app, clear all, dismiss group/card, action buttons, card click runs the `default` action) and `Calendar` (month grid, arrows, click title returns to today). Component `AppIcon` (theme icon or bell fallback). Qt icon theme set to Papirus-Dark in qt5ct/qt6ct (matches GTK) so `Quickshell.iconPath` resolves app icons.
+  - Verified by screenshot: popup, grouped list, critical border, action buttons render, DND suppresses popup, theme icons, log clean. Not verified by click: action buttons, dismiss, clear all button, calendar arrows, list scroll.
+  - Tested by the user by clicking (actions, dismiss, clear all, calendar arrows, scroll): all OK.
+
 ## Next
-- User tests slice 2 by clicking. Then slice 3: Overview tab with notifications (NotificationServer replacing mako/dunst, honoring `ShellState.dnd`) + compact calendar.
+- Slice 4: Wallpaper tab (gallery from `~/Pictures/Wallpapers`, applies through matugen with `--source-color-index 0`).
 
 ## Gotchas learned
 - `matugen image <wallpaper>` without a terminal fails ("Multiple source colors found"). Always pass `--source-color-index 0` (index 0 reproduces the current colors: primary #ffb688). Current wallpaper: `~/Pictures/Wallpapers/retro-room.png`.
@@ -30,6 +35,8 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - When testing a quickshell config, `timeout ... | grep` loses the output; redirect to a log file instead. `qs -p <path>` runs a config without stowing.
 - The running process is named `qs`, not `quickshell`: restart with `pkill -x qs; qs -d`. `pkill -x quickshell` matches nothing and leaves duplicate bars.
 - Hyprland runs a Lua config: `Hyprland.dispatch` / `hyprctl dispatch` take Lua (`hl.dsp.focus({ workspace = 2 })`), not `workspace 2`. Check `Hyprland.usingLua`.
+- Hover on a card that has child buttons: use a passive `HoverHandler`, not `MouseArea.containsMouse` (child MouseAreas steal the hover).
+- Notifications live only in memory: kept across config reloads (`keepOnReload`), lost when `qs` restarts.
 - `Repeater` is itself a child of its `Row`: use `repeater.itemAt(i)` (guarded by `repeater.count`) instead of `row.children[i]`.
 - The base `colors.json` path is hardcoded in `services/Colors.qml` (`basePath`) because the file is temporary.
 
