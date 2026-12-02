@@ -164,6 +164,22 @@ S.test("capture enters an empty submap and leaves it", function()
     S.eq(hl.get_current_submap(), "")
 end)
 
+S.test("capture keeps lid, power and XF86 binds", function()
+    local B = require("lib.binds")
+    B.bind("power.lid_closed", "Lid closed", "System", "switch:on:Lid Switch", hl.dsp.exec_cmd("lid"))
+    B.bind("power.button", "Power button", "System", "XF86PowerOff", hl.dsp.exec_cmd("pw"))
+    B.bind("app.terminal", "Open terminal", "Apps", "SUPER + T", hl.dsp.exec_cmd("kitty"))
+    B.begin_capture()
+    local inside = {}
+    for _, b in ipairs(S.calls.bind) do
+        if b.submap == "rice_capture" then inside[b.keys] = true end
+    end
+    S.ok(inside["switch:on:Lid Switch"], "lid bound in capture")
+    S.ok(inside["XF86PowerOff"], "power key bound in capture")
+    S.ok(not inside["SUPER + T"], "normal binds left out")
+    B.end_capture()
+end)
+
 S.test("end_capture leaves other submaps alone", function()
     local B = require("lib.binds")
     hl.current = "resize"

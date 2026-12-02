@@ -180,9 +180,11 @@ function M.custom_unbind(id)
     return true
 end
 
--- Key capture for the Settings window: an empty submap, so combos that
--- are already bound reach the window. Escape leaves it without the shell
--- (and tells the shell, if it runs), so a dead shell never traps the keyboard.
+-- Key capture for the Settings window: a submap without the normal binds,
+-- so combos that are already bound reach the window. Escape leaves it
+-- without the shell (and tells the shell, if it runs), so a dead shell never
+-- traps the keyboard. Lid, power button and other XF86 hardware keys keep
+-- working there (they cannot be recorded as a shortcut).
 local CAPTURE = "rice_capture"
 local capture_defined = false
 
@@ -191,6 +193,13 @@ function M.begin_capture()
         hl.define_submap(CAPTURE, function()
             hl.bind("Escape", hl.dsp.exec_cmd(
                 "hyprctl dispatch 'hl.dsp.submap(\"reset\")'; qs ipc call input cancelCapture"))
+            for _, id in ipairs(order) do
+                local e = entries[id]
+                local keys = not e.isGroup and e.current
+                if keys and (keys:find("^switch:") or M.normalize(keys):find("XF86")) then
+                    hl.bind(keys, e.dispatcher, with_description(e.opts, e.name))
+                end
+            end
         end)
         capture_defined = true
     end

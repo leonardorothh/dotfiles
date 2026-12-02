@@ -66,6 +66,29 @@ S.test("caps and switch build kb_options", function()
     S.eq(input_config().kb_options, "grp:alt_shift_toggle,ctrl:nocaps")
 end)
 
+S.test("other kb_options survive a caps change", function()
+    run_rice('{"input":{"capsLock":"esc"}}', {
+        ["input:kb_options"] = "compose:ralt,ctrl:nocaps,grp:win_space_toggle",
+    })
+    S.eq(input_config().kb_options, "grp:win_space_toggle,caps:escape,compose:ralt")
+end)
+
+S.test("a switch change keeps the hand-written caps option", function()
+    run_rice('{"input":{"switchKeys":""}}', { ["input:kb_options"] = "caps:swapescape" })
+    S.eq(input_config().kb_options, "caps:swapescape")
+end)
+
+S.test("follow mouse on keeps the hand-written mode", function()
+    run_rice('{"input":{"followMouse":true}}', { ["input:follow_mouse"] = 2 })
+    S.eq(input_config().follow_mouse, 2)
+end)
+
+S.test("disabled custom shortcuts are not bound", function()
+    run_rice('{"shortcuts":{"custom":[{"id":"custom.a","name":"A","keys":"SUPER + Y","disabled":true,'
+        .. '"action":{"type":"exec","command":"x"}}]}}')
+    S.eq(S.bound_at_end("SUPER + Y"), nil)
+end)
+
 S.test("touchpad and pointer keys map to hyprland names", function()
     run_rice('{"input":{"followMouse":false,"accelProfile":"flat","touchpad":{"tapToClick":false,"clickMethod":"fingers"}}}')
     local i = input_config()
