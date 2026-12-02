@@ -377,4 +377,49 @@ S.test("blur size in the hyprland user file is reported, appearance wins", funct
     end)
 end)
 
+-- ---- Hyprland keys that are not Hyprland options ----
+
+local function animation(leaf)
+    for i = #S.calls.animation, 1, -1 do
+        local a = S.calls.animation[i]
+        if a.leaf == leaf then return a end
+    end
+end
+
+S.test("animations.speed is not sent to hl.config", function()
+    with_home({ hyprland = REPO_HYPR }, { hyprland = '{"animations":{"speed":2}}' }, function()
+        require("lib.settings").apply("hyprland")
+        local c = only_config()
+        S.eq(c.animations.enabled, true)
+        S.eq(c.animations.speed, nil)
+        S.eq(prints_matching("unknown option"), 0)
+    end)
+end)
+
+S.test("animations.speed scales every leaf", function()
+    with_home({ hyprland = REPO_HYPR }, nil, function()
+        local base = {}
+        require("theme.animations").apply(1)
+        for _, a in ipairs(S.calls.animation) do base[a.leaf] = a.speed end
+        S.calls.animation = {}
+        require("lib.settings").preview("hyprland", { animations = { speed = 2 } })
+        S.eq(#S.calls.config, 0)
+        S.ok(next(base) ~= nil, "leaves defined")
+        for leaf, speed in pairs(base) do
+            S.eq(animation(leaf).speed, speed / 2, leaf)
+        end
+    end)
+end)
+
+S.test("animations.speed is clamped and type-checked", function()
+    with_home({ hyprland = REPO_HYPR }, nil, function()
+        require("lib.settings").preview("hyprland", { animations = { speed = "2" } })
+        S.eq(#S.calls.animation, 0)
+        S.eq(prints_matching("animations.speed"), 1)
+        require("lib.settings").preview("hyprland", { animations = { speed = 100 } })
+        S.ok(#S.calls.animation > 0, "applied")
+        S.ok(animation("windows").speed >= 3 / 4 - 1e-9, "clamped to 4x")
+    end)
+end)
+
 S.done()

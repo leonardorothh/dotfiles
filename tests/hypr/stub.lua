@@ -12,7 +12,7 @@ local function dispatcher(name)
 end
 
 function S.reset()
-    S.calls = { bind = {}, unbind = {}, config = {}, gesture = {}, print = {}, seq = {} }
+    S.calls = { bind = {}, unbind = {}, config = {}, gesture = {}, print = {}, seq = {}, animation = {}, curve = {} }
     local dsp = setmetatable({
         window = setmetatable({}, { __index = function(_, k) return dispatcher("window." .. k) end }),
         workspace = setmetatable({}, { __index = function(_, k) return dispatcher("workspace." .. k) end }),
@@ -30,6 +30,8 @@ function S.reset()
         end,
         config = function(t) table.insert(S.calls.config, t) end,
         gesture = function(t) table.insert(S.calls.gesture, t) end,
+        animation = function(t) table.insert(S.calls.animation, t) end,
+        curve = function(name, t) table.insert(S.calls.curve, { name = name, def = t }) end,
         env = function() end,
         submaps = {},
         current = "",
@@ -47,7 +49,7 @@ function S.reset()
     }
     _G.print = function(...) table.insert(S.calls.print, table.concat({ ... }, " ")) end
     for k in pairs(package.loaded) do
-        if k:match("^lib%.") or k:match("^config%.") then package.loaded[k] = nil end
+        if k:match("^lib%.") or k:match("^config%.") or k:match("^theme%.") then package.loaded[k] = nil end
     end
 end
 

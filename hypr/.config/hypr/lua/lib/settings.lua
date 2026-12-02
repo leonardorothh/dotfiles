@@ -176,6 +176,14 @@ local function set_both(name, value)
 end
 
 M.registry = {
+    -- Keys of the hyprland domain that are not Hyprland options: taken out
+    -- of the tree before it goes to hl.config.
+    hyprland = {
+        -- Animation speed multiplier (2 = twice as fast).
+        { "animations.speed", "number", function(v)
+            require("theme.animations").apply(v)
+        end },
+    },
     appearance = {
         -- Blur size (0 disables blur).
         { "blur", "number", function(v, out)
@@ -220,22 +228,33 @@ M.registry = {
 -- of left out (preview).
 local function apply_values(domain, values, fallback)
     local out = {}
+    local rows = M.registry[domain] or {}
     if domain == "hyprland" then
-        check_tree(values, M.defaults("hyprland"), "", out, fallback)
-    else
-        for _, row in ipairs(M.registry[domain] or {}) do
-            local key, want, to = row[1], row[2], row[3]
-            local v = values
-            for part in key:gmatch("[^.]+") do
-                if type(v) == "table" then v = v[part] else v = nil end
+        -- The registry rows below handle their keys; the rest is the tree.
+        local tree = copy(values)
+        for _, row in ipairs(rows) do
+            local parts = {}
+            for p in row[1]:gmatch("[^.]+") do parts[#parts + 1] = p end
+            local t = tree
+            for i = 1, #parts - 1 do
+                t = type(t) == "table" and t[parts[i]] or nil
             end
-            if v ~= nil then
-                if type(v) ~= want then
-                    print("settings.lua: " .. domain .. "." .. key .. ": expected " .. want .. ", got " .. type(v) .. ", skipped")
-                else
-                    local ok, err = pcall(to, v, out, values)
-                    if not ok then print("settings.lua: " .. domain .. "." .. key .. ": " .. tostring(err)) end
-                end
+            if type(t) == "table" then t[parts[#parts]] = nil end
+        end
+        check_tree(tree, M.defaults("hyprland"), "", out, fallback)
+    end
+    for _, row in ipairs(rows) do
+        local key, want, to = row[1], row[2], row[3]
+        local v = values
+        for part in key:gmatch("[^.]+") do
+            if type(v) == "table" then v = v[part] else v = nil end
+        end
+        if v ~= nil then
+            if type(v) ~= want then
+                print("settings.lua: " .. domain .. "." .. key .. ": expected " .. want .. ", got " .. type(v) .. ", skipped")
+            else
+                local ok, err = pcall(to, v, out, values)
+                if not ok then print("settings.lua: " .. domain .. "." .. key .. ": " .. tostring(err)) end
             end
         end
     end

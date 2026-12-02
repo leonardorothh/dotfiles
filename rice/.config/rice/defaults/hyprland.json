@@ -21,23 +21,36 @@
             "new_optimizations": true,
             "ignore_opacity": false,
             "vibrancy": 0.1696
-        }
+        },
+        "dim_inactive": false,
+        "dim_strength": 0.5
     },
     "dwindle": {
-        "preserve_split": true
+        "preserve_split": true,
+        "force_split": 0,
+        "smart_split": false
     },
     "master": {
-        "new_status": "master"
+        "new_status": "master",
+        "mfact": 0.55,
+        "orientation": "left"
     },
     "scrolling": {
-        "fullscreen_on_one_column": true
+        "fullscreen_on_one_column": true,
+        "column_width": 0.5
     },
     "misc": {
         "force_default_wallpaper": -1,
         "disable_hyprland_logo": false,
-        "allow_session_lock_restore": true
+        "allow_session_lock_restore": true,
+        "focus_on_activate": false,
+        "on_focus_under_fullscreen": 2
     },
     "animations": {
-        "enabled": true
+        "enabled": true,
+        "speed": 1.0
+    },
+    "cursor": {
+        "no_warps": false
     }
 }
