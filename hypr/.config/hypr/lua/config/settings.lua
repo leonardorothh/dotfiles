@@ -6,9 +6,23 @@
 -- with `hyprctl eval 'require("lib.settings").apply(...)'`.
 
 local settings = require("lib.settings")
+local input = require("lib.input")
 
--- One domain failing must not stop the others.
-for _, domain in ipairs({ "hyprland", "appearance", "network" }) do
-    local ok, err = pcall(settings.apply, domain)
-    if not ok then print("settings.lua: " .. domain .. ": " .. tostring(err)) end
+-- A reload drops the capture submap's Escape bind but not the submap:
+-- never stay in it (Settings > Keyboard & Mouse key capture).
+require("lib.binds").end_capture()
+
+-- One part failing must not stop the others.
+local function guarded(what, f, ...)
+    local ok, err = pcall(f, ...)
+    if not ok then print("settings.lua: " .. what .. ": " .. tostring(err)) end
 end
+
+for _, domain in ipairs({ "hyprland", "appearance", "network" }) do
+    guarded(domain, settings.apply, domain)
+end
+-- Keyboard, pointer, touchpad, devices and the 3-finger swipe; then the
+-- saved shortcut overrides over config/binds.lua. Load time only: the
+-- shell changes both live through lib/input.lua and lib/binds.lua.
+guarded("input", input.apply_all)
+guarded("shortcuts", input.apply_shortcuts, settings.load("shortcuts"))

@@ -10,13 +10,15 @@ import Quickshell.Hyprland
 //
 // Saved values: Settings.input (sparse: only changed keys) and
 // Settings.shortcuts {overrides, custom}. Hyprland applies them at start
-// (hypr lua/config/rice.lua). This service holds a draft that Hyprland
+// (hypr lua/config/settings.lua). This service holds a draft that Hyprland
 // follows at once through `hyprctl eval` calls into hypr lua/lib/input.lua
 // and lua/lib/binds.lua (same Lua state as the config). save() writes the
 // draft; revert() (or closing the settings window) goes back.
 //
-// Base values come from ~/.cache/rice/input-defaults.json and the bind
-// catalog from ~/.cache/rice/binds.json, both written by Hyprland on load.
+// Base values come from ~/.config/rice/defaults/input.json (versioned,
+// stow package rice; keys the page does not show, such as extraOptions,
+// followMouseMode and devices, pass through untouched) and the bind
+// catalog from ~/.cache/rice/binds.json, written by Hyprland on load.
 //
 // qs ipc call input get <key> | set <key> <json> | layouts "br us:intl" | reset <key> | save | revert | dirty | cancelCapture
 // qs ipc call shortcuts list | set <id> <keys> | disable <id> | enable <id> <bool> | reset <id> | add <name> <keys> <command> | remove <id>
@@ -634,14 +636,14 @@ Singleton {
 
     // ---- Sources ----
     FileView {
-        path: Quickshell.env("HOME") + "/.cache/rice/input-defaults.json"
+        path: Quickshell.env("HOME") + "/.config/rice/defaults/input.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
             try {
                 root.defaults = JSON.parse(text());
             } catch (e) {
-                console.warn("Input: bad input-defaults.json:", e);
+                console.warn("Input: bad defaults/input.json:", e);
             }
         }
     }
