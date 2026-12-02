@@ -108,7 +108,7 @@ Scope {
             id: "system",
             name: "System",
             icon: "\u{f02fd}", // information-outline
-            ready: false,
+            ready: true,
             keywords: ["Kernel", "Quickshell version", "Processor", "Graphics card", "Memory", "Storage", "Uptime", "CPU usage", "Temperature", "Network speed", "Disk usage", "Updates", "Installed packages", "Startup apps", "User services", "Restart Quickshell", "Reload compositor"],
             aliases: ["sistema", "informacoes", "atualizacoes", "pacotes", "servicos"]
         }
@@ -282,7 +282,8 @@ Scope {
                                 bluetooth: bluetoothPage,
                                 network: networkPage,
                                 input: inputPage,
-                                windows: windowsPage
+                                windows: windowsPage,
+                                system: systemPage
                             })[ShellState.settingsSection] ?? soonPage
                         opacity: status === Loader.Ready ? 1 : 0
 
@@ -362,6 +363,12 @@ Scope {
                     Component {
                         id: windowsPage
                         WindowsPage {
+                            width: page.width
+                        }
+                    }
+                    Component {
+                        id: systemPage
+                        SystemPage {
                             width: page.width
                         }
                     }
