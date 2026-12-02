@@ -132,23 +132,39 @@ function M.export_defaults(d, path)
 end
 
 -- settings.shortcuts: overrides [{ id, keys?, disabled? }], custom [{ id, name, keys, action }].
+-- Every override is unbound before any is bound again (so a swap never
+-- unbinds the bind it just made), and each entry runs in pcall: one bad
+-- entry is printed and skipped, the others still apply.
 function M.apply_shortcuts(shortcuts)
     if type(shortcuts) ~= "table" then return end
     local B = require("lib.binds")
-    for _, o in ipairs(shortcuts.overrides or {}) do
-        local ok, why
-        if type(o) ~= "table" then
-            ok, why = false, "override is not an object"
-        elseif o.disabled then
-            ok, why = B.disable(o.id)
-        else
-            ok, why = B.rebind(o.id, o.keys)
+    local function try(what, id, f, ...)
+        local ok, res, why = pcall(f, ...)
+        if not ok then why = res end
+        if not ok or res == false then
+            print("rice.lua: " .. what .. " " .. tostring(id) .. " skipped: " .. tostring(why))
+            return false
         end
-        if not ok then print("rice.lua: shortcut override " .. tostring(o and o.id) .. " skipped: " .. tostring(why)) end
+        return true
+    end
+    local valid = {}
+    for _, o in ipairs(shortcuts.overrides or {}) do
+        if type(o) ~= "table" then
+            print("rice.lua: shortcut override skipped: not an object")
+        elseif (o.disabled or (type(o.keys) == "string" and o.keys ~= ""))
+            and try("shortcut override", o.id, B.disable, o.id) then
+            valid[#valid + 1] = o
+        elseif not o.disabled then
+            print("rice.lua: shortcut override " .. tostring(o.id) .. " skipped: missing keys")
+        end
+    end
+    for _, o in ipairs(valid) do
+        if not o.disabled and not try("shortcut override", o.id, B.rebind, o.id, o.keys) then
+            pcall(B.restore, o.id)
+        end
     end
     for _, c in ipairs(shortcuts.custom or {}) do
-        local ok, why = B.custom_bind(c)
-        if not ok then print("rice.lua: custom shortcut " .. tostring(c and c.id) .. " skipped: " .. tostring(why)) end
+        try("custom shortcut", type(c) == "table" and c.id or "?", B.custom_bind, c)
     end
 end
 

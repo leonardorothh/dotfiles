@@ -152,12 +152,14 @@ Column {
     readonly property bool canApply: !recording && keys !== "" && (!isCustom || (name.trim() !== "" && (actionType !== "exec" || command.trim() !== "")))
 
     function apply(replace) {
-        if (replace && conflict) {
+        if (conflict && (!replace || conflict.fixed))
+            return;
+        if (replace) {
             const other = Input.shortcut(conflict.id);
             if (other?.custom)
                 Input.removeCustom(other.id);
-            else
-                Input.disable(conflict.id);
+            else if (!Input.disable(conflict.id))
+                return;
         }
         if (isNew)
             Input.addCustom(name.trim(), keys, action());
@@ -429,7 +431,7 @@ Column {
             }
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Used by " + (root.conflict?.name ?? "")
+                text: "Used by " + (root.conflict?.name ?? "") + (root.conflict?.fixed ? " (fixed, pick other keys)" : "")
             }
         }
     }
@@ -447,7 +449,7 @@ Column {
             }
         }
         PillButton {
-            visible: root.conflict !== null
+            visible: root.conflict !== null && !root.conflict.fixed
             text: "Replace"
             enabled: root.canApply
             onClicked: root.apply(true)

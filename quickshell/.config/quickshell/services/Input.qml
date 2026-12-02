@@ -257,7 +257,8 @@ Singleton {
         return shortcuts.find(s => s.id === id) ?? null;
     }
 
-    // The active bind that already uses `keys`, other than exceptId.
+    // The active bind that already uses `keys`, other than exceptId:
+    // {id, name, fixed} or null.
     function conflictFor(keys, exceptId) {
         const n = _norm(keys);
         if (!n)
@@ -266,7 +267,10 @@ Singleton {
             if (s.id !== exceptId && _activeKeys(s).includes(n))
                 return {
                     id: s.id,
-                    name: s.name
+                    name: s.name,
+                    // Cannot be disabled from the window (read-only or a
+                    // workspace group): Replace is not offered.
+                    fixed: !s.custom && (!s.editable || s.group)
                 };
         return null;
     }

@@ -28,10 +28,15 @@ end
 
 -- Keyboard, pointer, touchpad and shortcuts (sparse: missing keys keep
 -- config/input.lua and config/binds.lua).
-input.apply_input(settings.input)
-input.gesture(not (type(settings.input) == "table" and type(settings.input.touchpad) == "table"
+-- A bad value must not stop the blocks below it.
+local function guarded(what, f, ...)
+    local ok, err = pcall(f, ...)
+    if not ok then print("rice.lua: " .. what .. ": " .. tostring(err)) end
+end
+guarded("input", input.apply_input, settings.input)
+guarded("gesture", input.gesture, not (type(settings.input) == "table" and type(settings.input.touchpad) == "table"
     and settings.input.touchpad.swipeWorkspaces == false))
-input.apply_shortcuts(settings.shortcuts)
+guarded("shortcuts", input.apply_shortcuts, settings.shortcuts)
 
 local a = settings.appearance or {}
 

@@ -9,7 +9,7 @@ local M = {}
 
 local entries = {}  -- id -> { id, name, category, keys, dispatcher, opts, action, editable, group, current }
 local order = {}    -- ids in declaration order
-local custom = {}   -- id -> keys currently bound for a custom entry
+local custom = {}   -- id -> { keys, dispatcher, name } of a bound custom entry
 
 local MODS = { "SUPER", "CTRL", "ALT", "SHIFT" }
 local MOD_ALIAS = { SUPER = "SUPER", WIN = "SUPER", LOGO = "SUPER", MOD4 = "SUPER",
@@ -67,7 +67,31 @@ end
 function M.current_keys(id)
     local e = entries[id]
     if e then return e.current end
-    return custom[id]
+    return custom[id] and custom[id].keys
+end
+
+-- hl.unbind removes every bind on the keys: bind back the other tracked
+-- entries that still use them (a conflict the user chose to keep).
+local function unbind_keys(keys, except)
+    hl.unbind(keys)
+    local n = M.normalize(keys):lower()
+    for _, id in ipairs(order) do
+        local e = entries[id]
+        if id ~= except and not e.isGroup and e.current and M.normalize(e.current):lower() == n then
+            hl.bind(e.current, e.dispatcher, with_description(e.opts, e.name))
+        end
+    end
+    for id, c in pairs(custom) do
+        if id ~= except and M.normalize(c.keys):lower() == n then
+            hl.bind(c.keys, c.dispatcher, { description = c.name })
+        end
+    end
+end
+
+-- Escape belongs to the key capture submap (it must always leave it).
+local function reserved(keys)
+    local key = M.normalize(keys):match("([^ ]+)$")
+    return key ~= nil and key:lower() == "escape"
 end
 
 local function base(id)
@@ -80,7 +104,8 @@ function M.rebind(id, keys)
     local e, why = base(id)
     if not e then return false, why end
     if type(keys) ~= "string" or keys == "" then return false, "missing keys" end
-    if e.current then hl.unbind(e.current) end
+    if reserved(keys) then return false, "Escape is reserved" end
+    if e.current then unbind_keys(e.current, id) end
     hl.bind(keys, e.dispatcher, with_description(e.opts, e.name))
     e.current = keys
     return true
@@ -89,8 +114,9 @@ end
 function M.disable(id)
     local e, why = base(id)
     if not e then return false, why end
-    if e.current then hl.unbind(e.current) end
+    local keys = e.current
     e.current = nil
+    if keys then unbind_keys(keys, id) end
     return true
 end
 
@@ -137,17 +163,20 @@ end
 function M.custom_bind(entry)
     if type(entry) ~= "table" or type(entry.id) ~= "string" then return false, "missing id" end
     if type(entry.keys) ~= "string" or entry.keys == "" then return false, "missing keys" end
+    if reserved(entry.keys) then return false, "Escape is reserved" end
     local d, why = custom_dispatcher(entry.action)
     if not d then return false, why end
-    if custom[entry.id] then hl.unbind(custom[entry.id]) end
-    hl.bind(entry.keys, d, { description = entry.name or entry.id })
-    custom[entry.id] = entry.keys
+    if custom[entry.id] then M.custom_unbind(entry.id) end
+    local name = entry.name or entry.id
+    hl.bind(entry.keys, d, { description = name })
+    custom[entry.id] = { keys = entry.keys, dispatcher = d, name = name }
     return true
 end
 
 function M.custom_unbind(id)
-    if custom[id] then hl.unbind(custom[id]) end
+    local c = custom[id]
     custom[id] = nil
+    if c then unbind_keys(c.keys, id) end
     return true
 end
 

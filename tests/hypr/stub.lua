@@ -12,15 +12,22 @@ local function dispatcher(name)
 end
 
 function S.reset()
-    S.calls = { bind = {}, unbind = {}, config = {}, gesture = {}, print = {} }
+    S.calls = { bind = {}, unbind = {}, config = {}, gesture = {}, print = {}, seq = {} }
     local dsp = setmetatable({
         window = setmetatable({}, { __index = function(_, k) return dispatcher("window." .. k) end }),
         workspace = setmetatable({}, { __index = function(_, k) return dispatcher("workspace." .. k) end }),
     }, { __index = function(_, k) return dispatcher(k) end })
     _G.hl = {
         dsp = dsp,
-        bind = function(keys, d, opts) table.insert(S.calls.bind, { keys = keys, dsp = d, opts = opts }) end,
-        unbind = function(keys) table.insert(S.calls.unbind, keys) end,
+        bind = function(keys, d, opts)
+            local b = { keys = keys, dsp = d, opts = opts }
+            table.insert(S.calls.bind, b)
+            table.insert(S.calls.seq, { op = "bind", keys = keys, b = b })
+        end,
+        unbind = function(keys)
+            table.insert(S.calls.unbind, keys)
+            table.insert(S.calls.seq, { op = "unbind", keys = keys })
+        end,
         config = function(t) table.insert(S.calls.config, t) end,
         gesture = function(t) table.insert(S.calls.gesture, t) end,
         env = function() end,
@@ -70,8 +77,32 @@ end
 
 function S.last_bind(keys)
     for i = #S.calls.bind, 1, -1 do
-        if S.calls.bind[i].keys == keys then return S.calls.bind[i] end
+        if S.calls.bind[i].keys == keys then -- Description of the bind left on `keys` after replaying every bind and
+-- unbind in order (Hyprland's unbind removes all binds on the keys), or nil.
+function S.bound_at_end(keys)
+    local live = nil
+    for _, e in ipairs(S.calls.seq) do
+        if e.keys == keys then
+            if e.op == "unbind" then live = nil else live = e.b.opts and e.b.opts.description or "?" end
+        end
     end
+    return live
+end
+
+return S.calls.bind[i] end
+    end
+end
+
+-- Description of the bind left on `keys` after replaying every bind and
+-- unbind in order (Hyprland's unbind removes all binds on the keys), or nil.
+function S.bound_at_end(keys)
+    local live = nil
+    for _, e in ipairs(S.calls.seq) do
+        if e.keys == keys then
+            if e.op == "unbind" then live = nil else live = e.b.opts and e.b.opts.description or "?" end
+        end
+    end
+    return live
 end
 
 return S

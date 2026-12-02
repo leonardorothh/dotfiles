@@ -120,6 +120,29 @@ S.test("bad custom entries skipped, valid one bound", function()
     S.ok(#S.calls.print >= 2, "two skips printed")
 end)
 
+S.test("override order does not kill a rebound bind", function()
+    -- [B -> A's keys, A disabled]: A must be unbound before B binds.
+    run_rice('{"shortcuts":{"overrides":[{"id":"window.pseudo","keys":"SUPER + T"},{"id":"app.terminal","disabled":true}]}}')
+    S.eq(S.bound_at_end("SUPER + T"), "Toggle pseudotile")
+    S.eq(S.bound_at_end("SUPER + P"), nil, "pseudo moved off P")
+end)
+
+S.test("a throwing entry does not stop later ones", function()
+    local json = '{"input":{"repeatRate":"bad"},"shortcuts":{"custom":['
+        .. '{"id":"c1","name":"Boom","keys":"SUPER + F7","action":{"type":"exec","command":"x"}},'
+        .. '{"id":"c2","name":"Ok","keys":"SUPER + F9","action":{"type":"exec","command":"y"}}]},'
+        .. '"appearance":{"shadows":false}}'
+    local bind, config = hl.bind, hl.config
+    hl.bind = function(keys, d, o) if keys == "SUPER + F7" then error("bad key") end return bind(keys, d, o) end
+    hl.config = function(t) if t.input then error("bad input") end return config(t) end
+    run_rice(json)
+    S.ok(S.last_bind("SUPER + F9"), "later custom bound")
+    local shadow = false
+    for _, c in ipairs(S.calls.config) do if c.decoration then shadow = true end end
+    S.ok(shadow, "appearance block still applied")
+    S.ok(#S.calls.print >= 2, "errors printed")
+end)
+
 S.test("defaults snapshot exported before saved values apply", function()
     local d = run_rice('{"input":{"repeatRate":40}}', {
         ["input:repeat_rate"] = 25, ["input:kb_layout"] = "br", ["input:kb_variant"] = "",
