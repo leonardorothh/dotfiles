@@ -25,7 +25,7 @@
 
 - A user file value of the wrong type (`"blur": "6"`, `"rounding": null`): that key is skipped with a log line and the default applies; other keys still apply. Test in Task 2.
 - A user file that is not valid JSON (half-written by hand): whole domain falls back to defaults, one log line, Hyprland starts. Test in Task 1.
-- `rice` package not restowed, so `~/.config/rice/defaults/` is missing: Hyprland keeps its built-in values, logs once, does not crash. Test in Task 1; Task 5 restows.
+- `rice` package not restowed, so `~/.config/rice/defaults/` is missing: Hyprland keeps its built-in values, logs once, does not crash. Test in Task 1, which also restows `rice`.
 - A list setting shorter in the user file than in defaults (`layouts` one entry vs two; proxy `ignore` emptied): the user list wins whole. Test in Task 1.
 - `hyprctl reload` (matugen post_hook) while a Look or Input draft is unsaved: the draft is re-sent after `configreloaded`, as today. Checked live in Task 5.
 
