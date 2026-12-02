@@ -100,4 +100,135 @@ function M.get(path)
     return v
 end
 
+-- ---- Registry: settings -> Hyprland ----
+
+-- Puts value at a dotted path of table t, creating the tables on the way.
+local function put(t, dotted, value)
+    local parts = {}
+    for p in dotted:gmatch("[^.]+") do parts[#parts + 1] = p end
+    for i = 1, #parts - 1 do
+        t[parts[i]] = t[parts[i]] or {}
+        t = t[parts[i]]
+    end
+    t[parts[#parts]] = value
+end
+
+-- Domain `hyprland` mirrors Hyprland's option tree. Copies the leaves of
+-- `tree` into `out` when a default of the same type exists; anything else
+-- is printed and skipped (or replaced by the default when `fallback`), so
+-- one bad value never stops the others.
+local function check_tree(tree, defaults, prefix, out, fallback)
+    for k, v in pairs(tree) do
+        local path = prefix == "" and k or (prefix .. "." .. k)
+        local d = nil
+        if type(defaults) == "table" then d = defaults[k] end
+        if d == nil then
+            print("settings.lua: hyprland." .. path .. ": unknown option, skipped")
+        elseif type(d) == "table" and not json.is_array(d) then
+            if type(v) == "table" and not json.is_array(v) then
+                out[k] = out[k] or {}
+                check_tree(v, d, path, out[k], fallback)
+                if next(out[k]) == nil then out[k] = nil end
+            else
+                print("settings.lua: hyprland." .. path .. ": expected an object, skipped")
+                if fallback then out[k] = copy(d) end
+            end
+        elseif type(v) ~= type(d) then
+            print("settings.lua: hyprland." .. path .. ": expected " .. type(d) .. ", got " .. type(v) .. ", skipped")
+            if fallback then out[k] = d end
+        else
+            out[k] = v
+        end
+    end
+end
+
+-- Rows for the other domains: key (dotted, inside the domain), expected
+-- Lua type, and `to(value, out, all)` filling the hl.config table `out` or
+-- calling hl.env. `all` is the domain table the value came from.
+local function set_both(name, value)
+    hl.env(name, value)
+    hl.env(name:upper(), value)
+end
+
+M.registry = {
+    appearance = {
+        -- Blur size (0 disables blur).
+        { "blur", "number", function(v, out)
+            put(out, "decoration.blur", { enabled = v > 0, size = math.max(1, math.floor(v)) })
+        end },
+        { "shadows", "boolean", function(v, out) put(out, "decoration.shadow.enabled", v) end },
+        -- Cursor: env for apps started by Hyprland (XCURSOR for X11/GTK/Qt,
+        -- HYPRCURSOR for Hyprland itself).
+        { "cursorTheme", "string", function(v, _, all)
+            if v == "" then return end
+            local size = tostring(math.floor(tonumber(all.cursorSize) or 24))
+            hl.env("XCURSOR_THEME", v)
+            hl.env("XCURSOR_SIZE", size)
+            hl.env("HYPRCURSOR_THEME", v)
+            hl.env("HYPRCURSOR_SIZE", size)
+        end },
+    },
+    network = {
+        -- System proxy (Settings > Network > Proxy, manual mode): the same
+        -- variables scripts/apply-proxy.sh writes to environment.d, for apps
+        -- started by Hyprland.
+        { "proxy", "table", function(proxy)
+            if proxy.mode ~= "manual" then return end
+            if type(proxy.http) == "string" and proxy.http ~= "" then
+                set_both("http_proxy", "http://" .. proxy.http)
+            end
+            if type(proxy.https) == "string" and proxy.https ~= "" then
+                set_both("https_proxy", "http://" .. proxy.https)
+            end
+            if type(proxy.socks) == "string" and proxy.socks ~= "" then
+                set_both("all_proxy", "socks5://" .. proxy.socks)
+            end
+            if type(proxy.ignore) == "table" and #proxy.ignore > 0 then
+                set_both("no_proxy", table.concat(proxy.ignore, ","))
+            end
+        end },
+    },
+}
+
+-- Applies `values` (a full or partial domain table) to Hyprland.
+-- `fallback`: a bad value is replaced by its default (full apply) instead
+-- of left out (preview).
+local function apply_values(domain, values, fallback)
+    local out = {}
+    if domain == "hyprland" then
+        check_tree(values, M.defaults("hyprland"), "", out, fallback)
+    else
+        for _, row in ipairs(M.registry[domain] or {}) do
+            local key, want, to = row[1], row[2], row[3]
+            local v = values
+            for part in key:gmatch("[^.]+") do
+                if type(v) == "table" then v = v[part] else v = nil end
+            end
+            if v ~= nil then
+                if type(v) ~= want then
+                    print("settings.lua: " .. domain .. "." .. key .. ": expected " .. want .. ", got " .. type(v) .. ", skipped")
+                else
+                    local ok, err = pcall(to, v, out, values)
+                    if not ok then print("settings.lua: " .. domain .. "." .. key .. ": " .. tostring(err)) end
+                end
+            end
+        end
+    end
+    if next(out) then hl.config(out) end
+    return true
+end
+
+-- Re-reads the domain's files and applies the merged values.
+function M.apply(domain)
+    M.reload(domain)
+    return apply_values(domain, M.load(domain), true)
+end
+
+-- Applies a draft (only the keys given) without writing anything: the
+-- shell's live preview, through `hyprctl eval`.
+function M.preview(domain, values)
+    if type(values) ~= "table" then return true end
+    return apply_values(domain, values)
+end
+
 return M
