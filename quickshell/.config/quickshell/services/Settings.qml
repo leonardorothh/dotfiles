@@ -27,6 +27,7 @@ Singleton {
     readonly property alias theme: adapter.theme
     readonly property alias appearance: adapter.appearance
     readonly property alias wallpaper: adapter.wallpaper
+    readonly property alias power: adapter.power
 
     // Display name and avatar shown on the lockscreen, with fallbacks.
     readonly property string userName: Quickshell.env("USER") ?? ""
@@ -145,6 +146,19 @@ Singleton {
                 property real animationSpeed: 1.0
                 // Scale of the shell's sizes and fonts.
                 property real scale: 1.0
+            }
+            property JsonObject power: JsonObject {
+                // Lid close and power button: none | lock | screenoff |
+                // suspend | poweroff. The shell holds the logind inhibitor
+                // for both keys and runs these (services/PowerButtons.qml).
+                property string lidBattery: "suspend"
+                property string lidAc: "suspend"
+                property string powerButton: "suspend"
+                // Ambient light sensor machines only.
+                property bool autoBrightness: false
+                // Dim after N idle minutes (0 = off) to dimPercent.
+                property int dimMinutes: 0
+                property int dimPercent: 20
             }
             property JsonObject wallpaper: JsonObject {
                 // true: one wallpaper on every output; false: per output.

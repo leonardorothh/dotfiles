@@ -59,3 +59,9 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+
+-- Lid and power button: the shell holds the logind inhibitor and runs the
+-- action chosen in the settings (services/PowerButtons.qml).
+hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("qs ipc call power lid closed"), { locked = true })
+hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("qs ipc call power lid open"), { locked = true })
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("qs ipc call power button"), { locked = true })

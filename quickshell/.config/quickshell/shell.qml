@@ -21,5 +21,7 @@ ShellRoot {
         Idle.idle;
         // Register the polkit agent and the askpass IPC.
         Auth.active;
+        // Take over the lid switch and the power button.
+        PowerButtons.button;
     }
 }

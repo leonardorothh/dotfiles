@@ -12,6 +12,16 @@ Singleton {
 
     readonly property bool idle: lockMonitor.isIdle || screenMonitor.isIdle
 
+    // Dim before the screen goes off. Machines with a light sensor use
+    // automatic brightness instead.
+    IdleMonitor {
+        id: dimMonitor
+        enabled: Settings.power.dimMinutes > 0 && !Brightness.hasLightSensor
+        timeout: Math.max(1, Settings.power.dimMinutes) * 60
+        respectInhibitors: true
+        onIsIdleChanged: isIdle ? Brightness.dim(Settings.power.dimPercent) : Brightness.undim()
+    }
+
     IdleMonitor {
         id: lockMonitor
         enabled: Settings.idle.lockMinutes > 0

@@ -100,7 +100,7 @@ Scope {
             id: "power",
             name: "Power & Battery",
             icon: "\u{f0079}", // battery
-            ready: false,
+            ready: true,
             keywords: ["Battery percentage", "Charging", "Time remaining", "Power profile", "Power saver", "Auto brightness", "Automatic suspend", "Screen off", "Lid close", "Power button"],
             aliases: ["energia", "bateria", "suspender", "tampa"]
         },
@@ -274,7 +274,8 @@ Scope {
                         sourceComponent: ({
                                 appearance: appearancePage,
                                 wallpaper: wallpaperPage,
-                                sound: soundPage
+                                sound: soundPage,
+                                power: powerPage
                             })[ShellState.settingsSection] ?? soonPage
                         opacity: status === Loader.Ready ? 1 : 0
 
@@ -314,6 +315,13 @@ Scope {
                                 color: Colors.foregroundMuted
                                 font.pixelSize: Appearance.font.size.small
                             }
+                        }
+                    }
+
+                    Component {
+                        id: powerPage
+                        PowerPage {
+                            width: page.width
                         }
                     }
 

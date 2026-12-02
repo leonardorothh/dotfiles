@@ -21,6 +21,99 @@ Singleton {
     // Emitted when the level changes after startup (drives the OSD).
     signal changed
 
+    // Ambient light sensor (IIO): path of its raw illuminance file, "" when
+    // the machine has none. Automatic brightness only exists with one.
+    property string lightSensor: ""
+    readonly property bool hasLightSensor: lightSensor !== ""
+    readonly property bool autoActive: hasLightSensor && available && Settings.power.autoBrightness
+
+    // Dim (idle) remembers the level to come back to. While dimming or
+    // restoring, the OSD stays quiet.
+    property real _beforeDim: -1
+    property real _dimTarget: -1
+    property bool _quiet: false
+
+    function dim(percent) {
+        if (!available || _beforeDim >= 0)
+            return;
+        const target = Math.max(0.01, percent / 100);
+        if (level <= target)
+            return;
+        _beforeDim = level;
+        _dimTarget = target;
+        _hush();
+        set(target);
+    }
+
+    // Restore the level from before the dim, unless it was changed by hand
+    // in the meantime (then the new level stays).
+    function undim() {
+        if (_beforeDim < 0)
+            return;
+        const back = _beforeDim;
+        const untouched = Math.abs(level - _dimTarget) < 0.03;
+        _beforeDim = -1;
+        _dimTarget = -1;
+        if (untouched) {
+            _hush();
+            set(back);
+        }
+    }
+
+    function _hush() {
+        _quiet = true;
+        quietTimer.restart();
+    }
+
+    Timer {
+        id: quietTimer
+        interval: 1500
+        onTriggered: root._quiet = false
+    }
+
+    // Lux to level: logarithmic, from 8 % in the dark to 100 % at 1000 lux.
+    function levelForLux(lux) {
+        return Math.max(0.08, Math.min(1, 0.08 + 0.92 * Math.log(1 + Math.max(0, lux)) / Math.log(1001)));
+    }
+
+    Process {
+        running: true
+        command: ["sh", "-c", "ls /sys/bus/iio/devices/*/in_illuminance_raw /sys/bus/iio/devices/*/in_illuminance_input 2>/dev/null | head -n1"]
+        stdout: StdioCollector {
+            onStreamFinished: root.lightSensor = text.trim()
+        }
+    }
+
+    FileView {
+        id: luxFile
+        path: root.autoActive ? root.lightSensor : ""
+        printErrors: false
+        onLoaded: {
+            if (root._beforeDim < 0)
+                root.set(root.levelForLux(parseFloat(text()) || 0));
+        }
+    }
+
+    Timer {
+        interval: 3000
+        running: root.autoActive
+        repeat: true
+        onTriggered: luxFile.reload()
+    }
+
+    IpcHandler {
+        target: "brightness"
+        function dim(percent: int): void {
+            root.dim(percent);
+        }
+        function undim(): void {
+            root.undim();
+        }
+        function sensor(): string {
+            return root.lightSensor || "none";
+        }
+    }
+
     // Set the level (0..1) through brightnessctl. Slider drags fire many
     // values: only the latest pending one is sent once the previous call ends.
     property real _pending: -1
@@ -66,7 +159,7 @@ Singleton {
                 return;
             const first = root._value < 0;
             root._value = v;
-            if (!first)
+            if (!first && !root._quiet)
                 root.changed();
         }
     }

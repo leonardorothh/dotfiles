@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.UPower
 
 // Battery (UPower display device) and power profile (power-profiles-daemon).
@@ -14,6 +15,22 @@ Singleton {
     readonly property bool charging: battery?.state === UPowerDeviceState.Charging || battery?.state === UPowerDeviceState.PendingCharge
     readonly property bool full: battery?.state === UPowerDeviceState.FullyCharged
     readonly property bool onBattery: UPower.onBattery
+
+    // Battery health in percent of the design capacity (-1 unknown) and
+    // charge cycles (-1 unknown, read from sysfs).
+    // The display device is virtual: health and the sysfs name come from
+    // the real battery.
+    readonly property var realBattery: UPower.devices.values.find(d => d.isLaptopBattery && d.nativePath) ?? null
+    readonly property real health: (realBattery?.healthSupported ?? false) ? realBattery.healthPercentage : -1
+    readonly property int cycles: _cycles
+
+    property int _cycles: -1
+    FileView {
+        path: root.realBattery?.nativePath ? "/sys/class/power_supply/" + root.realBattery.nativePath + "/cycle_count" : ""
+        printErrors: false
+        onLoaded: root._cycles = parseInt(text()) || 0
+        onLoadFailed: root._cycles = -1
+    }
 
     readonly property string batteryIcon: {
         if (charging)
