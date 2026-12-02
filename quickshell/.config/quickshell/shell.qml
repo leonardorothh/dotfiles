@@ -23,5 +23,7 @@ ShellRoot {
         Auth.active;
         // Take over the lid switch and the power button.
         PowerButtons.button;
+        // Start the Bluetooth pairing agent.
+        BluetoothAgent.running;
     }
 }

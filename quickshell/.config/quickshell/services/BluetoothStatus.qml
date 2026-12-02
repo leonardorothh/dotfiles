@@ -3,8 +3,13 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
+import Quickshell.Io
 
-// Bluetooth adapter power and connected devices (BlueZ).
+// Bluetooth adapter power, device lists and device actions (BlueZ). The
+// control center tile uses `icon`, `status` and `toggle()`; the settings
+// page (modules/settings/BluetoothPage.qml) uses the rest.
+//
+// qs ipc call bluetooth info | scan on|off
 Singleton {
     id: root
 
@@ -26,8 +31,279 @@ Singleton {
         return deviceName || "On";
     }
 
+    // Paired devices: connected first, then by name.
+    readonly property var paired: Bluetooth.devices.values.filter(d => d.paired).sort((a, b) => {
+        if (a.connected !== b.connected)
+            return a.connected ? -1 : 1;
+        return displayName(a).localeCompare(displayName(b));
+    })
+    // Unpaired devices found by the scan: named first, then by name.
+    readonly property var others: Bluetooth.devices.values.filter(d => !d.paired).sort((a, b) => {
+        const an = !!a.name, bn = !!b.name;
+        if (an !== bn)
+            return an ? -1 : 1;
+        return displayName(a).localeCompare(displayName(b));
+    })
+
+    // Last failed action, shown under the device row (address).
+    property string lastError: ""
+    property string lastErrorDevice: ""
+
+    // Device whose pairing / connection the shell started and still watches.
+    property var _pairing: null
+    property var _connecting: null
+
+    function displayName(d) {
+        return d ? (d.name || d.deviceName || d.address) : "";
+    }
+
+    // 0..100, or -1 when BlueZ reports no battery.
+    function batteryPercent(d) {
+        return d && d.batteryAvailable ? Math.round(d.battery * 100) : -1;
+    }
+
+    function deviceStatus(d) {
+        if (!d)
+            return "";
+        if (d.blocked)
+            return "Blocked";
+        if (d.pairing)
+            return "Pairing...";
+        switch (d.state) {
+        case BluetoothDeviceState.Connected:
+            return "Connected";
+        case BluetoothDeviceState.Connecting:
+            return "Connecting...";
+        case BluetoothDeviceState.Disconnecting:
+            return "Disconnecting...";
+        }
+        return "Not connected";
+    }
+
+    // Nerd Font glyph from the BlueZ icon name (freedesktop names).
+    function deviceIcon(d) {
+        const name = d?.icon ?? "";
+        if (name.startsWith("audio-headset"))
+            return "\u{f02ce}"; // headset
+        if (name.startsWith("audio-headphones"))
+            return "\u{f02cb}"; // headphones
+        if (name.startsWith("audio-"))
+            return "\u{f04c3}"; // speaker
+        if (name.startsWith("phone"))
+            return "\u{f011c}"; // cellphone
+        if (name.startsWith("input-keyboard"))
+            return "\u{f030c}"; // keyboard
+        if (name.startsWith("input-mouse") || name.startsWith("input-tablet"))
+            return "\u{f037d}"; // mouse
+        if (name.startsWith("input-gaming"))
+            return "\u{f0297}"; // gamepad
+        if (name.startsWith("computer"))
+            return "\u{f0322}"; // laptop
+        return "\u{f00af}"; // bluetooth
+    }
+
     function toggle() {
         if (adapter)
             adapter.enabled = !adapter.enabled;
+    }
+
+    // Scan, and be visible and pairable, together (settings page only).
+    // BlueZ rejects a start or stop while the previous one is in flight
+    // ("Operation already in progress"), so the wanted scan state is kept
+    // and re-applied until the adapter reports it (a few tries at most).
+    function discover(on) {
+        if (!adapter)
+            return;
+        _wantScan = on && adapter.enabled;
+        _scanTries = 0;
+        if (on && !adapter.enabled)
+            return;
+        // Visible for as long as the page is open (BlueZ default: 180 s).
+        if (on) {
+            if (adapter.discoverableTimeout > 0)
+                _savedDiscoverableTimeout = adapter.discoverableTimeout;
+            adapter.discoverableTimeout = 0;
+        } else if (adapter.discoverableTimeout === 0) {
+            adapter.discoverableTimeout = _savedDiscoverableTimeout;
+        }
+        adapter.discoverable = on;
+        adapter.pairable = on;
+        _syncScan();
+    }
+
+    property bool _wantScan: false
+    property int _savedDiscoverableTimeout: 180
+    // True while the settings page wants scan / visible / pairable.
+    readonly property bool scanWanted: _wantScan
+    property int _scanTries: 0
+
+    function _syncScan() {
+        if (!adapter || scanRetry.running)
+            return;
+        const want = _wantScan && adapter.enabled;
+        if (adapter.discovering === want || _scanTries >= 5)
+            return;
+        _scanTries++;
+        adapter.discovering = want;
+        scanRetry.restart();
+    }
+
+    Timer {
+        id: scanRetry
+        interval: 700
+        onTriggered: root._syncScan()
+    }
+
+    // The adapter's name is read-only in Quickshell: set the BlueZ alias.
+    function setAdapterName(name) {
+        const n = name.trim();
+        if (!adapter || n === "")
+            return;
+        aliasProc.command = ["bluetoothctl", "system-alias", n];
+        aliasProc.running = true;
+    }
+
+    Process {
+        id: aliasProc
+        onExited: code => {
+            if (code !== 0)
+                console.warn("BluetoothStatus: bluetoothctl system-alias exited with", code);
+        }
+    }
+
+    function _clearError() {
+        lastError = "";
+        lastErrorDevice = "";
+    }
+
+    function _fail(d, text) {
+        lastError = text;
+        lastErrorDevice = d?.address ?? "";
+    }
+
+    function connectDevice(d) {
+        // Already connected: BlueZ connects some devices by itself right
+        // after pairing.
+        if (!d || d.blocked || d.connected)
+            return;
+        _clearError();
+        _connecting = d;
+        d.connect();
+    }
+
+    function disconnectDevice(d) {
+        if (!d)
+            return;
+        _clearError();
+        d.disconnect();
+    }
+
+    function pair(d) {
+        if (!d)
+            return;
+        _clearError();
+        _pairing = d;
+        BluetoothAgent.expectPairing(d.dbusPath);
+        d.pair();
+    }
+
+    function cancelPair(d) {
+        d?.cancelPair();
+    }
+
+    function forget(d) {
+        if (!d)
+            return;
+        _clearError();
+        d.forget();
+    }
+
+    function rename(d, name) {
+        if (d && name.trim() !== "")
+            d.name = name.trim();
+    }
+
+    function setTrusted(d, on) {
+        if (d)
+            d.trusted = on;
+    }
+
+    function setBlocked(d, on) {
+        if (!d)
+            return;
+        if (on && d.connected)
+            d.disconnect();
+        d.blocked = on;
+    }
+
+    // Pairing ends when `pairing` drops: success if the device is paired.
+    Connections {
+        target: root._pairing
+        function onPairingChanged() {
+            const d = root._pairing;
+            if (!d || d.pairing)
+                return;
+            BluetoothAgent.pairingDone(d.dbusPath);
+            if (d.paired) {
+                d.trusted = true;
+                root.connectDevice(d);
+            } else {
+                root._fail(d, BluetoothAgent.lastError || "Pairing failed");
+            }
+            root._pairing = null;
+        }
+    }
+
+    // A connection attempt that falls back to Disconnected failed.
+    Connections {
+        target: root._connecting
+        function onStateChanged() {
+            const d = root._connecting;
+            if (!d)
+                return;
+            if (d.state === BluetoothDeviceState.Connected) {
+                root._connecting = null;
+            } else if (d.state === BluetoothDeviceState.Disconnected) {
+                root._fail(d, "Could not connect");
+                root._connecting = null;
+            }
+        }
+    }
+
+    IpcHandler {
+        target: "bluetooth"
+        function info(): string {
+            const a = root.adapter;
+            const dev = d => ({
+                address: d.address,
+                name: root.displayName(d),
+                icon: d.icon,
+                paired: d.paired,
+                connected: d.connected,
+                trusted: d.trusted,
+                blocked: d.blocked,
+                battery: root.batteryPercent(d),
+                status: root.deviceStatus(d)
+            });
+            return JSON.stringify({
+                adapter: a ? {
+                    name: a.name,
+                    enabled: a.enabled,
+                    discovering: a.discovering,
+                    discoverable: a.discoverable,
+                    pairable: a.pairable
+                } : null,
+                devices: Bluetooth.devices.values.map(dev),
+                paired: root.paired.map(dev),
+                others: root.others.map(dev),
+                lastError: root.lastError
+            });
+        }
+        function setAdapterName(name: string): void {
+            root.setAdapterName(name);
+        }
+        function scan(on: string): void {
+            root.discover(on === "on");
+        }
     }
 }
