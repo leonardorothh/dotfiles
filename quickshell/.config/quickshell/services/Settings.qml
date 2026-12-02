@@ -33,6 +33,10 @@ Singleton {
     readonly property string avatarPath: profile.avatar || (_hasFace ? faceFile.path : "")
     property bool _hasFace: false
 
+    function _write() {
+        file.writeAdapter();
+    }
+
     // Only probes whether ~/.face exists (no warning when it does not).
     FileView {
         id: faceFile
@@ -52,7 +56,10 @@ Singleton {
         atomicWrites: true
 
         onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        // Coalesce: code that sets several keys in a row must write once.
+        // One write per key let the watcher reload an intermediate file
+        // over the keys set after it.
+        onAdapterUpdated: Qt.callLater(root._write)
         onLoadFailed: error => {
             // First run: create the file with the defaults so the user can
             // see and edit every key. `mkdir` because FileView does not
