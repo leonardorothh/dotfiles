@@ -12,7 +12,7 @@ import Quickshell.Io
 // assigns a property (e.g. `Settings.idle.lockMinutes = 10`) is written
 // back to its file.
 //
-// Domains Hyprland reads (input, later hyprland) have their defaults in
+// Domains Hyprland reads (input, hyprland) have their defaults in
 // ~/.config/rice/defaults/<domain>.json (stow package rice) and their user
 // file is sparse: only what the user changed. Hyprland merges both through
 // hypr lua/lib/settings.lua.
@@ -51,6 +51,14 @@ Singleton {
     // the file holds just this object.
     property var input: ({})
 
+    // Windows (Settings > Windows), sparse like `input`: Hyprland's own
+    // option tree (general, decoration, dwindle, master, scrolling, misc,
+    // cursor, animations) over ~/.config/rice/defaults/hyprland.json, plus
+    // animations.speed. Edited through services/WindowSettings.qml, applied
+    // by Hyprland at start (hypr lua/lib/settings.lua).
+    property var hyprland: ({})
+    onHyprlandChanged: hyprlandFile.write(hyprland)
+
     // Display name and avatar shown on the lockscreen, with fallbacks.
     readonly property string userName: Quickshell.env("USER") ?? ""
     readonly property string displayName: profile.name || userName
@@ -61,7 +69,7 @@ Singleton {
 
     // True once every domain file has been read (or created with the
     // defaults).
-    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && _inputDone
+    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && _inputDone && hyprlandFile.done
 
     // Set once the migration ran and the folder exists: the files only
     // start loading then, so they never race the split.
@@ -122,6 +130,13 @@ Singleton {
                 console.warn("Settings: cannot read input.json -", FileViewError.toString(error));
             root._inputDone = true;
         }
+    }
+
+    SparseSettingsFile {
+        id: hyprlandFile
+        domain: "hyprland"
+        dir: root._dir
+        onRead: v => root.hyprland = v
     }
 
     // Only probes whether ~/.face exists (no warning when it does not).

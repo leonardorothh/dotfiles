@@ -66,4 +66,6 @@
   },
   "security.workspace.trust.untrustedFiles": "open",
   "editor.linkedEditing": true,
+  "editor.stickyScroll.enabled": false,
+  "haskell.manageHLS": "PATH",
 }

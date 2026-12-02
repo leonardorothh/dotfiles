@@ -84,7 +84,7 @@ Scope {
             id: "windows",
             name: "Windows",
             icon: "\u{f05b2}", // window-restore
-            ready: false,
+            ready: true,
             keywords: ["Gaps", "Window rounding", "Border width", "Window opacity", "Window blur", "Window shadows", "Window animations", "Window rules", "Floating", "Tiling", "Focus behavior"],
             aliases: ["janelas", "hyprland", "bordas", "gaps"]
         },
@@ -115,7 +115,7 @@ Scope {
     ]
 
     // Drafts with unsaved changes (shared save bar).
-    readonly property bool draftDirty: Look.dirty || Input.dirty
+    readonly property bool draftDirty: Look.dirty || Input.dirty || WindowSettings.dirty
 
     function sectionInfo(id) {
         return sections.find(s => s.id === id) ?? null;
@@ -281,7 +281,8 @@ Scope {
                                 power: powerPage,
                                 bluetooth: bluetoothPage,
                                 network: networkPage,
-                                input: inputPage
+                                input: inputPage,
+                                windows: windowsPage
                             })[ShellState.settingsSection] ?? soonPage
                         opacity: status === Loader.Ready ? 1 : 0
 
@@ -359,6 +360,12 @@ Scope {
                     }
 
                     Component {
+                        id: windowsPage
+                        WindowsPage {
+                            width: page.width
+                        }
+                    }
+                    Component {
                         id: inputPage
                         InputPage {
                             width: page.width
@@ -373,9 +380,9 @@ Scope {
                     }
                 }
 
-                // Unsaved appearance and input changes (Look and Input
-                // drafts): previewed live, kept only on Save. Closing the
-                // window reverts them.
+                // Unsaved appearance, input and window changes (Look, Input
+                // and WindowSettings drafts): previewed live, kept only on
+                // Save. Closing the window reverts them.
                 Rectangle {
                     id: saveBar
                     anchors.horizontalCenter: scroller.horizontalCenter
@@ -419,6 +426,8 @@ Scope {
                                     Look.revert();
                                 if (Input.dirty)
                                     Input.revert();
+                                if (WindowSettings.dirty)
+                                    WindowSettings.revert();
                             }
                         }
                         PillButton {
@@ -430,6 +439,8 @@ Scope {
                                     Look.save();
                                 if (Input.dirty)
                                     Input.save();
+                                if (WindowSettings.dirty)
+                                    WindowSettings.save();
                             }
                         }
                     }
