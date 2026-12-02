@@ -51,7 +51,10 @@ Singleton {
             _target = null;
     }
     onPathChanged: _settle()
-    onModeChanged: _settle()
+    onModeChanged: {
+        _settle();
+        _appMode.restart();
+    }
 
     // matugen invocation for a wallpaper with the active theme.
     function matugenCommand(wallpaper) {
@@ -85,7 +88,6 @@ Singleton {
         }
         if (theme === name && pick.variant === variant)
             return true;
-        const modeChanged = pick.mode !== mode;
         _target = {
             path: directory + "/" + theme + "/" + pick.variant + ".json",
             mode: pick.mode
@@ -93,10 +95,6 @@ Singleton {
         Settings.theme.name = theme;
         Settings.theme.variant = pick.variant;
         Settings.theme.mode = pick.mode;
-        if (modeChanged) {
-            _colorScheme.command = ["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", pick.mode === "light" ? "prefer-light" : "prefer-dark"];
-            _colorScheme.running = true;
-        }
         switched();
         return true;
     }
@@ -188,7 +186,36 @@ Singleton {
         }
     }
 
+    // Apps follow the mode: color-scheme, GTK theme and icons
+    // (scripts/apply-mode.sh, idempotent). Runs on start too, so apps catch
+    // up with a mode changed while the shell was down. The timer lets
+    // Settings settle (it passes through mixed states while loading or
+    // writing), and a change during a run queues one more run.
+    Component.onCompleted: _appMode.restart()
+
+    Timer {
+        id: _appMode
+        interval: 300
+        onTriggered: {
+            if (_applyMode.running) {
+                _applyMode.pending = true;
+                return;
+            }
+            _applyMode.command = [Quickshell.shellDir + "/scripts/apply-mode.sh", root.mode, Config.appTheme.gtk[root.mode], Config.appTheme.icons[root.mode]];
+            _applyMode.running = true;
+        }
+    }
+
     Process {
-        id: _colorScheme
+        id: _applyMode
+        property bool pending: false
+        stderr: StdioCollector {
+            onStreamFinished: if (text.trim())
+                console.warn("Theme: apply-mode:", text.trim())
+        }
+        onExited: if (pending) {
+            pending = false;
+            _appMode.restart();
+        }
     }
 }

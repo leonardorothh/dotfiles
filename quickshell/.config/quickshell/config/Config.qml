@@ -54,6 +54,18 @@ Singleton {
         readonly property int thumbWidth: 320
     }
 
+    // GTK and icon themes apps use in each mode (scripts/apply-mode.sh).
+    readonly property QtObject appTheme: QtObject {
+        readonly property var gtk: ({
+                dark: "adw-gtk3-dark",
+                light: "adw-gtk3"
+            })
+        readonly property var icons: ({
+                dark: "Papirus-Dark",
+                light: "Papirus-Light"
+            })
+    }
+
     // Focus timer (control center Focus tab).
     readonly property QtObject focus: QtObject {
         // Countdown chips, in minutes.
