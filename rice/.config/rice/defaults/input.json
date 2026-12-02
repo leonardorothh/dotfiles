@@ -1,0 +1,31 @@
+{
+    "layouts": [
+        { "layout": "br", "variant": "" }
+    ],
+    "switchKeys": "",
+    "capsLock": "normal",
+    "extraOptions": [],
+    "kbModel": "",
+    "kbRules": "",
+    "repeatDelay": 600,
+    "repeatRate": 25,
+    "numlock": false,
+    "sensitivity": 0,
+    "accelProfile": "adaptive",
+    "scrollFactor": 1.0,
+    "naturalScroll": false,
+    "leftHanded": false,
+    "followMouse": true,
+    "followMouseMode": 1,
+    "touchpad": {
+        "naturalScroll": false,
+        "tapToClick": true,
+        "disableWhileTyping": true,
+        "clickMethod": "areas",
+        "middleButtonEmulation": false,
+        "swipeWorkspaces": true
+    },
+    "devices": [
+        { "name": "epic-mouse-v1", "sensitivity": -0.5 }
+    ]
+}

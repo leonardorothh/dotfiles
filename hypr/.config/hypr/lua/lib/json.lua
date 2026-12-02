@@ -36,6 +36,10 @@ local function parse_string(s, i)
     end
 end
 
+-- Decoded arrays carry this metatable, so an empty JSON list stays a list
+-- (lib/settings.lua replaces lists whole instead of merging them).
+local ARRAY = {}
+
 parse = function(s, i)
     i = skip(s, i)
     local c = s:sub(i, i)
@@ -56,7 +60,7 @@ parse = function(s, i)
             i = i + 1
         end
     elseif c == "[" then
-        local arr = {}
+        local arr = setmetatable({}, ARRAY)
         i = skip(s, i + 1)
         if s:sub(i, i) == "]" then return arr, i + 1 end
         while true do
@@ -93,7 +97,7 @@ local function encode(v)
     elseif t == "number" or t == "boolean" then
         return tostring(v)
     elseif t == "table" then
-        if #v > 0 or next(v) == nil then
+        if #v > 0 or next(v) == nil or getmetatable(v) == ARRAY then
             local out = {}
             for _, x in ipairs(v) do out[#out + 1] = encode(x) end
             return "[" .. table.concat(out, ",") .. "]"
@@ -109,6 +113,11 @@ local function encode(v)
 end
 
 M.encode = encode
+
+-- True for a table decoded from a JSON list, or any non-empty sequence.
+function M.is_array(v)
+    return type(v) == "table" and (getmetatable(v) == ARRAY or #v > 0)
+end
 
 -- Writes `value` as JSON to path through a temp file and a rename, so a
 -- reader watching the file never sees it half written. Creates the parent
