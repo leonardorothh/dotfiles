@@ -83,6 +83,13 @@ Singleton {
             hwmonProc.running = true;
             dfProc.running = true;
             _sample();
+        } else {
+            // Nothing keeps running once the last owner leaves.
+            fastfetchProc.running = false;
+            hyprProc.running = false;
+            qsProc.running = false;
+            hwmonProc.running = false;
+            dfProc.running = false;
         }
     }
 

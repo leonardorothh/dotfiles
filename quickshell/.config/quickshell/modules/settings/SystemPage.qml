@@ -199,7 +199,7 @@ Column {
                             return;
                         }
                         // Detached, so it outlives the process it kills.
-                        Quickshell.execDetached(["sh", "-c", "pkill -x qs; sleep 0.5; exec qs -d"]);
+                        Quickshell.execDetached([Quickshell.shellDir + "/scripts/restart-shell.sh"]);
                     }
                 }
             }
