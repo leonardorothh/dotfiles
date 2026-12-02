@@ -1,0 +1,64 @@
+-- Test helpers: a fake `hl` that records calls, plus tiny assertions.
+-- Run specs from the repo root: `lua tests/hypr/<name>_spec.lua`.
+
+package.path = "hypr/.config/hypr/lua/?.lua;tests/hypr/?.lua;" .. package.path
+
+local S = { calls = {}, failures = 0, passes = 0 }
+
+local function dispatcher(name)
+    return function(arg)
+        return { dsp = name, arg = arg }
+    end
+end
+
+function S.reset()
+    S.calls = { bind = {}, unbind = {}, config = {}, gesture = {}, print = {} }
+    local dsp = setmetatable({
+        window = setmetatable({}, { __index = function(_, k) return dispatcher("window." .. k) end }),
+        workspace = setmetatable({}, { __index = function(_, k) return dispatcher("workspace." .. k) end }),
+    }, { __index = function(_, k) return dispatcher(k) end })
+    _G.hl = {
+        dsp = dsp,
+        bind = function(keys, d, opts) table.insert(S.calls.bind, { keys = keys, dsp = d, opts = opts }) end,
+        unbind = function(keys) table.insert(S.calls.unbind, keys) end,
+        config = function(t) table.insert(S.calls.config, t) end,
+        gesture = function(t) table.insert(S.calls.gesture, t) end,
+        env = function() end,
+    }
+    _G.print = function(...) table.insert(S.calls.print, table.concat({ ... }, " ")) end
+    for k in pairs(package.loaded) do
+        if k:match("^lib%.") or k:match("^config%.") then package.loaded[k] = nil end
+    end
+end
+
+function S.eq(a, b, msg)
+    if a ~= b then error((msg or "") .. ": expected " .. tostring(b) .. ", got " .. tostring(a), 2) end
+end
+
+function S.ok(v, msg)
+    if not v then error(msg or "expected truthy", 2) end
+end
+
+function S.test(name, fn)
+    S.reset()
+    local ok, err = pcall(fn)
+    if ok then
+        S.passes = S.passes + 1
+    else
+        S.failures = S.failures + 1
+        io.stderr:write("FAIL " .. name .. ": " .. tostring(err) .. "\n")
+    end
+end
+
+function S.done()
+    io.stdout:write(string.format("%d passed, %d failed\n", S.passes, S.failures))
+    os.exit(S.failures == 0 and 0 or 1)
+end
+
+function S.last_bind(keys)
+    for i = #S.calls.bind, 1, -1 do
+        if S.calls.bind[i].keys == keys then return S.calls.bind[i] end
+    end
+end
+
+return S
