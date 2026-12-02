@@ -10,3 +10,5 @@ require("rules.windows")
 require("rules.layers")
 require("config.binds")
 require("config.autostart")
+-- Settings saved from the shell's Settings window (overrides the above).
+require("config.rice")

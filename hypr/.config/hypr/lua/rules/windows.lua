@@ -29,6 +29,16 @@ hl.window_rule({
     float = true,
 })
 
+-- Quickshell settings window: floating, centered, sized like
+-- Appearance.settings (900x600) in the shell config.
+hl.window_rule({
+    name   = "rice-settings",
+    match  = { title = "^Rice Settings$" },
+    float  = true,
+    size   = "900 600",
+    center = true,
+})
+
 -- VS Code windowrule
 hl.window_rule({
     name    = "vscode-opacity",

@@ -8,6 +8,7 @@ hl.bind(mod .. " + E", hl.dsp.exec_cmd(vars.fileManager))
 hl.bind(mod .. " + R", hl.dsp.exec_cmd(vars.menu))
 hl.bind(mod .. " + B", hl.dsp.exec_cmd(vars.browser))
 hl.bind(mod .. " + L", hl.dsp.exec_cmd(vars.lock))
+hl.bind(mod .. " + I", hl.dsp.exec_cmd("qs ipc call settings toggle"))
 
 -- Screenshot
 hl.bind("Print", hl.dsp.exec_cmd("hyprshot -z -m region -o ~/Pictures/Screenshots"))
