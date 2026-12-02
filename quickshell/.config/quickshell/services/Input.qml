@@ -58,6 +58,10 @@ Singleton {
     function _canon(v) {
         if (v === undefined || v === null)
             return "null";
+        // Lists read from a JsonAdapter (Settings.shortcuts) are not JS
+        // arrays: without this they compare as {"0": ...} objects.
+        if (typeof v === "object" && !Array.isArray(v) && typeof v.length === "number")
+            v = Array.prototype.slice.call(v);
         if (Array.isArray(v))
             return "[" + v.map(_canon).join(",") + "]";
         if (typeof v === "object")
