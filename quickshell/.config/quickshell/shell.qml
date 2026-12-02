@@ -5,12 +5,14 @@ import qs.services
 import qs.config
 import qs.modules.bar
 import qs.modules.lock
+import qs.modules.settings
 
 // Entry point: instantiates modules only. Modules are added here as they
 // are built (bar, osd, notifications, launcher, ...).
 ShellRoot {
     Bar {}
     LockScreen {}
+    SettingsWindow {}
 
     Component.onCompleted: {
         // Touch Colors so the singleton starts loading at startup.

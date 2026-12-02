@@ -14,7 +14,7 @@ Item {
     signal moved(real value)
     signal iconClicked
 
-    implicitHeight: 30
+    implicitHeight: Appearance.s(30)
     opacity: available ? 1 : 0.5
     enabled: available
 
@@ -46,7 +46,8 @@ Item {
         id: label
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        width: 36
+        // Fits "100%" at any font size / interface scale.
+        width: Math.max(Appearance.s(36), implicitWidth)
         horizontalAlignment: Text.AlignRight
         text: Math.round(line.shown * 100) + "%"
         color: Colors.foregroundMuted

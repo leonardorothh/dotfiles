@@ -1,0 +1,378 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Look of the shell and the desktop, with a live preview.
+//
+// Settings.appearance holds the saved values. This service holds a draft:
+// `Appearance` (the design tokens) and the desktop (Hyprland blur and
+// shadows, cursor, icon theme, accent source) follow the draft at once, so
+// every change is visible before it is confirmed. save() writes the draft to
+// Settings.appearance; revert() goes back to it. Closing the settings window
+// with unsaved changes reverts them.
+Singleton {
+    id: root
+
+    // Keys of Settings.appearance mirrored by the draft.
+    readonly property var keys: ["accentFromWallpaper", "opacity", "blur", "shadows", "radius", "fontText", "fontDisplay", "fontSize", "fontWeight", "iconTheme", "folderColor", "cursorTheme", "cursorSize", "animations", "animationSpeed", "scale"]
+
+    // Draft (defaults match Settings until it loads).
+    property bool accentFromWallpaper: true
+    property real opacity: 0.72
+    property int blur: 6
+    property bool shadows: true
+    property int radius: 10
+    property string fontText: "SF Pro Text"
+    property string fontDisplay: "SF Pro Display"
+    property int fontSize: 13
+    property string fontWeight: "medium"
+    property string iconTheme: "Papirus"
+    property string folderColor: ""
+    property string cursorTheme: "Adwaita"
+    property int cursorSize: 24
+    property bool animations: true
+    property real animationSpeed: 1.0
+    property real scale: 1.0
+
+    readonly property bool dirty: keys.some(k => !_same(root[k], Settings.appearance[k]))
+
+    // Installed choices (scanned once; rescan() after installing).
+    property var fonts: []        // font family names
+    property var iconThemes: []   // families ("Papirus", "breeze", ...)
+    property var cursorThemes: []
+    property var _iconDirs: []    // every icon theme directory name
+
+    function _same(a, b) {
+        return typeof a === "number" ? Math.abs(a - b) < 0.001 : a === b;
+    }
+
+    function set(key, value) {
+        if (!keys.includes(key)) {
+            console.warn("Look: unknown key", key);
+            return;
+        }
+        root[key] = value;
+    }
+
+    function save() {
+        if (folderColor && folderColor !== Settings.appearance.folderColor)
+            applyFolderColor(folderColor);
+        for (const k of keys)
+            if (!_same(root[k], Settings.appearance[k]))
+                Settings.appearance[k] = root[k];
+    }
+
+    function revert() {
+        for (const k of keys)
+            root[k] = Settings.appearance[k];
+    }
+
+    // Defaults of the schema (Settings.qml), for "Reset to defaults".
+    function resetDefaults() {
+        const d = {
+            accentFromWallpaper: true,
+            opacity: 0.72,
+            blur: 6,
+            shadows: true,
+            radius: 10,
+            fontText: "SF Pro Text",
+            fontDisplay: "SF Pro Display",
+            fontSize: 13,
+            fontWeight: "medium",
+            iconTheme: "Papirus",
+            folderColor: "",
+            cursorTheme: "Adwaita",
+            cursorSize: 24,
+            animations: true,
+            animationSpeed: 1.0,
+            scale: 1.0
+        };
+        for (const k of keys)
+            root[k] = d[k];
+    }
+
+    // Icon theme directory for a mode: "<family>-Dark" when it exists.
+    function iconThemeFor(mode) {
+        const variant = iconTheme + (mode === "light" ? "-Light" : "-Dark");
+        return _iconDirs.includes(variant) ? variant : iconTheme;
+    }
+
+    function rescan() {
+        fontScan.running = true;
+        themeScan.running = true;
+        folderScan.running = true;
+    }
+
+    // Saved values changed (load, save, hand edit): take them when the draft
+    // has nothing pending.
+    Connections {
+        target: Settings.appearance
+        function onAccentFromWallpaperChanged() {
+            root._sync();
+        }
+        function onOpacityChanged() {
+            root._sync();
+        }
+        function onBlurChanged() {
+            root._sync();
+        }
+        function onShadowsChanged() {
+            root._sync();
+        }
+        function onRadiusChanged() {
+            root._sync();
+        }
+        function onFontTextChanged() {
+            root._sync();
+        }
+        function onFontDisplayChanged() {
+            root._sync();
+        }
+        function onFontSizeChanged() {
+            root._sync();
+        }
+        function onFontWeightChanged() {
+            root._sync();
+        }
+        function onIconThemeChanged() {
+            root._sync();
+        }
+        function onFolderColorChanged() {
+            root._sync();
+        }
+        function onCursorThemeChanged() {
+            root._sync();
+        }
+        function onCursorSizeChanged() {
+            root._sync();
+        }
+        function onAnimationsChanged() {
+            root._sync();
+        }
+        function onAnimationSpeedChanged() {
+            root._sync();
+        }
+        function onScaleChanged() {
+            root._sync();
+        }
+    }
+
+    // A pending draft is kept while the settings window is open; when it is
+    // closed (or never opened), the saved values win.
+    function _sync() {
+        if (!ShellState.settingsOpen)
+            revert();
+    }
+
+    Connections {
+        target: ShellState
+        function onSettingsOpenChanged() {
+            if (!ShellState.settingsOpen && root.dirty)
+                root.revert();
+        }
+    }
+
+    Component.onCompleted: {
+        revert();
+        rescan();
+    }
+
+    // ---- Desktop side effects of the draft (debounced) ----
+
+    // Hyprland blur + shadows, live through `hyprctl eval` (Lua config).
+    // Also re-applied after each matugen run: its post_hook reloads
+    // Hyprland, which reads the saved values back.
+    readonly property string _hyprState: blur + "/" + shadows
+    on_HyprStateChanged: hyprTimer.restart()
+    function reapplyHyprland() {
+        hyprTimer.restart();
+    }
+
+    Timer {
+        id: hyprTimer
+        interval: 150
+        onTriggered: {
+            const lua = "hl.config({ decoration = { blur = { enabled = " + (root.blur > 0) + ", size = " + Math.max(1, root.blur) + " }, shadow = { enabled = " + root.shadows + " } } })";
+            hyprEval.command = ["hyprctl", "eval", lua];
+            hyprEval.running = true;
+        }
+    }
+
+    Process {
+        id: hyprEval
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim() !== "ok")
+                console.warn("Look: hyprctl eval:", text.trim())
+        }
+    }
+
+    Connections {
+        target: Wallpaper
+        function onBusyChanged() {
+            if (!Wallpaper.busy)
+                root.reapplyHyprland();
+        }
+    }
+
+    // Cursor: Hyprland now, GTK/gsettings for apps (scripts/apply-cursor.sh).
+    readonly property string _cursorState: cursorTheme + "/" + cursorSize
+    on_CursorStateChanged: cursorTimer.restart()
+
+    Timer {
+        id: cursorTimer
+        interval: 300
+        onTriggered: {
+            if (cursorProc.running) {
+                restart();
+                return;
+            }
+            cursorProc.command = [Quickshell.shellDir + "/scripts/apply-cursor.sh", root.cursorTheme, String(root.cursorSize)];
+            cursorProc.running = true;
+        }
+    }
+
+    Process {
+        id: cursorProc
+        stderr: StdioCollector {
+            onStreamFinished: if (text.trim())
+                console.warn("Look: apply-cursor:", text.trim())
+        }
+    }
+
+    // Icon theme: Theme's apply-mode run reads iconThemeFor().
+    onIconThemeChanged: Theme.applyAppMode()
+
+    // Accent source: re-render the wallpaper's templates.
+    onAccentFromWallpaperChanged: accentTimer.restart()
+
+    Timer {
+        id: accentTimer
+        interval: 300
+        onTriggered: Wallpaper.rerender()
+    }
+
+    // qs ipc call look set <key> <value> | save | revert | get <key> | dirty
+    IpcHandler {
+        target: "look"
+        function set(key: string, value: string): string {
+            if (!root.keys.includes(key))
+                return "unknown key " + key + " (" + root.keys.join(", ") + ")";
+            const cur = root[key];
+            root.set(key, typeof cur === "boolean" ? value === "true" : (typeof cur === "number" ? Number(value) : value));
+            return String(root[key]);
+        }
+        function get(key: string): string {
+            return String(root[key]);
+        }
+        function save(): void {
+            root.save();
+        }
+        function revert(): void {
+            root.revert();
+        }
+        function dirty(): bool {
+            return root.dirty;
+        }
+    }
+
+    // ---- Papirus folder colors (papirus-folders) ----
+    // Applied on Save only: it rewrites /usr/share/icons/Papirus as root
+    // (pkexec; the shell's polkit agent asks for the password).
+
+    // Folder color the Papirus theme has now (from its folder.svg link).
+    property string systemFolderColor: ""
+    property bool folderToolInstalled: false
+    property bool folderApplying: false
+    // Colors with a folder icon in Papirus.
+    readonly property var folderColors: ["adwaita", "black", "blue", "bluegrey", "breeze", "brown", "carmine", "cyan", "darkcyan", "deeporange", "green", "grey", "indigo", "magenta", "nordic", "orange", "palebrown", "paleorange", "pink", "red", "teal", "violet", "white", "yaru", "yellow"]
+    readonly property string papirusDir: "/usr/share/icons/Papirus"
+
+    function folderIcon(color) {
+        return "file://" + papirusDir + "/48x48/places/folder-" + color + ".svg";
+    }
+
+    function applyFolderColor(color) {
+        if (!folderToolInstalled) {
+            console.warn("Look: papirus-folders is not installed");
+            return;
+        }
+        folderProc.color = color;
+        folderProc.command = ["pkexec", "papirus-folders", "-C", color, "--theme", "Papirus"];
+        folderApplying = true;
+        folderProc.running = true;
+    }
+
+    Process {
+        id: folderProc
+        property string color: ""
+        stderr: StdioCollector {
+            id: folderErr
+        }
+        onExited: code => {
+            root.folderApplying = false;
+            folderScan.running = true;
+            if (code !== 0) {
+                // Cancelled or failed: the saved choice follows the system.
+                console.warn("Look: papirus-folders exited with", code, "-", folderErr.text.trim());
+                Settings.appearance.folderColor = "";
+                root.folderColor = "";
+            } else {
+                // Apps pick up the new folders after an icon cache refresh.
+                Theme.applyAppMode();
+            }
+        }
+    }
+
+    Process {
+        id: folderScan
+        command: ["sh", "-c", 'command -v papirus-folders >/dev/null && echo tool; readlink "$1/48x48/places/folder.svg"', "sh", root.papirusDir]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.folderToolInstalled = text.includes("tool");
+                const m = text.match(/folder-([a-z]+)\.svg/);
+                root.systemFolderColor = m ? m[1] : "";
+            }
+        }
+    }
+
+    // ---- Scans ----
+
+    Process {
+        id: fontScan
+        // First name of each family, without style-only duplicates.
+        command: ["sh", "-c", "fc-list : family | cut -d, -f1 | sort -u"]
+        stdout: StdioCollector {
+            onStreamFinished: root.fonts = text.split("\n").filter(f => f && !f.startsWith("."))
+        }
+    }
+
+    Process {
+        id: themeScan
+        // "icons <dir>" for icon themes, "cursor <dir>" for cursor themes.
+        command: ["sh", "-c", 'for base in /usr/share/icons "$HOME/.local/share/icons" "$HOME/.icons"; do for d in "$base"/*/; do d=${d%/}; n=${d##*/}; [ -d "$d/cursors" ] && echo "cursor $n"; [ -f "$d/index.theme" ] && grep -q "^Directories" "$d/index.theme" && echo "icons $n"; done; done 2>/dev/null | sort -u']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const dirs = [], cursors = [];
+                for (const line of text.split("\n")) {
+                    const sp = line.indexOf(" ");
+                    if (sp < 0)
+                        continue;
+                    const kind = line.slice(0, sp), name = line.slice(sp + 1);
+                    if (kind === "cursor")
+                        cursors.push(name);
+                    else if (name !== "hicolor")
+                        dirs.push(name);
+                }
+                root._iconDirs = dirs;
+                // Families: "Papirus-Dark" folds into "Papirus" when it exists.
+                root.iconThemes = dirs.filter(n => {
+                    const m = n.match(/^(.*)-(Dark|Light|dark|light)$/);
+                    return !(m && dirs.includes(m[1]));
+                });
+                root.cursorThemes = cursors;
+            }
+        }
+    }
+}

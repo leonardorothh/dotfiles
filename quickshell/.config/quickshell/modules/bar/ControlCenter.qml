@@ -97,6 +97,19 @@ Item {
         }
     }
 
+    // Settings window (gear, right of the tabs).
+    signal settingsRequested
+
+    IconButton {
+        anchors.right: parent.right
+        anchors.rightMargin: Appearance.spacing.md
+        anchors.verticalCenter: header.verticalCenter
+        size: 30
+        icon: "\u{f0493}" // cog
+        color: Colors.foregroundMuted
+        onClicked: root.settingsRequested()
+    }
+
     // Pages: all laid out, only the current one visible (crossfade).
     Item {
         id: pageArea

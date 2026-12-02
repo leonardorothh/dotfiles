@@ -71,7 +71,7 @@ Item {
         // Power profile (segmented) and battery.
         Item {
             width: parent.width
-            height: 36
+            height: Appearance.s(36)
 
             Rectangle {
                 id: profiles

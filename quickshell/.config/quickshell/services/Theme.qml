@@ -35,7 +35,8 @@ Singleton {
     readonly property string label: info(name, variant)?.label ?? name + " " + variant
 
     // From the last scan, sorted by theme folder:
-    // [{ name, family, variants: [{ variant, label, mode, pair }] }]
+    // [{ name, family, variants: [{ variant, label, mode, pair, palette }] }]
+    // `palette` = the file's { surfaces, text, accents, semantic_ansi }.
     property var available: []
 
     // Emitted after an explicit change (IPC or UI), not when settings load.
@@ -57,10 +58,23 @@ Singleton {
     }
 
     // matugen invocation for a wallpaper with the active theme.
-    function matugenCommand(wallpaper) {
+    // With Look.accentFromWallpaper off, the accents are the theme file's
+    // own: `matugen json` takes them as the scheme as-is, and the wallpaper
+    // is set with awww directly (only when it changes: `setWallpaper`).
+    // `matugen json` panics on the [config.wallpaper] block (no image), so it
+    // runs with a copy of the config without it.
+    function matugenCommand(wallpaper, setWallpaper) {
         const file = _target ? _target.path : path;
         const m = _target ? _target.mode : mode;
-        return ["matugen", "image", wallpaper, "--source-color-index", String(Config.wallpaper.sourceColorIndex), "--mode", m, "--import-json", file];
+        if (Look.accentFromWallpaper)
+            return ["matugen", "image", wallpaper, "--source-color-index", String(Config.wallpaper.sourceColorIndex), "--mode", m, "--import-json", file];
+        const run = Quickshell.env("XDG_RUNTIME_DIR") || "/tmp";
+        return ["sh", "-c", 'set -e; theme=$1 run=$2 mode=$3 wall=$4 setwall=$5\n' + 'if [ "$setwall" = 1 ]; then awww img "$wall" --transition-type grow --transition-fps 60 --transition-duration 1; fi\n' + 'jq \'{colors: (.accents | with_entries(.value = {default: {color: .value}, dark: {color: .value}, light: {color: .value}}))}\' "$theme" > "$run/rice-theme-accents.json"\n' + '{ echo "[config]"; sed "/^\\[config.wallpaper\\]/,/^$/d" "${XDG_CONFIG_HOME:-$HOME/.config}/matugen/config.toml"; } > "$run/rice-matugen-json.toml"\n' + 'matugen -c "$run/rice-matugen-json.toml" json "$run/rice-theme-accents.json" --mode "$mode" --import-json "$theme"', "sh", file, run, m, wallpaper, setWallpaper ? "1" : "0"];
+    }
+
+    // Re-run apply-mode (GTK theme, icons) soon, e.g. after an icon change.
+    function applyAppMode() {
+        _appMode.restart();
     }
 
     function variantsOf(theme) {
@@ -151,18 +165,32 @@ Singleton {
         }
     }
 
-    // One TSV line per file: path, family, variant label, mode, pair.
+    // One JSON line per file: path, family, variant label, mode, pair and
+    // the palette (for previews in the settings theme picker).
     // -L: the themes folder is a stow symlink.
     Process {
         id: _scan
         running: true
-        command: ["sh", "-c", 'find -L "$1" -mindepth 2 -maxdepth 2 -name "*.json" -print0 | sort -z | xargs -0 -r jq -r \'[input_filename, .family // "", .name // "", .mode // "dark", .pair // ""] | @tsv\'', "sh", root.directory]
+        command: ["sh", "-c", 'find -L "$1" -mindepth 2 -maxdepth 2 -name "*.json" -print0 | sort -z | xargs -0 -r jq -c \'{file: input_filename, family: (.family // ""), label: (.name // ""), mode: (.mode // "dark"), pair: (.pair // ""), palette: {surfaces, text, accents, semantic_ansi}}\'', "sh", root.directory]
         stdout: StdioCollector {
             onStreamFinished: {
                 const byName = {};
                 const list = [];
                 for (const line of text.split("\n")) {
-                    const [file, family, label, mode, pair] = line.split("\t");
+                    let entry;
+                    try {
+                        entry = JSON.parse(line);
+                    } catch (e) {
+                        continue;
+                    }
+                    const {
+                        file,
+                        family,
+                        label,
+                        mode,
+                        pair,
+                        palette
+                    } = entry;
                     const m = file?.match(/\/([^\/]+)\/([^\/]+)\.json$/);
                     if (!m)
                         continue;
@@ -178,7 +206,8 @@ Singleton {
                         variant: m[2],
                         label: label || m[2],
                         mode: mode === "light" ? "light" : "dark",
-                        pair: pair
+                        pair: pair,
+                        palette: palette
                     });
                 }
                 root.available = list;
@@ -201,7 +230,7 @@ Singleton {
                 _applyMode.pending = true;
                 return;
             }
-            _applyMode.command = [Quickshell.shellDir + "/scripts/apply-mode.sh", root.mode, Config.appTheme.gtk[root.mode], Config.appTheme.icons[root.mode]];
+            _applyMode.command = [Quickshell.shellDir + "/scripts/apply-mode.sh", root.mode, Config.appTheme.gtk[root.mode], Look.iconThemeFor(root.mode)];
             _applyMode.running = true;
         }
     }

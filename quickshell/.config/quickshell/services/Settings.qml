@@ -25,6 +25,7 @@ Singleton {
     readonly property alias weather: adapter.weather
     readonly property alias idle: adapter.idle
     readonly property alias theme: adapter.theme
+    readonly property alias appearance: adapter.appearance
 
     // Display name and avatar shown on the lockscreen, with fallbacks.
     readonly property string userName: Quickshell.env("USER") ?? ""
@@ -107,6 +108,42 @@ Singleton {
                 property string name: "default"
                 property string variant: "dark"
                 property string mode: "dark"
+            }
+
+            // Look of the shell and the desktop (Settings > Appearance).
+            // Edited through the Look service, which previews a draft live
+            // and writes here on Save. Hyprland reads blur, shadows and the
+            // cursor from this file at start (hypr lua/config/rice.lua).
+            property JsonObject appearance: JsonObject {
+                // false: accents come from the theme file, not the wallpaper.
+                property bool accentFromWallpaper: true
+                // Fill opacity of the island and panels (Hyprland blur shows
+                // through; keep above the layer rule's ignore_alpha 0.2).
+                property real opacity: 0.72
+                // Hyprland blur size (0 disables blur) and window shadows.
+                property int blur: 6
+                property bool shadows: true
+                // Base corner radius in px; the other radii scale from it.
+                property int radius: 10
+                property string fontText: "SF Pro Text"
+                property string fontDisplay: "SF Pro Display"
+                // Body text size in px; the size scale derives from it.
+                property int fontSize: 13
+                // regular | medium | semibold
+                property string fontWeight: "medium"
+                // Icon theme family; "<name>-Dark" / "<name>-Light" are used
+                // per mode when they exist (Papirus -> Papirus-Dark).
+                property string iconTheme: "Papirus"
+                // Papirus folder color (papirus-folders -C). Empty: not
+                // managed, keep whatever the system has.
+                property string folderColor: ""
+                property string cursorTheme: "Adwaita"
+                property int cursorSize: 24
+                property bool animations: true
+                // Animation speed multiplier (2 = twice as fast).
+                property real animationSpeed: 1.0
+                // Scale of the shell's sizes and fonts.
+                property real scale: 1.0
             }
         }
     }

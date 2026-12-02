@@ -54,15 +54,12 @@ Singleton {
         readonly property int thumbWidth: 320
     }
 
-    // GTK and icon themes apps use in each mode (scripts/apply-mode.sh).
+    // GTK theme apps use in each mode (scripts/apply-mode.sh). The icon
+    // theme is a user setting (Settings.appearance.iconTheme, Look).
     readonly property QtObject appTheme: QtObject {
         readonly property var gtk: ({
                 dark: "adw-gtk3-dark",
                 light: "adw-gtk3"
-            })
-        readonly property var icons: ({
-                dark: "Papirus-Dark",
-                light: "Papirus-Light"
             })
     }
 

@@ -1,0 +1,388 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.components
+import qs.config
+import qs.services
+
+// Settings center: a real floating window (title "Rice Settings"; the
+// Hyprland window rule `rice-settings` floats, sizes and centers it, and
+// blurs behind the translucent fill). Loaded only while open.
+//
+// qs ipc call settings toggle | open <section> | close   (SUPER+I toggles)
+Scope {
+    id: root
+
+    // Sidebar order. `ready: false` sections are dimmed until their phase is
+    // built (design/references/settings/brief.md). `keywords` feed search.
+    readonly property var sections: [
+        {
+            id: "appearance",
+            name: "Appearance",
+            icon: "\u{f03d8}", // palette
+            ready: true,
+            keywords: ["Theme", "Color palette", "Dark mode", "Light mode", "Theme preview", "Accent from the wallpaper", "Panel opacity", "Transparency", "Blur", "Window shadows", "Corner radius", "Font size", "Body font", "Display font", "Text weight", "Icon theme", "Folder color", "Cursor theme", "Cursor size", "Animations", "Animation speed", "Interface scale"],
+            aliases: ["aparencia", "tema", "cores", "modo escuro", "modo claro", "fonte", "transparencia", "sombra", "cantos", "icones", "cor das pastas", "pastas", "cursor", "animacao", "escala"]
+        },
+        {
+            id: "bar",
+            name: "Bar & Dock",
+            icon: "\u{f0570}", // view-day
+            ready: false,
+            keywords: ["Island size", "Margins", "Bar transparency", "Bar modules", "Temperature", "Date", "Clock", "Notch", "Dock position", "Workspaces"],
+            aliases: ["barra", "dock", "ilha", "notch", "relogio", "workspace"]
+        },
+        {
+            id: "wallpaper",
+            name: "Wallpaper",
+            icon: "\u{f02e9}", // image
+            ready: false,
+            keywords: ["Wallpaper per monitor", "Showcase", "Wallpaper transition", "Add wallpapers", "Matugen"],
+            aliases: ["papel de parede", "fundo"]
+        },
+        {
+            id: "network",
+            name: "Network",
+            icon: "\u{f05a9}", // wifi
+            ready: false,
+            keywords: ["Wi-Fi", "Available networks", "Saved networks", "Signal strength", "Ethernet", "VPN", "Proxy", "IP address", "DNS", "eduroam"],
+            aliases: ["rede", "internet", "wifi"]
+        },
+        {
+            id: "bluetooth",
+            name: "Bluetooth",
+            icon: "\u{f00af}", // bluetooth
+            ready: false,
+            keywords: ["Pair device", "Connected devices", "Remove device", "Device battery"],
+            aliases: ["dispositivos", "parear"]
+        },
+        {
+            id: "sound",
+            name: "Sound",
+            icon: "\u{f057e}", // volume-high
+            ready: false,
+            keywords: ["Volume", "Output device", "Balance", "Mute", "Microphone", "Input volume", "Microphone test", "Input level"],
+            aliases: ["som", "audio", "microfone", "alto-falante", "fone"]
+        },
+        {
+            id: "displays",
+            name: "Displays",
+            icon: "\u{f0379}", // monitor
+            ready: false,
+            keywords: ["Resolution", "Refresh rate", "Scale", "Rotation", "Main display", "Arrangement", "Brightness", "HDR", "VRR", "Projector"],
+            aliases: ["tela", "monitor", "resolucao", "brilho", "projetor"]
+        },
+        {
+            id: "input",
+            name: "Keyboard & Mouse",
+            icon: "\u{f030c}", // keyboard
+            ready: false,
+            keywords: ["Keyboard layout", "Key repeat rate", "Repeat delay", "Modifier keys", "Pointer speed", "Acceleration", "Scroll speed", "Primary button", "Touchpad", "Keyboard shortcuts"],
+            aliases: ["teclado", "mouse", "atalhos", "touchpad"]
+        },
+        {
+            id: "windows",
+            name: "Windows",
+            icon: "\u{f05b2}", // window-restore
+            ready: false,
+            keywords: ["Gaps", "Window rounding", "Border width", "Window opacity", "Window blur", "Window shadows", "Window animations", "Window rules", "Floating", "Tiling", "Focus behavior"],
+            aliases: ["janelas", "hyprland", "bordas", "gaps"]
+        },
+        {
+            id: "notifications",
+            name: "Notifications",
+            icon: "\u{f009a}", // bell
+            ready: false,
+            keywords: ["Do Not Disturb", "Notification history", "Allowed apps", "Notification priority", "Hide during games", "Do Not Disturb schedule"],
+            aliases: ["notificacoes", "nao perturbe", "dnd"]
+        },
+        {
+            id: "power",
+            name: "Power & Battery",
+            icon: "\u{f0079}", // battery
+            ready: false,
+            keywords: ["Battery percentage", "Charging", "Time remaining", "Power profile", "Power saver", "Auto brightness", "Automatic suspend", "Screen off", "Lid close", "Power button"],
+            aliases: ["energia", "bateria", "suspender", "tampa"]
+        },
+        {
+            id: "system",
+            name: "System",
+            icon: "\u{f02fd}", // information-outline
+            ready: false,
+            keywords: ["Kernel", "Quickshell version", "Processor", "Graphics card", "Memory", "Storage", "Uptime", "CPU usage", "Temperature", "Network speed", "Disk usage", "Updates", "Installed packages", "Startup apps", "User services", "Restart Quickshell", "Reload compositor"],
+            aliases: ["sistema", "informacoes", "atualizacoes", "pacotes", "servicos"]
+        }
+    ]
+
+    function sectionInfo(id) {
+        return sections.find(s => s.id === id) ?? null;
+    }
+
+    function open(id) {
+        if (sectionInfo(id))
+            ShellState.navigateSettings(id);
+        ShellState.settingsOpen = true;
+    }
+
+    IpcHandler {
+        target: "settings"
+        function toggle(): void {
+            ShellState.settingsOpen = !ShellState.settingsOpen;
+        }
+        function open(section: string): void {
+            root.open(section.toLowerCase());
+        }
+        function close(): void {
+            ShellState.settingsOpen = false;
+        }
+    }
+
+    LazyLoader {
+        active: ShellState.settingsOpen
+
+        FloatingWindow {
+            id: window
+
+            title: "Rice Settings"
+            implicitWidth: Appearance.settings.width
+            implicitHeight: Appearance.settings.height
+            minimumSize: Qt.size(720, 480)
+            color: "transparent"
+
+            // qs ipc call settingsView scroll <y>  (tests, screenshots)
+            IpcHandler {
+                target: "settingsView"
+                function scroll(y: int): void {
+                    scroller.contentY = Math.max(0, Math.min(y, scroller.contentHeight - scroller.height));
+                }
+            }
+
+            // Closed by the compositor (SUPER+C, close button).
+            onVisibleChanged: if (!visible)
+                ShellState.settingsOpen = false
+
+            // Square fill: Hyprland draws the window's rounding and border
+            // (an own radius/border here left a gap inside Hyprland's).
+            Rectangle {
+                id: frame
+                anchors.fill: parent
+                color: Colors.alpha(Colors.background, Appearance.settings.backgroundOpacity)
+                focus: true
+
+                Keys.onEscapePressed: ShellState.settingsOpen = false
+                Keys.onPressed: event => {
+                    // Ctrl+F or "/" jumps to search.
+                    if ((event.key === Qt.Key_F && event.modifiers & Qt.ControlModifier) || event.key === Qt.Key_Slash) {
+                        sidebar.focusSearch();
+                        event.accepted = true;
+                    }
+                }
+
+                Sidebar {
+                    id: sidebar
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    anchors.margins: Appearance.spacing.md
+                    width: Appearance.settings.sidebarWidth
+                    sections: root.sections
+                    current: ShellState.settingsSection
+                    onOpened: id => {
+                        ShellState.navigateSettings(id);
+                        frame.forceActiveFocus();
+                    }
+                }
+
+                Rectangle {
+                    id: divider
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.left: sidebar.right
+                    anchors.leftMargin: Appearance.spacing.md
+                    width: 1
+                    color: Colors.alpha(Colors.border, 0.35)
+                }
+
+                // Header: back / forward and the section title.
+                Item {
+                    id: header
+                    anchors.top: parent.top
+                    anchors.left: divider.right
+                    anchors.right: parent.right
+                    height: Appearance.settings.headerHeight
+
+                    Row {
+                        id: nav
+                        anchors.left: parent.left
+                        anchors.leftMargin: Appearance.spacing.lg
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: Appearance.spacing.xs
+
+                        IconButton {
+                            icon: "\u{f004d}" // arrow-left
+                            size: 28
+                            enabled: ShellState.settingsBack.length > 0
+                            onClicked: ShellState.settingsGoBack()
+                        }
+                        IconButton {
+                            icon: "\u{f0054}" // arrow-right
+                            size: 28
+                            enabled: ShellState.settingsForward.length > 0
+                            onClicked: ShellState.settingsGoForward()
+                        }
+                    }
+
+                    StyledText {
+                        anchors.left: nav.right
+                        anchors.leftMargin: Appearance.spacing.md
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.sectionInfo(ShellState.settingsSection)?.name ?? ""
+                        font.family: Appearance.font.display
+                        font.pixelSize: Appearance.font.size.large
+                        font.weight: Appearance.font.weight.semibold
+                    }
+                }
+
+                Flickable {
+                    id: scroller
+                    anchors.top: header.bottom
+                    anchors.bottom: parent.bottom
+                    anchors.left: divider.right
+                    anchors.right: parent.right
+                    clip: true
+                    contentWidth: width
+                    // Extra room at the bottom for the save bar.
+                    contentHeight: page.implicitHeight + Appearance.spacing.xl * 2 + 64
+                    boundsBehavior: Flickable.StopAtBounds
+                    // No click-drag of the content with the mouse (it moves
+                    // opposite to a scroll bar); wheel and touchpad still scroll.
+                    acceptedButtons: Qt.NoButton
+
+                    // Back to the top when the section changes.
+                    Connections {
+                        target: ShellState
+                        function onSettingsSectionChanged() {
+                            scroller.contentY = 0;
+                        }
+                    }
+
+                    Loader {
+                        id: page
+                        x: Math.max(Appearance.spacing.xl, (scroller.width - width) / 2)
+                        y: Appearance.spacing.sm
+                        width: Math.min(Appearance.settings.contentMaxWidth, scroller.width - Appearance.spacing.xl * 2)
+                        sourceComponent: ({
+                                appearance: appearancePage
+                            })[ShellState.settingsSection] ?? soonPage
+                        opacity: status === Loader.Ready ? 1 : 0
+
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Appearance.anim.normal
+                            }
+                        }
+                    }
+
+                    // Sections not built yet: what they will hold (keywords).
+                    Component {
+                        id: soonPage
+                        Column {
+                            readonly property var info: root.sectionInfo(ShellState.settingsSection)
+                            width: page.width
+                            topPadding: Appearance.spacing.xl * 2
+                            spacing: Appearance.spacing.sm
+
+                            Icon {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                icon: parent.info?.icon ?? ""
+                                color: Colors.foregroundMuted
+                                font.pixelSize: 40
+                            }
+                            StyledText {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: "Coming soon"
+                                font.pixelSize: Appearance.font.size.large
+                                font.weight: Appearance.font.weight.semibold
+                            }
+                            StyledText {
+                                width: parent.width
+                                horizontalAlignment: Text.AlignHCenter
+                                wrapMode: Text.WordWrap
+                                text: (parent.info?.keywords ?? []).join(" · ")
+                                color: Colors.foregroundMuted
+                                font.pixelSize: Appearance.font.size.small
+                            }
+                        }
+                    }
+
+                    Component {
+                        id: appearancePage
+                        AppearancePage {
+                            width: page.width
+                        }
+                    }
+                }
+
+                // Unsaved appearance changes (Look draft): previewed live,
+                // kept only on Save. Closing the window reverts them.
+                Rectangle {
+                    id: saveBar
+                    anchors.horizontalCenter: scroller.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: Look.dirty ? Appearance.spacing.lg : -height - Appearance.spacing.lg
+                    width: saveRow.implicitWidth + Appearance.spacing.lg * 2
+                    height: 48
+                    radius: height / 2
+                    color: Colors.surface
+                    border.width: 1
+                    border.color: Colors.alpha(Colors.border, 0.6)
+                    opacity: Look.dirty ? 1 : 0
+
+                    Behavior on anchors.bottomMargin {
+                        NumberAnimation {
+                            duration: Appearance.anim.normal
+                            easing.type: Appearance.anim.curve
+                        }
+                    }
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Appearance.anim.normal
+                        }
+                    }
+
+                    Row {
+                        id: saveRow
+                        anchors.centerIn: parent
+                        spacing: Appearance.spacing.sm
+
+                        StyledText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            rightPadding: Appearance.spacing.sm
+                            text: "Previewing unsaved changes"
+                            color: Colors.foregroundMuted
+                        }
+                        PillButton {
+                            text: "Revert"
+                            onClicked: Look.revert()
+                        }
+                        PillButton {
+                            text: "Save"
+                            icon: "\u{f012c}" // check
+                            highlighted: true
+                            onClicked: Look.save()
+                        }
+                    }
+                }
+
+                // Draggable scroll bar (dragging the content itself moves it
+                // the other way, like a touch screen).
+                ScrollBar {
+                    anchors.top: scroller.top
+                    anchors.bottom: scroller.bottom
+                    anchors.right: parent.right
+                    flickable: scroller
+                }
+            }
+        }
+    }
+}

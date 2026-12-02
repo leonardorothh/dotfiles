@@ -50,7 +50,7 @@ Singleton {
 
     function _render(path) {
         applying = path;
-        matugen.command = Theme.matugenCommand(path);
+        matugen.command = Theme.matugenCommand(path, path !== current);
         matugen.running = true;
     }
 

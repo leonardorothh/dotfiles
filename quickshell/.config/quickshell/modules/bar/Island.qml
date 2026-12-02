@@ -267,6 +267,10 @@ Item {
             anchors.top: parent.top
             ControlCenter {
                 id: controlCenter
+                onSettingsRequested: {
+                    root.collapse();
+                    ShellState.settingsOpen = true;
+                }
             }
         }
         IslandView {

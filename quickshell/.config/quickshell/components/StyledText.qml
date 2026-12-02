@@ -7,7 +7,7 @@ Text {
     color: Colors.foreground
     font.family: Appearance.font.text
     font.pixelSize: Appearance.font.size.normal
-    font.weight: Appearance.font.weight.medium
+    font.weight: Appearance.font.weight.body
     verticalAlignment: Text.AlignVCenter
     renderType: Text.NativeRendering
     elide: Text.ElideRight
