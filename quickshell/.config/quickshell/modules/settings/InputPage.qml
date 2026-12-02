@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -356,6 +357,22 @@ Column {
         const q = query.trim().toLowerCase();
         return Input.shortcuts.filter(s => !q || s.name.toLowerCase().includes(q) || s.keys.toLowerCase().includes(q) || s.action.toLowerCase().includes(q) || s.category.toLowerCase().includes(q));
     }
+    // Turns a bind back on (toggle or Reset) with its default keys; when
+    // another bind took them meanwhile, the editor opens on them instead,
+    // so the conflict strip offers Replace.
+    property string editStart: ""
+    function turnOn(s) {
+        if (Input.conflictFor(s.defaultKeys, s.id)) {
+            editStart = s.defaultKeys;
+            editing = s.id;
+            return;
+        }
+        if (s.custom)
+            Input.setCustomEnabled(s.id, true);
+        else
+            Input.resetShortcut(s.id);
+    }
+
     readonly property var categories: {
         const out = [];
         for (const s of filtered)
@@ -368,20 +385,29 @@ Column {
         width: parent.width
         title: "Shortcuts"
 
+        // While a new shortcut is being added the search field hides (its
+        // filter is cleared), so its field is not mistaken for the name.
         SettingRow {
-            label: "Search"
-            description: Input.shortcuts.length + " shortcuts"
+            readonly property bool adding: root.editing === "+"
+            label: adding ? "New shortcut" : "Search"
+            description: adding ? "Keys, name and action" : Input.shortcuts.length + " shortcuts"
             control: PillButton {
+                visible: root.editing !== "+"
                 text: "Add shortcut"
                 icon: "\u{f0415}" // plus
-                onClicked: root.editing = "+"
+                onClicked: {
+                    search.text = "";
+                    root.editing = "+";
+                }
             }
             below: Column {
                 width: parent.width
                 spacing: Appearance.spacing.sm
                 TextField {
+                    id: search
+                    visible: root.editing !== "+"
                     width: parent.width
-                    placeholder: "Name, key or command"
+                    placeholder: "Search shortcuts by name, key or command"
                     onTextChanged: root.query = text
                 }
                 Loader {
@@ -398,7 +424,11 @@ Column {
     }
 
     Repeater {
-        model: root.categories
+        // ScriptModel keeps the cards (and an open editor) when the list is
+        // rebuilt: every draft change and every catalog reload.
+        model: ScriptModel {
+            values: root.categories
+        }
 
         SettingsCard {
             id: group
@@ -407,7 +437,10 @@ Column {
             title: modelData
 
             Repeater {
-                model: root.filtered.filter(s => s.category === group.modelData)
+                model: ScriptModel {
+                    values: root.filtered.filter(s => s.category === group.modelData)
+                    objectProp: "id"
+                }
 
                 SettingRow {
                     id: srow
@@ -430,19 +463,22 @@ Column {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: srow.s.changed
                             text: "Reset"
-                            onClicked: Input.resetShortcut(srow.s.id)
+                            onClicked: root.turnOn(srow.s)
                         }
                         Toggle {
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: srow.s.editable && !srow.s.custom && !srow.s.group
+                            visible: srow.s.editable && !srow.s.group
                             checked: !srow.s.disabled
-                            onToggled: checked ? Input.disable(srow.s.id) : Input.resetShortcut(srow.s.id)
+                            onToggled: checked ? Input.turnOff(srow.s.id) : root.turnOn(srow.s)
                         }
                         IconButton {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: srow.s.editable && !srow.s.group && !srow.s.disabled
                             icon: "\u{f03eb}" // pencil
-                            onClicked: root.editing = root.editing === srow.s.id ? "" : srow.s.id
+                            onClicked: {
+                                root.editStart = "";
+                                root.editing = root.editing === srow.s.id ? "" : srow.s.id;
+                            }
                         }
                         IconButton {
                             anchors.verticalCenter: parent.verticalCenter
@@ -457,6 +493,7 @@ Column {
                         height: item ? item.implicitHeight : 0
                         sourceComponent: ShortcutEditor {
                             entry: srow.s
+                            startKeys: root.editStart
                             onDone: root.editing = ""
                         }
                     }

@@ -12,13 +12,14 @@ Column {
     id: root
 
     property var entry: null          // Input.shortcuts item, or null for a new one
+    property string startKeys: ""     // keys to start with instead of the entry's (turning a bind back on)
     signal done
 
     readonly property bool isNew: entry === null
     readonly property bool isCustom: isNew || (entry?.custom ?? false)
 
     property string name: entry?.name ?? ""
-    property string keys: entry?.keys ?? ""
+    property string keys: startKeys || entry?.keys || entry?.defaultKeys || ""
     property string actionType: entry?.customAction?.type ?? "exec"
     property string command: entry?.customAction?.type === "exec" ? entry.customAction.command : ""
     property int shellIndex: 0
@@ -155,10 +156,7 @@ Column {
         if (conflict && (!replace || conflict.fixed))
             return;
         if (replace) {
-            const other = Input.shortcut(conflict.id);
-            if (other?.custom)
-                Input.removeCustom(other.id);
-            else if (!Input.disable(conflict.id))
+            if (!Input.turnOff(conflict.id))
                 return;
         }
         if (isNew)
@@ -431,7 +429,7 @@ Column {
             }
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Used by " + (root.conflict?.name ?? "") + (root.conflict?.fixed ? " (fixed, pick other keys)" : "")
+                text: "Used by " + (root.conflict?.name ?? "") + (root.conflict?.fixed ? " (fixed, pick other keys)" : " · Replace turns it off")
             }
         }
     }

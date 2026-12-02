@@ -40,6 +40,9 @@ Singleton {
     readonly property string avatarPath: profile.avatar || (_hasFace ? faceFile.path : "")
     property bool _hasFace: false
 
+    // True once settings.json has been read (or created with the defaults).
+    property bool loaded: false
+
     function _write() {
         file.writeAdapter();
     }
@@ -63,6 +66,7 @@ Singleton {
         atomicWrites: true
 
         onFileChanged: reload()
+        onLoaded: root.loaded = true
         // Coalesce: code that sets several keys in a row (Theme.set) must
         // write once. One write per key let the watcher reload an
         // intermediate file over the keys set after it.
@@ -75,6 +79,7 @@ Singleton {
                 mkdir.running = true;
             else
                 console.warn("Settings: cannot read", root.path, "-", FileViewError.toString(error));
+            root.loaded = true;
         }
 
         JsonAdapter {
@@ -214,7 +219,7 @@ Singleton {
                 // [{id, keys} | {id, disabled: true}] over the binds of hypr
                 // lua/config/binds.lua (ids from ~/.cache/rice/binds.json).
                 property var overrides: []
-                // [{id, name, keys, action}], action {type: "exec", command}
+                // [{id, name, keys, action, disabled?}], action {type: "exec", command}
                 // | {type: "shell", target, fn, args} | {type: "window",
                 // action, arg}.
                 property var custom: []

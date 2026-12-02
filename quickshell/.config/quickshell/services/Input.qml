@@ -19,7 +19,7 @@ import Quickshell.Hyprland
 // catalog from ~/.cache/rice/binds.json, both written by Hyprland on load.
 //
 // qs ipc call input get <key> | set <key> <json> | layouts "br us:intl" | reset <key> | save | revert | dirty | cancelCapture
-// qs ipc call shortcuts list | set <id> <keys> | disable <id> | reset <id> | add <name> <keys> <command> | remove <id>
+// qs ipc call shortcuts list | set <id> <keys> | disable <id> | enable <id> <bool> | reset <id> | add <name> <keys> <command> | remove <id>
 Singleton {
     id: root
 
@@ -133,6 +133,16 @@ Singleton {
         return _get(draftInput, key) !== undefined;
     }
     function set(key, value) {
+        // Slider values carry float noise (0.30000000000000004).
+        if (typeof value === "number")
+            value = Math.round(value * 1000) / 1000;
+        // Setting the hand-written value back is no change: drop the key, so
+        // nothing is stored (and the swipe toggled back on needs no reload).
+        if (_canon(value) === _canon(_get(defaults, key))) {
+            if (isSet(key))
+                resetKey(key);
+            return;
+        }
         const d = _clone(draftInput) ?? {};
         const parts = key.split(".");
         let t = d;
@@ -159,10 +169,10 @@ Singleton {
         _applyInput();
     }
 
-    // Full effective values (defaults + draft), so a removed key goes back.
-    function _effectiveInput() {
+    // Full effective values (defaults + sparse), so a removed key goes back.
+    function _effectiveInput(sparse) {
         const e = _clone(defaults) ?? {};
-        const d = draftInput ?? {};
+        const d = sparse ?? {};
         for (const k of Object.keys(d)) {
             if (k === "touchpad" && typeof d.touchpad === "object")
                 e.touchpad = Object.assign({}, e.touchpad ?? {}, d.touchpad);
@@ -175,13 +185,62 @@ Singleton {
     function _applyInput() {
         inputTimer.restart();
     }
+    // Effective input values Hyprland has now; null = the saved ones (after
+    // a load or a Hyprland reload).
+    property var _appliedInput: null
+
+    // Keys of `next` that differ from `prev`, sparse. Caps Lock and the
+    // layout switch share kb_options: both go when one changed. Only changed
+    // keys are sent, so a slider drag does not re-send kb_layout (that resets
+    // the active layout).
+    function _inputDiff(prev, next) {
+        const out = {};
+        for (const k of Object.keys(next)) {
+            if (k === "touchpad")
+                continue;
+            if (_canon(next[k]) !== _canon(prev[k]))
+                out[k] = next[k];
+        }
+        if (out.capsLock !== undefined || out.switchKeys !== undefined) {
+            out.capsLock = next.capsLock;
+            out.switchKeys = next.switchKeys;
+        }
+        const tp = {}, pt = prev.touchpad ?? {}, nt = next.touchpad ?? {};
+        for (const k of Object.keys(nt))
+            if (_canon(nt[k]) !== _canon(pt[k]))
+                tp[k] = nt[k];
+        if (Object.keys(tp).length > 0)
+            out.touchpad = tp;
+        return out;
+    }
+
     Timer {
         id: inputTimer
         interval: 80
         onTriggered: {
             if (Object.keys(root.defaults).length === 0)
                 return; // nothing to fall back to yet
-            root._eval('require("lib.input").apply_input(' + root._lua(root._effectiveInput()) + ")");
+            const next = root._effectiveInput(root.draftInput);
+            const diff = root._inputDiff(root._appliedInput ?? root._effectiveInput(Settings.input), next);
+            root._appliedInput = next;
+            if (Object.keys(diff).length === 0)
+                return;
+            // Hyprland rebuilds the keymap on any keyboard option and drops
+            // back to the first layout: put the active one back, unless the
+            // layouts themselves changed.
+            const kb = ["repeatRate", "repeatDelay", "numlock", "capsLock", "switchKeys"].some(k => diff[k] !== undefined) && diff.layouts === undefined;
+            if (kb)
+                root._run(["hyprctl", "devices", "-j"], out => {
+                    try {
+                        const main = JSON.parse(out).keyboards.find(k => k.main);
+                        root._layoutIndex = main ? main.active_layout_index : -1;
+                    } catch (e) {
+                        root._layoutIndex = -1;
+                    }
+                });
+            root._eval('require("lib.input").apply_input(' + root._lua(diff) + ")");
+            if (kb)
+                root._run(() => root._layoutIndex > 0 ? ["hyprctl", "switchxkblayout", "all", String(root._layoutIndex)] : null);
         }
     }
 
@@ -216,11 +275,11 @@ Singleton {
                 id: c.id,
                 name: c.name,
                 category: "Custom",
-                keys: c.keys,
+                keys: c.disabled ? "" : c.keys,
                 defaultKeys: c.keys,
                 action: _describe(c.action),
                 editable: true,
-                disabled: false,
+                disabled: !!c.disabled,
                 changed: false,
                 custom: true,
                 group: false,
@@ -333,6 +392,29 @@ Singleton {
             } : c);
         _applyShortcuts();
     }
+    // A custom bind turned off keeps its keys and action (Replace turns the
+    // other bind off instead of deleting it).
+    function setCustomEnabled(id, on) {
+        draftCustom = (draftCustom ?? []).map(c => {
+            if (c.id !== id)
+                return c;
+            const n = _clone(c);
+            if (on)
+                delete n.disabled;
+            else
+                n.disabled = true;
+            return n;
+        });
+        _applyShortcuts();
+    }
+    // Turns a bind off whichever kind it is.
+    function turnOff(id) {
+        if ((draftCustom ?? []).some(c => c.id === id)) {
+            setCustomEnabled(id, false);
+            return true;
+        }
+        return disable(id);
+    }
     function removeCustom(id) {
         draftCustom = (draftCustom ?? []).filter(c => c.id !== id);
         _applyShortcuts();
@@ -373,7 +455,7 @@ Singleton {
             if (_canon(oldC[id]) === _canon(newC[id]))
                 continue;
             off.push("B.custom_unbind(" + _lua(id) + ")");
-            if (newC[id])
+            if (newC[id] && !newC[id].disabled)
                 on.push("B.custom_bind(" + _lua(newC[id]) + ")");
         }
         _applied = {
@@ -432,6 +514,11 @@ Singleton {
         function onInputChanged() {
             root._sync();
         }
+        // Hyprland applied settings.json at its start: that is what is bound
+        // now. Taken here, not at creation (Settings is still empty then).
+        function onLoadedChanged() {
+            root._appliedSaved();
+        }
     }
     Connections {
         target: Settings.shortcuts
@@ -466,10 +553,7 @@ Singleton {
                 root.capturing = false;
                 root.captureCancelled();
             }
-            root._applied = {
-                overrides: root._clone(Settings.shortcuts.overrides) ?? [],
-                custom: root._clone(Settings.shortcuts.custom) ?? []
-            };
+            root._appliedSaved();
             if (root.dirty) {
                 root._applyInput();
                 root._applyShortcuts();
@@ -500,28 +584,52 @@ Singleton {
         }
     }
 
-    // ---- hyprctl eval queue (in order, one at a time) ----
+    // ---- hyprctl queue (in order, one at a time) ----
+    // Items: {argv (array, or a function returning one or null to skip),
+    // onOut(text)}.
     property var _queue: []
+    property var _current: null
+    property int _layoutIndex: -1
+    function _run(argv, onOut) {
+        _queue = _queue.concat([
+            {
+                argv: argv,
+                onOut: onOut
+            }
+        ]);
+        _next();
+    }
     function _eval(lua) {
-        _queue = _queue.concat([lua]);
-        if (!evalProc.running)
-            _next();
+        _run(["hyprctl", "eval", lua], text => {
+            if (text.trim() !== "ok")
+                console.warn("Input: hyprctl eval:", text.trim(), "for", lua);
+        });
     }
     function _next() {
-        if (_queue.length === 0)
-            return;
-        const lua = _queue[0];
-        _queue = _queue.slice(1);
-        evalProc.command = ["hyprctl", "eval", lua];
-        evalProc.running = true;
+        while (!evalProc.running && _queue.length > 0) {
+            const item = _queue[0];
+            _queue = _queue.slice(1);
+            const argv = typeof item.argv === "function" ? item.argv() : item.argv;
+            if (!argv)
+                continue;
+            _current = item;
+            evalProc.command = argv;
+            evalProc.running = true;
+        }
     }
     Process {
         id: evalProc
         stdout: StdioCollector {
-            onStreamFinished: if (text.trim() !== "ok")
-                console.warn("Input: hyprctl eval:", text.trim(), "for", evalProc.command[2])
+            onStreamFinished: {
+                const item = root._current;
+                if (item && item.onOut)
+                    item.onOut(text);
+            }
         }
-        onExited: root._next()
+        // runningChanged also fires when hyprctl cannot start (no exited
+        // signal then), so the queue never stalls.
+        onRunningChanged: if (!running)
+            Qt.callLater(root._next)
     }
 
     // ---- Sources ----
@@ -594,12 +702,18 @@ Singleton {
         }
     }
 
-    Component.onCompleted: {
-        _sync();
+    function _appliedSaved() {
         _applied = {
             overrides: _clone(Settings.shortcuts.overrides) ?? [],
             custom: _clone(Settings.shortcuts.custom) ?? []
         };
+        _appliedInput = null;
+    }
+
+    Component.onCompleted: {
+        _sync();
+        if (Settings.loaded)
+            _appliedSaved();
         // A shell that died mid-capture must not leave the keyboard there.
         _eval('require("lib.binds").end_capture()');
         devices.running = true;
@@ -678,6 +792,17 @@ Singleton {
         }
         function remove(id: string): void {
             root.removeCustom(id);
+        }
+        // Off, or back on with its own keys (no conflict check: the
+        // settings page asks first).
+        function enable(id: string, on: bool): bool {
+            if (!on)
+                return root.turnOff(id);
+            if ((root.draftCustom ?? []).some(c => c.id === id))
+                root.setCustomEnabled(id, true);
+            else
+                root.resetShortcut(id);
+            return true;
         }
         function conflict(keys: string, exceptId: string): string {
             return JSON.stringify(root.conflictFor(keys, exceptId));
