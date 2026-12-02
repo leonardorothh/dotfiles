@@ -52,9 +52,9 @@ Scope {
             id: "bluetooth",
             name: "Bluetooth",
             icon: "\u{f00af}", // bluetooth
-            ready: false,
-            keywords: ["Pair device", "Connected devices", "Remove device", "Device battery"],
-            aliases: ["dispositivos", "parear"]
+            ready: true,
+            keywords: ["Pair device", "Connected devices", "Remove device", "Device battery", "Rename device", "Trusted device", "Block device", "Visible", "PIN", "Computer name"],
+            aliases: ["dispositivos", "parear", "fone bluetooth", "teclado", "celular"]
         },
         {
             id: "sound",
@@ -275,7 +275,8 @@ Scope {
                                 appearance: appearancePage,
                                 wallpaper: wallpaperPage,
                                 sound: soundPage,
-                                power: powerPage
+                                power: powerPage,
+                                bluetooth: bluetoothPage
                             })[ShellState.settingsSection] ?? soonPage
                         opacity: status === Loader.Ready ? 1 : 0
 
@@ -321,6 +322,13 @@ Scope {
                     Component {
                         id: powerPage
                         PowerPage {
+                            width: page.width
+                        }
+                    }
+
+                    Component {
+                        id: bluetoothPage
+                        BluetoothPage {
                             width: page.width
                         }
                     }
@@ -405,6 +413,46 @@ Scope {
                     anchors.bottom: scroller.bottom
                     anchors.right: parent.right
                     flickable: scroller
+                }
+
+                // Bluetooth pairing request while this window has the focus
+                // (else the island shows it). Blocks the page behind it.
+                Rectangle {
+                    anchors.fill: parent
+                    visible: opacity > 0
+                    opacity: BluetoothAgent.showInSettings ? 1 : 0
+                    color: Colors.alpha(Colors.shadow, 0.45)
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Appearance.anim.fast
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                    }
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: pairing.implicitWidth
+                        height: pairing.implicitHeight
+                        radius: Appearance.island.expandedRadius
+                        color: Colors.surface
+                        border.width: 1
+                        border.color: Colors.alpha(Colors.border, 0.6)
+
+                        PairingView {
+                            id: pairing
+                            anchors.fill: parent
+                            shown: BluetoothAgent.showInSettings
+                        }
+                    }
+
+                    // Esc on the page goes back to the window once it closes.
+                    onVisibleChanged: if (!visible)
+                        frame.forceActiveFocus()
                 }
             }
         }

@@ -5,13 +5,16 @@ import qs.services
 // One setting inside a SettingsCard: label (+ optional description) on the
 // left, a control on the right (`control`), an optional value text before
 // it ("15 px"), and optional full-width content below (`below`, e.g. a
-// StepSlider). Draws a divider above itself unless it is the first row.
+// StepSlider). Optional leading glyph (`icon`, Nerd Font) in a round badge.
+// Draws a divider above itself unless it is the first row.
 Item {
     id: root
 
     property string label: ""
     property string description: ""
     property string valueText: ""
+    property string icon: ""
+    property color iconColor: Colors.foreground
     property alias control: controlSlot.data
     property alias below: belowSlot.data
     property bool enabled: true
@@ -44,9 +47,28 @@ Item {
         height: implicitHeight
         implicitHeight: Math.max(labels.implicitHeight, controlSlot.childrenRect.height)
 
+        Rectangle {
+            id: badge
+            visible: root.icon !== ""
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: visible ? Appearance.settings.rowHeight - root.pad * 1.2 : 0
+            height: width
+            radius: width / 2
+            color: Colors.alpha(root.iconColor, 0.12)
+
+            Icon {
+                anchors.centerIn: parent
+                icon: root.icon
+                color: root.iconColor
+                font.pixelSize: Appearance.font.size.icon
+            }
+        }
+
         Column {
             id: labels
-            anchors.left: parent.left
+            anchors.left: badge.right
+            anchors.leftMargin: badge.visible ? Appearance.spacing.md : 0
             anchors.right: value.left
             anchors.rightMargin: Appearance.spacing.md
             anchors.verticalCenter: parent.verticalCenter

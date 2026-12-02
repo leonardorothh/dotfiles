@@ -3,6 +3,7 @@ import qs.config
 import qs.services
 import qs.modules.auth
 import qs.modules.launcher
+import qs.modules.settings
 
 // The dynamic island: one shape that morphs between states.
 //
@@ -14,6 +15,9 @@ import qs.modules.launcher
 //   launcher  SUPER+R: app launcher, calculator, emoji, clipboard (until closed)
 //   auth      a password prompt (polkit / sudo): takes over any state and
 //             blocks the others until it ends
+//   bluetooth a Bluetooth pairing request while the settings window is not
+//             focused (services/BluetoothAgent.qml): like auth, but waits
+//             while an auth prompt is open
 //
 // Temporary events never interrupt the expanded state. Every view is laid
 // out at its own target size and only fades, so nothing reflows while the
@@ -22,25 +26,32 @@ Item {
     id: root
 
     // Starts on a pending password prompt (it survives config reloads).
-    property string mode: Auth.active ? "auth" : "pill"
+    property string mode: Auth.active ? "auth" : (BluetoothAgent.showInIsland ? "bluetooth" : "pill")
     property string osdKind: "volume"
     property var notification: null
 
     readonly property bool expanded: mode === "expanded"
     readonly property bool launcherOpen: mode === "launcher"
     readonly property bool authOpen: mode === "auth"
+    readonly property bool bluetoothOpen: mode === "bluetooth"
+    // Prompts that only end through their service (answer / cancel).
+    readonly property bool prompting: Auth.active || BluetoothAgent.showInIsland
     // States that stay until closed and take the keyboard.
-    readonly property bool interactive: expanded || launcherOpen || authOpen
+    readonly property bool interactive: expanded || launcherOpen || authOpen || bluetoothOpen
+
+    function restingMode() {
+        return Auth.active ? "auth" : (BluetoothAgent.showInIsland ? "bluetooth" : "pill");
+    }
 
     function expand() {
-        if (Auth.active)
+        if (prompting)
             return;
         eventTimer.stop();
         mode = "expanded";
     }
     function collapse() {
-        // A password prompt only ends through Auth (submit/cancel).
-        if (Auth.active)
+        // A password or pairing prompt only ends through its service.
+        if (prompting)
             return;
         eventTimer.stop();
         ShellState.trayMenuItem = null;
@@ -50,7 +61,7 @@ Item {
         interactive ? collapse() : expand();
     }
     function openLauncher(tab) {
-        if (Auth.active)
+        if (prompting)
             return;
         eventTimer.stop();
         launcher.open(tab ?? 0);
@@ -84,7 +95,21 @@ Item {
         function onActiveChanged() {
             eventTimer.stop();
             ShellState.trayMenuItem = null;
-            root.mode = Auth.active ? "auth" : "pill";
+            root.mode = root.restingMode();
+        }
+    }
+    Connections {
+        target: BluetoothAgent
+        function onShowInIslandChanged() {
+            if (Auth.active)
+                return;
+            if (BluetoothAgent.showInIsland) {
+                eventTimer.stop();
+                ShellState.trayMenuItem = null;
+                root.mode = "bluetooth";
+            } else if (root.mode === "bluetooth") {
+                root.mode = "pill";
+            }
         }
     }
     Connections {
@@ -123,6 +148,12 @@ Item {
             return {
                 w: authView.implicitWidth,
                 h: authView.implicitHeight,
+                r: Appearance.island.expandedRadius
+            };
+        case "bluetooth":
+            return {
+                w: pairingView.implicitWidth,
+                h: pairingView.implicitHeight,
                 r: Appearance.island.expandedRadius
             };
         case "launcher":
@@ -221,12 +252,12 @@ Item {
             id: shapeArea
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: root.launcherOpen || root.authOpen ? Qt.ArrowCursor : Qt.PointingHandCursor
+            cursorShape: root.launcherOpen || root.authOpen || root.bluetoothOpen ? Qt.ArrowCursor : Qt.PointingHandCursor
             // A notification event opens the list it belongs to. Clicks on
             // the launcher background do nothing (it closes with Esc,
             // SUPER+R or a click outside).
             onClicked: {
-                if (root.launcherOpen || root.authOpen)
+                if (root.launcherOpen || root.authOpen || root.bluetoothOpen)
                     return;
                 root.mode === "notification" ? root.openTab("overview") : root.toggle();
             }
@@ -287,6 +318,14 @@ Item {
             AuthView {
                 id: authView
                 shown: root.mode === "auth"
+            }
+        }
+        IslandView {
+            active: root.mode === "bluetooth"
+            anchors.top: parent.top
+            PairingView {
+                id: pairingView
+                shown: root.mode === "bluetooth"
             }
         }
     }
