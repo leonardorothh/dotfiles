@@ -1,5 +1,4 @@
-[config.wallpaper]
-command = "awww img {{ image }} --transition-type grow --transition-fps 60 --transition-duration 1"
+[config]
 
 [templates.kitty]
 input_path = "~/.config/matugen/templates/kitty.conf"

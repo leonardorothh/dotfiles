@@ -26,6 +26,7 @@ Singleton {
     readonly property alias idle: adapter.idle
     readonly property alias theme: adapter.theme
     readonly property alias appearance: adapter.appearance
+    readonly property alias wallpaper: adapter.wallpaper
 
     // Display name and avatar shown on the lockscreen, with fallbacks.
     readonly property string userName: Quickshell.env("USER") ?? ""
@@ -144,6 +145,26 @@ Singleton {
                 property real animationSpeed: 1.0
                 // Scale of the shell's sizes and fonts.
                 property real scale: 1.0
+            }
+            property JsonObject wallpaper: JsonObject {
+                // true: one wallpaper on every output; false: per output.
+                property bool mirror: true
+                // Output whose wallpaper drives the matugen accents
+                // ("" = the first output).
+                property string colorSource: ""
+                // awww resize mode: crop | fit | stretch | no
+                property string resize: "crop"
+                property string cropGravity: "center"
+                // Padding color (hex, no #) used by fit / no.
+                property string fillColor: "000000"
+                // Nearest | Bilinear | CatmullRom | Mitchell | Lanczos3
+                property string filter: "Lanczos3"
+                // awww transition type, duration (s) and frame rate.
+                property string transitionType: "grow"
+                property real transitionDuration: 1.0
+                property int transitionFps: 60
+                // JSON text of {output: path}, used when mirror is off.
+                property string perOutput: "{}"
             }
         }
     }

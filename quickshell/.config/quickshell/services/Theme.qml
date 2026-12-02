@@ -59,17 +59,16 @@ Singleton {
 
     // matugen invocation for a wallpaper with the active theme.
     // With Look.accentFromWallpaper off, the accents are the theme file's
-    // own: `matugen json` takes them as the scheme as-is, and the wallpaper
-    // is set with awww directly (only when it changes: `setWallpaper`).
-    // `matugen json` panics on the [config.wallpaper] block (no image), so it
-    // runs with a copy of the config without it.
-    function matugenCommand(wallpaper, setWallpaper) {
+    // own: `matugen json` takes them as the scheme as-is. Wallpaper.qml sets
+    // the image with awww itself; matugen only renders colors, so the config
+    // has no [config.wallpaper] block (it makes `matugen json` panic).
+    function matugenCommand(wallpaper) {
         const file = _target ? _target.path : path;
         const m = _target ? _target.mode : mode;
         if (Look.accentFromWallpaper)
             return ["matugen", "image", wallpaper, "--source-color-index", String(Config.wallpaper.sourceColorIndex), "--mode", m, "--import-json", file];
         const run = Quickshell.env("XDG_RUNTIME_DIR") || "/tmp";
-        return ["sh", "-c", 'set -e; theme=$1 run=$2 mode=$3 wall=$4 setwall=$5\n' + 'if [ "$setwall" = 1 ]; then awww img "$wall" --transition-type grow --transition-fps 60 --transition-duration 1; fi\n' + 'jq \'{colors: (.accents | with_entries(.value = {default: {color: .value}, dark: {color: .value}, light: {color: .value}}))}\' "$theme" > "$run/rice-theme-accents.json"\n' + '{ echo "[config]"; sed "/^\\[config.wallpaper\\]/,/^$/d" "${XDG_CONFIG_HOME:-$HOME/.config}/matugen/config.toml"; } > "$run/rice-matugen-json.toml"\n' + 'matugen -c "$run/rice-matugen-json.toml" json "$run/rice-theme-accents.json" --mode "$mode" --import-json "$theme"', "sh", file, run, m, wallpaper, setWallpaper ? "1" : "0"];
+        return ["sh", "-c", 'set -e; theme=$1 run=$2 mode=$3\n' + 'jq \'{colors: (.accents | with_entries(.value = {default: {color: .value}, dark: {color: .value}, light: {color: .value}}))}\' "$theme" > "$run/rice-theme-accents.json"\n' + 'cp "${XDG_CONFIG_HOME:-$HOME/.config}/matugen/config.toml" "$run/rice-matugen-json.toml"\n' + 'matugen -c "$run/rice-matugen-json.toml" json "$run/rice-theme-accents.json" --mode "$mode" --import-json "$theme"', "sh", file, run, m];
     }
 
     // Re-run apply-mode (GTK theme, icons) soon, e.g. after an icon change.

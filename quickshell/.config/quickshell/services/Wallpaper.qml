@@ -7,18 +7,20 @@ import Quickshell.Io
 import qs.config
 
 // Wallpaper gallery and switcher.
-// Lists the images in Config.wallpaper.directory and applies one through
-// matugen, whose [config.wallpaper] command sets it with awww and whose
-// templates re-theme the shell (Colors reloads the generated file live).
-// The matugen command comes from Theme (active theme file + mode); a theme
-// switch re-renders the current wallpaper.
+// Lists the images in Config.wallpaper.directory, sets the image with awww
+// (resize, transition and outputs from Settings.wallpaper) and, when the
+// output that drives the colors changed, renders the matugen templates
+// (Colors reloads the generated file live). The matugen command comes from
+// Theme (active theme file + mode); a theme switch re-renders the current
+// wallpaper.
 Singleton {
     id: root
 
     readonly property alias model: folder
     readonly property int count: folder.count
 
-    // Path awww is showing now ("" until the first query returns).
+    // Path awww is showing on the color source output ("" until the first
+    // query returns).
     property string current: ""
     // Path being applied right now ("" when idle).
     property string applying: ""
@@ -26,10 +28,53 @@ Singleton {
     // Counts finished thumbnail runs.
     property int thumbRun: 0
 
-    function apply(path) {
-        if (busy || !path || path === current)
+    // Outputs known to awww: [{name, width, height, image}].
+    property var outputs: []
+    // Copy image files into the wallpaper folder (existing names are kept);
+    // the folder model picks them up and thumbnails follow.
+    function addImages(paths) {
+        if (paths.length === 0)
             return;
-        _render(path);
+        copier.command = ["cp", "-n", "--"].concat(paths, [Config.wallpaper.directory + "/"]);
+        copier.running = true;
+    }
+
+    // Output whose wallpaper drives the accents: the saved one when it still
+    // exists, else the first output.
+    readonly property string colorSource: {
+        const want = Settings.wallpaper.colorSource;
+        if (outputs.some(o => o.name === want))
+            return want;
+        return outputs.length > 0 ? outputs[0].name : "";
+    }
+
+    // Set `path` on `output` ("" = every output when mirrored, otherwise the
+    // color source). Skipped when the target already shows it.
+    function apply(path, output = "") {
+        if (busy || !path)
+            return;
+        const targets = _targets(output);
+        if (targets.length === 0 ? path === current : targets.every(n => _imageOf(n) === path))
+            return;
+        _start(path, targets, false);
+    }
+
+    // Apply the current image again (resize mode or filter changed).
+    function reapply() {
+        if (busy || !current)
+            return;
+        _start(current, [], false);
+    }
+
+    // Show `path` with the current transition on every output, without
+    // touching the colors (the "Test" button).
+    // awww skips the transition when the screen already shows the image, so
+    // the screen goes black first (instantly), then the image comes in.
+    function preview(path) {
+        if (busy || !path)
+            return;
+        applying = path;
+        blank.running = true;
     }
 
     // Render the templates again for the current wallpaper (theme switch).
@@ -43,15 +88,68 @@ Singleton {
             console.warn("Wallpaper: no current wallpaper, theme applies on the next change");
             return;
         }
-        _render(current);
+        applying = current;
+        _runMatugen(current);
     }
 
     property bool _rerenderPending: false
+    property string _path: ""
+    property bool _colors: false
 
-    function _render(path) {
+    function _imageOf(name) {
+        return outputs.find(o => o.name === name)?.image ?? "";
+    }
+
+    // Output names to target; [] means every output.
+    function _targets(output) {
+        if (Settings.wallpaper.mirror)
+            return [];
+        return [output || colorSource];
+    }
+
+    // awww command line. Argument list, never a shell string: paths may hold
+    // spaces or quotes.
+    function awwwCommand(path, targets) {
+        const w = Settings.wallpaper;
+        const cmd = ["awww", "img", path, "--resize", w.resize, "--fill-color", w.fillColor + "ff", "--filter", w.filter, "--transition-type", w.transitionType, "--transition-duration", String(w.transitionDuration), "--transition-fps", String(w.transitionFps)];
+        if (w.resize === "crop")
+            cmd.push("--crop-gravity", w.cropGravity);
+        if (targets.length > 0)
+            cmd.push("--outputs", targets.join(","));
+        return cmd;
+    }
+
+    function _start(path, targets, testOnly) {
         applying = path;
-        matugen.command = Theme.matugenCommand(path, path !== current);
+        _path = path;
+        _colors = !testOnly && (targets.length === 0 || targets.includes(colorSource));
+        if (!Settings.wallpaper.mirror && !testOnly) {
+            let map = {};
+            try {
+                map = JSON.parse(Settings.wallpaper.perOutput);
+            } catch (e) {}
+            for (const n of targets)
+                map[n] = path;
+            Settings.wallpaper.perOutput = JSON.stringify(map);
+        }
+        setter.command = awwwCommand(path, targets);
+        setter.running = true;
+    }
+
+    function _runMatugen(path) {
+        matugen.command = Theme.matugenCommand(path);
         matugen.running = true;
+    }
+
+    function _finish(ok) {
+        if (ok)
+            current = _path;
+        applying = "";
+        refreshCurrent();
+        if (_rerenderPending) {
+            _rerenderPending = false;
+            rerender();
+        }
     }
 
     Connections {
@@ -88,7 +186,7 @@ Singleton {
             query.running = true;
     }
 
-    // qs ipc call wallpaper random | set <path> | current
+    // qs ipc call wallpaper random | set <path> | current | outputs | reapply
     IpcHandler {
         target: "wallpaper"
         function random(): void {
@@ -99,6 +197,15 @@ Singleton {
         }
         function current(): string {
             return root.current;
+        }
+        function preview(): void {
+            root.preview(root.current);
+        }
+        function reapply(): void {
+            root.reapply();
+        }
+        function outputs(): string {
+            return JSON.stringify(root.outputs);
         }
     }
 
@@ -119,16 +226,70 @@ Singleton {
         onExited: root.thumbRun++
     }
 
-    // `awww query` prints "<output>: <WxH>, scale: N, currently displaying: image: <path>".
+    // `awww query` prints one line per output:
+    // "<output>: <WxH>, scale: N, currently displaying: image: <path>".
     Process {
         id: query
         command: ["awww", "query"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: {
-                const m = text.match(/image: (.+)$/m);
-                if (m)
-                    root.current = m[1].trim();
+                const list = [];
+                for (const line of text.split("\n")) {
+                    const m = line.match(/^:?\s*([^:\s]+): (\d+)x(\d+).*displaying: (?:image: (.+)|color: (.+))$/);
+                    if (m)
+                        list.push({
+                            name: m[1],
+                            width: parseInt(m[2]),
+                            height: parseInt(m[3]),
+                            image: (m[4] ?? "").trim()
+                        });
+                }
+                root.outputs = list;
+                const img = root._imageOf(root.colorSource);
+                if (img)
+                    root.current = img;
+            }
+        }
+    }
+
+    Process {
+        id: blank
+        command: ["awww", "img", "0x000000", "--transition-type", "none"]
+        onExited: code => {
+            if (code === 0) {
+                root.applying = "";
+                root._start(root.current, [], true);
+            } else {
+                console.warn("Wallpaper: awww exited with", code);
+                root.applying = "";
+            }
+        }
+    }
+
+    Process {
+        id: copier
+        onExited: code => {
+            if (code !== 0)
+                console.warn("Wallpaper: cp exited with", code);
+            root.makeThumbnails();
+        }
+    }
+
+    // Sets the image; matugen follows when the color source changed.
+    Process {
+        id: setter
+        stderr: StdioCollector {
+            id: setterErr
+        }
+        onExited: code => {
+            if (code !== 0) {
+                console.warn("Wallpaper: awww exited with", code, "-", setterErr.text.trim());
+                root._finish(false);
+            } else if (root._colors) {
+                root._runMatugen(root._path);
+            } else {
+                root._finish(true);
             }
         }
     }
@@ -139,16 +300,9 @@ Singleton {
             id: matugenErr
         }
         onExited: exitCode => {
-            if (exitCode === 0)
-                root.current = root.applying;
-            else
+            if (exitCode !== 0)
                 console.warn("Wallpaper: matugen exited with", exitCode, "-", matugenErr.text.trim());
-            root.applying = "";
-            root.refreshCurrent();
-            if (root._rerenderPending) {
-                root._rerenderPending = false;
-                root.rerender();
-            }
+            root._finish(exitCode === 0);
         }
     }
 }

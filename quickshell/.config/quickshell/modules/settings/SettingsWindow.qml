@@ -36,8 +36,8 @@ Scope {
             id: "wallpaper",
             name: "Wallpaper",
             icon: "\u{f02e9}", // image
-            ready: false,
-            keywords: ["Wallpaper per monitor", "Showcase", "Wallpaper transition", "Add wallpapers", "Matugen"],
+            ready: true,
+            keywords: ["Wallpaper per monitor", "Showcase", "Wallpaper transition", "Add wallpapers", "Matugen", "Fit", "Fill color", "Transition duration", "Random wallpaper"],
             aliases: ["papel de parede", "fundo"]
         },
         {
@@ -272,7 +272,8 @@ Scope {
                         y: Appearance.spacing.sm
                         width: Math.min(Appearance.settings.contentMaxWidth, scroller.width - Appearance.spacing.xl * 2)
                         sourceComponent: ({
-                                appearance: appearancePage
+                                appearance: appearancePage,
+                                wallpaper: wallpaperPage
                             })[ShellState.settingsSection] ?? soonPage
                         opacity: status === Loader.Ready ? 1 : 0
 
@@ -312,6 +313,13 @@ Scope {
                                 color: Colors.foregroundMuted
                                 font.pixelSize: Appearance.font.size.small
                             }
+                        }
+                    }
+
+                    Component {
+                        id: wallpaperPage
+                        WallpaperPage {
+                            width: page.width
                         }
                     }
 
