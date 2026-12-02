@@ -1,5 +1,5 @@
 return {
-    active_border   = { colors = { "rgba(91d5adee)", "rgba(b5ccbbee)" }, angle = 45 },
-    inactive_border = "rgba(7C6F64aa)",
-    shadow          = 0xee1D2021,
+    active_border   = { colors = { "rgba(8ecff2ee)", "rgba(b5c9d7ee)" }, angle = 45 },
+    inactive_border = "rgba(414339aa)",
+    shadow          = 0xee1E1F1C,
 }

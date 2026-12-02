@@ -374,10 +374,10 @@ symbol = " "
 # ==============================================================================
 
 [palettes.matugen]
-primary = "#91d5ad"
-secondary = "#b5ccbb"
-tertiary = "#a4cddc"
-on_accent = "#282828"
-foreground = "#EBDBB2"
-muted = "#A89984"
-error = "#CC241D"
+primary = "#8ecff2"
+secondary = "#b5c9d7"
+tertiary = "#c9c1ea"
+on_accent = "#272822"
+foreground = "#F8F8F2"
+muted = "#90908A"
+error = "#F92672"
