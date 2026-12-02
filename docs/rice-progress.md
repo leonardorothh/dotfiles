@@ -75,7 +75,8 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
   - Verified (first version): dark -> light -> dark via IPC, shell/hypr/kitty/gtk/qt/starship outputs change, gsettings follows, light control center screenshot, log clean. Not verified: GTK/Qt apps in light (gtk-theme stays `adw-gtk3-dark`, icons `Papirus-Dark`). UI for the switcher comes with the settings module.
 
 ## Next
-- The settings module (behind the General tab's settings button).
+- Light mode in apps (agreed 2026-12-01): on a mode switch, `Theme` should also switch the GTK theme (`adw-gtk3` / `adw-gtk3-dark`, gsettings `gtk-theme` + `gtk/.config/gtk-{3,4}.0/settings.ini` `gtk-application-prefer-dark-theme`), icons (`Papirus-Light` / `Papirus-Dark`) and qt5ct/qt6ct `icon_theme`. Today only the colors follow the mode.
+- Then the settings module (behind the General tab's settings button), including the theme picker UI (theme list + color preview + dark/light toggle) on top of the `Theme` service.
 
 ## Gotchas learned
 - `matugen image <wallpaper>` without a terminal fails ("Multiple source colors found"). Always pass `--source-color-index 0` (index 0 reproduces the current colors: primary #ffb688). Current wallpaper: `~/Pictures/Wallpapers/retro-room.png`.
