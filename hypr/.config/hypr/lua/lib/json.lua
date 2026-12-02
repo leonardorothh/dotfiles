@@ -110,6 +110,24 @@ end
 
 M.encode = encode
 
+-- Writes `value` as JSON to path through a temp file and a rename, so a
+-- reader watching the file never sees it half written. Creates the parent
+-- directory. Returns true, or false + message.
+function M.write(path, value)
+    local tmp = path .. ".tmp"
+    local f = io.open(tmp, "w")
+    if not f then
+        os.execute("mkdir -p '" .. path:match("^(.*)/"):gsub("'", "'\\''") .. "'")
+        f = io.open(tmp, "w")
+    end
+    if not f then return false, "cannot write " .. tmp end
+    f:write(encode(value))
+    f:close()
+    local ok, err = os.rename(tmp, path)
+    if not ok then return false, err end
+    return true
+end
+
 function M.decode(s)
     local ok, value = pcall(parse, s, 1)
     if ok then return value end

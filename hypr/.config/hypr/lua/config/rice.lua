@@ -9,6 +9,10 @@
 local json = require("lib.json")
 local input = require("lib.input")
 
+-- A reload drops the capture submap's Escape bind but not the submap:
+-- never stay in it (Settings > Keyboard & Mouse key capture).
+require("lib.binds").end_capture()
+
 -- Hand-written input values, before any saved setting: the shell shows
 -- them as defaults (Settings > Keyboard & Mouse).
 input.export_defaults(input.snapshot())

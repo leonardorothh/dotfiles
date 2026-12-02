@@ -151,6 +151,31 @@ function M.custom_unbind(id)
     return true
 end
 
+-- Key capture for the Settings window: an empty submap, so combos that
+-- are already bound reach the window. Escape leaves it without the shell
+-- (and tells the shell, if it runs), so a dead shell never traps the keyboard.
+local CAPTURE = "rice_capture"
+local capture_defined = false
+
+function M.begin_capture()
+    if not capture_defined then
+        hl.define_submap(CAPTURE, function()
+            hl.bind("Escape", hl.dsp.exec_cmd(
+                "hyprctl dispatch 'hl.dsp.submap(\"reset\")'; qs ipc call input cancelCapture"))
+        end)
+        capture_defined = true
+    end
+    hl.dispatch(hl.dsp.submap(CAPTURE))
+    return true
+end
+
+function M.end_capture()
+    if hl.get_current_submap() == CAPTURE then
+        hl.dispatch(hl.dsp.submap("reset"))
+    end
+    return true
+end
+
 function M.catalog()
     local list = {}
     for _, id in ipairs(order) do
@@ -159,24 +184,22 @@ function M.catalog()
             list[#list + 1] = { id = e.id, name = e.name, category = e.category,
                 keys = e.keys, action = e.action, editable = e.editable }
         end
+        if e.isGroup then
+            local members = {}
+            for _, mid in ipairs(order) do
+                if entries[mid].group == id then members[#members + 1] = entries[mid].keys end
+            end
+            list[#list].members = members
+        end
     end
     return list
 end
 
 function M.export(path)
     path = path or (os.getenv("HOME") .. "/.cache/rice/binds.json")
-    local f = io.open(path, "w")
-    if not f then
-        os.execute("mkdir -p " .. shell_quote(path:match("^(.*)/")))
-        f = io.open(path, "w")
-    end
-    if not f then
-        print("binds.lua: cannot write " .. path)
-        return false
-    end
-    f:write(require("lib.json").encode(M.catalog()))
-    f:close()
-    return true
+    local ok, err = require("lib.json").write(path, M.catalog())
+    if not ok then print("binds.lua: " .. err) end
+    return ok
 end
 
 return M

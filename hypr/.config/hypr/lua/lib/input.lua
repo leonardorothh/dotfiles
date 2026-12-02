@@ -62,7 +62,8 @@ function M.to_hypr(input)
     for _, row in ipairs(SIMPLE) do
         local v = get(input, row[1])
         if v ~= nil then
-            put(out, row[3], row[4] and row[4](v) or v)
+            if row[4] then v = row[4](v) end
+            put(out, row[3], v)
         end
     end
     if type(input.layouts) == "table" and #input.layouts > 0 then
@@ -125,18 +126,9 @@ end
 
 function M.export_defaults(d, path)
     path = path or (os.getenv("HOME") .. "/.cache/rice/input-defaults.json")
-    local f = io.open(path, "w")
-    if not f then
-        os.execute("mkdir -p '" .. path:match("^(.*)/"):gsub("'", "'\\''") .. "'")
-        f = io.open(path, "w")
-    end
-    if not f then
-        print("input.lua: cannot write " .. path)
-        return false
-    end
-    f:write(require("lib.json").encode(d))
-    f:close()
-    return true
+    local ok, err = require("lib.json").write(path, d)
+    if not ok then print("input.lua: " .. err) end
+    return ok
 end
 
 -- settings.shortcuts: overrides [{ id, keys?, disabled? }], custom [{ id, name, keys, action }].

@@ -29,6 +29,8 @@ Singleton {
     readonly property alias wallpaper: adapter.wallpaper
     readonly property alias power: adapter.power
     readonly property alias network: adapter.network
+    property alias input: adapter.input
+    readonly property alias shortcuts: adapter.shortcuts
 
     // Display name and avatar shown on the lockscreen, with fallbacks.
     readonly property string userName: Quickshell.env("USER") ?? ""
@@ -197,6 +199,25 @@ Singleton {
                 // Last 5 speed tests: [{time, pingMs, jitterMs, downMbps,
                 // upMbps, colo}], newest last (services/SpeedTest.qml).
                 property var speedHistory: []
+            }
+            // Keyboard, pointer and touchpad (Settings > Keyboard & Mouse),
+            // sparse: only keys the user changed; a missing key keeps the
+            // hand-written hypr lua/config/input.lua. Keys: layouts
+            // [{layout, variant}], switchKeys, capsLock, repeatDelay,
+            // repeatRate, numlock, sensitivity, accelProfile, scrollFactor,
+            // naturalScroll, leftHanded, followMouse, touchpad {naturalScroll,
+            // tapToClick, disableWhileTyping, clickMethod, swipeWorkspaces}.
+            // Edited through services/Input.qml, applied by Hyprland at start
+            // (hypr lua/lib/input.lua).
+            property var input: ({})
+            property JsonObject shortcuts: JsonObject {
+                // [{id, keys} | {id, disabled: true}] over the binds of hypr
+                // lua/config/binds.lua (ids from ~/.cache/rice/binds.json).
+                property var overrides: []
+                // [{id, name, keys, action}], action {type: "exec", command}
+                // | {type: "shell", target, fn, args} | {type: "window",
+                // action, arg}.
+                property var custom: []
             }
         }
     }

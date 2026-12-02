@@ -121,6 +121,56 @@ S.test("export writes catalog without grouped members", function()
     S.ok(s:find('"action":"exec: kitty"', 1, true), "action string")
 end)
 
+S.test("export writes through a temp file and renames it", function()
+    local B = require("lib.binds")
+    B.bind("app.terminal", "Open terminal", "Apps", "SUPER + T", hl.dsp.exec_cmd("kitty"))
+    local renamed = {}
+    local rename = os.rename
+    os.rename = function(a, b) renamed[#renamed + 1] = { a, b } return rename(a, b) end
+    local path = os.tmpname()
+    B.export(path)
+    os.rename = rename
+    S.eq(#renamed, 1, "one rename")
+    S.eq(renamed[1][2], path)
+    S.ok(not io.open(renamed[1][1]), "temp file gone")
+    os.remove(path)
+end)
+
+S.test("export lists group member keys", function()
+    local B = require("lib.binds")
+    B.group("workspace.focus", "Go to workspace 1–10", "Workspaces", "SUPER + 1…0", "focus")
+    B.bind("workspace.focus.1", "WS 1", "Workspaces", "SUPER + 1", hl.dsp.focus({ workspace = 1 }), nil, { group = "workspace.focus" })
+    B.bind("workspace.focus.2", "WS 2", "Workspaces", "SUPER + 2", hl.dsp.focus({ workspace = 2 }), nil, { group = "workspace.focus" })
+    local c = B.catalog()
+    S.eq(c[1].id, "workspace.focus")
+    S.eq(#c[1].members, 2)
+    S.eq(c[1].members[2], "SUPER + 2")
+end)
+
+S.test("capture enters an empty submap and leaves it", function()
+    local B = require("lib.binds")
+    B.begin_capture()
+    S.eq(hl.get_current_submap(), "rice_capture")
+    local esc
+    for _, b in ipairs(S.calls.bind) do
+        if b.submap == "rice_capture" then
+            S.eq(b.keys, "Escape", "only Escape bound in the submap")
+            esc = b
+        end
+    end
+    S.ok(esc, "Escape bound")
+    S.ok(esc.dsp.arg:find('submap("reset")', 1, true), "Escape resets without the shell")
+    B.end_capture()
+    S.eq(hl.get_current_submap(), "")
+end)
+
+S.test("end_capture leaves other submaps alone", function()
+    local B = require("lib.binds")
+    hl.current = "resize"
+    B.end_capture()
+    S.eq(hl.get_current_submap(), "resize")
+end)
+
 S.test("config.binds registers the 57 base binds with unique keys", function()
     local home = os.tmpname()
     os.remove(home)

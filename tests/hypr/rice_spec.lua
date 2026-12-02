@@ -75,6 +75,17 @@ S.test("touchpad and pointer keys map to hyprland names", function()
     S.eq(i.touchpad.clickfinger_behavior, true)
 end)
 
+S.test("converters returning false are kept", function()
+    run_rice('{"input":{"touchpad":{"clickMethod":"areas"}}}')
+    S.eq(input_config().touchpad.clickfinger_behavior, false)
+end)
+
+S.test("a reload leaves the capture submap", function()
+    hl.current = "rice_capture"
+    run_rice(nil)
+    S.eq(hl.get_current_submap(), "")
+end)
+
 S.test("swipe off skips the gesture", function()
     run_rice('{"input":{"touchpad":{"swipeWorkspaces":false}}}')
     S.eq(#S.calls.gesture, 0)

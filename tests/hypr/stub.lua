@@ -24,6 +24,19 @@ function S.reset()
         config = function(t) table.insert(S.calls.config, t) end,
         gesture = function(t) table.insert(S.calls.gesture, t) end,
         env = function() end,
+        submaps = {},
+        current = "",
+        define_submap = function(name, fn)
+            _G.hl.submaps[name] = true
+            local outer = _G.hl.bind
+            _G.hl.bind = function(keys, d, opts)
+                table.insert(S.calls.bind, { keys = keys, dsp = d, opts = opts, submap = name })
+            end
+            fn()
+            _G.hl.bind = outer
+        end,
+        dispatch = function(d) if d.dsp == "submap" then _G.hl.current = d.arg == "reset" and "" or d.arg end end,
+        get_current_submap = function() return _G.hl.current end,
     }
     _G.print = function(...) table.insert(S.calls.print, table.concat({ ... }, " ")) end
     for k in pairs(package.loaded) do
