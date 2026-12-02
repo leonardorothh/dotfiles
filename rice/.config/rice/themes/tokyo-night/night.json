@@ -1,0 +1,48 @@
+{
+  "name": "Tokyo Night Night",
+  "family": "Tokyo Night",
+  "variant": "Night",
+  "mode": "dark",
+  "pair": "day",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/tokyo_night_night.conf)",
+    "ui": "https://github.com/folke/tokyonight.nvim (extras/lua/tokyonight_night.lua)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#1A1B26",
+    "surface": "#292E42",
+    "surface_container": "#3B4261",
+    "surface_bright": "#414868",
+    "border_inactive": "#545C7E",
+    "shadow": "#0C0E14"
+  },
+  "text": {
+    "foreground": "#C0CAF5",
+    "foreground_muted": "#A9B1D6",
+    "on_accent": "#1A1B26"
+  },
+  "accents": {
+    "primary": "#7AA2F7",
+    "secondary": "#BB9AF7",
+    "tertiary": "#7DCFFF"
+  },
+  "semantic_ansi": {
+    "black": "#15161E",
+    "bright_black": "#414868",
+    "red": "#F7768E",
+    "bright_red": "#FF899D",
+    "green": "#9ECE6A",
+    "bright_green": "#9FE044",
+    "yellow": "#E0AF68",
+    "bright_yellow": "#FABA4A",
+    "blue": "#7AA2F7",
+    "bright_blue": "#8DB0FF",
+    "magenta": "#BB9AF7",
+    "bright_magenta": "#C7A9FF",
+    "cyan": "#7DCFFF",
+    "bright_cyan": "#A4DAFF",
+    "white": "#A9B1D6",
+    "bright_white": "#C0CAF5"
+  }
+}

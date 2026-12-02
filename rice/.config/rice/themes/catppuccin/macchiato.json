@@ -1,0 +1,48 @@
+{
+  "name": "Catppuccin Macchiato",
+  "family": "Catppuccin",
+  "variant": "Macchiato",
+  "mode": "dark",
+  "pair": "latte",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/Catppuccin-Macchiato.conf)",
+    "ui": "https://github.com/catppuccin/palette (palette.json)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#24273A",
+    "surface": "#363A4F",
+    "surface_container": "#494D64",
+    "surface_bright": "#5B6078",
+    "border_inactive": "#6E738D",
+    "shadow": "#181926"
+  },
+  "text": {
+    "foreground": "#CAD3F5",
+    "foreground_muted": "#A5ADCB",
+    "on_accent": "#24273A"
+  },
+  "accents": {
+    "primary": "#8AADF4",
+    "secondary": "#F5BDE6",
+    "tertiary": "#8BD5CA"
+  },
+  "semantic_ansi": {
+    "black": "#494D64",
+    "bright_black": "#5B6078",
+    "red": "#ED8796",
+    "bright_red": "#ED8796",
+    "green": "#A6DA95",
+    "bright_green": "#A6DA95",
+    "yellow": "#EED49F",
+    "bright_yellow": "#EED49F",
+    "blue": "#8AADF4",
+    "bright_blue": "#8AADF4",
+    "magenta": "#F5BDE6",
+    "bright_magenta": "#F5BDE6",
+    "cyan": "#8BD5CA",
+    "bright_cyan": "#8BD5CA",
+    "white": "#B8C0E0",
+    "bright_white": "#A5ADCB"
+  }
+}

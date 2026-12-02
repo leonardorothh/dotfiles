@@ -1,0 +1,48 @@
+{
+  "name": "Monokai",
+  "family": "Monokai",
+  "variant": "Monokai",
+  "mode": "dark",
+  "pair": "",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/Monokai.conf)",
+    "ui": "https://github.com/microsoft/vscode (extensions/theme-monokai/themes/monokai-color-theme.json)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#272822",
+    "surface": "#34352F",
+    "surface_container": "#3E3D32",
+    "surface_bright": "#414339",
+    "border_inactive": "#414339",
+    "shadow": "#1E1F1C"
+  },
+  "text": {
+    "foreground": "#F8F8F2",
+    "foreground_muted": "#90908A",
+    "on_accent": "#272822"
+  },
+  "accents": {
+    "primary": "#66D9EF",
+    "secondary": "#FD971F",
+    "tertiary": "#AE81FF"
+  },
+  "semantic_ansi": {
+    "black": "#272822",
+    "bright_black": "#75715E",
+    "red": "#F92672",
+    "bright_red": "#F92672",
+    "green": "#A6E22E",
+    "bright_green": "#A6E22E",
+    "yellow": "#E6DB74",
+    "bright_yellow": "#E6DB74",
+    "blue": "#66D9EF",
+    "bright_blue": "#66D9EF",
+    "magenta": "#FD971F",
+    "bright_magenta": "#FD971F",
+    "cyan": "#AE81FF",
+    "bright_cyan": "#AE81FF",
+    "white": "#F8F8F2",
+    "bright_white": "#F8F8F2"
+  }
+}

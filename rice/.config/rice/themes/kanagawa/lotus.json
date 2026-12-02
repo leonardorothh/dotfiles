@@ -1,0 +1,48 @@
+{
+  "name": "Kanagawa Lotus",
+  "family": "Kanagawa",
+  "variant": "Lotus",
+  "mode": "light",
+  "pair": "wave",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/kanagawa_light.conf)",
+    "ui": "https://github.com/rebelot/kanagawa.nvim (lua/kanagawa/themes.lua ui)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#F2ECBC",
+    "surface": "#E7DBA0",
+    "surface_container": "#E4D794",
+    "surface_bright": "#A09CAC",
+    "border_inactive": "#A09CAC",
+    "shadow": "#545464"
+  },
+  "text": {
+    "foreground": "#545464",
+    "foreground_muted": "#43436C",
+    "on_accent": "#F2ECBC"
+  },
+  "accents": {
+    "primary": "#4D699B",
+    "secondary": "#B35B79",
+    "tertiary": "#597B75"
+  },
+  "semantic_ansi": {
+    "black": "#1F1F28",
+    "bright_black": "#8A8980",
+    "red": "#C84053",
+    "bright_red": "#D7474B",
+    "green": "#6F894E",
+    "bright_green": "#6E915F",
+    "yellow": "#77713F",
+    "bright_yellow": "#836F4A",
+    "blue": "#4D699B",
+    "bright_blue": "#6693BF",
+    "magenta": "#B35B79",
+    "bright_magenta": "#624C83",
+    "cyan": "#597B75",
+    "bright_cyan": "#5E857A",
+    "white": "#545464",
+    "bright_white": "#43436C"
+  }
+}

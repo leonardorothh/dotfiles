@@ -1,0 +1,48 @@
+{
+  "name": "Nightfox",
+  "family": "Nightfox",
+  "variant": "Nightfox",
+  "mode": "dark",
+  "pair": "dayfox",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/Nightfox.conf)",
+    "ui": "https://github.com/EdenEast/nightfox.nvim (lua/nightfox/palette/nightfox.lua)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#192330",
+    "surface": "#212E3F",
+    "surface_container": "#29394F",
+    "surface_bright": "#39506D",
+    "border_inactive": "#39506D",
+    "shadow": "#131A24"
+  },
+  "text": {
+    "foreground": "#CDCECF",
+    "foreground_muted": "#AEAFB0",
+    "on_accent": "#192330"
+  },
+  "accents": {
+    "primary": "#719CD6",
+    "secondary": "#9D79D6",
+    "tertiary": "#63CDCF"
+  },
+  "semantic_ansi": {
+    "black": "#393B44",
+    "bright_black": "#575860",
+    "red": "#C94F6D",
+    "bright_red": "#D16983",
+    "green": "#81B29A",
+    "bright_green": "#8EBAA4",
+    "yellow": "#DBC074",
+    "bright_yellow": "#E0C989",
+    "blue": "#719CD6",
+    "bright_blue": "#86ABDC",
+    "magenta": "#9D79D6",
+    "bright_magenta": "#BAA1E2",
+    "cyan": "#63CDCF",
+    "bright_cyan": "#7AD5D6",
+    "white": "#DFDFE0",
+    "bright_white": "#E4E4E5"
+  }
+}

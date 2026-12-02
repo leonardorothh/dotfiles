@@ -1,0 +1,48 @@
+{
+  "name": "Tokyo Night Moon",
+  "family": "Tokyo Night",
+  "variant": "Moon",
+  "mode": "dark",
+  "pair": "day",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/tokyo_night_moon.conf)",
+    "ui": "https://github.com/folke/tokyonight.nvim (extras/lua/tokyonight_moon.lua)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#222436",
+    "surface": "#2F334D",
+    "surface_container": "#3B4261",
+    "surface_bright": "#444A73",
+    "border_inactive": "#545C7E",
+    "shadow": "#191B29"
+  },
+  "text": {
+    "foreground": "#C8D3F5",
+    "foreground_muted": "#828BB8",
+    "on_accent": "#222436"
+  },
+  "accents": {
+    "primary": "#82AAFF",
+    "secondary": "#C099FF",
+    "tertiary": "#86E1FC"
+  },
+  "semantic_ansi": {
+    "black": "#1B1D2B",
+    "bright_black": "#444A73",
+    "red": "#FF757F",
+    "bright_red": "#FF8D94",
+    "green": "#C3E88D",
+    "bright_green": "#C7FB6D",
+    "yellow": "#FFC777",
+    "bright_yellow": "#FFD8AB",
+    "blue": "#82AAFF",
+    "bright_blue": "#9AB8FF",
+    "magenta": "#C099FF",
+    "bright_magenta": "#CAABFF",
+    "cyan": "#86E1FC",
+    "bright_cyan": "#B2EBFF",
+    "white": "#828BB8",
+    "bright_white": "#C8D3F5"
+  }
+}

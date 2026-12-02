@@ -1,0 +1,48 @@
+{
+  "name": "Rosé Pine Dawn",
+  "family": "Rosé Pine",
+  "variant": "Dawn",
+  "mode": "light",
+  "pair": "main",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/rose-pine-dawn.conf)",
+    "ui": "https://github.com/rose-pine/neovim (lua/rose-pine/palette.lua)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#FAF4ED",
+    "surface": "#FFFAF3",
+    "surface_container": "#F2E9E1",
+    "surface_bright": "#DFDAD9",
+    "border_inactive": "#CECACD",
+    "shadow": "#464261"
+  },
+  "text": {
+    "foreground": "#464261",
+    "foreground_muted": "#797593",
+    "on_accent": "#FAF4ED"
+  },
+  "accents": {
+    "primary": "#56949F",
+    "secondary": "#907AA9",
+    "tertiary": "#D7827E"
+  },
+  "semantic_ansi": {
+    "black": "#F2E9E1",
+    "bright_black": "#9893A5",
+    "red": "#B4637A",
+    "bright_red": "#B4637A",
+    "green": "#286983",
+    "bright_green": "#286983",
+    "yellow": "#EA9D34",
+    "bright_yellow": "#EA9D34",
+    "blue": "#56949F",
+    "bright_blue": "#56949F",
+    "magenta": "#907AA9",
+    "bright_magenta": "#907AA9",
+    "cyan": "#D7827E",
+    "bright_cyan": "#D7827E",
+    "white": "#575279",
+    "bright_white": "#575279"
+  }
+}

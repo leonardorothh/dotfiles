@@ -1,0 +1,48 @@
+{
+  "name": "Dracula Alucard",
+  "family": "Dracula",
+  "variant": "Alucard",
+  "mode": "light",
+  "pair": "dracula",
+  "source": {
+    "terminal": "https://draculatheme.com/spec (Alucard Classic)",
+    "ui": "https://draculatheme.com/spec (UI Color Palette)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#FFFBEB",
+    "surface": "#ECE9DF",
+    "surface_container": "#DEDCCF",
+    "surface_bright": "#CECCC0",
+    "border_inactive": "#BCBAB3",
+    "shadow": "#1F1F1F"
+  },
+  "text": {
+    "foreground": "#1F1F1F",
+    "foreground_muted": "#6C664B",
+    "on_accent": "#FFFBEB"
+  },
+  "accents": {
+    "primary": "#644AC9",
+    "secondary": "#A3144D",
+    "tertiary": "#036A96"
+  },
+  "semantic_ansi": {
+    "black": "#FFFBEB",
+    "bright_black": "#6C664B",
+    "red": "#CB3A2A",
+    "bright_red": "#D74C3D",
+    "green": "#14710A",
+    "bright_green": "#198D0C",
+    "yellow": "#846E15",
+    "bright_yellow": "#9E841A",
+    "blue": "#644AC9",
+    "bright_blue": "#7862D0",
+    "magenta": "#A3144D",
+    "bright_magenta": "#BF185A",
+    "cyan": "#036A96",
+    "bright_cyan": "#047FB4",
+    "white": "#1F1F1F",
+    "bright_white": "#2C2B31"
+  }
+}

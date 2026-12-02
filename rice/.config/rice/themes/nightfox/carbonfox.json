@@ -1,0 +1,48 @@
+{
+  "name": "Nightfox Carbonfox",
+  "family": "Nightfox",
+  "variant": "Carbonfox",
+  "mode": "dark",
+  "pair": "dayfox",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/Carbonfox.conf)",
+    "ui": "https://github.com/EdenEast/nightfox.nvim (lua/nightfox/palette/carbonfox.lua)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#161616",
+    "surface": "#252525",
+    "surface_container": "#353535",
+    "surface_bright": "#535353",
+    "border_inactive": "#535353",
+    "shadow": "#0C0C0C"
+  },
+  "text": {
+    "foreground": "#F2F4F8",
+    "foreground_muted": "#B6B8BB",
+    "on_accent": "#161616"
+  },
+  "accents": {
+    "primary": "#78A9FF",
+    "secondary": "#BE95FF",
+    "tertiary": "#33B1FF"
+  },
+  "semantic_ansi": {
+    "black": "#282828",
+    "bright_black": "#484848",
+    "red": "#EE5396",
+    "bright_red": "#F16DA6",
+    "green": "#25BE6A",
+    "bright_green": "#46C880",
+    "yellow": "#EBCB8B",
+    "bright_yellow": "#F0D399",
+    "blue": "#78A9FF",
+    "bright_blue": "#8CB6FF",
+    "magenta": "#BE95FF",
+    "bright_magenta": "#C8A5FF",
+    "cyan": "#33B1FF",
+    "bright_cyan": "#52BDFF",
+    "white": "#DFDFE0",
+    "bright_white": "#E4E4E5"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Nord",
+  "family": "Nord",
+  "variant": "Nord",
+  "mode": "dark",
+  "pair": "",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/Nord.conf)",
+    "ui": "https://github.com/nordtheme/vim (colors/nord.vim)"
+  },
+  "derived": [
+    "foreground_muted"
+  ],
+  "surfaces": {
+    "background": "#2E3440",
+    "surface": "#3B4252",
+    "surface_container": "#434C5E",
+    "surface_bright": "#4C566A",
+    "border_inactive": "#616E88",
+    "shadow": "#2E3440"
+  },
+  "text": {
+    "foreground": "#D8DEE9",
+    "foreground_muted": "#9CA2AE",
+    "on_accent": "#2E3440"
+  },
+  "accents": {
+    "primary": "#81A1C1",
+    "secondary": "#B48EAD",
+    "tertiary": "#88C0D0"
+  },
+  "semantic_ansi": {
+    "black": "#3B4252",
+    "bright_black": "#4C566A",
+    "red": "#BF616A",
+    "bright_red": "#BF616A",
+    "green": "#A3BE8C",
+    "bright_green": "#A3BE8C",
+    "yellow": "#EBCB8B",
+    "bright_yellow": "#D08770",
+    "blue": "#81A1C1",
+    "bright_blue": "#5E81AC",
+    "magenta": "#B48EAD",
+    "bright_magenta": "#B48EAD",
+    "cyan": "#88C0D0",
+    "bright_cyan": "#8FBCBB",
+    "white": "#E5E9F0",
+    "bright_white": "#ECEFF4"
+  }
+}

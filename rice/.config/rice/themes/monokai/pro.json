@@ -1,0 +1,48 @@
+{
+  "name": "Monokai Pro",
+  "family": "Monokai",
+  "variant": "Monokai Pro",
+  "mode": "dark",
+  "pair": "",
+  "source": {
+    "terminal": "https://github.com/loctvl842/monokai-pro.nvim (palette/pro.lua)",
+    "ui": "https://github.com/loctvl842/monokai-pro.nvim (lua/monokai-pro/palette/pro.lua)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#2D2A2E",
+    "surface": "#403E41",
+    "surface_container": "#403E41",
+    "surface_bright": "#5B595C",
+    "border_inactive": "#5B595C",
+    "shadow": "#19181A"
+  },
+  "text": {
+    "foreground": "#FCFCFA",
+    "foreground_muted": "#939293",
+    "on_accent": "#2D2A2E"
+  },
+  "accents": {
+    "primary": "#FC9867",
+    "secondary": "#AB9DF2",
+    "tertiary": "#78DCE8"
+  },
+  "semantic_ansi": {
+    "black": "#403E41",
+    "bright_black": "#727072",
+    "red": "#FF6188",
+    "bright_red": "#FF6188",
+    "green": "#A9DC76",
+    "bright_green": "#A9DC76",
+    "yellow": "#FFD866",
+    "bright_yellow": "#FFD866",
+    "blue": "#FC9867",
+    "bright_blue": "#FC9867",
+    "magenta": "#AB9DF2",
+    "bright_magenta": "#AB9DF2",
+    "cyan": "#78DCE8",
+    "bright_cyan": "#78DCE8",
+    "white": "#FCFCFA",
+    "bright_white": "#FCFCFA"
+  }
+}

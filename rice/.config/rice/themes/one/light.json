@@ -1,0 +1,48 @@
+{
+  "name": "One Light",
+  "family": "One",
+  "variant": "Light",
+  "mode": "light",
+  "pair": "dark",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/AtomOneLight.conf)",
+    "ui": "https://github.com/navarasu/onedark.nvim (lua/onedark/palette.lua)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#FAFAFA",
+    "surface": "#F0F0F0",
+    "surface_container": "#E6E6E6",
+    "surface_bright": "#DCDCDC",
+    "border_inactive": "#C9C9C9",
+    "shadow": "#383A42"
+  },
+  "text": {
+    "foreground": "#383A42",
+    "foreground_muted": "#818387",
+    "on_accent": "#FAFAFA"
+  },
+  "accents": {
+    "primary": "#2F5AF3",
+    "secondary": "#950095",
+    "tertiary": "#3E953A"
+  },
+  "semantic_ansi": {
+    "black": "#000000",
+    "bright_black": "#000000",
+    "red": "#DE3D35",
+    "bright_red": "#DE3D35",
+    "green": "#3E953A",
+    "bright_green": "#3E953A",
+    "yellow": "#D2B67B",
+    "bright_yellow": "#D2B67B",
+    "blue": "#2F5AF3",
+    "bright_blue": "#2F5AF3",
+    "magenta": "#950095",
+    "bright_magenta": "#A00095",
+    "cyan": "#3E953A",
+    "bright_cyan": "#3E953A",
+    "white": "#BBBBBB",
+    "bright_white": "#FFFFFF"
+  }
+}

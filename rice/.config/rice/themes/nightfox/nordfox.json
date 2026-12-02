@@ -1,0 +1,48 @@
+{
+  "name": "Nightfox Nordfox",
+  "family": "Nightfox",
+  "variant": "Nordfox",
+  "mode": "dark",
+  "pair": "dayfox",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/Nordfox.conf)",
+    "ui": "https://github.com/EdenEast/nightfox.nvim (lua/nightfox/palette/nordfox.lua)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#2E3440",
+    "surface": "#39404F",
+    "surface_container": "#444C5E",
+    "surface_bright": "#5A657D",
+    "border_inactive": "#5A657D",
+    "shadow": "#232831"
+  },
+  "text": {
+    "foreground": "#CDCECF",
+    "foreground_muted": "#ABB1BB",
+    "on_accent": "#2E3440"
+  },
+  "accents": {
+    "primary": "#81A1C1",
+    "secondary": "#B48EAD",
+    "tertiary": "#88C0D0"
+  },
+  "semantic_ansi": {
+    "black": "#3B4252",
+    "bright_black": "#465780",
+    "red": "#BF616A",
+    "bright_red": "#D06F79",
+    "green": "#A3BE8C",
+    "bright_green": "#B1D196",
+    "yellow": "#EBCB8B",
+    "bright_yellow": "#F0D399",
+    "blue": "#81A1C1",
+    "bright_blue": "#8CAFD2",
+    "magenta": "#B48EAD",
+    "bright_magenta": "#C895BF",
+    "cyan": "#88C0D0",
+    "bright_cyan": "#93CCDC",
+    "white": "#E5E9F0",
+    "bright_white": "#E7ECF4"
+  }
+}

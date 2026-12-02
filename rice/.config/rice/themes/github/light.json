@@ -1,0 +1,48 @@
+{
+  "name": "GitHub Light",
+  "family": "GitHub",
+  "variant": "Light",
+  "mode": "light",
+  "pair": "dark",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/GitHub_Light.conf)",
+    "ui": "https://github.com/projekt0n/github-nvim-theme (palette/primitives/light.lua, Primer)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#FFFFFF",
+    "surface": "#F6F8FA",
+    "surface_container": "#EAEEF2",
+    "surface_bright": "#D0D7DE",
+    "border_inactive": "#D0D7DE",
+    "shadow": "#1F2328"
+  },
+  "text": {
+    "foreground": "#1F2328",
+    "foreground_muted": "#656D76",
+    "on_accent": "#FFFFFF"
+  },
+  "accents": {
+    "primary": "#0969DA",
+    "secondary": "#8250DF",
+    "tertiary": "#1B7C83"
+  },
+  "semantic_ansi": {
+    "black": "#24292F",
+    "bright_black": "#57606A",
+    "red": "#CF222E",
+    "bright_red": "#A40E26",
+    "green": "#116329",
+    "bright_green": "#1A7F37",
+    "yellow": "#4D2D00",
+    "bright_yellow": "#633C01",
+    "blue": "#0969DA",
+    "bright_blue": "#218BFF",
+    "magenta": "#8250DF",
+    "bright_magenta": "#A475F9",
+    "cyan": "#1B7C83",
+    "bright_cyan": "#3192AA",
+    "white": "#6E7781",
+    "bright_white": "#8C959F"
+  }
+}

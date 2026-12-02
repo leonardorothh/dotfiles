@@ -1,0 +1,48 @@
+{
+  "name": "Catppuccin Frappé",
+  "family": "Catppuccin",
+  "variant": "Frappé",
+  "mode": "dark",
+  "pair": "latte",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/Catppuccin-Frappe.conf)",
+    "ui": "https://github.com/catppuccin/palette (palette.json)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#303446",
+    "surface": "#414559",
+    "surface_container": "#51576D",
+    "surface_bright": "#626880",
+    "border_inactive": "#737994",
+    "shadow": "#232634"
+  },
+  "text": {
+    "foreground": "#C6D0F5",
+    "foreground_muted": "#A5ADCE",
+    "on_accent": "#303446"
+  },
+  "accents": {
+    "primary": "#8CAAEE",
+    "secondary": "#F4B8E4",
+    "tertiary": "#81C8BE"
+  },
+  "semantic_ansi": {
+    "black": "#51576D",
+    "bright_black": "#626880",
+    "red": "#E78284",
+    "bright_red": "#E78284",
+    "green": "#A6D189",
+    "bright_green": "#A6D189",
+    "yellow": "#E5C890",
+    "bright_yellow": "#E5C890",
+    "blue": "#8CAAEE",
+    "bright_blue": "#8CAAEE",
+    "magenta": "#F4B8E4",
+    "bright_magenta": "#F4B8E4",
+    "cyan": "#81C8BE",
+    "bright_cyan": "#81C8BE",
+    "white": "#B5BFE2",
+    "bright_white": "#A5ADCE"
+  }
+}

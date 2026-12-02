@@ -1,0 +1,48 @@
+{
+  "name": "Nordic",
+  "family": "Nordic",
+  "variant": "Nordic",
+  "mode": "dark",
+  "pair": "",
+  "source": {
+    "terminal": "https://github.com/AlexvZyl/nordic.nvim (platforms/kitty/nordic.conf)",
+    "ui": "https://github.com/AlexvZyl/nordic.nvim (lua/nordic/colors/nordic.lua)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#242933",
+    "surface": "#2E3440",
+    "surface_container": "#3B4252",
+    "surface_bright": "#434C5E",
+    "border_inactive": "#4C566A",
+    "shadow": "#191D24"
+  },
+  "text": {
+    "foreground": "#C0C8D8",
+    "foreground_muted": "#60728A",
+    "on_accent": "#242933"
+  },
+  "accents": {
+    "primary": "#5E81AC",
+    "secondary": "#B48EAD",
+    "tertiary": "#8FBCBB"
+  },
+  "semantic_ansi": {
+    "black": "#191D24",
+    "bright_black": "#3B4252",
+    "red": "#BF616A",
+    "bright_red": "#C5727A",
+    "green": "#A3BE8C",
+    "bright_green": "#B1C89D",
+    "yellow": "#EBCB8B",
+    "bright_yellow": "#EFD49F",
+    "blue": "#5E81AC",
+    "bright_blue": "#88C0D0",
+    "magenta": "#B48EAD",
+    "bright_magenta": "#BE9DB8",
+    "cyan": "#8FBCBB",
+    "bright_cyan": "#9FC6C5",
+    "white": "#C0C8D8",
+    "bright_white": "#D8DEE9"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "Solarized Light",
+  "family": "Solarized",
+  "variant": "Light",
+  "mode": "light",
+  "pair": "dark",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/Solarized_Light.conf)",
+    "ui": "https://github.com/altercation/solarized (README.md)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#FDF6E3",
+    "surface": "#EEE8D5",
+    "surface_container": "#EEE8D5",
+    "surface_bright": "#93A1A1",
+    "border_inactive": "#93A1A1",
+    "shadow": "#002B36"
+  },
+  "text": {
+    "foreground": "#657B83",
+    "foreground_muted": "#93A1A1",
+    "on_accent": "#FDF6E3"
+  },
+  "accents": {
+    "primary": "#268BD2",
+    "secondary": "#D33682",
+    "tertiary": "#2AA198"
+  },
+  "semantic_ansi": {
+    "black": "#073642",
+    "bright_black": "#93A1A1",
+    "red": "#DC322F",
+    "bright_red": "#CB4B16",
+    "green": "#859900",
+    "bright_green": "#586E75",
+    "yellow": "#B58900",
+    "bright_yellow": "#657B83",
+    "blue": "#268BD2",
+    "bright_blue": "#839496",
+    "magenta": "#D33682",
+    "bright_magenta": "#6C71C4",
+    "cyan": "#2AA198",
+    "bright_cyan": "#93A1A1",
+    "white": "#EEE8D5",
+    "bright_white": "#FDF6E3"
+  }
+}

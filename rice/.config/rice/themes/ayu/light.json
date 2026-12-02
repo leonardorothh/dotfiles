@@ -1,0 +1,48 @@
+{
+  "name": "Ayu Light",
+  "family": "Ayu",
+  "variant": "Light",
+  "mode": "light",
+  "pair": "dark",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/ayu_light.conf)",
+    "ui": "https://github.com/Shatur/neovim-ayu (lua/ayu/colors.lua)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#F8F9FA",
+    "surface": "#F3F4F5",
+    "surface_container": "#E4E6E9",
+    "surface_bright": "#D2D5D8",
+    "border_inactive": "#CCCFD3",
+    "shadow": "#5C6166"
+  },
+  "text": {
+    "foreground": "#5C6166",
+    "foreground_muted": "#8A9199",
+    "on_accent": "#F8F9FA"
+  },
+  "accents": {
+    "primary": "#41A6D9",
+    "secondary": "#F07078",
+    "tertiary": "#4CBE99"
+  },
+  "semantic_ansi": {
+    "black": "#000000",
+    "bright_black": "#323232",
+    "red": "#FF3333",
+    "bright_red": "#FF6565",
+    "green": "#86B200",
+    "bright_green": "#B8E532",
+    "yellow": "#F19618",
+    "bright_yellow": "#FFC849",
+    "blue": "#41A6D9",
+    "bright_blue": "#73D7FF",
+    "magenta": "#F07078",
+    "bright_magenta": "#FFA3AA",
+    "cyan": "#4CBE99",
+    "bright_cyan": "#7FF0CB",
+    "white": "#FFFFFF",
+    "bright_white": "#FFFFFF"
+  }
+}

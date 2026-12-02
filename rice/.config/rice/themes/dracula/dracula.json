@@ -1,0 +1,48 @@
+{
+  "name": "Dracula",
+  "family": "Dracula",
+  "variant": "Dracula",
+  "mode": "dark",
+  "pair": "alucard",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/Dracula.conf)",
+    "ui": "https://draculatheme.com/spec (UI Color Palette)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#282A36",
+    "surface": "#343746",
+    "surface_container": "#424450",
+    "surface_bright": "#44475A",
+    "border_inactive": "#44475A",
+    "shadow": "#191A21"
+  },
+  "text": {
+    "foreground": "#F8F8F2",
+    "foreground_muted": "#6272A4",
+    "on_accent": "#282A36"
+  },
+  "accents": {
+    "primary": "#BD93F9",
+    "secondary": "#FF79C6",
+    "tertiary": "#8BE9FD"
+  },
+  "semantic_ansi": {
+    "black": "#21222C",
+    "bright_black": "#6272A4",
+    "red": "#FF5555",
+    "bright_red": "#FF6E6E",
+    "green": "#50FA7B",
+    "bright_green": "#69FF94",
+    "yellow": "#F1FA8C",
+    "bright_yellow": "#FFFFA5",
+    "blue": "#BD93F9",
+    "bright_blue": "#D6ACFF",
+    "magenta": "#FF79C6",
+    "bright_magenta": "#FF92DF",
+    "cyan": "#8BE9FD",
+    "bright_cyan": "#A4FFFF",
+    "white": "#F8F8F2",
+    "bright_white": "#FFFFFF"
+  }
+}

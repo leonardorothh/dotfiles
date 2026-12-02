@@ -1,0 +1,48 @@
+{
+  "name": "Kanagawa Dragon",
+  "family": "Kanagawa",
+  "variant": "Dragon",
+  "mode": "dark",
+  "pair": "lotus",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/kanagawa_dragon.conf)",
+    "ui": "https://github.com/rebelot/kanagawa.nvim (lua/kanagawa/themes.lua ui)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#181616",
+    "surface": "#282727",
+    "surface_container": "#393836",
+    "surface_bright": "#625E5A",
+    "border_inactive": "#625E5A",
+    "shadow": "#0D0C0C"
+  },
+  "text": {
+    "foreground": "#C5C9C5",
+    "foreground_muted": "#C8C093",
+    "on_accent": "#181616"
+  },
+  "accents": {
+    "primary": "#8BA4B0",
+    "secondary": "#A292A3",
+    "tertiary": "#8EA4A2"
+  },
+  "semantic_ansi": {
+    "black": "#0D0C0C",
+    "bright_black": "#A6A69C",
+    "red": "#C4746E",
+    "bright_red": "#E46876",
+    "green": "#8A9A7B",
+    "bright_green": "#87A987",
+    "yellow": "#C4B28A",
+    "bright_yellow": "#E6C384",
+    "blue": "#8BA4B0",
+    "bright_blue": "#7FB4CA",
+    "magenta": "#A292A3",
+    "bright_magenta": "#938AA9",
+    "cyan": "#8EA4A2",
+    "bright_cyan": "#7AA89F",
+    "white": "#C8C093",
+    "bright_white": "#C5C9C5"
+  }
+}

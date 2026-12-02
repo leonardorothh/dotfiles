@@ -1,0 +1,48 @@
+{
+  "name": "Nightfox Terafox",
+  "family": "Nightfox",
+  "variant": "Terafox",
+  "mode": "dark",
+  "pair": "dayfox",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/Terafox.conf)",
+    "ui": "https://github.com/EdenEast/nightfox.nvim (lua/nightfox/palette/terafox.lua)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#152528",
+    "surface": "#1D3337",
+    "surface_container": "#254147",
+    "surface_bright": "#2D4F56",
+    "border_inactive": "#2D4F56",
+    "shadow": "#0F1C1E"
+  },
+  "text": {
+    "foreground": "#E6EAEA",
+    "foreground_muted": "#CBD9D8",
+    "on_accent": "#152528"
+  },
+  "accents": {
+    "primary": "#5A93AA",
+    "secondary": "#AD5C7C",
+    "tertiary": "#A1CDD8"
+  },
+  "semantic_ansi": {
+    "black": "#2F3239",
+    "bright_black": "#4E5157",
+    "red": "#E85C51",
+    "bright_red": "#EB746B",
+    "green": "#7AA4A1",
+    "bright_green": "#8EB2AF",
+    "yellow": "#FDA47F",
+    "bright_yellow": "#FDB292",
+    "blue": "#5A93AA",
+    "bright_blue": "#73A3B7",
+    "magenta": "#AD5C7C",
+    "bright_magenta": "#B97490",
+    "cyan": "#A1CDD8",
+    "bright_cyan": "#AFD4DE",
+    "white": "#EBEBEB",
+    "bright_white": "#EEEEEE"
+  }
+}

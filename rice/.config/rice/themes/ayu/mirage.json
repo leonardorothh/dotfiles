@@ -1,0 +1,48 @@
+{
+  "name": "Ayu Mirage",
+  "family": "Ayu",
+  "variant": "Mirage",
+  "mode": "dark",
+  "pair": "light",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/ayu_mirage.conf)",
+    "ui": "https://github.com/Shatur/neovim-ayu (lua/ayu/colors.lua)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#1F2430",
+    "surface": "#1C212B",
+    "surface_container": "#323843",
+    "surface_bright": "#444A55",
+    "border_inactive": "#4A505A",
+    "shadow": "#161922"
+  },
+  "text": {
+    "foreground": "#CCCAC2",
+    "foreground_muted": "#707A8C",
+    "on_accent": "#1F2430"
+  },
+  "accents": {
+    "primary": "#6DCBFA",
+    "secondary": "#CFBAFA",
+    "tertiary": "#90E1C6"
+  },
+  "semantic_ansi": {
+    "black": "#191E2A",
+    "bright_black": "#686868",
+    "red": "#ED8274",
+    "bright_red": "#F28779",
+    "green": "#A6CC70",
+    "bright_green": "#BAE67E",
+    "yellow": "#FAD07B",
+    "bright_yellow": "#FFD580",
+    "blue": "#6DCBFA",
+    "bright_blue": "#73D0FF",
+    "magenta": "#CFBAFA",
+    "bright_magenta": "#D4BFFF",
+    "cyan": "#90E1C6",
+    "bright_cyan": "#95E6CB",
+    "white": "#C7C7C7",
+    "bright_white": "#FFFFFF"
+  }
+}

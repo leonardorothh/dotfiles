@@ -1,0 +1,48 @@
+{
+  "name": "Gruvbox Light",
+  "family": "Gruvbox",
+  "variant": "Light",
+  "mode": "light",
+  "pair": "dark",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/gruvbox-light.conf)",
+    "ui": "https://github.com/ellisonleao/gruvbox.nvim (lua/gruvbox.lua palette)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#FBF1C7",
+    "surface": "#EBDBB2",
+    "surface_container": "#D5C4A1",
+    "surface_bright": "#BDAE93",
+    "border_inactive": "#A89984",
+    "shadow": "#3C3836"
+  },
+  "text": {
+    "foreground": "#3C3836",
+    "foreground_muted": "#7C6F64",
+    "on_accent": "#FBF1C7"
+  },
+  "accents": {
+    "primary": "#458588",
+    "secondary": "#B16286",
+    "tertiary": "#689D6A"
+  },
+  "semantic_ansi": {
+    "black": "#EBDBB2",
+    "bright_black": "#928374",
+    "red": "#CC241D",
+    "bright_red": "#9D0006",
+    "green": "#98971A",
+    "bright_green": "#79740E",
+    "yellow": "#D79921",
+    "bright_yellow": "#B57614",
+    "blue": "#458588",
+    "bright_blue": "#076678",
+    "magenta": "#B16286",
+    "bright_magenta": "#8F3F71",
+    "cyan": "#689D6A",
+    "bright_cyan": "#427B58",
+    "white": "#7C6F64",
+    "bright_white": "#282828"
+  }
+}

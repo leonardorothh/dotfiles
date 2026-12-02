@@ -1,0 +1,48 @@
+{
+  "name": "Everforest Dark",
+  "family": "Everforest",
+  "variant": "Dark",
+  "mode": "dark",
+  "pair": "light",
+  "source": {
+    "terminal": "https://github.com/kovidgoyal/kitty-themes (themes/everforest_dark_medium.conf)",
+    "ui": "https://github.com/sainnhe/everforest (autoload/everforest.vim, medium)"
+  },
+  "derived": [],
+  "surfaces": {
+    "background": "#2D353B",
+    "surface": "#343F44",
+    "surface_container": "#3D484D",
+    "surface_bright": "#475258",
+    "border_inactive": "#4F585E",
+    "shadow": "#232A2E"
+  },
+  "text": {
+    "foreground": "#D3C6AA",
+    "foreground_muted": "#9DA9A0",
+    "on_accent": "#2D353B"
+  },
+  "accents": {
+    "primary": "#7FBBB3",
+    "secondary": "#D699B6",
+    "tertiary": "#83C092"
+  },
+  "semantic_ansi": {
+    "black": "#343F44",
+    "bright_black": "#868D80",
+    "red": "#E67E80",
+    "bright_red": "#E67E80",
+    "green": "#A7C080",
+    "bright_green": "#A7C080",
+    "yellow": "#DBBC7F",
+    "bright_yellow": "#DBBC7F",
+    "blue": "#7FBBB3",
+    "bright_blue": "#7FBBB3",
+    "magenta": "#D699B6",
+    "bright_magenta": "#D699B6",
+    "cyan": "#83C092",
+    "bright_cyan": "#83C092",
+    "white": "#859289",
+    "bright_white": "#9DA9A0"
+  }
+}
