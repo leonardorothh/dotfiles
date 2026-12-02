@@ -1,10 +1,7 @@
 -- ~/.config/hypr/lua/theme/animations.lua
 
-hl.config({
-    animations = {
-        enabled = true,
-    },
-})
+-- animations.enabled comes from the settings store
+-- (~/.config/rice/defaults/hyprland.json).
 
 local interval = 3
 local curve    = "easeOut"

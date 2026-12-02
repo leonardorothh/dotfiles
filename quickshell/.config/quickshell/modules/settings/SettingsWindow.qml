@@ -76,7 +76,7 @@ Scope {
             id: "input",
             name: "Keyboard & Mouse",
             icon: "\u{f030c}", // keyboard
-            ready: false,
+            ready: true,
             keywords: ["Keyboard layout", "Key repeat rate", "Repeat delay", "Modifier keys", "Pointer speed", "Acceleration", "Scroll speed", "Primary button", "Touchpad", "Keyboard shortcuts"],
             aliases: ["teclado", "mouse", "atalhos", "touchpad"]
         },
@@ -113,6 +113,9 @@ Scope {
             aliases: ["sistema", "informacoes", "atualizacoes", "pacotes", "servicos"]
         }
     ]
+
+    // Drafts with unsaved changes (shared save bar).
+    readonly property bool draftDirty: Look.dirty || Input.dirty
 
     function sectionInfo(id) {
         return sections.find(s => s.id === id) ?? null;
@@ -277,7 +280,8 @@ Scope {
                                 sound: soundPage,
                                 power: powerPage,
                                 bluetooth: bluetoothPage,
-                                network: networkPage
+                                network: networkPage,
+                                input: inputPage
                             })[ShellState.settingsSection] ?? soonPage
                         opacity: status === Loader.Ready ? 1 : 0
 
@@ -355,6 +359,13 @@ Scope {
                     }
 
                     Component {
+                        id: inputPage
+                        InputPage {
+                            width: page.width
+                        }
+                    }
+
+                    Component {
                         id: appearancePage
                         AppearancePage {
                             width: page.width
@@ -362,20 +373,21 @@ Scope {
                     }
                 }
 
-                // Unsaved appearance changes (Look draft): previewed live,
-                // kept only on Save. Closing the window reverts them.
+                // Unsaved appearance and input changes (Look and Input
+                // drafts): previewed live, kept only on Save. Closing the
+                // window reverts them.
                 Rectangle {
                     id: saveBar
                     anchors.horizontalCenter: scroller.horizontalCenter
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: Look.dirty ? Appearance.spacing.lg : -height - Appearance.spacing.lg
+                    anchors.bottomMargin: root.draftDirty ? Appearance.spacing.lg : -height - Appearance.spacing.lg
                     width: saveRow.implicitWidth + Appearance.spacing.lg * 2
                     height: 48
                     radius: height / 2
                     color: Colors.surface
                     border.width: 1
                     border.color: Colors.alpha(Colors.border, 0.6)
-                    opacity: Look.dirty ? 1 : 0
+                    opacity: root.draftDirty ? 1 : 0
 
                     Behavior on anchors.bottomMargin {
                         NumberAnimation {
@@ -397,18 +409,28 @@ Scope {
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
                             rightPadding: Appearance.spacing.sm
-                            text: "Previewing unsaved changes"
+                            text: Input.dirty && Input.needsReload ? "Saving reloads Hyprland" : "Previewing unsaved changes"
                             color: Colors.foregroundMuted
                         }
                         PillButton {
                             text: "Revert"
-                            onClicked: Look.revert()
+                            onClicked: {
+                                if (Look.dirty)
+                                    Look.revert();
+                                if (Input.dirty)
+                                    Input.revert();
+                            }
                         }
                         PillButton {
                             text: "Save"
                             icon: "\u{f012c}" // check
                             highlighted: true
-                            onClicked: Look.save()
+                            onClicked: {
+                                if (Look.dirty)
+                                    Look.save();
+                                if (Input.dirty)
+                                    Input.save();
+                            }
                         }
                     }
                 }
