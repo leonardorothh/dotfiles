@@ -1,7 +1,7 @@
 -- ~/.config/hypr/lua/config/keybinds.lua
 -- Every bind goes through lib/binds.lua: B.bind(id, name, category, keys,
 -- dispatcher, opts, meta). The id is how the Settings window refers to a
--- bind (overrides in settings.json), so keep ids stable when editing.
+-- bind (overrides in ~/.config/rice/settings/shortcuts.json), so keep ids stable when editing.
 local vars = require("config.vars")
 local B    = require("lib.binds")
 local mod  = vars.mainMod

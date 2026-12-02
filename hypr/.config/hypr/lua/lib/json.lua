@@ -1,6 +1,6 @@
 -- ~/.config/hypr/lua/lib/json.lua
 -- Minimal JSON decoder (objects, arrays, strings, numbers, true/false/null)
--- for reading ~/.config/rice/settings.json (`null` becomes nil), and a
+-- for reading the settings store (lib/settings.lua) (`null` becomes nil), and a
 -- small encoder for the catalogs exported to ~/.cache/rice.
 
 local M = {}

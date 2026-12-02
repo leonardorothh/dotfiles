@@ -11,5 +11,3 @@ require("config.binds")
 require("config.autostart")
 -- Values from the settings store (~/.config/rice/defaults + settings).
 require("config.settings")
--- Settings saved from the shell's Settings window (overrides the above).
-require("config.rice")

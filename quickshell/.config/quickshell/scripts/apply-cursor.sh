@@ -4,7 +4,7 @@
 #   apply-cursor.sh <theme> <size>
 #
 # - Hyprland: `hyprctl setcursor` (live; at start Hyprland reads the saved
-#   values from ~/.config/rice/settings.json, see hypr lua/config/rice.lua).
+#   values from ~/.config/rice/settings/appearance.json, see hypr lua/lib/settings.lua).
 # - gsettings cursor-theme / cursor-size (GTK on Wayland, libadwaita).
 # - gtk-3.0/gtk-4.0 settings.ini (apps that read the file, on next start).
 # Idempotent: only rewrites what differs.

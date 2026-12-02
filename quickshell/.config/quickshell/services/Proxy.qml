@@ -7,7 +7,7 @@ import Quickshell.Io
 // System proxy (Settings > Network > Proxy). The choice is saved in
 // `Settings.network.proxy` and applied by scripts/apply-proxy.sh (gsettings,
 // environment.d, systemd user environment); Hyprland restores the variables
-// at start from the same setting (hypr lua/config/rice.lua).
+// at start from the same setting (hypr lua/config/settings.lua).
 //
 // qs ipc call proxy get | set <mode> <http> <https> <socks>
 Singleton {
@@ -53,7 +53,7 @@ Singleton {
     }
 
     // Validates and applies; the setting is saved only once the script
-    // succeeded, so settings.json never claims a proxy state the system is
+    // succeeded, so the network settings never claim a proxy state the system is
     // not in. Returns false when invalid or busy.
     property var _pending: null
 

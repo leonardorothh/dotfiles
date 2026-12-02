@@ -181,9 +181,10 @@ Singleton {
 
     // ---- Desktop side effects of the draft (debounced) ----
 
-    // Hyprland blur + shadows, live through `hyprctl eval` (Lua config).
-    // Also re-applied after each matugen run: its post_hook reloads
-    // Hyprland, which reads the saved values back.
+    // Hyprland blur + shadows, live through `hyprctl eval` into hypr
+    // lua/lib/settings.lua (the same mapping Hyprland uses at start). Also
+    // re-applied after each matugen run: its post_hook reloads Hyprland,
+    // which reads the saved values back.
     readonly property string _hyprState: blur + "/" + shadows
     on_HyprStateChanged: hyprTimer.restart()
     function reapplyHyprland() {
@@ -194,7 +195,7 @@ Singleton {
         id: hyprTimer
         interval: 150
         onTriggered: {
-            const lua = "hl.config({ decoration = { blur = { enabled = " + (root.blur > 0) + ", size = " + Math.max(1, root.blur) + " }, shadow = { enabled = " + root.shadows + " } } })";
+            const lua = 'require("lib.settings").preview("appearance", { blur = ' + Number(root.blur) + ", shadows = " + !!root.shadows + " })";
             hyprEval.command = ["hyprctl", "eval", lua];
             hyprEval.running = true;
         }

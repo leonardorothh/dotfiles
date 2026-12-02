@@ -10,7 +10,7 @@
 #   in the systemd user manager and the D-Bus activation environment, so
 #   newly started services and apps see them. none/auto remove the file and
 #   unset the variables in the systemd user manager.
-# Hyprland sets the same variables at start (hypr lua/config/rice.lua).
+# Hyprland sets the same variables at start (hypr lua/lib/settings.lua).
 # Apps already running keep their old environment.
 
 set -u
@@ -102,8 +102,8 @@ else
 fi
 
 # Hyprland's own environment, inherited by apps it starts (keybinds, the
-# shell's launcher): set the configured names, empty the others. rice.lua
-# does the same at start.
+# shell's launcher): set the configured names, empty the others. hypr
+# lua/lib/settings.lua does the same at start.
 if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE-} ]] && command -v hyprctl >/dev/null; then
     lua=""
     for n in "${names[@]}"; do

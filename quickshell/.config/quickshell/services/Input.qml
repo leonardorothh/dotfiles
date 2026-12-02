@@ -516,7 +516,7 @@ Singleton {
         function onInputChanged() {
             root._sync();
         }
-        // Hyprland applied settings.json at its start: that is what is bound
+        // Hyprland applied the saved settings at its start: that is what is bound
         // now. Taken here, not at creation (Settings is still empty then).
         function onLoadedChanged() {
             root._appliedSaved();

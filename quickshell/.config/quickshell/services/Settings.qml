@@ -18,7 +18,8 @@ import Quickshell.Io
 // hypr lua/lib/settings.lua.
 //
 // The old single ~/.config/rice/settings.json is split into the folder on
-// the first start (scripts/migrate-settings.py).
+// the first start and renamed to settings.json.migrated
+// (scripts/migrate-settings.py).
 //
 // Static behavior and design tokens stay in `config/Config.qml` and
 // `config/Appearance.qml`: put a value here only if the user should be able
@@ -68,7 +69,7 @@ Singleton {
 
     Process {
         running: true
-        command: ["sh", "-c", 'python3 -I "$0" "$1" "$2"; mkdir -p "$2"', Quickshell.shellDir + "/scripts/migrate-settings.py", root.legacyPath, root.dir]
+        command: ["sh", "-c", 'python3 -I "$0" --rename "$1" "$2"; mkdir -p "$2"', Quickshell.shellDir + "/scripts/migrate-settings.py", root.legacyPath, root.dir]
         stderr: StdioCollector {
             onStreamFinished: if (text.trim() !== "")
                 console.warn("Settings: migration:", text.trim())

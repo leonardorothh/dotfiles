@@ -3,7 +3,7 @@
 -- name and category. The catalog is exported to ~/.cache/rice/binds.json for
 -- the shell's Settings window, and the shell changes binds live through
 -- `hyprctl eval 'require("lib.binds").rebind(...)'` (same Lua state).
--- Saved overrides and custom binds are applied by config/rice.lua.
+-- Saved overrides and custom binds are applied by config/settings.lua.
 
 local M = {}
 
