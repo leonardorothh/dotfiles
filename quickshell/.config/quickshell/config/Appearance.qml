@@ -25,7 +25,9 @@ Singleton {
         readonly property string display: Look.fontDisplay    // large text, titles
         readonly property string rounded: "SF Pro Rounded" // optional friendly accents
         readonly property string mono: "JetBrainsMono Nerd Font Mono"
-        readonly property string icon: "JetBrainsMono Nerd Font"
+        // Propo: advance = glyph width, so wide glyphs (wifi) center. The
+        // plain variant keeps a 600 advance and draws them off to the right.
+        readonly property string icon: "JetBrainsMono Nerd Font Propo"
 
         // Scale derived from the body size (13 by default).
         readonly property QtObject size: QtObject {

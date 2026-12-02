@@ -44,8 +44,8 @@ Scope {
             id: "network",
             name: "Network",
             icon: "\u{f05a9}", // wifi
-            ready: false,
-            keywords: ["Wi-Fi", "Available networks", "Saved networks", "Signal strength", "Ethernet", "VPN", "Proxy", "IP address", "DNS", "eduroam"],
+            ready: true,
+            keywords: ["Wi-Fi", "Available networks", "Saved networks", "Signal strength", "Ethernet", "VPN", "Proxy", "IP address", "DNS", "eduroam", "Hidden network", "Enterprise", "Forget network", "Auto-connect", "Gateway", "Captive portal"],
             aliases: ["rede", "internet", "wifi"]
         },
         {
@@ -276,7 +276,8 @@ Scope {
                                 wallpaper: wallpaperPage,
                                 sound: soundPage,
                                 power: powerPage,
-                                bluetooth: bluetoothPage
+                                bluetooth: bluetoothPage,
+                                network: networkPage
                             })[ShellState.settingsSection] ?? soonPage
                         opacity: status === Loader.Ready ? 1 : 0
 
@@ -326,6 +327,12 @@ Scope {
                         }
                     }
 
+                    Component {
+                        id: networkPage
+                        NetworkPage {
+                            width: page.width
+                        }
+                    }
                     Component {
                         id: bluetoothPage
                         BluetoothPage {

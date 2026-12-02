@@ -2,9 +2,18 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Networking
 
-// Wi-Fi state through NetworkManager (Quickshell.Networking).
+// Wi-Fi and Ethernet through NetworkManager. Live state (devices, scan,
+// signal) comes from Quickshell.Networking; every action and everything the
+// API lacks (saved profiles, Enterprise, IPv4/DNS) runs `nmcli` through
+// run(), which logs failures with secret values masked. The control center
+// tile uses `icon`, `status`, `wifiEnabled`, `wifiAvailable`, `toggleWifi`;
+// the settings page (modules/settings/NetworkPage.qml) uses the rest.
+//
+// qs ipc call network info | scan on|off | connect <ssid> <password> |
+//                     disconnect | forget <name|uuid>
 Singleton {
     id: root
 
@@ -13,6 +22,7 @@ Singleton {
 
     readonly property var wifiDevice: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property var wiredDevice: Networking.devices.values.find(d => d.type === DeviceType.Wired) ?? null
+    readonly property string wifiIfname: wifiDevice?.name ?? ""
 
     readonly property var activeWifi: wifiDevice?.networks.values.find(n => n.connected) ?? null
     readonly property string ssid: activeWifi?.name ?? ""
@@ -24,18 +34,785 @@ Singleton {
             return "\u{f05aa}"; // wifi-off
         if (!activeWifi)
             return "\u{f092e}"; // wifi-strength-off
-        if (signal > 0.75)
-            return "\u{f0928}";
-        if (signal > 0.5)
-            return "\u{f0925}";
-        if (signal > 0.25)
-            return "\u{f0922}";
-        return "\u{f091f}";
+        return signalIcon(signal);
     }
 
     readonly property string status: !wifiEnabled ? "Off" : (ssid || (wired ? "Wired" : "Not connected"))
 
+    function signalIcon(s) {
+        if (s > 0.75)
+            return "\u{f0928}";
+        if (s > 0.5)
+            return "\u{f0925}";
+        if (s > 0.25)
+            return "\u{f0922}";
+        return "\u{f091f}";
+    }
+
     function toggleWifi() {
         Networking.wifiEnabled = !Networking.wifiEnabled;
+    }
+
+    // ---- Scan results ---------------------------------------------------
+
+    // Scanned networks, one per SSID (strongest), connected first, then by
+    // signal. Hidden networks (empty name) are left out.
+    readonly property var networks: {
+        const list = wifiDevice?.networks.values ?? [];
+        const best = {};
+        for (const n of list) {
+            if (!n.name)
+                continue;
+            const b = best[n.name];
+            if (!b || n.connected || (!b.connected && n.signalStrength > b.signalStrength))
+                best[n.name] = n;
+        }
+        return Object.values(best).sort((a, b) => {
+            if (a.connected !== b.connected)
+                return a.connected ? -1 : 1;
+            return b.signalStrength - a.signalStrength;
+        });
+    }
+
+    // Scanning while the settings page asks for it; bound so it also
+    // applies when the Wi-Fi device appears or Wi-Fi turns on later.
+    // Each caller (a page instance, IPC) holds its own request, so a page
+    // destroyed after its replacement was created does not stop the scan.
+    property var _scanOwners: []
+    readonly property bool wantScan: _scanOwners.length > 0
+    function scan(on, owner) {
+        const id = owner ?? "ipc";
+        const rest = _scanOwners.filter(o => o !== id);
+        _scanOwners = on ? rest.concat([id]) : rest;
+        _applyScan();
+    }
+    function _applyScan() {
+        if (wifiDevice)
+            wifiDevice.scannerEnabled = wantScan && wifiEnabled;
+    }
+    onWifiDeviceChanged: _applyScan()
+    onWifiEnabledChanged: _applyScan()
+
+    // "open" | "psk" | "enterprise" | "unsupported"
+    function securityKind(n) {
+        switch (n?.security) {
+        case WifiSecurityType.Open:
+        case WifiSecurityType.Owe:
+            return "open";
+        case WifiSecurityType.Sae:
+        case WifiSecurityType.Wpa2Psk:
+        case WifiSecurityType.WpaPsk:
+            return "psk";
+        case WifiSecurityType.WpaEap:
+        case WifiSecurityType.Wpa2Eap:
+        case WifiSecurityType.Wpa3SuiteB192:
+            return "enterprise";
+        default:
+            return "unsupported";
+        }
+    }
+
+    function securityLabel(n) {
+        switch (n?.security) {
+        case WifiSecurityType.Open:
+            return "Open";
+        case WifiSecurityType.Owe:
+            return "Enhanced Open";
+        case WifiSecurityType.Sae:
+            return "WPA3";
+        case WifiSecurityType.Wpa2Psk:
+            return "WPA2";
+        case WifiSecurityType.WpaPsk:
+            return "WPA";
+        case WifiSecurityType.WpaEap:
+        case WifiSecurityType.Wpa2Eap:
+        case WifiSecurityType.Wpa3SuiteB192:
+            return "Enterprise";
+        case WifiSecurityType.StaticWep:
+        case WifiSecurityType.DynamicWep:
+            return "WEP";
+        case WifiSecurityType.Leap:
+            return "LEAP";
+        default:
+            return "Unknown";
+        }
+    }
+
+    // ---- Ethernet and connectivity --------------------------------------
+
+    readonly property var ethernet: ({
+            present: wiredDevice !== null,
+            hasLink: wiredDevice?.hasLink ?? false,
+            connected: wiredDevice?.connected ?? false,
+            speed: wiredDevice?.linkSpeed ?? 0,
+            profile: wiredDevice?.network?.name ?? "",
+            ifname: wiredDevice?.name ?? ""
+        })
+
+    readonly property bool portal: Networking.connectivity === NetworkConnectivity.Portal
+
+    function openPortal() {
+        Quickshell.execDetached(["xdg-open", "http://neverssl.com"]);
+    }
+
+    // ---- nmcli runner ---------------------------------------------------
+
+    // Keys whose following argv value is a secret.
+    function _isSecretKey(a) {
+        const k = String(a).toLowerCase();
+        return k === "password" || k.includes("psk") || k.includes("password") || k.includes("secret");
+    }
+
+    function maskArgs(args) {
+        const out = [];
+        for (let i = 0; i < args.length; i++)
+            out.push(i > 0 && _isSecretKey(args[i - 1]) ? "***" : args[i]);
+        return out;
+    }
+
+    // Runs argv, calls onDone(ok, stdout, stderr) once the process exited
+    // and both streams are read.
+    function run(args, onDone) {
+        const p = procComponent.createObject(root, {
+            cb: onDone ?? null
+        });
+        p.command = args;
+        p.running = true;
+    }
+
+    // nmcli with a bound on how long activation may wait.
+    function nm(args, onDone) {
+        run(["nmcli", "--wait", "45"].concat(args), onDone);
+    }
+
+    Component {
+        id: procComponent
+        Process {
+            id: proc
+            property var cb: null
+            property int code: -1
+            property int pending: 3
+            function step() {
+                if (--pending > 0)
+                    return;
+                const ok = code === 0;
+                if (!ok)
+                    console.warn("Network:", JSON.stringify(root.maskArgs(command)), "exited", code, "-", err.text.trim());
+                const f = cb;
+                const o = out.text, e = err.text;
+                proc.destroy();
+                if (f)
+                    f(ok, o, e);
+            }
+            stdout: StdioCollector {
+                id: out
+                onStreamFinished: proc.step()
+            }
+            stderr: StdioCollector {
+                id: err
+                onStreamFinished: proc.step()
+            }
+            onExited: c => {
+                code = c;
+                step();
+            }
+        }
+    }
+
+    // Splits an `nmcli -t` row on unescaped ':' and unescapes "\:" / "\\".
+    function splitTerse(line) {
+        const fields = [];
+        let cur = "";
+        for (let i = 0; i < line.length; i++) {
+            const c = line[i];
+            if (c === "\\" && i + 1 < line.length) {
+                cur += line[++i];
+            } else if (c === ":") {
+                fields.push(cur);
+                cur = "";
+            } else {
+                cur += c;
+            }
+        }
+        fields.push(cur);
+        return fields;
+    }
+
+    // `nmcli -t -f a,b connection|device show` -> [{a: v, b: v}, ...]; one
+    // object per blank-line separated block. Indexed keys (IP4.ADDRESS[1])
+    // are collected into arrays under the bare key.
+    function parseShow(text) {
+        const blocks = [];
+        let cur = {};
+        for (const line of text.split("\n")) {
+            if (line === "") {
+                if (Object.keys(cur).length)
+                    blocks.push(cur);
+                cur = {};
+                continue;
+            }
+            const i = line.indexOf(":");
+            if (i < 0)
+                continue;
+            let key = line.slice(0, i);
+            const value = line.slice(i + 1);
+            const m = key.match(/^(.*)\[\d+\]$/);
+            if (m) {
+                key = m[1];
+                (cur[key] = cur[key] ?? []).push(value);
+            } else {
+                cur[key] = value;
+            }
+        }
+        if (Object.keys(cur).length)
+            blocks.push(cur);
+        return blocks;
+    }
+
+    // ---- Saved profiles -------------------------------------------------
+
+    // [{uuid, name, ssid, autoconnect, lastUsed, active, enterprise, hidden}]
+    property var saved: []
+
+    function savedFor(ssidName) {
+        // Most recently used first (saved is sorted that way).
+        return saved.find(s => s.ssid === ssidName) ?? null;
+    }
+
+    function refreshSaved() {
+        run(["nmcli", "-t", "-f", "NAME,UUID,TYPE,AUTOCONNECT,TIMESTAMP,ACTIVE", "connection", "show"], (ok, text) => {
+            if (!ok)
+                return;
+            const rows = [];
+            for (const line of text.split("\n")) {
+                if (!line)
+                    continue;
+                const f = splitTerse(line);
+                if (f[2] !== "802-11-wireless")
+                    continue;
+                rows.push({
+                    name: f[0],
+                    uuid: f[1],
+                    autoconnect: f[3] === "yes",
+                    lastUsed: parseInt(f[4]) || 0,
+                    active: f[5] === "yes"
+                });
+            }
+            if (rows.length === 0) {
+                root.saved = [];
+                return;
+            }
+            run(["nmcli", "-t", "-f", "connection.uuid,802-11-wireless.ssid,802-11-wireless.hidden,802-11-wireless-security.key-mgmt", "connection", "show"].concat(rows.map(r => r.uuid)), (ok2, text2) => {
+                const extra = {};
+                if (ok2)
+                    for (const b of parseShow(text2))
+                        extra[b["connection.uuid"]] = b;
+                for (const r of rows) {
+                    const b = extra[r.uuid] ?? {};
+                    r.ssid = b["802-11-wireless.ssid"] ?? r.name;
+                    r.hidden = b["802-11-wireless.hidden"] === "yes";
+                    r.enterprise = (b["802-11-wireless-security.key-mgmt"] ?? "").includes("eap");
+                }
+                rows.sort((a, b) => b.lastUsed - a.lastUsed);
+                root.saved = rows;
+            });
+        });
+    }
+
+    Component.onCompleted: {
+        refreshSaved();
+        refreshRevert();
+    }
+
+    // Debounced refresh when NetworkManager's view changes.
+    Timer {
+        id: savedRefresh
+        interval: 400
+        onTriggered: root.refreshSaved()
+    }
+    Connections {
+        target: root.wifiDevice
+        function onStateChanged() {
+            savedRefresh.restart();
+        }
+    }
+    onActiveWifiChanged: savedRefresh.restart()
+
+    // Profiles added, changed or removed outside the shell.
+    Process {
+        id: nmMonitor
+        running: true
+        command: ["nmcli", "monitor"]
+        stdout: SplitParser {
+            onRead: line => {
+                if (/connection|profile|is now/i.test(line))
+                    savedRefresh.restart();
+            }
+        }
+        onExited: monitorRestart.start()
+    }
+    Timer {
+        id: monitorRestart
+        interval: 5000
+        onTriggered: nmMonitor.running = true
+    }
+
+    // ---- Details --------------------------------------------------------
+
+    // cb({ipv4, ipv6, gateway, dns, mac, frequency, security, ipv4Method,
+    //     manualAddress, manualPrefix, manualGateway, manualDns, ignoreAutoDns})
+    function details(uuid, cb) {
+        run(["nmcli", "-t", "-f", "connection.interface-name,ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns,ipv4.ignore-auto-dns,GENERAL.DEVICES,802-11-wireless.mac-address", "connection", "show", uuid], (ok, text) => {
+            const c = ok ? (parseShow(text)[0] ?? {}) : {};
+            const addr = (c["ipv4.addresses"] ?? "").split(",")[0].trim();
+            const slash = addr.indexOf("/");
+            const d = {
+                ipv4: [],
+                ipv6: [],
+                gateway: "",
+                dns: [],
+                mac: "",
+                frequency: "",
+                security: "",
+                ipv4Method: c["ipv4.method"] === "manual" ? "manual" : "auto",
+                manualAddress: slash > 0 ? addr.slice(0, slash) : addr,
+                manualPrefix: slash > 0 ? parseInt(addr.slice(slash + 1)) : 24,
+                manualGateway: c["ipv4.gateway"] ?? "",
+                manualDns: (c["ipv4.dns"] ?? "").split(",").map(s => s.trim()).filter(s => s),
+                ignoreAutoDns: c["ipv4.ignore-auto-dns"] === "yes"
+            };
+            const dev = c["GENERAL.DEVICES"] ?? "";
+            if (!dev) {
+                cb(d);
+                return;
+            }
+            run(["nmcli", "-t", "-f", "GENERAL.HWADDR,IP4.ADDRESS,IP4.GATEWAY,IP4.DNS,IP6.ADDRESS", "device", "show", dev], (ok2, text2) => {
+                const s = ok2 ? (parseShow(text2)[0] ?? {}) : {};
+                d.mac = s["GENERAL.HWADDR"] ?? "";
+                d.ipv4 = s["IP4.ADDRESS"] ?? [];
+                d.ipv6 = s["IP6.ADDRESS"] ?? [];
+                d.gateway = s["IP4.GATEWAY"] ?? "";
+                d.dns = s["IP4.DNS"] ?? [];
+                if (dev !== root.wifiIfname) {
+                    cb(d);
+                    return;
+                }
+                run(["nmcli", "-t", "-f", "IN-USE,FREQ,SECURITY", "device", "wifi", "list", "ifname", dev, "--rescan", "no"], (ok3, text3) => {
+                    for (const line of ok3 ? text3.split("\n") : []) {
+                        const f = splitTerse(line);
+                        if (f[0] === "*") {
+                            d.frequency = f[1];
+                            d.security = f[2];
+                            break;
+                        }
+                    }
+                    cb(d);
+                });
+            });
+        });
+    }
+
+    // ---- Wi-Fi actions --------------------------------------------------
+
+    property string busy: ""            // SSID being connected
+    property var lastError: ({ text: "", ssid: "" })
+    property string needsPassword: ""   // SSID whose password field is open
+    property string needsEnterprise: "" // SSID whose Enterprise form is open
+
+    function _start(ssidName) {
+        lastError = { text: "", ssid: "" };
+        needsPassword = "";
+        needsEnterprise = "";
+        busy = ssidName;
+        busyTimeout.restart();
+    }
+
+    Timer {
+        id: busyTimeout
+        interval: 50000
+        onTriggered: if (root.busy) {
+            root.lastError = { text: "Connection timed out", ssid: root.busy };
+            root.busy = "";
+        }
+    }
+
+    // Maps an nmcli failure to a message; a secrets failure reopens the
+    // password field (or the Enterprise form).
+    function _finish(ssidName, ok, stderrText, enterprise) {
+        busyTimeout.stop();
+        busy = "";
+        refreshSaved();
+        if (ok)
+            return;
+        const e = stderrText ?? "";
+        let text;
+        if (/Secrets were required|802-1X supplicant|no secrets|NoSecrets/i.test(e)) {
+            text = "Wrong password";
+            if (enterprise)
+                needsEnterprise = ssidName;
+            else
+                needsPassword = ssidName;
+        } else if (/No network with SSID/i.test(e)) {
+            text = "Network not found";
+        } else {
+            const m = e.match(/Error:\s*(.*)/);
+            text = m ? m[1].trim() : (e.trim().split("\n")[0] || "Connection failed");
+        }
+        lastError = { text: text, ssid: ssidName };
+    }
+
+    function _network(ssidName) {
+        return networks.find(n => n.name === ssidName) ?? null;
+    }
+
+    // Known: bring its profile up. Open: connect. Otherwise open the
+    // password field or the Enterprise form.
+    function connectNetwork(ssidName) {
+        const known = savedFor(ssidName);
+        if (known) {
+            _start(ssidName);
+            nm(["connection", "up", "uuid", known.uuid], (ok, o, e) => _finish(ssidName, ok, e, known.enterprise));
+            return;
+        }
+        const kind = securityKind(_network(ssidName));
+        lastError = { text: "", ssid: "" };
+        if (kind === "open") {
+            _start(ssidName);
+            nm(["device", "wifi", "connect", ssidName, "ifname", wifiIfname], (ok, o, e) => _finish(ssidName, ok, e, false));
+        } else if (kind === "psk") {
+            needsEnterprise = "";
+            needsPassword = ssidName;
+        } else if (kind === "enterprise") {
+            needsPassword = "";
+            needsEnterprise = ssidName;
+        } else {
+            lastError = { text: "Unsupported security", ssid: ssidName };
+        }
+    }
+
+    function connectWithPassword(ssidName, psk) {
+        const known = savedFor(ssidName);
+        _start(ssidName);
+        if (known) {
+            nm(["connection", "modify", "uuid", known.uuid, "wifi-sec.psk", psk], (ok, o, e) => {
+                if (!ok) {
+                    _finish(ssidName, false, e, false);
+                    return;
+                }
+                nm(["connection", "up", "uuid", known.uuid], (ok2, o2, e2) => _finish(ssidName, ok2, e2, false));
+            });
+        } else {
+            nm(["device", "wifi", "connect", ssidName, "password", psk, "ifname", wifiIfname], (ok, o, e) => _finish(ssidName, ok, e, false));
+        }
+    }
+
+    // security: "open" | "psk" | "enterprise" (opts as connectEnterprise).
+    function connectHidden(ssidName, security, psk, opts) {
+        if (!ssidName)
+            return false;
+        if (security === "enterprise")
+            return connectEnterprise(ssidName, Object.assign({}, opts, {
+                hidden: true
+            }));
+        if (security === "psk" && psk.length < 8) {
+            lastError = { text: "The password needs at least 8 characters", ssid: ssidName };
+            return false;
+        }
+        _start(ssidName);
+        const sec = security === "psk" ? ["wifi-sec.key-mgmt", "wpa-psk", "wifi-sec.psk", psk] : [];
+        // A profile left by an earlier attempt is updated, never duplicated.
+        const known = saved.find(s => s.ssid === ssidName && !s.enterprise);
+        if (known) {
+            nm(["connection", "modify", "uuid", known.uuid, "wifi.hidden", "yes"].concat(sec), (ok, o, e) => {
+                if (!ok) {
+                    _finish(ssidName, false, e, false);
+                    return;
+                }
+                nm(["connection", "up", "uuid", known.uuid], (ok2, o2, e2) => _finish(ssidName, ok2, e2, false));
+            });
+            return true;
+        }
+        const args = ["connection", "add", "type", "wifi", "ifname", wifiIfname, "con-name", ssidName, "ssid", ssidName, "wifi.hidden", "yes"].concat(sec);
+        nm(args, (ok, out, e) => {
+            const m = out.match(/\(([0-9a-f-]{36})\)/);
+            if (!ok || !m) {
+                _finish(ssidName, false, e, false);
+                return;
+            }
+            nm(["connection", "up", "uuid", m[1]], (ok2, o2, e2) => _finish(ssidName, ok2, e2, false));
+        });
+        return true;
+    }
+
+    // opts: {eap: "peap"|"ttls", phase2: "mschapv2"|"pap"|"gtc", identity,
+    // anonymousIdentity, password, ca: "system"|"none"|"file", domain,
+    // caFile, hidden}. Returns false (and sets lastError) when invalid.
+    function enterpriseError(o) {
+        if (!o.identity?.trim())
+            return "Enter your username";
+        if (!o.password)
+            return "Enter your password";
+        if (o.ca === "system" && !o.domain?.trim())
+            return "Enter the server domain";
+        if (o.ca === "file" && !o.caFile?.trim())
+            return "Choose a certificate file";
+        if (o.phase2 === "gtc" && o.eap !== "peap")
+            return "GTC needs PEAP";
+        if (o.phase2 === "pap" && o.eap !== "ttls")
+            return "PAP needs TTLS";
+        return "";
+    }
+
+    function connectEnterprise(ssidName, o) {
+        const problem = enterpriseError(o);
+        if (problem) {
+            lastError = { text: problem, ssid: ssidName };
+            return false;
+        }
+        const fields = ["wifi-sec.key-mgmt", "wpa-eap", "802-1x.eap", o.eap, "802-1x.phase2-auth", o.phase2, "802-1x.identity", o.identity.trim(), "802-1x.anonymous-identity", (o.anonymousIdentity ?? "").trim(), "802-1x.password", o.password, "802-1x.password-flags", "0"];
+        if (o.ca === "system")
+            fields.push("802-1x.ca-cert", "/etc/ssl/certs/ca-certificates.crt", "802-1x.domain-suffix-match", o.domain.trim());
+        else if (o.ca === "file")
+            fields.push("802-1x.ca-cert", o.caFile.trim(), "802-1x.domain-suffix-match", "");
+        else
+            fields.push("802-1x.ca-cert", "", "802-1x.domain-suffix-match", "");
+        if (o.hidden)
+            fields.push("wifi.hidden", "yes");
+
+        _start(ssidName);
+        const up = uuid => nm(["connection", "up", "uuid", uuid], (ok, out, e) => _finish(ssidName, ok, e, true));
+        const known = saved.find(s => s.ssid === ssidName && s.enterprise);
+        if (known) {
+            nm(["connection", "modify", "uuid", known.uuid].concat(fields), (ok, out, e) => ok ? up(known.uuid) : _finish(ssidName, false, e, true));
+        } else {
+            nm(["connection", "add", "type", "wifi", "ifname", wifiIfname, "con-name", ssidName, "ssid", ssidName].concat(fields), (ok, out, e) => {
+                const m = out.match(/\(([0-9a-f-]{36})\)/);
+                if (ok && m)
+                    up(m[1]);
+                else
+                    _finish(ssidName, false, e, true);
+            });
+        }
+        return true;
+    }
+
+    function disconnectWifi() {
+        if (wifiIfname)
+            nm(["device", "disconnect", wifiIfname], () => refreshSaved());
+    }
+
+    function forget(uuid) {
+        nm(["connection", "delete", "uuid", uuid], () => refreshSaved());
+    }
+
+    function setAutoconnect(uuid, on) {
+        nm(["connection", "modify", "uuid", uuid, "connection.autoconnect", on ? "yes" : "no"], () => refreshSaved());
+    }
+
+    // ---- IPv4 / DNS -----------------------------------------------------
+
+    function validIpv4(s) {
+        const p = String(s).trim().split(".");
+        return p.length === 4 && p.every(x => /^\d{1,3}$/.test(x) && parseInt(x) <= 255);
+    }
+
+    function validIpv6(s) {
+        const t = String(s).trim();
+        return /^[0-9a-fA-F:]+$/.test(t) && t.includes(":") && t.split("::").length <= 2;
+    }
+
+    function _ipNum(s) {
+        return s.split(".").reduce((n, x) => n * 256 + parseInt(x), 0);
+    }
+
+    function inSubnet(ip, address, prefix) {
+        if (!validIpv4(ip) || !validIpv4(address))
+            return false;
+        const size = Math.pow(2, 32 - prefix);
+        return Math.floor(_ipNum(ip) / size) === Math.floor(_ipNum(address) / size);
+    }
+
+    // "" when cfg is valid, else the problem.
+    function ipv4Error(cfg) {
+        if (cfg.method === "manual") {
+            if (!validIpv4(cfg.address))
+                return "Invalid IP address";
+            if (!(cfg.prefix >= 0 && cfg.prefix <= 32))
+                return "Prefix must be 0 to 32";
+            if (cfg.gateway && !validIpv4(cfg.gateway))
+                return "Invalid gateway";
+            if (cfg.gateway && !inSubnet(cfg.gateway, cfg.address, cfg.prefix))
+                return "The gateway is outside the network";
+        }
+        for (const d of cfg.dns ?? []) {
+            if (validIpv6(d))
+                return "IPv6 DNS servers are not supported here: " + d;
+            if (!validIpv4(d))
+                return "Invalid DNS server: " + d;
+        }
+        return "";
+    }
+
+    function _ipv4Fields(cfg) {
+        const manual = cfg.method === "manual";
+        return ["ipv4.method", manual ? "manual" : "auto", "ipv4.addresses", manual ? cfg.address.trim() + "/" + cfg.prefix : "", "ipv4.gateway", manual ? (cfg.gateway ?? "").trim() : "", "ipv4.dns", (cfg.dns ?? []).join(","), "ipv4.ignore-auto-dns", cfg.ignoreAutoDns ? "yes" : "no"];
+    }
+
+    // {uuid, deadline (ms epoch)} while a revert timer is armed, else null.
+    property var pendingRevert: null
+    property string ipv4Message: ""
+
+    function _revertUnit(uuid) {
+        return "rice-net-revert-" + uuid;
+    }
+
+    // Applies cfg. On the active connection a systemd user timer reverts
+    // to the previous values after 20 s unless keepIpv4() stops it; the
+    // timer runs even if the shell dies.
+    function setIpv4(uuid, cfg, active) {
+        const problem = ipv4Error(cfg);
+        ipv4Message = problem;
+        if (problem)
+            return false;
+        const unit = _revertUnit(uuid);
+        const disarm = () => {
+            run(["systemctl", "--user", "stop", unit + ".timer"], () => refreshRevert());
+            pendingRevert = null;
+        };
+        const apply = armed => nm(["connection", "modify", "uuid", uuid].concat(_ipv4Fields(cfg)), (ok, o, e) => {
+                if (!ok) {
+                    ipv4Message = (e.match(/Error:\s*(.*)/)?.[1] ?? "Could not apply").trim();
+                    if (armed)
+                        disarm();
+                    return;
+                }
+                if (active)
+                    nm(["connection", "up", "uuid", uuid], () => {});
+            });
+        if (!active) {
+            apply(false);
+            return true;
+        }
+        // Snapshot the stored values verbatim; without them there is nothing
+        // safe to revert to, so nothing is changed.
+        const keys = ["ipv4.method", "ipv4.addresses", "ipv4.gateway", "ipv4.dns", "ipv4.ignore-auto-dns"];
+        run(["nmcli", "-t", "-f", keys.join(","), "connection", "show", "uuid", uuid], (ok, text) => {
+            const c = ok ? (parseShow(text)[0] ?? {}) : {};
+            if (!ok || !c["ipv4.method"]) {
+                ipv4Message = "Could not read the current settings; nothing changed";
+                return;
+            }
+            const old = [];
+            for (const k of keys)
+                old.push(k, (c[k] ?? "").replace(/,\s+/g, ","));
+            // systemd expands "$" in the command line: the revert runs a
+            // script file, values are plain arguments.
+            const script = 'systemctl --user stop "$1.timer" 2>/dev/null; systemctl --user reset-failed "$1.timer" "$1.service" 2>/dev/null; true';
+            const arm = ["systemd-run", "--user", "--quiet", "--unit=" + unit, "--on-active=20s", "--timer-property=AccuracySec=1s", Quickshell.shellDir + "/scripts/net-revert.sh", uuid].concat(old);
+            run(["sh", "-c", script, "sh", unit], () => run(arm, armed => {
+                if (!armed) {
+                    ipv4Message = "Could not arm the automatic revert; nothing changed";
+                    return;
+                }
+                pendingRevert = {
+                    uuid: uuid,
+                    deadline: Date.now() + 20000
+                };
+                apply(true);
+            }));
+        });
+        return true;
+    }
+
+    function keepIpv4() {
+        if (!pendingRevert)
+            return;
+        run(["systemctl", "--user", "stop", _revertUnit(pendingRevert.uuid) + ".timer"], () => refreshRevert());
+        pendingRevert = null;
+    }
+
+    function revertIpv4() {
+        if (!pendingRevert)
+            return;
+        const unit = _revertUnit(pendingRevert.uuid);
+        run(["systemctl", "--user", "start", unit + ".service"], () => run(["systemctl", "--user", "stop", unit + ".timer"], () => refreshRevert()));
+        pendingRevert = null;
+    }
+
+    // Rebuilds pendingRevert from the armed timers (after a shell restart).
+    function refreshRevert() {
+        run(["systemctl", "--user", "list-timers", "rice-net-revert-*", "--output=json", "--no-pager"], (ok, text) => {
+            let list = [];
+            try {
+                list = ok ? JSON.parse(text) : [];
+            } catch (e) {}
+            const t = list.find(x => x.unit?.startsWith("rice-net-revert-") && x.next);
+            pendingRevert = t ? {
+                uuid: t.unit.replace(/^rice-net-revert-/, "").replace(/\.timer$/, ""),
+                deadline: Math.floor(t.next / 1000)
+            } : null;
+        });
+    }
+
+    // Clears pendingRevert once the deadline passed (the timer fired).
+    Timer {
+        running: root.pendingRevert !== null
+        interval: 1000
+        repeat: true
+        onTriggered: if (root.pendingRevert && Date.now() > root.pendingRevert.deadline + 1500) {
+            root.refreshRevert();
+            root.refreshSaved();
+        }
+    }
+
+    // ---- IPC ------------------------------------------------------------
+
+    IpcHandler {
+        target: "network"
+        function info(): string {
+            const a = root.activeWifi;
+            return JSON.stringify({
+                wifiEnabled: root.wifiEnabled,
+                scanning: root.wifiDevice?.scannerEnabled ?? false,
+                wantScan: root.wantScan,
+                current: a ? {
+                    ssid: a.name,
+                    signal: Math.round(a.signalStrength * 100),
+                    security: root.securityLabel(a)
+                } : null,
+                networks: root.networks.map(n => ({
+                            ssid: n.name,
+                            signal: Math.round(n.signalStrength * 100),
+                            security: root.securityLabel(n),
+                            kind: root.securityKind(n),
+                            known: n.known
+                        })),
+                saved: root.saved,
+                ethernet: root.ethernet,
+                portal: root.portal,
+                busy: root.busy,
+                lastError: root.lastError,
+                needsPassword: root.needsPassword,
+                needsEnterprise: root.needsEnterprise,
+                pendingRevert: root.pendingRevert
+            }, null, 1);
+        }
+        function scan(on: string) {
+            root.scan(on === "on");
+        }
+        function connect(ssid: string, password: string) {
+            if (password)
+                root.connectWithPassword(ssid, password);
+            else
+                root.connectNetwork(ssid);
+        }
+        function disconnect() {
+            root.disconnectWifi();
+        }
+        function forget(nameOrUuid: string) {
+            const s = root.saved.find(x => x.uuid === nameOrUuid || x.name === nameOrUuid);
+            if (s)
+                root.forget(s.uuid);
+        }
     }
 }

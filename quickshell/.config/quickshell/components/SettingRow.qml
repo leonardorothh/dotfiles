@@ -23,8 +23,24 @@ Item {
     readonly property bool _first: parent ? parent.children[0] === root : true
 
     width: parent?.width ?? implicitWidth
-    implicitHeight: Math.max(Appearance.settings.rowHeight, top.implicitHeight + pad) + (belowSlot.children.length > 0 ? belowSlot.childrenRect.height + pad * 0.75 : 0)
+    implicitHeight: Math.max(Appearance.settings.rowHeight, top.implicitHeight + pad) + (belowSlot.childrenRect.height > 0 ? belowSlot.childrenRect.height + pad * 0.75 : 0)
     opacity: enabled ? 1 : 0.45
+
+    // Fold-outs (`below`) grow and shrink smoothly; clip reveals them while
+    // the height animates. Off until the first layout settles, so a page
+    // does not animate its rows open when it loads.
+    height: implicitHeight
+    clip: heightAnim.running
+    property bool _animate: false
+    Component.onCompleted: Qt.callLater(() => root._animate = true)
+    Behavior on height {
+        enabled: root._animate
+        NumberAnimation {
+            id: heightAnim
+            duration: Appearance.anim.slow
+            easing.type: Appearance.anim.curve
+        }
+    }
 
     Rectangle {
         visible: !root._first

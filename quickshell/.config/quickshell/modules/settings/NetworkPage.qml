@@ -1,0 +1,449 @@
+import QtQuick
+import Quickshell
+import qs.components
+import qs.config
+import qs.services
+
+// Settings > Network. Wi-Fi power and the current network, networks found
+// by the scan (connect, password, Enterprise form), "Join other network",
+// saved networks (auto-connect, forget) and Ethernet. Each connection folds
+// out its details and IPv4/DNS editor (ConnectionDetails). Scanning runs
+// only while this page is on screen. One row is expanded at a time.
+Column {
+    id: root
+
+    spacing: Appearance.spacing.xl
+
+    readonly property bool scanning: visible && ShellState.settingsOpen && Network.wifiEnabled
+    onScanningChanged: Network.scan(scanning, root)
+    Component.onCompleted: if (scanning)
+        Network.scan(true, root)
+    Component.onDestruction: Network.scan(false, root)
+
+    // Expanded row: "pw:<ssid>", "eap:<ssid>", "details:<uuid>",
+    // "forget:<uuid>", "hidden", or "".
+    property string expanded: ""
+
+    function toggle(key) {
+        expanded = expanded === key ? "" : key;
+    }
+
+    // The service asks for a password / the Enterprise form after a failure.
+    Connections {
+        target: Network
+        // A network without a scan row (hidden) keeps its "Join other
+        // network" form open, which shows the error.
+        function onNeedsPasswordChanged() {
+            if (Network.needsPassword && root.hasRow(Network.needsPassword))
+                root.expanded = "pw:" + Network.needsPassword;
+        }
+        function onNeedsEnterpriseChanged() {
+            if (Network.needsEnterprise && root.hasRow(Network.needsEnterprise))
+                root.expanded = "eap:" + Network.needsEnterprise;
+        }
+        // Close the form of the network that just connected.
+        function onSsidChanged() {
+            if (Network.ssid && (root.expanded === "pw:" + Network.ssid || root.expanded === "eap:" + Network.ssid || root.expanded === "hidden"))
+                root.expanded = "";
+        }
+    }
+
+    function hasRow(ssid) {
+        return Network.networks.some(n => n.name === ssid && !n.connected);
+    }
+
+    function errorFor(ssid) {
+        return Network.lastError.ssid === ssid ? Network.lastError.text : "";
+    }
+
+    readonly property var currentSaved: Network.saved.find(s => s.active) ?? null
+
+    // --- Wi-Fi ---
+    SettingsCard {
+        width: parent.width
+
+        SettingRow {
+            label: "Wi-Fi"
+            description: !Network.wifiAvailable ? "Turned off by the hardware switch" : (Network.wifiEnabled ? "" : "Off")
+            enabled: Network.wifiAvailable
+            control: Toggle {
+                checked: Network.wifiEnabled
+                onToggled: Network.toggleWifi()
+            }
+        }
+        SettingRow {
+            id: currentRow
+            visible: Network.activeWifi !== null
+            readonly property string key: "current:" + (root.currentSaved?.uuid ?? "")
+            icon: Network.signalIcon(Network.signal)
+            iconColor: Colors.primary
+            label: Network.ssid
+            description: "Connected · " + Network.securityLabel(Network.activeWifi) + " · " + Math.round(Network.signal * 100) + " %"
+            control: Row {
+                spacing: Appearance.spacing.sm
+                PillButton {
+                    text: "Disconnect"
+                    onClicked: Network.disconnectWifi()
+                }
+                IconButton {
+                    icon: root.expanded === currentRow.key ? "\u{f0143}" : "\u{f02fd}" // chevron-up / information-outline
+                    enabled: root.currentSaved !== null
+                    onClicked: root.toggle(currentRow.key)
+                }
+            }
+            below: Loader {
+                width: parent.width
+                // An inactive Loader keeps its last size: collapse it.
+                height: item ? item.implicitHeight : 0
+                active: root.expanded === currentRow.key && root.currentSaved !== null
+                visible: active
+                sourceComponent: ConnectionDetails {
+                    uuid: root.currentSaved?.uuid ?? ""
+                    active: true
+                }
+            }
+        }
+        SettingRow {
+            visible: Network.portal
+            icon: "\u{f0582}" // web
+            iconColor: Colors.yellow
+            label: "Sign-in required"
+            description: "This network wants you to log in through a web page"
+            control: PillButton {
+                text: "Open"
+                highlighted: true
+                onClicked: Network.openPortal()
+            }
+        }
+        // Revert armed on a profile whose details are closed: keep it visible.
+        SettingRow {
+            visible: Network.pendingRevert !== null && root.expanded !== "details:" + Network.pendingRevert.uuid && root.expanded !== "current:" + Network.pendingRevert.uuid
+            icon: "\u{f0450}" // restore
+            iconColor: Colors.yellow
+            label: "IP settings changed"
+            description: "They revert automatically unless you keep them"
+            control: Row {
+                spacing: Appearance.spacing.sm
+                PillButton {
+                    text: "Revert"
+                    onClicked: Network.revertIpv4()
+                }
+                PillButton {
+                    text: "Keep"
+                    highlighted: true
+                    onClicked: Network.keepIpv4()
+                }
+            }
+        }
+    }
+
+    // --- Available networks ---
+    SettingsCard {
+        width: parent.width
+        visible: Network.wifiEnabled
+        title: "Available networks" + (Network.wifiDevice?.scannerEnabled ? "  ·  scanning…" : "")
+
+        Repeater {
+            // ScriptModel keeps delegates (and what is typed in their
+            // forms) when the list re-sorts after every scan.
+            model: ScriptModel {
+                values: Network.networks.filter(n => !n.connected)
+            }
+
+            SettingRow {
+                id: netRow
+                required property var modelData
+                readonly property var net: modelData
+                readonly property string ssid: net.name
+                readonly property string kind: Network.securityKind(net)
+                readonly property bool known: Network.savedFor(ssid) !== null
+                readonly property bool connecting: Network.busy === ssid
+                readonly property string error: root.errorFor(ssid)
+
+                icon: Network.signalIcon(net.signalStrength)
+                label: ssid
+                opacity: kind === "unsupported" ? 0.5 : 1
+                description: {
+                    const parts = [];
+                    if (connecting)
+                        return "Connecting…";
+                    parts.push(kind === "unsupported" ? "Unsupported security (" + Network.securityLabel(net) + ")" : Network.securityLabel(net));
+                    if (known)
+                        parts.push("Saved");
+                    return parts.join(" · ");
+                }
+                control: Row {
+                    spacing: Appearance.spacing.sm
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: netRow.kind !== "open"
+                        icon: "\u{f033e}" // lock
+                        color: Colors.foregroundMuted
+                    }
+                    PillButton {
+                        visible: netRow.kind !== "unsupported"
+                        text: "Connect"
+                        enabled: !netRow.connecting && Network.busy === ""
+                        onClicked: Network.connectNetwork(netRow.ssid)
+                    }
+                }
+                below: Column {
+                    width: parent.width
+                    height: visible ? implicitHeight : 0
+                    spacing: Appearance.spacing.sm
+                    visible: netRow.error !== "" || root.expanded === "pw:" + netRow.ssid || root.expanded === "eap:" + netRow.ssid
+
+                    StyledText {
+                        visible: netRow.error !== ""
+                        text: netRow.error
+                        color: Colors.red
+                        font.pixelSize: Appearance.font.size.small
+                    }
+                    Row {
+                        id: pwRow
+                        visible: root.expanded === "pw:" + netRow.ssid
+                        spacing: Appearance.spacing.sm
+                        onVisibleChanged: if (visible)
+                            pw.focusField()
+                        TextField {
+                            id: pw
+                            width: 240
+                            password: true
+                            placeholder: "Password"
+                            valid: text.length >= 8
+                            onAccepted: if (valid)
+                                Network.connectWithPassword(netRow.ssid, text)
+                            onCanceled: root.expanded = ""
+                        }
+                        PillButton {
+                            text: "Cancel"
+                            onClicked: root.expanded = ""
+                        }
+                        PillButton {
+                            text: "Connect"
+                            highlighted: true
+                            enabled: pw.valid && !netRow.connecting
+                            onClicked: Network.connectWithPassword(netRow.ssid, pw.text)
+                        }
+                    }
+                    Loader {
+                        id: eapLoader
+                        width: parent.width
+                        active: root.expanded === "eap:" + netRow.ssid
+                        visible: active
+                        sourceComponent: EnterpriseForm {
+                            ssid: netRow.ssid
+                            onCanceled: root.expanded = ""
+                            Component.onCompleted: focusFirst()
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- Join other network (hidden SSID) ---
+        SettingRow {
+            id: hiddenRow
+            icon: "\u{f0415}" // plus
+            label: "Join other network…"
+            description: "A network that does not broadcast its name"
+            property string security: "psk"
+            control: IconButton {
+                icon: root.expanded === "hidden" ? "\u{f0143}" : "\u{f0140}" // chevron-up / chevron-down
+                onClicked: root.toggle("hidden")
+            }
+            below: Column {
+                width: parent.width
+                height: visible ? implicitHeight : 0
+                visible: root.expanded === "hidden"
+                spacing: Appearance.spacing.sm
+
+                Row {
+                    spacing: Appearance.spacing.sm
+                    TextField {
+                        id: hiddenSsid
+                        width: 200
+                        placeholder: "Network name"
+                    }
+                    Segmented {
+                        options: [
+                            {
+                                value: "open",
+                                label: "Open"
+                            },
+                            {
+                                value: "psk",
+                                label: "Password"
+                            },
+                            {
+                                value: "enterprise",
+                                label: "Enterprise"
+                            }
+                        ]
+                        current: hiddenRow.security
+                        onSelected: v => hiddenRow.security = v
+                    }
+                }
+                Row {
+                    visible: hiddenRow.security !== "enterprise"
+                    spacing: Appearance.spacing.sm
+                    TextField {
+                        id: hiddenPw
+                        visible: hiddenRow.security === "psk"
+                        width: 200
+                        password: true
+                        placeholder: "Password"
+                        valid: text.length >= 8
+                    }
+                    PillButton {
+                        text: "Join"
+                        highlighted: true
+                        enabled: hiddenSsid.text !== "" && (hiddenRow.security === "open" || hiddenPw.valid) && Network.busy === ""
+                        onClicked: Network.connectHidden(hiddenSsid.text, hiddenRow.security, hiddenPw.text, {})
+                    }
+                }
+                Loader {
+                    width: parent.width
+                    active: root.expanded === "hidden" && hiddenRow.security === "enterprise"
+                    visible: active
+                    sourceComponent: EnterpriseForm {
+                        ssid: hiddenSsid.text
+                        hidden: true
+                        onCanceled: root.expanded = ""
+                    }
+                }
+                StyledText {
+                    visible: text !== ""
+                    text: root.errorFor(hiddenSsid.text)
+                    color: Colors.red
+                    font.pixelSize: Appearance.font.size.small
+                }
+            }
+        }
+        SettingRow {
+            visible: Network.networks.filter(n => !n.connected).length === 0
+            label: "Looking for networks"
+            description: "Networks in range appear here"
+        }
+    }
+
+    // --- Saved networks ---
+    SettingsCard {
+        width: parent.width
+        title: "Saved networks"
+        visible: Network.saved.length > 0
+
+        Repeater {
+            // Matched by uuid: each refresh builds new objects, the delegates
+            // (and an open IP editor) stay.
+            model: ScriptModel {
+                values: Network.saved
+                objectProp: "uuid"
+            }
+
+            SettingRow {
+                id: savedRow
+                required property var modelData
+                readonly property var prof: Network.saved.find(s => s.uuid === modelData.uuid) ?? modelData
+                readonly property string detailsKey: "details:" + prof.uuid
+                readonly property string forgetKey: "forget:" + prof.uuid
+
+                icon: prof.enterprise ? "\u{f0306}" : "\u{f05a9}" // key / wifi
+                iconColor: prof.active ? Colors.primary : Colors.foreground
+                label: prof.name
+                description: {
+                    const parts = [];
+                    if (prof.active)
+                        parts.push("Connected");
+                    else if (prof.lastUsed > 0)
+                        parts.push("Last used " + Qt.formatDate(new Date(prof.lastUsed * 1000), "d MMM yyyy"));
+                    else
+                        parts.push("Never used");
+                    if (prof.enterprise)
+                        parts.push("Enterprise");
+                    if (prof.hidden)
+                        parts.push("Hidden");
+                    if (prof.ssid !== prof.name)
+                        parts.push(prof.ssid);
+                    return parts.join(" · ");
+                }
+                control: Row {
+                    spacing: Appearance.spacing.sm
+                    StyledText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Auto-connect"
+                        color: Colors.foregroundMuted
+                        font.pixelSize: Appearance.font.size.small
+                    }
+                    Toggle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        checked: savedRow.prof.autoconnect
+                        onToggled: Network.setAutoconnect(savedRow.prof.uuid, !savedRow.prof.autoconnect)
+                    }
+                    IconButton {
+                        icon: root.expanded === savedRow.detailsKey ? "\u{f0143}" : "\u{f02fd}"
+                        onClicked: root.toggle(savedRow.detailsKey)
+                    }
+                    PillButton {
+                        text: "Forget"
+                        accent: Colors.red
+                        onClicked: root.toggle(savedRow.forgetKey)
+                    }
+                }
+                below: Column {
+                    width: parent.width
+                    height: visible ? implicitHeight : 0
+                    visible: root.expanded === savedRow.forgetKey || detailsLoader.active
+                    spacing: Appearance.spacing.sm
+
+                    Row {
+                        visible: root.expanded === savedRow.forgetKey
+                        spacing: Appearance.spacing.sm
+                        StyledText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            rightPadding: Appearance.spacing.sm
+                            text: "Forget " + savedRow.prof.name + "? The password is deleted."
+                        }
+                        PillButton {
+                            text: "Cancel"
+                            onClicked: root.expanded = ""
+                        }
+                        PillButton {
+                            text: "Forget"
+                            highlighted: true
+                            accent: Colors.red
+                            onClicked: {
+                                root.expanded = "";
+                                Network.forget(savedRow.prof.uuid);
+                            }
+                        }
+                    }
+                    Loader {
+                        id: detailsLoader
+                        width: parent.width
+                        active: root.expanded === savedRow.detailsKey
+                        visible: active
+                        sourceComponent: ConnectionDetails {
+                            uuid: savedRow.prof.uuid
+                            active: savedRow.prof.active
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // --- Ethernet ---
+    SettingsCard {
+        width: parent.width
+        title: "Ethernet"
+        visible: Network.ethernet.present
+
+        SettingRow {
+            icon: "\u{f0200}" // ethernet
+            iconColor: Network.ethernet.connected ? Colors.primary : Colors.foreground
+            label: Network.ethernet.profile || Network.ethernet.ifname
+            description: !Network.ethernet.hasLink ? "Cable unplugged" : (Network.ethernet.connected ? "Connected" : "Not connected") + (Network.ethernet.speed > 0 ? " · " + Network.ethernet.speed + " Mb/s" : "")
+        }
+    }
+}
