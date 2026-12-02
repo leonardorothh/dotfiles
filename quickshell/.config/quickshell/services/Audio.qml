@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 import qs.config
 
@@ -18,6 +19,60 @@ Singleton {
     readonly property bool hasMic: source?.audio ? true : false
     readonly property real micVolume: source?.audio?.volume ?? 0
     readonly property bool micMuted: source?.audio?.muted ?? false
+
+    // All audio nodes, split for the settings page. Streams are playback
+    // streams (applications); devices are the real sinks and sources.
+    readonly property var _nodes: Pipewire.nodes.values.filter(n => n.audio)
+    readonly property var sinks: _nodes.filter(n => n.isSink && !n.isStream)
+    readonly property var sources: _nodes.filter(n => !n.isSink && !n.isStream)
+    readonly property var playbackStreams: _nodes.filter(n => n.isSink && n.isStream)
+
+    // Left/right balance of the default output: -1 (left) .. 1 (right).
+    readonly property var _vols: sink?.audio?.volumes ?? []
+    readonly property bool canBalance: _vols.length === 2
+    readonly property real balance: {
+        if (!canBalance)
+            return 0;
+        const l = _vols[0], r = _vols[1];
+        const hi = Math.max(l, r);
+        if (hi <= 0)
+            return 0;
+        return l >= r ? -(1 - r / hi) : (1 - l / hi);
+    }
+
+    function displayName(node) {
+        if (!node)
+            return "";
+        const p = node.properties ?? {};
+        if (node.isStream)
+            return p["application.name"] || node.nickname || node.description || node.name;
+        return node.description || node.nickname || node.name;
+    }
+
+    function setDefaultSink(node) {
+        Pipewire.preferredDefaultAudioSink = node;
+    }
+    function setDefaultSource(node) {
+        Pipewire.preferredDefaultAudioSource = node;
+    }
+    function setNodeVolume(node, v) {
+        if (node?.audio) {
+            node.audio.muted = false;
+            node.audio.volume = Math.max(0, Math.min(1, v));
+        }
+    }
+    function toggleNodeMute(node) {
+        if (node?.audio)
+            node.audio.muted = !node.audio.muted;
+    }
+    // Keep the louder channel at the current volume, lower the other.
+    function setBalance(b) {
+        if (!canBalance)
+            return;
+        const v = Math.max(_vols[0], _vols[1]);
+        b = Math.max(-1, Math.min(1, b));
+        sink.audio.volumes = [b > 0 ? v * (1 - b) : v, b < 0 ? v * (1 + b) : v];
+    }
 
     // Emitted on user-visible output volume/mute changes (drives the OSD).
     signal changed
@@ -45,7 +100,25 @@ Singleton {
 
     // Bind the devices so their audio properties are populated.
     PwObjectTracker {
-        objects: [root.sink, root.source]
+        objects: [root.sink, root.source].concat(root.sinks, root.sources, root.playbackStreams)
+    }
+
+    IpcHandler {
+        target: "audio"
+        function info(): string {
+            const row = n => ({
+                    name: root.displayName(n),
+                    volume: n.audio.volume,
+                    muted: n.audio.muted,
+                    isDefault: n === root.sink || n === root.source
+                });
+            return JSON.stringify({
+                sinks: root.sinks.map(row),
+                sources: root.sources.map(row),
+                streams: root.playbackStreams.map(row),
+                balance: root.balance
+            });
+        }
     }
 
     property bool _settled: false

@@ -60,7 +60,7 @@ Scope {
             id: "sound",
             name: "Sound",
             icon: "\u{f057e}", // volume-high
-            ready: false,
+            ready: true,
             keywords: ["Volume", "Output device", "Balance", "Mute", "Microphone", "Input volume", "Microphone test", "Input level"],
             aliases: ["som", "audio", "microfone", "alto-falante", "fone"]
         },
@@ -273,7 +273,8 @@ Scope {
                         width: Math.min(Appearance.settings.contentMaxWidth, scroller.width - Appearance.spacing.xl * 2)
                         sourceComponent: ({
                                 appearance: appearancePage,
-                                wallpaper: wallpaperPage
+                                wallpaper: wallpaperPage,
+                                sound: soundPage
                             })[ShellState.settingsSection] ?? soonPage
                         opacity: status === Loader.Ready ? 1 : 0
 
@@ -313,6 +314,13 @@ Scope {
                                 color: Colors.foregroundMuted
                                 font.pixelSize: Appearance.font.size.small
                             }
+                        }
+                    }
+
+                    Component {
+                        id: soundPage
+                        SoundPage {
+                            width: page.width
                         }
                     }
 
