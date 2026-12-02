@@ -17,11 +17,8 @@ hl.config({
     },
 })
 
-hl.gesture({
-    fingers   = 3,
-    direction = "horizontal",
-    action    = "workspace",
-})
+-- The 3-finger workspace swipe lives in lib/input.lua (registered by
+-- config/rice.lua) so the Settings window can turn it off.
 
 -- Specific settings for devices
 hl.device({

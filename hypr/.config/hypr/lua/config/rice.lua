@@ -7,14 +7,27 @@
 -- restores the saved values on start and on reload.
 
 local json = require("lib.json")
+local input = require("lib.input")
+
+-- Hand-written input values, before any saved setting: the shell shows
+-- them as defaults (Settings > Keyboard & Mouse).
+input.export_defaults(input.snapshot())
 
 local settings, err = json.read(os.getenv("HOME") .. "/.config/rice/settings.json")
 if not settings then
     if err and not err:find("cannot open") then
         print("rice.lua: settings.json: " .. err)
     end
+    input.gesture(true)
     return
 end
+
+-- Keyboard, pointer, touchpad and shortcuts (sparse: missing keys keep
+-- config/input.lua and config/binds.lua).
+input.apply_input(settings.input)
+input.gesture(not (type(settings.input) == "table" and type(settings.input.touchpad) == "table"
+    and settings.input.touchpad.swipeWorkspaces == false))
+input.apply_shortcuts(settings.shortcuts)
 
 local a = settings.appearance or {}
 

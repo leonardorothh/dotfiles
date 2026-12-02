@@ -1,6 +1,7 @@
 -- ~/.config/hypr/lua/lib/json.lua
 -- Minimal JSON decoder (objects, arrays, strings, numbers, true/false/null)
--- for reading ~/.config/rice/settings.json. `null` becomes nil.
+-- for reading ~/.config/rice/settings.json (`null` becomes nil), and a
+-- small encoder for the catalogs exported to ~/.cache/rice.
 
 local M = {}
 
@@ -80,6 +81,34 @@ parse = function(s, i)
         return tonumber(num), i + #num
     end
 end
+
+-- Minimal encoder: strings, numbers, booleans, arrays and objects (keys
+-- sorted). An empty table encodes as [].
+local function encode(v)
+    local t = type(v)
+    if t == "string" then
+        return '"' .. v:gsub('[%c"\\]', function(c)
+            return string.format("\\u%04x", c:byte())
+        end) .. '"'
+    elseif t == "number" or t == "boolean" then
+        return tostring(v)
+    elseif t == "table" then
+        if #v > 0 or next(v) == nil then
+            local out = {}
+            for _, x in ipairs(v) do out[#out + 1] = encode(x) end
+            return "[" .. table.concat(out, ",") .. "]"
+        end
+        local keys = {}
+        for k in pairs(v) do keys[#keys + 1] = k end
+        table.sort(keys)
+        local out = {}
+        for _, k in ipairs(keys) do out[#out + 1] = encode(k) .. ":" .. encode(v[k]) end
+        return "{" .. table.concat(out, ",") .. "}"
+    end
+    return "null"
+end
+
+M.encode = encode
 
 function M.decode(s)
     local ok, value = pcall(parse, s, 1)
