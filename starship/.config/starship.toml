@@ -374,9 +374,9 @@ symbol = " "
 # ==============================================================================
 
 [palettes.matugen]
-primary = "#a5c8fe"
-secondary = "#bcc7dc"
-tertiary = "#dabde2"
+primary = "#95d5a8"
+secondary = "#b6ccb9"
+tertiary = "#a3cdda"
 on_accent = "#20242C"
 foreground = "#EEEEEE"
 muted = "#A1A1AA"

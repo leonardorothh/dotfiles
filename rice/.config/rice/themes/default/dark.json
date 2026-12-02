@@ -1,11 +1,17 @@
-
 {
-  "name": "pallete-color",
+  "name": "Default Dark",
+  "family": "Default",
+  "variant": "Dark",
+  "mode": "dark",
+  "pair": "light",
+  "source": "Own palette",
   "surfaces": {
-    "background": "#141414",
+    "background": "#000000",
     "surface": "#1A1A1A",
     "surface_container": "#222222",
-    "border_inactive": "#383838"
+    "surface_bright": "#2C2C2C",
+    "border_inactive": "#383838",
+    "shadow": "#0D0D0D"
   },
   "text": {
     "foreground": "#EEEEEE",

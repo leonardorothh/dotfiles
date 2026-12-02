@@ -1,14 +1,17 @@
 {
+  "name": "{{ name }}",
   "surfaces": {
-    "background": "#141414",
-    "surface": "#1A1A1A",
-    "surface_container": "#222222",
-    "border_inactive": "#383838"
+    "background": "{{ surfaces.background }}",
+    "surface": "{{ surfaces.surface }}",
+    "surface_container": "{{ surfaces.surface_container }}",
+    "surface_bright": "{{ surfaces.surface_bright }}",
+    "border_inactive": "{{ surfaces.border_inactive }}",
+    "shadow": "{{ surfaces.shadow }}"
   },
   "text": {
-    "foreground": "#EEEEEE",
-    "foreground_muted": "#A1A1AA",
-    "on_accent": "#20242C"
+    "foreground": "{{ text.foreground }}",
+    "foreground_muted": "{{ text.foreground_muted }}",
+    "on_accent": "{{ text.on_accent }}"
   },
   "accents": {
     "primary": "{{colors.primary.default.hex}}",
@@ -16,21 +19,21 @@
     "tertiary": "{{colors.tertiary.default.hex}}"
   },
   "semantic_ansi": {
-    "black": "#141414",
-    "red": "#E9A5A5",
-    "green": "#A8DDB5",
-    "yellow": "#EAD39B",
-    "blue": "#A4C8F8",
-    "magenta": "#D0B4F5",
-    "cyan": "#A6DCEB",
-    "white": "#D9D9DE",
-    "bright_black": "#737373",
-    "bright_red": "#F2B8B5",
-    "bright_green": "#BDE8C6",
-    "bright_yellow": "#F2E0B5",
-    "bright_blue": "#BCD7FA",
-    "bright_magenta": "#DDC9F8",
-    "bright_cyan": "#BDE7F0",
-    "bright_white": "#FFFFFF"
+    "black": "{{ semantic_ansi.black }}",
+    "red": "{{ semantic_ansi.red }}",
+    "green": "{{ semantic_ansi.green }}",
+    "yellow": "{{ semantic_ansi.yellow }}",
+    "blue": "{{ semantic_ansi.blue }}",
+    "magenta": "{{ semantic_ansi.magenta }}",
+    "cyan": "{{ semantic_ansi.cyan }}",
+    "white": "{{ semantic_ansi.white }}",
+    "bright_black": "{{ semantic_ansi.bright_black }}",
+    "bright_red": "{{ semantic_ansi.bright_red }}",
+    "bright_green": "{{ semantic_ansi.bright_green }}",
+    "bright_yellow": "{{ semantic_ansi.bright_yellow }}",
+    "bright_blue": "{{ semantic_ansi.bright_blue }}",
+    "bright_magenta": "{{ semantic_ansi.bright_magenta }}",
+    "bright_cyan": "{{ semantic_ansi.bright_cyan }}",
+    "bright_white": "{{ semantic_ansi.bright_white }}"
   }
 }

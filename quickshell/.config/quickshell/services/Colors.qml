@@ -7,19 +7,18 @@ import Quickshell.Io
 // Single source of colors for the whole shell.
 //
 // Two layers (see the rice skill, "Theming pipeline"):
-//   - base theme: surfaces, text and semantic colors are fixed;
+//   - theme (Theme.path): surfaces, text and semantic colors;
 //   - matugen: only the three accents follow the wallpaper.
-// Matugen renders the base + accents into `generatedPath`. If that file is
-// missing or broken (e.g. matugen never ran), the static base file is used.
+// Matugen renders theme + accents into `generatedPath`. If that file is
+// missing or broken (e.g. matugen never ran), the theme file itself is used.
 //
 // Components must bind to the properties below and never use hex literals,
 // so a wallpaper change re-themes everything live.
 Singleton {
     id: root
 
-    // Paths live only here: the base file is temporary and will move.
     readonly property string generatedPath: Quickshell.env("HOME") + "/.cache/matugen/colors.json"
-    readonly property string basePath: Quickshell.env("HOME") + "/dotfiles/colors.json"
+    readonly property string basePath: Theme.path
 
     // Which file the current palette came from: "generated", "base" or "none".
     readonly property string source: _generated !== null ? "generated" : (_base !== null ? "base" : "none")
@@ -52,7 +51,9 @@ Singleton {
     readonly property color background: _pick("surfaces", "background")
     readonly property color surface: _pick("surfaces", "surface")
     readonly property color surfaceContainer: _pick("surfaces", "surface_container")
+    readonly property color surfaceBright: _pick("surfaces", "surface_bright")
     readonly property color border: _pick("surfaces", "border_inactive")
+    readonly property color shadow: _pick("surfaces", "shadow")
 
     // Text (base theme)
     readonly property color foreground: _pick("text", "foreground")
@@ -117,6 +118,9 @@ Singleton {
     FileView {
         id: baseFile
         path: root.basePath
+        // The theme path passes through mixed states during a switch; a
+        // missing file is reported by _report() only if nothing loads.
+        printErrors: false
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {

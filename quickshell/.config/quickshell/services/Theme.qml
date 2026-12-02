@@ -1,0 +1,194 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.config
+
+// Theme switcher.
+//
+// A theme is a folder with one file per variant:
+//   ~/.config/rice/themes/<name>/<variant>.json
+// e.g. catppuccin/mocha.json, catppuccin/latte.json, default/dark.json.
+// Each file says its own `mode` (dark | light) and its `pair` (the variant
+// toggleMode jumps to), and defines surfaces, text and semantic colors (plus
+// fallback accents). The real accents always come from the wallpaper:
+// matugen renders every template with the theme file imported
+// (`--import-json`) and its primary/secondary/tertiary generated in the
+// variant's mode (`--mode`).
+//
+// This service only holds the choice (persisted in Settings.theme) and builds
+// the matugen command. Wallpaper owns the matugen process and re-renders when
+// `switched` fires.
+Singleton {
+    id: root
+
+    readonly property string directory: Quickshell.env("HOME") + "/.config/rice/themes"
+
+    readonly property string name: Settings.theme.name || "default"
+    readonly property string variant: Settings.theme.variant || "dark"
+    readonly property string mode: Settings.theme.mode === "light" ? "light" : "dark"
+    readonly property bool dark: mode === "dark"
+    // File of the active theme; also the fallback palette for Colors.
+    readonly property string path: directory + "/" + name + "/" + variant + ".json"
+    // Display name of the active variant ("Catppuccin Mocha").
+    readonly property string label: info(name, variant)?.label ?? name + " " + variant
+
+    // From the last scan, sorted by theme folder:
+    // [{ name, family, variants: [{ variant, label, mode, pair }] }]
+    property var available: []
+
+    // Emitted after an explicit change (IPC or UI), not when settings load.
+    signal switched
+
+    // Target of the last set() until Settings reports it back. Settings
+    // writes its keys one by one and re-reads the file, so name/variant/mode
+    // can pass through mixed states right after a switch.
+    property var _target: null
+
+    function _settle() {
+        if (_target && path === _target.path && mode === _target.mode)
+            _target = null;
+    }
+    onPathChanged: _settle()
+    onModeChanged: _settle()
+
+    // matugen invocation for a wallpaper with the active theme.
+    function matugenCommand(wallpaper) {
+        const file = _target ? _target.path : path;
+        const m = _target ? _target.mode : mode;
+        return ["matugen", "image", wallpaper, "--source-color-index", String(Config.wallpaper.sourceColorIndex), "--mode", m, "--import-json", file];
+    }
+
+    function variantsOf(theme) {
+        return available.find(t => t.name === theme)?.variants ?? [];
+    }
+
+    function info(theme, v) {
+        return variantsOf(theme).find(x => x.variant === v) ?? null;
+    }
+
+    // Switch theme and/or variant. An empty variant keeps the current mode
+    // when the theme has a variant in it (the first one, in file order of
+    // the scan), otherwise takes the theme's first variant.
+    function set(theme, v) {
+        const variants = variantsOf(theme);
+        if (variants.length === 0) {
+            console.warn("Theme: unknown theme", theme, "in", directory);
+            rescan();
+            return false;
+        }
+        let pick = v ? variants.find(x => x.variant === v) : (variants.find(x => x.variant === variant) ?? _main(variants, mode) ?? variants[0]);
+        if (!pick) {
+            console.warn("Theme:", theme, "has no variant", v);
+            return false;
+        }
+        if (theme === name && pick.variant === variant)
+            return true;
+        const modeChanged = pick.mode !== mode;
+        _target = {
+            path: directory + "/" + theme + "/" + pick.variant + ".json",
+            mode: pick.mode
+        };
+        Settings.theme.name = theme;
+        Settings.theme.variant = pick.variant;
+        Settings.theme.mode = pick.mode;
+        if (modeChanged) {
+            _colorScheme.command = ["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", pick.mode === "light" ? "prefer-light" : "prefer-dark"];
+            _colorScheme.running = true;
+        }
+        switched();
+        return true;
+    }
+
+    // A theme's main variant in a mode: the one the other mode pairs with
+    // (Latte pairs with Mocha), else the first one in that mode.
+    function _main(variants, m) {
+        const inMode = variants.filter(x => x.mode === m);
+        return inMode.find(c => variants.some(o => o.mode !== m && o.pair === c.variant)) ?? inMode[0];
+    }
+
+    // Same theme, other mode: the variant's pair, else the main variant in
+    // the requested mode.
+    function setMode(newMode) {
+        if (newMode === mode)
+            return true;
+        const pair = info(name, variant)?.pair;
+        const target = variantsOf(name).find(x => x.variant === pair && x.mode === newMode) ?? _main(variantsOf(name), newMode);
+        if (!target) {
+            console.warn("Theme:", name, "has no", newMode, "variant");
+            return false;
+        }
+        return set(name, target.variant);
+    }
+
+    function toggleMode() {
+        return setMode(dark ? "light" : "dark");
+    }
+
+    function rescan() {
+        if (!_scan.running)
+            _scan.running = true;
+    }
+
+    // qs ipc call theme set <name> [variant] | setMode <dark|light> | toggleMode | list | current
+    IpcHandler {
+        target: "theme"
+        // `qs ipc call` needs every argument: pass "" to keep the mode.
+        function set(theme: string, variant: string): bool {
+            return root.set(theme, variant);
+        }
+        function setMode(mode: string): bool {
+            return root.setMode(mode);
+        }
+        function toggleMode(): bool {
+            return root.toggleMode();
+        }
+        function list(): string {
+            root.rescan();
+            return root.available.map(t => t.name + ": " + t.variants.map(v => v.variant + (v.mode === "light" ? " (light)" : "")).join(", ")).join("\n");
+        }
+        function current(): string {
+            return root.name + " " + root.variant + " (" + root.mode + ")";
+        }
+    }
+
+    // One TSV line per file: path, family, variant label, mode, pair.
+    // -L: the themes folder is a stow symlink.
+    Process {
+        id: _scan
+        running: true
+        command: ["sh", "-c", 'find -L "$1" -mindepth 2 -maxdepth 2 -name "*.json" -print0 | sort -z | xargs -0 -r jq -r \'[input_filename, .family // "", .name // "", .mode // "dark", .pair // ""] | @tsv\'', "sh", root.directory]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const byName = {};
+                const list = [];
+                for (const line of text.split("\n")) {
+                    const [file, family, label, mode, pair] = line.split("\t");
+                    const m = file?.match(/\/([^\/]+)\/([^\/]+)\.json$/);
+                    if (!m)
+                        continue;
+                    if (!byName[m[1]]) {
+                        byName[m[1]] = {
+                            name: m[1],
+                            family: family || m[1],
+                            variants: []
+                        };
+                        list.push(byName[m[1]]);
+                    }
+                    byName[m[1]].variants.push({
+                        variant: m[2],
+                        label: label || m[2],
+                        mode: mode === "light" ? "light" : "dark",
+                        pair: pair
+                    });
+                }
+                root.available = list;
+            }
+        }
+    }
+
+    Process {
+        id: _colorScheme
+    }
+}

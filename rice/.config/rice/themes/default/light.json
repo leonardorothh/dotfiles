@@ -1,0 +1,44 @@
+{
+  "name": "Default Light",
+  "family": "Default",
+  "variant": "Light",
+  "mode": "light",
+  "pair": "dark",
+  "source": "Own palette",
+  "surfaces": {
+    "background": "#F4F4F5",
+    "surface": "#EBEBED",
+    "surface_container": "#E2E2E5",
+    "surface_bright": "#D8D8DC",
+    "border_inactive": "#C4C4C9",
+    "shadow": "#3A3A3A"
+  },
+  "text": {
+    "foreground": "#1C1C1E",
+    "foreground_muted": "#5C5C66",
+    "on_accent": "#FFFFFF"
+  },
+  "accents": {
+    "primary": "#2F5FA8",
+    "secondary": "#6B4FA0",
+    "tertiary": "#2C7A8C"
+  },
+  "semantic_ansi": {
+    "black": "#1C1C1E",
+    "red": "#B3261E",
+    "green": "#2E7D46",
+    "yellow": "#8A6D00",
+    "blue": "#2F5FA8",
+    "magenta": "#7B4FB0",
+    "cyan": "#1F7A8C",
+    "white": "#D4D4D8",
+    "bright_black": "#6E6E76",
+    "bright_red": "#C9473F",
+    "bright_green": "#3F9A5A",
+    "bright_yellow": "#A88600",
+    "bright_blue": "#4A78C2",
+    "bright_magenta": "#9468C8",
+    "bright_cyan": "#3794A6",
+    "bright_white": "#FFFFFF"
+  }
+}

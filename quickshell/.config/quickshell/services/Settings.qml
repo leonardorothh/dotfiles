@@ -24,6 +24,7 @@ Singleton {
     readonly property alias profile: adapter.profile
     readonly property alias weather: adapter.weather
     readonly property alias idle: adapter.idle
+    readonly property alias theme: adapter.theme
 
     // Display name and avatar shown on the lockscreen, with fallbacks.
     readonly property string userName: Quickshell.env("USER") ?? ""
@@ -56,9 +57,9 @@ Singleton {
         atomicWrites: true
 
         onFileChanged: reload()
-        // Coalesce: code that sets several keys in a row must write once.
-        // One write per key let the watcher reload an intermediate file
-        // over the keys set after it.
+        // Coalesce: code that sets several keys in a row (Theme.set) must
+        // write once. One write per key let the watcher reload an
+        // intermediate file over the keys set after it.
         onAdapterUpdated: Qt.callLater(root._write)
         onLoadFailed: error => {
             // First run: create the file with the defaults so the user can
@@ -96,6 +97,16 @@ Singleton {
                 property int lockMinutes: 5
                 property int screenOffMinutes: 7
                 property int suspendMinutes: 0
+            }
+
+            // Active theme: ~/.config/rice/themes/<name>/<variant>.json.
+            // `mode` mirrors the variant file's mode (dark | light).
+            // Change it through the Theme service (it re-renders matugen);
+            // a hand edit here only applies on the next wallpaper change.
+            property JsonObject theme: JsonObject {
+                property string name: "default"
+                property string variant: "dark"
+                property string mode: "dark"
             }
         }
     }

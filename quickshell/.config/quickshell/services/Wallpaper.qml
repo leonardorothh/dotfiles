@@ -10,6 +10,8 @@ import qs.config
 // Lists the images in Config.wallpaper.directory and applies one through
 // matugen, whose [config.wallpaper] command sets it with awww and whose
 // templates re-theme the shell (Colors reloads the generated file live).
+// The matugen command comes from Theme (active theme file + mode); a theme
+// switch re-renders the current wallpaper.
 Singleton {
     id: root
 
@@ -27,9 +29,36 @@ Singleton {
     function apply(path) {
         if (busy || !path || path === current)
             return;
+        _render(path);
+    }
+
+    // Render the templates again for the current wallpaper (theme switch).
+    // Deferred while another render runs, so the last choice always wins.
+    function rerender() {
+        if (busy) {
+            _rerenderPending = true;
+            return;
+        }
+        if (!current) {
+            console.warn("Wallpaper: no current wallpaper, theme applies on the next change");
+            return;
+        }
+        _render(current);
+    }
+
+    property bool _rerenderPending: false
+
+    function _render(path) {
         applying = path;
-        matugen.command = ["matugen", "image", path, "--source-color-index", String(Config.wallpaper.sourceColorIndex)];
+        matugen.command = Theme.matugenCommand(path);
         matugen.running = true;
+    }
+
+    Connections {
+        target: Theme
+        function onSwitched() {
+            root.rerender();
+        }
     }
 
     // Apply a random wallpaper other than the current one.
@@ -116,6 +145,10 @@ Singleton {
                 console.warn("Wallpaper: matugen exited with", exitCode, "-", matugenErr.text.trim());
             root.applying = "";
             root.refreshCurrent();
+            if (root._rerenderPending) {
+                root._rerenderPending = false;
+                root.rerender();
+            }
         }
     }
 }
