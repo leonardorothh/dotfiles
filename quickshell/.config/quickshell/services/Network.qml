@@ -13,7 +13,9 @@ import Quickshell.Networking
 // the settings page (modules/settings/NetworkPage.qml) uses the rest.
 //
 // qs ipc call network info | scan on|off | connect <ssid> <password> |
-//                     disconnect | forget <name|uuid>
+//                     disconnect | forget <name|uuid> |
+//                     vpn list|up|down|remove <name> | vpn import <path> |
+//                     speedtest start|status|cancel
 Singleton {
     id: root
 
@@ -29,24 +31,25 @@ Singleton {
     readonly property real signal: activeWifi?.signalStrength ?? 0 // 0..1
     readonly property bool wired: wiredDevice?.connected ?? false
 
+    // An active VPN shows the lock variant of the signal glyph (or the VPN
+    // glyph when there is no Wi-Fi link) and " · VPN" in the status.
     readonly property string icon: {
+        if (vpnActive && (!wifiEnabled || !activeWifi))
+            return "\u{f0582}"; // vpn
         if (!wifiEnabled)
             return "\u{f05aa}"; // wifi-off
         if (!activeWifi)
             return "\u{f092e}"; // wifi-strength-off
-        return signalIcon(signal);
+        return signalIcon(signal, vpnActive);
     }
 
-    readonly property string status: !wifiEnabled ? "Off" : (ssid || (wired ? "Wired" : "Not connected"))
+    readonly property string status: (!wifiEnabled ? "Off" : (ssid || (wired ? "Wired" : "Not connected"))) + (vpnActive ? " · VPN" : "")
 
-    function signalIcon(s) {
-        if (s > 0.75)
-            return "\u{f0928}";
-        if (s > 0.5)
-            return "\u{f0925}";
-        if (s > 0.25)
-            return "\u{f0922}";
-        return "\u{f091f}";
+    // Material Design wifi-strength-1..4; each "_lock" variant sits two
+    // code points after its base glyph.
+    function signalIcon(s, locked) {
+        const base = s > 0.75 ? 0xf0928 : s > 0.5 ? 0xf0925 : s > 0.25 ? 0xf0922 : 0xf091f;
+        return String.fromCodePoint(base + (locked ? 2 : 0));
     }
 
     function toggleWifi() {
@@ -196,8 +199,13 @@ Singleton {
                 if (--pending > 0)
                     return;
                 const ok = code === 0;
-                if (!ok)
-                    console.warn("Network:", JSON.stringify(root.maskArgs(command)), "exited", code, "-", err.text.trim());
+                if (!ok) {
+                    // nmcli may echo a secret back in its error (e.g. a bad
+                    // vpn.secrets value): hide stderr for those commands.
+                    const masked = root.maskArgs(command);
+                    const secret = masked.some((a, i) => a !== command[i]);
+                    console.warn("Network:", JSON.stringify(masked), "exited", code, "-", secret ? "(error text hidden: command carries a secret)" : err.text.trim());
+                }
                 const f = cb;
                 const o = out.text, e = err.text;
                 proc.destroy();
@@ -321,6 +329,7 @@ Singleton {
 
     Component.onCompleted: {
         refreshSaved();
+        refreshVpns();
         refreshRevert();
     }
 
@@ -328,7 +337,10 @@ Singleton {
     Timer {
         id: savedRefresh
         interval: 400
-        onTriggered: root.refreshSaved()
+        onTriggered: {
+            root.refreshSaved();
+            root.refreshVpns();
+        }
     }
     Connections {
         target: root.wifiDevice
@@ -345,7 +357,8 @@ Singleton {
         command: ["nmcli", "monitor"]
         stdout: SplitParser {
             onRead: line => {
-                if (/connection|profile|is now/i.test(line))
+                // Any change (also VPN and WireGuard device states).
+                if (line.trim())
                     savedRefresh.restart();
             }
         }
@@ -765,6 +778,153 @@ Singleton {
         }
     }
 
+    // ---- VPN ------------------------------------------------------------
+
+    // [{uuid, name, type: "wireguard"|"openvpn"|"vpn", active, state}]
+    property var vpns: []
+    readonly property bool vpnActive: vpns.some(v => v.state === "activated")
+    property string vpnBusy: ""         // uuid of the VPN an action runs on
+    property var vpnError: ({ uuid: "", text: "" })
+    property bool openvpnAvailable: false
+
+    readonly property string openvpnHint: "Install networkmanager-openvpn: sudo pacman -S networkmanager-openvpn"
+
+    FileView {
+        path: "/usr/lib/NetworkManager/VPN/nm-openvpn-service.name"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.openvpnAvailable = true
+        onLoadFailed: root.openvpnAvailable = false
+    }
+
+    function refreshVpns() {
+        run(["nmcli", "-t", "-f", "NAME,UUID,TYPE,ACTIVE,STATE", "connection", "show"], (ok, text) => {
+            if (!ok)
+                return;
+            const rows = [];
+            for (const line of text.split("\n")) {
+                if (!line)
+                    continue;
+                const f = splitTerse(line);
+                if (f[2] !== "wireguard" && f[2] !== "vpn")
+                    continue;
+                rows.push({
+                    name: f[0],
+                    uuid: f[1],
+                    type: f[2],
+                    active: f[3] === "yes",
+                    state: f[4] ?? ""
+                });
+            }
+            const plugins = rows.filter(r => r.type === "vpn");
+            if (plugins.length === 0) {
+                root.vpns = rows;
+                return;
+            }
+            run(["nmcli", "-t", "-f", "connection.uuid,vpn.service-type", "connection", "show"].concat(plugins.map(r => r.uuid)), (ok2, text2) => {
+                const types = {};
+                if (ok2)
+                    for (const b of parseShow(text2))
+                        types[b["connection.uuid"]] = b["vpn.service-type"] ?? "";
+                for (const r of plugins)
+                    if ((types[r.uuid] ?? "").endsWith(".openvpn"))
+                        r.type = "openvpn";
+                root.vpns = rows;
+            });
+        });
+    }
+
+    function _vpnStart(uuid) {
+        vpnError = { uuid: "", text: "" };
+        vpnBusy = uuid;
+    }
+
+    function _vpnFinish(uuid, ok, stderrText) {
+        vpnBusy = "";
+        refreshVpns();
+        if (ok)
+            return;
+        const e = stderrText ?? "";
+        const m = e.match(/Error:\s*(.*)/);
+        vpnError = { uuid: uuid, text: m ? m[1].trim() : (e.trim().split("\n")[0] || "VPN action failed") };
+    }
+
+    function vpnUp(uuid) {
+        _vpnStart(uuid);
+        nm(["connection", "up", "uuid", uuid], (ok, o, e) => _vpnFinish(uuid, ok, e));
+    }
+
+    function vpnDown(uuid) {
+        _vpnStart(uuid);
+        nm(["connection", "down", "uuid", uuid], (ok, o, e) => _vpnFinish(uuid, ok, e));
+    }
+
+    function vpnRemove(uuid) {
+        _vpnStart(uuid);
+        nm(["connection", "delete", "uuid", uuid], (ok, o, e) => _vpnFinish(uuid, ok, e));
+    }
+
+    function vpnFileType(path) {
+        const p = String(path).toLowerCase();
+        return p.endsWith(".conf") ? "wireguard" : p.endsWith(".ovpn") ? "openvpn" : "";
+    }
+
+    // cb(true) when the .ovpn asks for a username and password.
+    function vpnNeedsLogin(path, cb) {
+        if (vpnFileType(path) !== "openvpn") {
+            cb(false);
+            return;
+        }
+        run(["grep", "-qE", "^[[:space:]]*auth-user-pass", path], ok => cb(ok));
+    }
+
+    // Imports a WireGuard .conf or an OpenVPN .ovpn. The new profile never
+    // autoconnects; OpenVPN credentials are stored system-owned.
+    function vpnImport(path, username, password) {
+        const type = vpnFileType(path);
+        _vpnStart("import");
+        if (!type) {
+            _vpnFinish("import", false, "Error: Unsupported file: choose a .conf (WireGuard) or .ovpn (OpenVPN)");
+            return;
+        }
+        if (type === "openvpn" && !openvpnAvailable) {
+            _vpnFinish("import", false, "Error: " + openvpnHint);
+            return;
+        }
+        nm(["connection", "import", "type", type, "file", path], (ok, out, e) => {
+            const m = out.match(/\(([0-9a-f-]{36})\)/);
+            if (!ok || !m) {
+                _vpnFinish("import", false, (e || "Error: Import failed").replace(/failed to import '[^']*': /, ""));
+                return;
+            }
+            const uuid = m[1];
+            const args = ["connection", "modify", "uuid", uuid, "connection.autoconnect", "no"];
+            // vpn.secrets is a comma separated key=value list: escape '\'
+            // and ',' in the password.
+            if (type === "openvpn" && username)
+                args.push("vpn.user-name", username, "+vpn.data", "password-flags=0", "+vpn.secrets", "password=" + password.replace(/[\\,]/g, "\\$&"));
+            nm(args, (ok2, o2, e2) => {
+                // Its error text may contain the password: never show it.
+                if (!ok2 && username)
+                    e2 = "Error: Could not store the VPN login";
+                // NetworkManager activates an imported profile at once (it
+                // autoconnected before the modify): a VPN comes up only
+                // when the user asks, so take it down again.
+                run(["nmcli", "-t", "-f", "UUID", "connection", "show", "--active"], (ok3, active) => {
+                    if (ok3 && active.split("\n").includes(uuid))
+                        run(["nmcli", "connection", "down", "uuid", uuid], () => _vpnFinish("import", ok2, e2));
+                    else
+                        _vpnFinish("import", ok2, e2);
+                });
+            });
+        });
+    }
+
+    function _vpnByName(nameOrUuid) {
+        return vpns.find(v => v.uuid === nameOrUuid || v.name === nameOrUuid) ?? null;
+    }
+
     // ---- IPC ------------------------------------------------------------
 
     IpcHandler {
@@ -788,6 +948,10 @@ Singleton {
                             known: n.known
                         })),
                 saved: root.saved,
+                vpns: root.vpns,
+                vpnActive: root.vpnActive,
+                vpnError: root.vpnError,
+                openvpnAvailable: root.openvpnAvailable,
                 ethernet: root.ethernet,
                 portal: root.portal,
                 busy: root.busy,
@@ -808,6 +972,35 @@ Singleton {
         }
         function disconnect() {
             root.disconnectWifi();
+        }
+        // speedtest start | status | cancel; the result is read with status.
+        function speedtest(action: string): string {
+            if (action === "start")
+                SpeedTest.start();
+            else if (action === "cancel")
+                SpeedTest.cancel();
+            return JSON.stringify(SpeedTest.status(), null, 1);
+        }
+        // vpn list | up <name> | down <name> | remove <name> | import <path>
+        function vpn(action: string, name: string): string {
+            if (action === "list")
+                return JSON.stringify(root.vpns, null, 1);
+            if (action === "import") {
+                root.vpnImport(name, "", "");
+                return "importing";
+            }
+            const v = root._vpnByName(name);
+            if (!v)
+                return "no VPN named " + name;
+            if (action === "up")
+                root.vpnUp(v.uuid);
+            else if (action === "down")
+                root.vpnDown(v.uuid);
+            else if (action === "remove")
+                root.vpnRemove(v.uuid);
+            else
+                return "unknown action " + action;
+            return "ok";
         }
         function forget(nameOrUuid: string) {
             const s = root.saved.find(x => x.uuid === nameOrUuid || x.name === nameOrUuid);

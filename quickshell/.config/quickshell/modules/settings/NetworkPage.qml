@@ -6,7 +6,8 @@ import qs.services
 
 // Settings > Network. Wi-Fi power and the current network, networks found
 // by the scan (connect, password, Enterprise form), "Join other network",
-// saved networks (auto-connect, forget) and Ethernet. Each connection folds
+// saved networks (auto-connect, forget), Ethernet, VPN, proxy and the
+// speed test. Each connection folds
 // out its details and IPv4/DNS editor (ConnectionDetails). Scanning runs
 // only while this page is on screen. One row is expanded at a time.
 Column {
@@ -21,7 +22,8 @@ Column {
     Component.onDestruction: Network.scan(false, root)
 
     // Expanded row: "pw:<ssid>", "eap:<ssid>", "details:<uuid>",
-    // "forget:<uuid>", "hidden", or "".
+    // "forget:<uuid>", "hidden", "vpnpath", "vpnlogin", "vpnremove:<uuid>",
+    // or "".
     property string expanded: ""
 
     function toggle(key) {
@@ -105,7 +107,7 @@ Column {
         }
         SettingRow {
             visible: Network.portal
-            icon: "\u{f0582}" // web
+            icon: "\u{f059f}" // web
             iconColor: Colors.yellow
             label: "Sign-in required"
             description: "This network wants you to log in through a web page"
@@ -445,5 +447,19 @@ Column {
             label: Network.ethernet.profile || Network.ethernet.ifname
             description: !Network.ethernet.hasLink ? "Cable unplugged" : (Network.ethernet.connected ? "Connected" : "Not connected") + (Network.ethernet.speed > 0 ? " · " + Network.ethernet.speed + " Mb/s" : "")
         }
+    }
+
+    VpnCard {
+        width: parent.width
+        page: root
+    }
+
+    ProxyCard {
+        width: parent.width
+    }
+
+    SpeedTestCard {
+        width: parent.width
+        active: root.visible && ShellState.settingsOpen
     }
 }

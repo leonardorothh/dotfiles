@@ -39,3 +39,26 @@ if type(a.cursorTheme) == "string" and a.cursorTheme ~= "" then
     hl.env("HYPRCURSOR_THEME", a.cursorTheme)
     hl.env("HYPRCURSOR_SIZE", size)
 end
+
+-- System proxy (Settings > Network > Proxy, manual mode): the same
+-- variables scripts/apply-proxy.sh writes to environment.d, for apps
+-- started by Hyprland.
+local proxy = (settings.network or {}).proxy or {}
+if proxy.mode == "manual" then
+    local function set_both(name, value)
+        hl.env(name, value)
+        hl.env(name:upper(), value)
+    end
+    if type(proxy.http) == "string" and proxy.http ~= "" then
+        set_both("http_proxy", "http://" .. proxy.http)
+    end
+    if type(proxy.https) == "string" and proxy.https ~= "" then
+        set_both("https_proxy", "http://" .. proxy.https)
+    end
+    if type(proxy.socks) == "string" and proxy.socks ~= "" then
+        set_both("all_proxy", "socks5://" .. proxy.socks)
+    end
+    if type(proxy.ignore) == "table" and #proxy.ignore > 0 then
+        set_both("no_proxy", table.concat(proxy.ignore, ","))
+    end
+end

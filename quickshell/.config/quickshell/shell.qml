@@ -25,5 +25,7 @@ ShellRoot {
         PowerButtons.button;
         // Start the Bluetooth pairing agent.
         BluetoothAgent.running;
+        // Register the proxy IPC (Settings > Network > Proxy).
+        Proxy.busy;
     }
 }

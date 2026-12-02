@@ -28,6 +28,7 @@ Singleton {
     readonly property alias appearance: adapter.appearance
     readonly property alias wallpaper: adapter.wallpaper
     readonly property alias power: adapter.power
+    readonly property alias network: adapter.network
 
     // Display name and avatar shown on the lockscreen, with fallbacks.
     readonly property string userName: Quickshell.env("USER") ?? ""
@@ -179,6 +180,23 @@ Singleton {
                 property int transitionFps: 60
                 // JSON text of {output: path}, used when mirror is off.
                 property string perOutput: "{}"
+            }
+            property JsonObject network: JsonObject {
+                // System proxy, applied by services/Proxy.qml and restored
+                // by Hyprland at start (hypr lua/config/rice.lua).
+                property JsonObject proxy: JsonObject {
+                    // none | manual | auto
+                    property string mode: "none"
+                    // "host:port" or "" (unset).
+                    property string http: ""
+                    property string https: ""
+                    property string socks: ""
+                    property var ignore: ["localhost", "127.0.0.0/8", "::1"]
+                    property string pacUrl: ""
+                }
+                // Last 5 speed tests: [{time, pingMs, jitterMs, downMbps,
+                // upMbps, colo}], newest last (services/SpeedTest.qml).
+                property var speedHistory: []
             }
         }
     }
