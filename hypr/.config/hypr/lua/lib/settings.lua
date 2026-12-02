@@ -65,11 +65,36 @@ end
 -- package is not stowed.
 M.with_defaults = { hyprland = true, input = true }
 
+-- Kind of a JSON value for type checks: "object", "list" or the Lua type.
+local function kind(v)
+    if type(v) == "table" then return json.is_array(v) and "list" or "object" end
+    return type(v)
+end
+
+-- Drops (with a line each) the user values whose kind differs from their
+-- default, so the default applies; keys with no default are kept (the
+-- domain's own applier decides about them).
+local function sanitize(domain, user, defaults, prefix)
+    for k, v in pairs(user) do
+        local d = defaults[k]
+        local path = prefix == "" and k or (prefix .. "." .. k)
+        if d ~= nil then
+            if kind(v) ~= kind(d) then
+                print("settings.lua: " .. domain .. "." .. path .. ": expected " .. kind(d) .. ", got " .. kind(v) .. ", default used")
+                user[k] = nil
+            elseif kind(d) == "object" then
+                sanitize(domain, v, d, path)
+            end
+        end
+    end
+end
+
 -- Merged settings of a domain (cached until reload). Never nil.
 function M.load(domain)
     if cache[domain] then return cache[domain] end
     local defaults = read(domain, M.paths.defaults .. "/" .. domain .. ".json", M.with_defaults[domain]) or {}
     local user = read(domain, M.paths.user .. "/" .. domain .. ".json", false) or {}
+    sanitize(domain, user, defaults, "")
     cache[domain] = M.merge(defaults, user)
     return cache[domain]
 end

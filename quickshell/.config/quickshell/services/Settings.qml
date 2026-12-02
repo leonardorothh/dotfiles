@@ -69,7 +69,9 @@ Singleton {
 
     Process {
         running: true
-        command: ["sh", "-c", 'python3 -I "$0" --rename "$1" "$2"; mkdir -p "$2"', Quickshell.shellDir + "/scripts/migrate-settings.py", root.legacyPath, root.dir]
+        // `&&`: when the split fails the folder is not made, so nothing is
+        // written over it and the next start tries again (settings.json kept).
+        command: ["sh", "-c", 'python3 -I "$0" --rename "$1" "$2" && mkdir -p "$2"', Quickshell.shellDir + "/scripts/migrate-settings.py", root.legacyPath, root.dir]
         stderr: StdioCollector {
             onStreamFinished: if (text.trim() !== "")
                 console.warn("Settings: migration:", text.trim())

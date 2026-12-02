@@ -193,4 +193,20 @@ S.test("a throwing entry does not stop later ones", function()
     S.ok(#S.calls.print >= 2, "errors printed")
 end)
 
+S.test("wrong-typed input values fall back to defaults with a log line", function()
+    run_settings({ input = '{"repeatRate":"40","followMouse":0,"touchpad":true,"repeatDelay":300}' })
+    local i = input_config()
+    S.eq(i.repeat_rate, 25)
+    S.eq(i.follow_mouse, 1)
+    S.eq(i.repeat_delay, 300)
+    S.eq(i.touchpad.tap_to_click, true, "touchpad defaults kept")
+    local n = 0
+    for _, p in ipairs(S.calls.print) do
+        if p:find("input%.repeatRate") or p:find("input%.followMouse") or p:find("input%.touchpad") then n = n + 1 end
+    end
+    S.eq(n, 3, "three keys logged")
+    S.eq(S.calls.device[1].name, "epic-mouse-v1", "devices still applied")
+    S.eq(#S.calls.gesture, 1, "gesture still registered")
+end)
+
 S.done()

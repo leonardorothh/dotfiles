@@ -18,6 +18,9 @@ local function guarded(what, f, ...)
     if not ok then print("settings.lua: " .. what .. ": " .. tostring(err)) end
 end
 
+-- decoration.blur.enabled/size and decoration.shadow.enabled are owned by
+-- the appearance domain (Settings > Appearance: blur, shadows), not by
+-- defaults/hyprland.json; appearance is applied after hyprland.
 for _, domain in ipairs({ "hyprland", "appearance", "network" }) do
     guarded(domain, settings.apply, domain)
 end

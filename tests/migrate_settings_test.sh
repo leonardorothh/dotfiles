@@ -60,5 +60,16 @@ migrate "$tmp/bad.json" "$tmp/bad" 2>/dev/null
 check "broken old fails" "[ $? -ne 0 ]"
 check "broken old no folder" "[ ! -e '$tmp/bad' ]"
 
+
+# A failed split followed by the folder appearing (shell mkdir): --rename
+# must not park the old file unsplit.
+rm -rf "$tmp/m1" && mkdir -p "$tmp/m1/settings"
+cp "$tmp/settings.json.migrated" "$tmp/m1/settings.json"
+migrate --rename "$tmp/m1/settings.json" "$tmp/m1/settings"
+check "no rename when the folder lacks the domains" "[ -f '$tmp/m1/settings.json' ] && [ ! -e '$tmp/m1/settings.json.migrated' ]"
+echo '{"a":' > "$tmp/m1/bad.json"
+migrate --rename "$tmp/m1/bad.json" "$tmp/m1/settings" 2>/dev/null
+check "no rename of an unreadable old file" "[ -f '$tmp/m1/bad.json' ]"
+
 echo "$pass passed, $fail failed"
 [ $fail -eq 0 ]

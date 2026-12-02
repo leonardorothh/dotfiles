@@ -7,8 +7,8 @@ Writes <new dir>/<domain>.json for each top-level key of the old file
 (atomic: a temporary file, then os.replace). Does nothing when the new
 directory already exists or the old file is missing, so it is safe to run
 on every shell start. With --rename the old file becomes
-<old>.migrated once the new directory is there (also when an earlier run
-made it).
+<old>.migrated once the new directory holds a file for each of its domains
+(also when an earlier run made them).
 """
 
 import json
@@ -51,7 +51,20 @@ def main(argv):
             os.replace(path + ".tmp", path)
         os.replace(tmp_dir, new_dir)
 
+    # Rename only once every domain of the old file has its file in the new
+    # folder: a split that failed (and a folder made by someone else) must
+    # never park the old settings unsplit.
     if rename:
+        try:
+            with open(old, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError) as e:
+            print(f"migrate-settings: not renaming {old}: {e}", file=sys.stderr)
+            return 1
+        missing = [d for d in data if not os.path.isfile(os.path.join(new_dir, d + ".json"))] if isinstance(data, dict) else ["?"]
+        if missing:
+            print(f"migrate-settings: not renaming {old}: no file for {', '.join(missing)} in {new_dir}", file=sys.stderr)
+            return 1
         os.replace(old, old + ".migrated")
     return 0
 
