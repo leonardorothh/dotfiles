@@ -32,7 +32,11 @@ Item {
     height: implicitHeight
     clip: heightAnim.running
     property bool _animate: false
-    Component.onCompleted: Qt.callLater(() => root._animate = true)
+    // The row may be gone by then (window closed right after opening).
+    Component.onCompleted: Qt.callLater(() => {
+        if (root)
+            root._animate = true;
+    })
     Behavior on height {
         enabled: root._animate
         NumberAnimation {

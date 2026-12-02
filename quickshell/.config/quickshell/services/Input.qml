@@ -18,7 +18,7 @@ import Quickshell.Hyprland
 // Base values come from ~/.cache/rice/input-defaults.json and the bind
 // catalog from ~/.cache/rice/binds.json, both written by Hyprland on load.
 //
-// qs ipc call input get <key> | set <key> <json> | reset <key> | save | revert | dirty | cancelCapture
+// qs ipc call input get <key> | set <key> <json> | layouts "br us:intl" | reset <key> | save | revert | dirty | cancelCapture
 // qs ipc call shortcuts list | set <id> <keys> | disable <id> | reset <id> | add <name> <keys> <command> | remove <id>
 Singleton {
     id: root
@@ -171,10 +171,18 @@ Singleton {
         }
         return e;
     }
+    // Debounced: a slider drag sends many values.
     function _applyInput() {
-        if (Object.keys(defaults).length === 0)
-            return; // nothing to fall back to yet
-        _eval('require("lib.input").apply_input(' + _lua(_effectiveInput()) + ")");
+        inputTimer.restart();
+    }
+    Timer {
+        id: inputTimer
+        interval: 80
+        onTriggered: {
+            if (Object.keys(root.defaults).length === 0)
+                return; // nothing to fall back to yet
+            root._eval('require("lib.input").apply_input(' + root._lua(root._effectiveInput()) + ")");
+        }
     }
 
     // ---- Shortcuts ----
@@ -608,6 +616,14 @@ Singleton {
             }
             root.set(key, v);
             return JSON.stringify(root.value(key));
+        }
+        // "br us:intl" (qs ipc splits arguments on commas, so no JSON lists).
+        function layouts(spec: string): string {
+            root.set("layouts", spec.trim().split(/\s+/).filter(x => x).map(x => ({
+                        layout: x.split(":")[0],
+                        variant: x.split(":")[1] ?? ""
+                    })));
+            return JSON.stringify(root.value("layouts"));
         }
         function reset(key: string): string {
             root.resetKey(key);
