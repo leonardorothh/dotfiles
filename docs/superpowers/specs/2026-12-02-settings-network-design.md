@@ -104,6 +104,15 @@ SAVED NETWORKS
   - `lua/config/rice.lua` sets the same env with `hl.env` at Hyprland start.
   - The card says that terminals and apps already open keep the old values until restarted.
 
+### 3b-2: Speed test (added 2026-12-02, approved by the user)
+- The user asked for a basic speed test, "creative, with a small animation". Last card of the Network page.
+- Backend: `curl` against Cloudflare's public endpoints (`https://speed.cloudflare.com/__down?bytes=<n>`, POST `https://speed.cloudflare.com/__up`). No new dependency (`speedtest-cli` is not installed). Contacts Cloudflare only when the user presses Start.
+- Measures: ping and jitter (about 10 small requests), download and upload (chunks of growing size, about 8 s each, live value updated after each chunk), server datacenter from the `cf-meta-colo` response header.
+- Animation (original, no gauge): a circular "pulse". Ping phase: a radar sweep, each reply a dot on the rim. Download: particles flow from the edge to the center. Upload: particles flow from the center outward. Particle speed and density follow the measured rate; the center number counts up to the value. Colors `Colors.primary` / `Colors.tertiary`; static when `Look` animations are off.
+- Result rows: Ping (+ jitter), Download, Upload, server, time of last run, Run again / Cancel. Clear error with no network.
+- Last 5 results kept in `Settings.network.speedHistory` ({time, pingMs, jitterMs, downMbps, upMbps, colo}) with a small sparkline.
+- IPC `network speedtest` (runs it, prints the result as JSON).
+
 ### Paths and conventions
 - Scripts, if any are needed, live in `quickshell/.config/quickshell/scripts/`. Every `nmcli` call is an argv array; passwords are passed as argv to `nmcli` (visible in `/proc` for a moment to the same user only; accepted) and never logged: the service logs the command with secret values replaced by `***`.
 
