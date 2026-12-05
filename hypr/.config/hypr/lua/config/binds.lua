@@ -82,9 +82,9 @@ B.bind("media.mute", "Mute", "Media", "XF86AudioMute",
 B.bind("media.mic_mute", "Mute microphone", "Media", "XF86AudioMicMute",
     exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), media, fixed)
 B.bind("brightness.up", "Brightness up", "Media", "XF86MonBrightnessUp",
-    exec("brightnessctl -e4 -n2 set 5%+"), media, fixed)
+    exec("~/.config/quickshell/scripts/brightness-step.sh +5"), media, fixed)
 B.bind("brightness.down", "Brightness down", "Media", "XF86MonBrightnessDown",
-    exec("brightnessctl -e4 -n2 set 5%-"), media, fixed)
+    exec("~/.config/quickshell/scripts/brightness-step.sh -5"), media, fixed)
 B.bind("media.next", "Next track", "Media", "XF86AudioNext", exec("playerctl next"), { locked = true }, fixed)
 B.bind("media.pause", "Play / pause", "Media", "XF86AudioPause", exec("playerctl play-pause"), { locked = true }, fixed)
 B.bind("media.play", "Play / pause", "Media", "XF86AudioPlay", exec("playerctl play-pause"), { locked = true }, fixed)

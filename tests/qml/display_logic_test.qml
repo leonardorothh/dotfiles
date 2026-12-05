@@ -216,6 +216,11 @@ Item {
         check("unknown mode and invalid scale", [fixed.outputs["HDMI-A-1"].mode, fixed.outputs["Lenovo 0x9050"].scale], ["preferred", 1]);
         check("guard keeps a valid profile", D.guard(current, [laptop, projector]), current);
 
+        const detect = "Invalid display\n   I2C bus:          /dev/i2c-2\n   DRM connector:    card1-eDP-1\n   drm_connector_id: 401\n   Monitor:          LEN::\n\nDisplay 1\n   I2C bus:          /dev/i2c-5\n   DRM connector:    card1-HDMI-A-1\n   drm_connector_id: 402\n   Monitor:          SAM:TV:\n";
+        check("ddc detection keeps usable displays", D.parseDdcDetect(detect), {
+            "HDMI-A-1": 5
+        });
+        check("ddc level", [D.parseVcp("VCP 10 C 40 80"), D.parseVcp("garbage")], [50, -1]);
         check("primary defaults", [D.defaultPrimary(current, [laptop, projector]), D.defaultPrimary(external, [laptop, projector]), D.defaultPrimary({
                 primary: "HDMI-A-1",
                 outputs: current.outputs

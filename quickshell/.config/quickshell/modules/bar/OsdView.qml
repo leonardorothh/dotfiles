@@ -7,11 +7,12 @@ import qs.services
 Item {
     id: root
 
-    property string kind: "volume" // "volume" | "brightness"
+    // "volume" | "brightness" | "ddc" (external screen, DdcBrightness)
+    property string kind: "volume"
 
-    readonly property real value: kind === "volume" ? (Audio.muted ? 0 : Audio.volume) : Brightness.level
+    readonly property real value: kind === "volume" ? (Audio.muted ? 0 : Audio.volume) : (kind === "ddc" ? DdcBrightness.osdLevel : Brightness.level)
     readonly property string glyph: {
-        if (kind === "brightness")
+        if (kind !== "volume")
             return value < 0.34 ? "\u{f00de}" : (value < 0.67 ? "\u{f00df}" : "\u{f00e0}");
         if (Audio.muted || value <= 0)
             return "\u{f0581}"; // volume-off

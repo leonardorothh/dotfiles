@@ -339,3 +339,25 @@ function defaultPrimary(profile, outputs) {
     const first = outputs.map(o => ids[o.name]).sort().find(usable);
     return first ?? "";
 }
+
+// `ddcutil detect --terse` -> { port: i2c bus } of the usable displays.
+// Blocks start with "Display N" (usable) or "Invalid display" (laptop
+// panels and screens without DDC/CI).
+function parseDdcDetect(text) {
+    const found = {};
+    for (const block of (text ?? "").split(/\n(?=\S)/)) {
+        if (!/^Display \d+/.test(block))
+            continue;
+        const bus = /I2C bus:\s*\/dev\/i2c-(\d+)/.exec(block);
+        const conn = /DRM connector:\s*card\d+-(\S+)/.exec(block);
+        if (bus && conn)
+            found[conn[1]] = Number(bus[1]);
+    }
+    return found;
+}
+
+// `ddcutil --brief getvcp 10` ("VCP 10 C <current> <max>") -> 0..100, -1.
+function parseVcp(text) {
+    const m = /VCP 10 C (\d+) (\d+)/.exec(text ?? "");
+    return m ? Math.round(Number(m[1]) * 100 / Math.max(1, Number(m[2]))) : -1;
+}

@@ -179,6 +179,13 @@ Item {
             root.showEvent("osd", Config.island.osdTimeout);
         }
     }
+    Connections {
+        target: DdcBrightness
+        function onChanged() {
+            root.osdKind = "ddc";
+            root.showEvent("osd", Config.island.osdTimeout);
+        }
+    }
 
     // Target geometry per state.
     readonly property var current: {

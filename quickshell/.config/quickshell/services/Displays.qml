@@ -16,7 +16,7 @@ import "DisplayLogic.js" as L
 //
 // qs ipc call displays info | popup | choose <mirror|extend|external|internal>
 //   | keep | revert | set <identity> <field> <value> | primary <identity>
-//   | identify
+//   | identify | brightness <identity> <0-100> | brightnessStep <+N|-N>
 Singleton {
     id: root
 
@@ -269,6 +269,63 @@ Singleton {
         apply(p, false);
     }
 
+    // ---- brightness ----
+
+    // 0..1, or -1 when the screen has no software brightness.
+    function brightnessOf(identity) {
+        const port = portOf(identity);
+        if (L.isInternal(port))
+            return Brightness.available ? Brightness.level : -1;
+        const v = DdcBrightness.level(port);
+        return DdcBrightness.supported(port) && v >= 0 ? v / 100 : -1;
+    }
+
+    function canSetBrightness(identity) {
+        const port = portOf(identity);
+        return L.isInternal(port) ? Brightness.available : DdcBrightness.supported(port);
+    }
+
+    function setBrightness(identity, percent, osd) {
+        const port = portOf(identity);
+        if (L.isInternal(port)) {
+            Brightness.set(percent / 100);
+            return;
+        }
+        if (!DdcBrightness.supported(port))
+            return;
+        DdcBrightness.set(port, percent, osd === true);
+        const all = _copy(Settings.displays.brightness ?? {});
+        all[identity] = Math.max(0, Math.min(100, Math.round(percent)));
+        Settings.displays.brightness = all;
+    }
+
+    // Brightness keys (scripts/brightness-step.sh): "handled" when the
+    // focused screen is an external one with DDC, else "internal" (the
+    // script changes the backlight itself).
+    function brightnessStep(delta) {
+        const port = Hyprland.focusedMonitor?.name ?? "";
+        if (!port || L.isInternal(port) || !DdcBrightness.supported(port))
+            return "internal";
+        const now = DdcBrightness.level(port);
+        setBrightness(ids[port], (now >= 0 ? now : 50) + delta, true);
+        return "handled";
+    }
+
+    // Saved levels come back when a screen with DDC appears.
+    Connections {
+        target: DdcBrightness
+        function onDetected() {
+            const saved = Settings.displays.brightness ?? {};
+            for (const port in DdcBrightness.buses) {
+                const id = root.ids[port];
+                if (id !== undefined && saved[id] !== undefined)
+                    DdcBrightness.set(port, saved[id], false);
+                else
+                    DdcBrightness.read(port);
+            }
+        }
+    }
+
     // ---- outputs and hotplug ----
 
     function refresh() {
@@ -308,8 +365,29 @@ Singleton {
 
     function _setOutputs(list) {
         outputs = L.realOutputs(list);
-        if (Settings.loaded && key !== _lastKey)
+        if (!Settings.loaded)
+            return;
+        if (key !== _lastKey) {
+            _reloaded = false;
             _reconcile();
+        } else if (_reloaded) {
+            _reloaded = false;
+            _reapply();
+        }
+    }
+
+    // A Hyprland reload (Settings, matugen's post hook...) puts the screens
+    // back on the load-time rules, which leave out disabled and mirror:
+    // the current layout goes back on top.
+    property bool _reloaded: false
+
+    function _reapply() {
+        if (pending)
+            _send(pending.after);
+        else if (known)
+            apply(_copy(saved), false);
+        else if (clamshell)
+            apply(profile, false);
     }
 
     Connections {
@@ -347,6 +425,7 @@ Singleton {
             _fillPorts = added;
             fillTimer.restart();
         }
+        DdcBrightness.detect();
     }
 
     property var _fillPorts: []
@@ -371,6 +450,8 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
+            if (event.name === "configreloaded")
+                root._reloaded = true;
             if (event.name.startsWith("monitor") || event.name === "configreloaded")
                 debounce.restart();
         }
@@ -440,6 +521,12 @@ Singleton {
         }
         function identify(): void {
             root.identify();
+        }
+        function brightness(identity: string, percent: int): void {
+            root.setBrightness(identity, percent, false);
+        }
+        function brightnessStep(delta: string): string {
+            return root.brightnessStep(Number(delta));
         }
     }
 }
