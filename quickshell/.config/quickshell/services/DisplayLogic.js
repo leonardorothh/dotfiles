@@ -17,6 +17,12 @@ const scales = [1, 1.25, 1.333333, 1.5, 1.666667, 1.75, 2, 2.5, 3];
 const alignDistance = 32;
 const minShared = 64;
 
+// Hyprland adds a virtual "FALLBACK" output while no real one is enabled:
+// it is never a screen of the set.
+function realOutputs(list) {
+    return (list ?? []).filter(o => o.name !== "FALLBACK");
+}
+
 function isInternal(port) {
     return port.startsWith("eDP") || port.startsWith("LVDS") || port.startsWith("DSI");
 }

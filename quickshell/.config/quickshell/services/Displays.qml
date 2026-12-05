@@ -1,0 +1,445 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Hyprland
+import "DisplayLogic.js" as L
+
+// Screens (Settings > Displays): the connected outputs, one saved profile
+// per set of screens (re-applied when the same set comes back), the
+// projection popup for a set never seen, the keep/revert confirm after a
+// risky change, the primary screen and clamshell (lid closed with an
+// external screen on). Profiles live in Settings.displays; Hyprland gets
+// them through hypr lua/lib/displays.lua (apply_file on a JSON file in
+// $XDG_RUNTIME_DIR). Rules in DisplayLogic.js.
+//
+// qs ipc call displays info | popup | choose <mirror|extend|external|internal>
+//   | keep | revert | set <identity> <field> <value> | primary <identity>
+//   | identify
+Singleton {
+    id: root
+
+    // Outputs as `hyprctl monitors all -j` reports them (disabled ones too).
+    property var outputs: []
+    readonly property var ids: L.identities(outputs)
+    readonly property string key: outputs.length > 0 ? L.setKey(outputs) : ""
+    readonly property bool known: key !== "" && !!(Settings.displays.profiles ?? {})[key]
+    readonly property var saved: known ? Settings.displays.profiles[key] : null
+    // What is on screen now, as a profile.
+    readonly property var profile: outputs.length > 0 ? L.profileFromOutputs(outputs, saved ? saved.primary : "") : null
+    readonly property string primary: profile ? profile.primary : ""
+    readonly property string primaryPort: portOf(primary)
+    readonly property bool hasExternal: outputs.some(o => !L.isInternal(o.name))
+
+    // Risky change waiting for Keep: { before, after } (profiles), or null.
+    property var pending: null
+    readonly property int confirmSeconds: 15
+    property int secondsLeft: 0
+
+    // A set never seen is connected: the island shows the popup (after
+    // unlock when locked).
+    property bool popupRequested: false
+    property bool lidClosed: false
+    property bool clamshell: false
+    property bool identifying: false
+    property string lastError: ""
+
+    // The lid closed in clamshell and then the last external went away.
+    signal clamshellEnded
+
+    function portOf(identity) {
+        for (const port in ids)
+            if (ids[port] === identity)
+                return port;
+        return "";
+    }
+
+    function output(identity) {
+        const port = portOf(identity);
+        return outputs.find(o => o.name === port) ?? null;
+    }
+
+    function _copy(v) {
+        return JSON.parse(JSON.stringify(v));
+    }
+
+    function _panelId() {
+        const o = outputs.find(o => L.isInternal(o.name));
+        return o ? ids[o.name] : "";
+    }
+
+    // ---- apply ----
+
+    // Applies `p` (guarded). `save`: store it as this set's profile, at once
+    // or, when `confirm` (default: the change is risky), on keep().
+    function apply(p, save, confirm) {
+        if (!p || outputs.length === 0)
+            return;
+        const before = profile;
+        let g = L.guard(p, outputs);
+        const panel = _panelId();
+        if (clamshell && panel && g.outputs[panel]) {
+            const others = Object.keys(g.outputs).filter(id => id !== panel && g.outputs[id].enabled);
+            if (others.length > 0) {
+                g.outputs[panel].enabled = false;
+                for (const id of others)
+                    if (g.outputs[id].mirror === panel)
+                        g.outputs[id].mirror = "";
+            }
+        }
+        g.primary = L.defaultPrimary(g, outputs);
+        _send(g);
+        if (!save)
+            return;
+        if (confirm === undefined ? L.needsConfirm(before, g) : confirm) {
+            pending = {
+                before: before,
+                after: g
+            };
+            secondsLeft = confirmSeconds;
+            countdown.restart();
+        } else {
+            _save(g);
+        }
+    }
+
+    function keep() {
+        if (!pending)
+            return;
+        const after = pending.after;
+        _stopPending();
+        _save(after);
+    }
+
+    function revert() {
+        if (!pending)
+            return;
+        const before = pending.before;
+        _stopPending();
+        apply(before, false);
+    }
+
+    function _stopPending() {
+        countdown.stop();
+        pending = null;
+        secondsLeft = 0;
+    }
+
+    function _save(g) {
+        const p = _copy(g);
+        // Clamshell turns the panel off at runtime only.
+        const panel = _panelId();
+        if (clamshell && panel && p.outputs[panel])
+            p.outputs[panel].enabled = saved?.outputs?.[panel]?.enabled ?? true;
+        p.lastUsed = Date.now();
+        const all = _copy(Settings.displays.profiles ?? {});
+        all[key] = p;
+        Settings.displays.profiles = all;
+        Settings.displays.active = key;
+    }
+
+    function _send(g) {
+        const ports = {};
+        for (const port in ids)
+            ports[ids[port]] = port;
+        _queued = JSON.stringify({
+            profile: g,
+            ports: ports
+        });
+        if (!sender.running)
+            _flush();
+    }
+
+    property string _queued: ""
+    readonly property string _file: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/rice-displays.json"
+
+    function _flush() {
+        if (_queued === "")
+            return;
+        sender.command = ["sh", "-c", 'printf "%s" "$1" > "$2" && hyprctl eval "return require(\\"lib.displays\\").apply_file(\\"$2\\")"', "sh", _queued, _file];
+        _queued = "";
+        sender.running = true;
+    }
+
+    Process {
+        id: sender
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const t = text.trim();
+                if (t !== "ok" && t !== "") {
+                    root.lastError = t;
+                    console.warn("Displays: apply:", t);
+                } else {
+                    root.lastError = "";
+                }
+            }
+        }
+        onExited: {
+            root.refresh();
+            root._flush();
+        }
+    }
+
+    // ---- page and popup actions ----
+
+    // Base for an edit: the change waiting for Keep, else the screen state.
+    function _base() {
+        return _copy(pending ? pending.after : profile);
+    }
+
+    // Changes fields of one output (Settings > Displays). Refuses to turn
+    // off the last enabled output.
+    function setOutput(identity, changes) {
+        const p = _base();
+        if (!p || !p.outputs[identity])
+            return false;
+        if (changes.enabled === false) {
+            const on = Object.keys(p.outputs).filter(id => id !== identity && p.outputs[id].enabled && p.outputs[id].mirror === "");
+            if (on.length === 0)
+                return false;
+        }
+        Object.assign(p.outputs[identity], changes);
+        apply(p, true);
+        return true;
+    }
+
+    function setPrimary(identity) {
+        const p = _base();
+        if (!p || !p.outputs[identity])
+            return;
+        p.primary = identity;
+        apply(p, true, false);
+    }
+
+    // Projection popup tile. Extend applies at once, the others confirm.
+    function choose(name) {
+        popupRequested = false;
+        const p = L.choice(name, outputs);
+        if (p)
+            apply(p, true, name !== "extend");
+    }
+
+    function openPopup() {
+        if (hasExternal)
+            popupRequested = true;
+    }
+
+    function closePopup() {
+        popupRequested = false;
+    }
+
+    function forget(setKey) {
+        const all = _copy(Settings.displays.profiles ?? {});
+        delete all[setKey];
+        Settings.displays.profiles = all;
+        if (Settings.displays.active === setKey)
+            Settings.displays.active = "";
+    }
+
+    function identify() {
+        identifying = true;
+        identifyTimer.restart();
+    }
+
+    // Lid switch (services/PowerButtons.qml). True when handled here.
+    function lidChanged(closed) {
+        lidClosed = closed;
+        const panel = _panelId();
+        if (closed) {
+            const externalOn = outputs.some(o => !L.isInternal(o.name) && !o.disabled);
+            if (!panel || !externalOn)
+                return false;
+            clamshell = true;
+            apply(profile, false);
+            return true;
+        }
+        if (!clamshell)
+            return false;
+        clamshell = false;
+        _applyKnownOrCurrent();
+        return false;
+    }
+
+    function _applyKnownOrCurrent() {
+        const p = saved ? _copy(saved) : _copy(profile);
+        const panel = _panelId();
+        if (panel && p.outputs[panel])
+            p.outputs[panel].enabled = saved?.outputs?.[panel]?.enabled ?? true;
+        apply(p, false);
+    }
+
+    // ---- outputs and hotplug ----
+
+    function refresh() {
+        if (!query.running)
+            query.running = true;
+        else
+            _again = true;
+    }
+    property bool _again: false
+
+    Process {
+        id: query
+        command: ["hyprctl", "monitors", "all", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let list = [];
+                try {
+                    list = JSON.parse(text);
+                } catch (e) {
+                    console.warn("Displays: bad hyprctl output");
+                    return;
+                }
+                root._setOutputs(list);
+            }
+        }
+        onExited: {
+            if (root._again) {
+                root._again = false;
+                running = true;
+            }
+        }
+    }
+
+    // Set key seen at the last reconcile ("" before the first one).
+    property string _lastKey: ""
+    property var _lastPorts: []
+
+    function _setOutputs(list) {
+        outputs = L.realOutputs(list);
+        if (Settings.loaded && key !== _lastKey)
+            _reconcile();
+    }
+
+    Connections {
+        target: Settings
+        function onLoadedChanged() {
+            if (Settings.loaded && root.outputs.length > 0 && root.key !== root._lastKey)
+                root._reconcile();
+        }
+    }
+
+    function _reconcile() {
+        const first = _lastKey === "";
+        const ports = outputs.map(o => o.name);
+        const added = ports.filter(p => !_lastPorts.includes(p));
+        _lastKey = key;
+        _lastPorts = ports;
+        if (pending)
+            _stopPending();
+        popupRequested = false;
+        if (clamshell && !outputs.some(o => !L.isInternal(o.name) && !o.disabled)) {
+            clamshell = false;
+            _applyKnownOrCurrent();
+            if (lidClosed)
+                clamshellEnded();
+        } else if (known) {
+            apply(_copy(saved), false);
+            const all = _copy(Settings.displays.profiles);
+            all[key].lastUsed = Date.now();
+            Settings.displays.profiles = all;
+            Settings.displays.active = key;
+        } else if (hasExternal && Settings.displays.popupOnUnknown) {
+            popupRequested = true;
+        }
+        if (!first && added.length > 0) {
+            _fillPorts = added;
+            fillTimer.restart();
+        }
+    }
+
+    property var _fillPorts: []
+
+    // A new screen gets its wallpaper once Hyprland has placed it.
+    Timer {
+        id: fillTimer
+        interval: 1500
+        onTriggered: {
+            for (const port of root._fillPorts)
+                Wallpaper.fillOutput(port);
+            root._fillPorts = [];
+        }
+    }
+
+    Timer {
+        id: debounce
+        interval: 300
+        onTriggered: root.refresh()
+    }
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name.startsWith("monitor") || event.name === "configreloaded")
+                debounce.restart();
+        }
+    }
+
+    Timer {
+        id: countdown
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            root.secondsLeft--;
+            if (root.secondsLeft <= 0)
+                root.revert();
+        }
+    }
+
+    Timer {
+        id: identifyTimer
+        interval: 3000
+        onTriggered: root.identifying = false
+    }
+
+    Component.onCompleted: refresh()
+
+    IpcHandler {
+        target: "displays"
+
+        function info(): string {
+            return JSON.stringify({
+                key: root.key,
+                known: root.known,
+                primary: root.primary,
+                primaryPort: root.primaryPort,
+                clamshell: root.clamshell,
+                popupRequested: root.popupRequested,
+                pending: root.pending,
+                secondsLeft: root.secondsLeft,
+                lastError: root.lastError,
+                profile: root.profile
+            });
+        }
+        function popup(): void {
+            root.openPopup();
+        }
+        function choose(name: string): void {
+            root.choose(name);
+        }
+        function keep(): void {
+            root.keep();
+        }
+        function revert(): void {
+            root.revert();
+        }
+        // Numbers and booleans are parsed; anything else stays a string.
+        function set(identity: string, field: string, value: string): string {
+            let v = value;
+            if (value === "true" || value === "false")
+                v = value === "true";
+            else if (value !== "" && !isNaN(Number(value)) && field !== "mode" && field !== "mirror")
+                v = Number(value);
+            const c = {};
+            c[field] = v;
+            return root.setOutput(identity, c) ? "ok" : "refused";
+        }
+        function primary(identity: string): void {
+            root.setPrimary(identity);
+        }
+        function identify(): void {
+            root.identify();
+        }
+    }
+}

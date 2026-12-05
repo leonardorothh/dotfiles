@@ -37,5 +37,7 @@ ShellRoot {
         DockApps.items;
         // Charger, battery and idle warnings.
         Alerts.kind;
+        // Screens: profiles on hotplug, projection popup, clamshell, IPC.
+        Displays.outputs;
     }
 }

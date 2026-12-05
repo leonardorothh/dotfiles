@@ -57,6 +57,7 @@ Item {
             "HDMI-A-1": "Acme TV@HDMI-A-1"
         });
         check("set key ignores order", [D.setKey([laptop, projector]), D.setKey([projector, laptop])], ["HDMI-A-1|Lenovo 0x9050", "HDMI-A-1|Lenovo 0x9050"]);
+        check("Hyprland fallback output is not a screen", D.realOutputs([laptop, out(9, "FALLBACK", "")]).map(o => o.name), ["eDP-1"]);
         check("internal ports", ["eDP-1", "LVDS-1", "DSI-1", "HDMI-A-1", "DP-2"].map(D.isInternal), [true, true, true, false, false]);
 
         check("valid scales of the laptop", D.validScales(1366, 768), [1, 2]);

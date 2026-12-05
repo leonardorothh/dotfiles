@@ -36,10 +36,27 @@ Singleton {
     }
 
     function lid(closed) {
+        // With an external screen on, closing the lid only turns the laptop
+        // panel off (clamshell, services/Displays.qml).
+        if (Displays.lidChanged(closed))
+            return;
         if (closed) {
-            run(Power.unplugged ? Settings.power.lidBattery : Settings.power.lidAc);
+            runLidAction();
         } else {
             Session.screensOn();
+        }
+    }
+
+    function runLidAction() {
+        run(Power.unplugged ? Settings.power.lidBattery : Settings.power.lidAc);
+    }
+
+    // The last external screen went away while the lid was closed: the
+    // panel is back on, now the normal lid action runs.
+    Connections {
+        target: Displays
+        function onClamshellEnded() {
+            root.runLidAction();
         }
     }
 

@@ -59,6 +59,25 @@ Singleton {
         _start(path, targets, false);
     }
 
+    // Give a screen that just appeared its image (its saved one, or the
+    // current one), without touching the colors (services/Displays.qml).
+    function fillOutput(name) {
+        if (!current || !name)
+            return;
+        let map = {};
+        try {
+            map = JSON.parse(Settings.wallpaper.perOutput);
+        } catch (e) {}
+        const image = Settings.wallpaper.mirror ? current : (map[name] || current);
+        filler.command = awwwCommand(image, [name]);
+        filler.running = true;
+    }
+
+    Process {
+        id: filler
+        onExited: root.refreshCurrent()
+    }
+
     // Apply the current image again (resize mode or filter changed).
     function reapply() {
         if (busy || !current)

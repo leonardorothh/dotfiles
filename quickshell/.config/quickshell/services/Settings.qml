@@ -42,6 +42,7 @@ Singleton {
     readonly property alias notifications: notificationsFile.adapter
     readonly property alias bar: barFile.adapter
     readonly property alias dock: dockFile.adapter
+    readonly property alias displays: displaysFile.adapter
 
     // Keyboard, pointer and touchpad (Settings > Keyboard & Mouse), sparse:
     // only keys the user changed; a missing key keeps
@@ -72,7 +73,7 @@ Singleton {
 
     // True once every domain file has been read (or created with the
     // defaults).
-    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && notificationsFile.done && barFile.done && dockFile.done && _inputDone && hyprlandFile.done
+    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && notificationsFile.done && barFile.done && dockFile.done && displaysFile.done && _inputDone && hyprlandFile.done
 
     // Set once the migration ran and the folder exists: the files only
     // start loading then, so they never race the split.
@@ -422,6 +423,26 @@ Singleton {
             // | {type: "shell", target, fn, args} | {type: "window",
             // action, arg}.
             property var custom: []
+        }
+    }
+
+    SettingsFile {
+        id: displaysFile
+        domain: "displays"
+        dir: root._dir
+        // Display profiles (Settings > Displays), owned by
+        // services/Displays.qml; hypr lua/lib/displays.lua re-applies the
+        // active one at load. Rules in services/DisplayLogic.js.
+        JsonAdapter {
+            // { <set key>: { primary, lastUsed, outputs: { <identity>:
+            // { enabled, mode, x, y, scale, transform, mirror, vrr, hdr } } } }
+            property var profiles: ({})
+            // Key of the last applied profile.
+            property string active: ""
+            // Open the projection popup for a set of screens never seen.
+            property bool popupOnUnknown: true
+            // { <identity>: 0..100 }: DDC brightness of external screens.
+            property var brightness: ({})
         }
     }
 }
