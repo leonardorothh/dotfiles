@@ -53,6 +53,35 @@ Item {
         check("merge", L.merge([{ id: "a", title: "1" }, { id: "b" }], [{ id: "c" }, { id: "a", title: "2" }]), [{ id: "a", title: "2" }, { id: "b" }, { id: "c" }]);
         check("orphan rule counted", L.otherCount(L.parseRules(rule("tcp", "5173", "imp-gone") + rule("tcp", "5173", "imp-gone", "::/0") + rule("tcp", "22", "ssh") + rule("tcp", "80", "")), L.builtins()), 2);
         check("policy text", [L.policyText({ input: "DROP", output: "ACCEPT" }), L.policyText({ input: "REJECT", output: "DROP" })], ["Incoming connections blocked, outgoing allowed", "Incoming connections blocked, outgoing blocked"]);
+        const v6 = "::/0";
+        const both = L.parseRules(rule("tcp", "22", "ssh") + rule("tcp", "22", "ssh", v6), true);
+        check("both families on", [L.state(ssh, both), L.deletions(["ssh"], both)], ["on", [{ id: "ssh", proto: "tcp", ports: "22", from: "any" }]]);
+        const lone = L.parseRules(rule("tcp", "22", "ssh"), true);
+        check("one family is partial", [L.state(ssh, lone), L.deletions(["ssh"], lone)[0].from], ["partial", "0.0.0.0/0"]);
+        const split = L.parseRules(rule("tcp", "22", "ssh") + rule("tcp", "22", "", v6), true);
+        check("their family is left alone", [L.state(ssh, split), L.deletions(["ssh"], split)[0].from], ["partial", "0.0.0.0/0"]);
+        check("their v6 alone is conflict", L.state(ssh, L.parseRules(rule("tcp", "22", "", v6), true)), "conflict");
+        const noV6 = L.parseRules(rule("tcp", "22", "ssh") + rule("udp", "9", "", v6), false);
+        check("ipv6 off ignores v6 rules", [L.state(ssh, noV6), noV6.other, L.deletions(["ssh"], noV6)[0].from], ["on", 0, "any"]);
+        check("ipv6 setting", [L.parseIpv6("IPV6=yes\n"), L.parseIpv6('IPV6="no"'), L.parseIpv6("")], [true, false, false]);
+        check("repeated specs", L.parsePorts("53|53/udp|80/tcp|80/tcp"), [{ proto: "tcp", ports: "53" }, { proto: "udp", ports: "53" }, { proto: "tcp", ports: "80" }]);
+        const many = [];
+        for (let i = 1; i <= 21; i++)
+            many.push(i + "/tcp");
+        check("too many groups", L.parsePorts(many.join("|")), null);
+        const accents = L.parseProfiles("[Mídia]\nports=1/tcp\n[Média]\nports=2/tcp\n[Midia]\nports=3/tcp\n[Игры]\nports=4/tcp\n");
+        check("accented names", [accents.error, accents.profiles.slice(0, 3).map(p => p.id), /^imp-u[0-9a-f-]+$/.test(accents.profiles[3]?.id)], ["", ["imp-midia", "imp-media", "imp-midia-2"], true]);
+        check("same id other name is kept", L.assignIds([{ id: "imp-midia", name: "Mídia" }], [{ id: "imp-midia", name: "Midia" }]).map(p => p.id), ["imp-midia-2"]);
+        check("same name replaces", L.assignIds([{ id: "imp-midia", name: "Mídia" }, { id: "imp-midia-2", name: "Midia" }], [{ id: "imp-midia", name: "midia" }]).map(p => p.id), ["imp-midia-2"]);
+        check("stored cleanup", L.cleanStored([{ id: "imp-a", specs: [{ proto: "tcp", ports: "80" }, { proto: "tcp", ports: "80" }] }, { id: "imp-b", specs: [{ proto: "x", ports: "1" }] }, { id: "imp-c", specs: [{ proto: "tcp", ports: "1;reboot" }] }, { id: "../x", specs: [] }, null]), [{ id: "imp-a", specs: [{ proto: "tcp", ports: "80" }] }]);
+        const note = text => L.note(ssh, L.parseRules(text));
+        check("note allow", note(rule("tcp", "22", "")), "already allowed by another rule");
+        check("note deny", note("### tuple ### deny tcp 22 0.0.0.0/0 any 0.0.0.0/0 in\n"), "blocked by another rule");
+        check("note shared", note(rule("tcp", "22", "imp-a")), "used by another exception");
+        check("note any proto", note(rule("any", "22", "")), "also open through another rule");
+        check("note any proto deny", note("### tuple ### reject any 22 0.0.0.0/0 any 0.0.0.0/0 in\n"), "another rule blocks this port");
+        check("note none", [note(""), note(rule("tcp", "22", "ssh"))], ["", ""]);
+        check("home path", [L.expandHome("~/a b", "/h/u"), L.expandHome("~", "/h/u"), L.expandHome(" /x/~ ", "/h/u"), L.expandHome("~other/x", "/h/u")], ["/h/u/a b", "/h/u", "/x/~", "~other/x"]);
         Qt.exit(failures);
     }
 }

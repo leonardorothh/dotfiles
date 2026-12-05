@@ -163,15 +163,129 @@ calls "remove closes first" remove "pkexec
 ufw delete allow proto tcp to any port 5173"
 expect "bad import" "TEST bad import {\"installed\":true,\"enabled\":true,$off,\"error\":\"[Bad]: invalid ports\"}"
 [ ! -e "$tmp/pwned" ] && echo "PASS nothing executed" || { echo "FAIL pwned"; exit 1; }
-expect "missing file" "TEST missing file {\"installed\":true,\"enabled\":true,$off,\"error\":\"The file cannot be read or is too large\"}"
+expect "missing file" "TEST missing file {\"installed\":true,\"enabled\":true,$off,\"error\":\"File not found\"}"
 calls "replace closes the old one" replace "pkexec
 ufw delete allow proto tcp to any port 5173"
 expect replaced '"imp-dev-server":"off"},"error":""}'
 expect disable 'TEST disable {"installed":true,"enabled":false,'
 calls "disable calls" disable "pkexec
-ufw disable"
+ufw disable
+systemctl disable ufw.service"
 expect "stale click" 'TEST stale {"installed":true,"enabled":false,"states":{"spotify":"off","localsend":"off","ssh":"conflict","imp-dev-server":"off"},"error":"The rules changed outside this screen"}'
 calls "stale click asks nothing" stale ""
 calls "rule added during the prompt is kept" "race on" "pkexec"
 expect "race reported" 'TEST race on {"installed":true,"enabled":false,"states":{"spotify":"off","localsend":"off","ssh":"conflict","imp-dev-server":"off"},"error":"The rules changed outside this screen"}'
 calls "stale off deletes nothing" "stale off" ""
+
+# ---- Second run: partial failure, authorization, ~, root-only files ----
+rm -f "$tmp/calls" "$tmp/cancel" "$tmp/race"
+mkdir -p "$tmp/home"
+printf '[Home]\nports=7000/tcp\n' >"$tmp/home/mine"
+head -c 70000 /dev/zero >"$tmp/big"
+: >"$tmp/etc/user.rules"
+echo 'ENABLED=yes' >"$tmp/etc/ufw.conf"
+mv "$tmp/bin/ufw" "$tmp/bin/ufw.real"
+cat >"$tmp/bin/ufw" <<END
+#!/bin/sh
+if [ -e "$tmp/fail-udp" ] && [ "\$1 \$3" = "allow udp" ]; then
+    echo "ufw \$*" >>"$tmp/calls"; echo "ERROR: boom" >&2; exit 1
+fi
+exec "$tmp/bin/ufw.real" "\$@"
+END
+cat >"$tmp/bin/pkexec" <<END
+#!/bin/sh
+echo pkexec >>"$tmp/calls"
+[ -e "$tmp/deny" ] && exit 127
+# "root" can read the file the test locked
+if [ -e "$tmp/locked" ]; then chmod 644 "$tmp/etc/user.rules"; "\$@"; r=\$?; chmod 000 "$tmp/etc/user.rules"; exit \$r; fi
+exec "\$@"
+END
+chmod +x "$tmp/bin/ufw" "$tmp/bin/pkexec"
+
+cat >"$tmp/config/shell.qml" <<END
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.services
+
+ShellRoot {
+    id: root
+
+    function dump(name) {
+        console.log("TEST " + name + " " + JSON.stringify({
+            locked: Firewall.locked,
+            known: Firewall.known,
+            ssh: Firewall.stateOf("ssh"),
+            spotify: Firewall.stateOf("spotify"),
+            home: Firewall.stateOf("imp-home"),
+            error: Firewall.lastError
+        }));
+    }
+
+    function mark(text, extra) {
+        marker.command = ["sh", "-c", 'echo "## \$1" >>"$tmp/calls"; ' + (extra ?? ":"), "sh", text];
+        marker.running = true;
+    }
+
+    property var steps: [
+        () => mark("rollback", 'touch "$tmp/fail-udp"'),
+        () => Firewall.setException("spotify", true),
+        () => { dump("rollback"); mark("denied", 'rm "$tmp/fail-udp"; touch "$tmp/deny"'); },
+        () => Firewall.setException("ssh", true),
+        () => { dump("denied"); mark("home", 'rm "$tmp/deny"'); },
+        () => Firewall.importFile("~/mine"),
+        () => { dump("home"); mark("big"); },
+        () => Firewall.importFile("$tmp/big"),
+        () => { dump("big"); mark("gone"); },
+        () => Firewall.importFile("$tmp/nope"),
+        () => { dump("gone"); mark("lock", 'chmod 000 "$tmp/etc/user.rules"; touch "$tmp/locked"'); },
+        () => Firewall.refresh(),
+        () => { dump("locked"); mark("unlock"); },
+        () => Firewall.unlock(),
+        () => { dump("unlocked"); mark("locked on"); },
+        () => Firewall.setException("ssh", true),
+        () => { dump("locked on"); mark("locked off"); },
+        () => Firewall.setException("ssh", false),
+        () => { dump("locked off"); mark("end"); }
+    ]
+
+    Process { id: marker }
+
+    Timer {
+        interval: 100
+        running: true
+        repeat: true
+        onTriggered: {
+            if (!Firewall.ready || Firewall.busy || marker.running)
+                return;
+            if (root.steps.length === 0)
+                return Qt.quit();
+            root.steps.shift()();
+        }
+    }
+}
+END
+HOME="$tmp/home" run_config 30
+chmod 644 "$tmp/etc/user.rules"
+
+# state <name> <locked> <known> <ssh> <imp-home> <error>
+state() { expect "$1" "TEST $1 {\"locked\":$2,\"known\":$3,\"ssh\":\"$4\",\"spotify\":\"off\",\"home\":\"$5\",\"error\":\"$6\"}"; }
+state rollback false true off off "ERROR: boom"
+calls "rollback removes what was added" rollback "pkexec
+ufw allow proto tcp to any port 57621 comment rice:spotify
+ufw allow proto udp to any port 57621 comment rice:spotify
+ufw delete allow proto tcp to any port 57621"
+state denied false true off off "Not authorized"
+state home false true off off ""
+state big false true off off "The file is larger than 64 KiB"
+state gone false true off off "File not found"
+# a refresh is not an action: the last error stays on screen
+state locked true false off off "File not found"
+calls "locked asks nothing by itself" lock ""
+state unlocked true true off off ""
+state "locked on" true true on off ""
+calls "locked on asks once" "locked on" "pkexec
+ufw allow proto tcp to any port 22 comment rice:ssh"
+state "locked off" true true off off ""
+calls "locked off asks once" "locked off" "pkexec
+ufw delete allow proto tcp to any port 22"

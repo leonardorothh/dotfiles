@@ -56,11 +56,24 @@ SettingsCard {
     }
 
     SettingRow {
-        visible: Firewall.installed
+        visible: Firewall.installed && Firewall.locked
+        icon: "\u{f033e}" // lock
+        label: Firewall.known ? "Rules read as administrator" : "The rules need your password"
+        description: "On this system only the administrator may read them"
+        control: PillButton {
+            text: Firewall.known ? "Refresh" : "Show"
+            enabled: !Firewall.busy
+            onClicked: Firewall.unlock()
+        }
+    }
+
+    SettingRow {
+        visible: Firewall.installed && Firewall.known
         readonly property bool open: Firewall.policy.input === "ACCEPT"
         icon: "\u{f0498}" // shield
         iconColor: open ? Colors.yellow : (Firewall.enabled ? Colors.primary : Colors.foreground)
         label: "Firewall"
+        descriptionColor: open ? Colors.yellow : Colors.foregroundMuted
         description: open ? "Warning: incoming connections are allowed by default" : (Firewall.enabled ? Firewall.policyText : "Off")
         control: Toggle {
             checked: Firewall.enabled
@@ -70,7 +83,7 @@ SettingsCard {
     }
 
     SettingRow {
-        visible: Firewall.installed
+        visible: Firewall.installed && Firewall.known
         label: "Allow other devices to connect"
         description: "Exceptions apply on every network, public ones included."
     }
@@ -78,7 +91,7 @@ SettingsCard {
     Repeater {
         // Matched by id: rows stay while the state is read again.
         model: ScriptModel {
-            values: Firewall.installed ? Firewall.exceptions : []
+            values: Firewall.installed && Firewall.known ? Firewall.exceptions : []
             objectProp: "id"
         }
 
@@ -88,8 +101,10 @@ SettingsCard {
             readonly property var item: Firewall.find(modelData.id) ?? modelData
             readonly property string status: Firewall.rules ? Firewall.stateOf(modelData.id) : "off"
 
+            readonly property string note: Firewall.rules ? Firewall.noteOf(modelData.id) : ""
+
             label: item.title
-            description: Firewall.summary(item.specs) + (status === "conflict" ? " · already allowed by another rule" : (status === "partial" ? " · partly open" : ""))
+            description: Firewall.summary(item.specs) + (note ? " · " + note : "")
             control: Row {
                 spacing: Appearance.spacing.sm
                 PillButton {
@@ -110,7 +125,7 @@ SettingsCard {
     }
 
     SettingRow {
-        visible: Firewall.installed
+        visible: Firewall.installed && Firewall.known
         label: "Own exceptions"
         description: "From a ufw application profile file"
         control: PillButton {

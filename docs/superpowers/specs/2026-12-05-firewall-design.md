@@ -79,6 +79,16 @@ Other rules: 2 (managed from the terminal)
 - Importing a name that already exists replaces it, after closing it if on.
 - The text of an imported file is never run through a shell.
 
+## Added after the review (asked by the user, 2026-12-05)
+- Turning off also disables `ufw.service`.
+- Where only root can read the rule files (not Arch), the card asks for the
+  password to show them; each change brings the new state with the same prompt.
+- IPv4 and IPv6 copies are followed separately; with `IPV6=no` the IPv6 rules
+  are ignored. A family that belongs to another rule is never deleted.
+- A multi-rule add that fails takes back what it added.
+- Rows say when another rule blocks, already allows or also opens their ports.
+- A typed path may start with `~`. Names differing only by accent keep both.
+
 ## Left to the builder
 File-level structure, parsing, tests, wording of errors.
 

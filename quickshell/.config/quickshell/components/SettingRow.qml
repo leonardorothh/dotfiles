@@ -12,6 +12,7 @@ Item {
 
     property string label: ""
     property string description: ""
+    property color descriptionColor: Colors.foregroundMuted
     property string valueText: ""
     property string icon: ""
     property color iconColor: Colors.foreground
@@ -106,9 +107,10 @@ Item {
                 visible: root.description !== ""
                 text: root.description
                 textFormat: Text.PlainText
-                color: Colors.foregroundMuted
+                color: root.descriptionColor
                 font.pixelSize: Appearance.font.size.small
-                wrapMode: Text.WordWrap
+                // Anywhere when a "word" (a port list) is wider than the row.
+                wrapMode: Text.Wrap
                 elide: Text.ElideNone
             }
         }

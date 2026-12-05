@@ -6,6 +6,7 @@
 
 const MAX_PROFILE_CHARS = 65536;
 const MAX_PORT_SLOTS = 15; // iptables multiport; a range counts twice
+const MAX_SPECS = 20; // each one is a ufw call
 
 function builtins() {
     return [
@@ -21,7 +22,7 @@ function _exception(id, title, ports) {
 
 // "list[/tcp|/udp]" groups split by "|"; null when anything is off.
 function parsePorts(text) {
-    const specs = [];
+    const specs = new Map();
     for (const group of String(text).trim().split("|")) {
         const m = group.trim().match(/^([0-9:,]+)(?:\/(tcp|udp))?$/);
         if (!m)
@@ -30,9 +31,9 @@ function parsePorts(text) {
         if (ports === null)
             return null;
         for (const proto of m[2] ? [m[2]] : ["tcp", "udp"])
-            specs.push({ proto: proto, ports: ports });
+            specs.set(proto + " " + ports, { proto: proto, ports: ports });
     }
-    return specs;
+    return specs.size > MAX_SPECS ? null : Array.from(specs.values());
 }
 
 // Sorted, without duplicates, so equal rules compare equal; null when invalid.
@@ -51,6 +52,22 @@ function _canonical(list) {
     if (slots > MAX_PORT_SLOTS)
         return null;
     return Array.from(items.keys()).sort((a, b) => items.get(a)[0] - items.get(b)[0] || items.get(a)[1] - items.get(b)[1]).join(",");
+}
+
+// Accents are dropped; a name in another script gets its code points.
+function _slug(name) {
+    const slug = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    if (slug !== "" || !/[^\x00-\x7f]/.test(name))
+        return slug;
+    return "u" + Array.from(name).slice(0, 8).map(c => c.codePointAt(0).toString(16)).join("-");
+}
+
+// `id`, or `id-2`, `id-3`...: the first one not in `taken`.
+function _freeId(id, taken) {
+    let free = id;
+    for (let n = 2; taken[free]; n++)
+        free = id + "-" + n;
+    return free;
 }
 
 // ufw application profile format. One invalid block rejects the whole text.
@@ -75,15 +92,17 @@ function parseProfiles(text) {
     }
     if (blocks.length === 0)
         return fail("No profiles in the file");
-    const profiles = [], seen = {};
+    const profiles = [], seen = {}, taken = {};
     for (const block of blocks) {
-        const slug = block.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        const slug = _slug(block.name);
         if (slug === "")
             return fail("[" + block.name + "]: the name needs letters or digits");
-        const id = "imp-" + slug;
-        if (seen[id])
+        const name = block.name.toLowerCase();
+        if (seen[name])
             return fail("[" + block.name + "]: listed twice");
-        seen[id] = true;
+        seen[name] = true;
+        const id = _freeId("imp-" + slug, taken);
+        taken[id] = true;
         if (block.keys.ports === undefined)
             return fail("[" + block.name + "]: no ports");
         const specs = parsePorts(block.keys.ports);
@@ -109,6 +128,10 @@ function parseEnabled(confText) {
     return _setting(confText, "ENABLED").toLowerCase() === "yes";
 }
 
+function parseIpv6(defaultsText) {
+    return _setting(defaultsText, "IPV6").toLowerCase() === "yes";
+}
+
 function parsePolicy(defaultsText) {
     return {
         input: _setting(defaultsText, "DEFAULT_INPUT_POLICY").toUpperCase(),
@@ -129,39 +152,68 @@ function _key(spec) {
     return spec.proto + " " + spec.ports;
 }
 
-// user.rules + user6.rules. mine: rules made by the screen, by exception id.
-// foreign: other incoming rules open to anywhere, which ufw would take over if
-// the screen added the same ports. other: how many rules are not ours.
-function parseRules(rulesText) {
-    const mine = {}, foreign = [], others = {}, seen = {};
+// user.rules + user6.rules; with IPv6 off ufw ignores the IPv6 rules, and so
+// does this. mine: rules made by the screen, by exception id, with the
+// families each one exists in. foreign: other incoming rules open to anywhere.
+// other: how many rules are not ours.
+function parseRules(rulesText, ipv6) {
+    const mine = {}, families = {}, foreign = {}, others = {};
     for (const line of String(rulesText).split("\n")) {
         const m = line.match(/^### tuple ###\s+(.*?)\s*$/);
         if (!m)
             continue;
         const parts = m[1].split(" comment=");
         const comment = parts.length > 1 ? _unhex(parts[1].trim()) : "";
-        const f = parts[0].trim().split(/\s+/).map(x => x === "0.0.0.0/0" || x === "::/0" ? "any" : x);
+        const raw = parts[0].trim().split(/\s+/);
         // action proto dport dst sport src [dapp sapp] direction
+        const v6 = (raw[3] ?? "").includes(":");
+        if (v6 && !ipv6)
+            continue;
+        const f = raw.map(x => x === "0.0.0.0/0" || x === "::/0" ? "any" : x);
         const open = f.length === 7 && f[6] === "in" && f[3] === "any" && f[4] === "any" && f[5] === "any";
         const spec = open ? { proto: f[1], ports: _canonical(f[2]) ?? f[2] } : null;
         const own = comment.match(/^rice:([a-z0-9-]+)$/);
         if (open && own && f[0] === "allow") {
-            const list = mine[own[1]] ?? (mine[own[1]] = []);
-            if (!list.some(s => _key(s) === _key(spec)))
+            const id = own[1], key = _key(spec);
+            const list = mine[id] ?? (mine[id] = []);
+            const seen = families[id] ?? (families[id] = {});
+            if (!seen[key]) {
+                seen[key] = { v4: false, v6: false };
                 list.push(spec);
+            }
+            seen[key][v6 ? "v6" : "v4"] = true;
             continue;
         }
         others[f.join(" ")] = true;
-        if (open && !seen[_key(spec)]) {
-            seen[_key(spec)] = true;
-            foreign.push(spec);
+        if (open) {
+            const action = f[0].split("_")[0];
+            foreign[action + " " + _key(spec)] = { proto: spec.proto, ports: spec.ports, action: action };
         }
     }
-    return { mine: mine, foreign: foreign, other: Object.keys(others).length };
+    return {
+        mine: mine,
+        families: families,
+        foreign: Object.values(foreign),
+        other: Object.keys(others).length,
+        ipv6: !!ipv6
+    };
 }
 
 function owned(id, rules) {
     return rules.mine[id] ?? [];
+}
+
+// What to delete to close these ids. `from` keeps ufw to the family that is
+// ours when the other one is gone or belongs to another rule.
+function deletions(ids, rules) {
+    const result = [];
+    for (const id of ids)
+        for (const s of owned(id, rules)) {
+            const has = rules.families[id][_key(s)];
+            const from = !rules.ipv6 || (has.v4 && has.v6) ? "any" : (has.v4 ? "0.0.0.0/0" : "::/0");
+            result.push({ id: id, proto: s.proto, ports: s.ports, from: from });
+        }
+    return result;
 }
 
 function missing(exception, rules) {
@@ -180,11 +232,31 @@ function _taken(exception, rules) {
 // "on" | "off" | "partial" (some rules of ours exist) | "conflict" (the same
 // ports belong to another rule: adding ours would take it over).
 function state(exception, rules) {
-    const mine = owned(exception.id, rules).length;
-    const left = missing(exception, rules).length;
-    if (mine > 0)
-        return left === 0 && mine === exception.specs.length ? "on" : "partial";
-    return _taken(exception, rules) ? "conflict" : "off";
+    const mine = owned(exception.id, rules);
+    if (mine.length === 0)
+        return _taken(exception, rules) ? "conflict" : "off";
+    const whole = !rules.ipv6 || mine.every(s => rules.families[exception.id][_key(s)].v4 && rules.families[exception.id][_key(s)].v6);
+    return whole && missing(exception, rules).length === 0 && mine.length === exception.specs.length ? "on" : "partial";
+}
+
+// What the row says about its state, "" when there is nothing to add.
+function note(exception, rules) {
+    const current = state(exception, rules);
+    if (current === "partial")
+        return "partly open";
+    const blocks = r => r.action === "deny" || r.action === "reject";
+    if (current === "conflict") {
+        const keys = exception.specs.map(_key);
+        const same = rules.foreign.filter(r => keys.includes(_key(r)));
+        if (same.length === 0)
+            return "used by another exception";
+        return same.some(blocks) ? "blocked by another rule" : "already allowed by another rule";
+    }
+    // Rules without a protocol cover the same ports without being taken over.
+    const wide = rules.foreign.filter(r => r.proto === "any" && exception.specs.some(s => s.ports === r.ports));
+    if (wide.some(blocks))
+        return "another rule blocks this port";
+    return wide.length > 0 ? "also open through another rule" : "";
 }
 
 function summary(specs) {
@@ -214,4 +286,40 @@ function merge(stored, imported) {
             result[i] = item;
     }
     return result;
+}
+
+// Ids for freshly parsed profiles: a name already stored keeps its id (and so
+// replaces it), a different name never lands on somebody else's id.
+function assignIds(stored, profiles) {
+    const taken = {};
+    for (const e of stored)
+        taken[e.id] = true;
+    return profiles.map(p => {
+        const same = stored.find(e => String(e.name).toLowerCase() === String(p.name).toLowerCase());
+        const id = same ? same.id : _freeId(p.id, taken);
+        taken[id] = true;
+        return Object.assign({}, p, { id: id });
+    });
+}
+
+// Stored exceptions, without entries broken by hand edits.
+function cleanStored(list) {
+    if (!Array.isArray(list))
+        return [];
+    const result = [];
+    for (const e of list) {
+        if (!/^imp-[a-z0-9-]+$/.test(e?.id) || !Array.isArray(e.specs) || e.specs.length === 0)
+            continue;
+        const parsed = e.specs.map(s => (s?.proto === "tcp" || s?.proto === "udp") ? parsePorts(s.ports + "/" + s.proto) : null);
+        if (parsed.some(p => p === null))
+            continue;
+        const specs = new Map(parsed.map(p => [_key(p[0]), p[0]]));
+        result.push(Object.assign({}, e, { specs: Array.from(specs.values()) }));
+    }
+    return result;
+}
+
+function expandHome(path, home) {
+    const text = String(path).trim();
+    return text === "~" || text.startsWith("~/") ? home + text.slice(1) : text;
 }
