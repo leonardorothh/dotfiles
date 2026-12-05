@@ -102,9 +102,22 @@ Singleton {
         return "\u{f00af}"; // bluetooth
     }
 
+    // Through rfkill, so that off survives a reboot (scripts/bt-power.sh).
+    // `enabled` follows once BlueZ reports it; a second click before that
+    // would act on the old state, so it is ignored.
     function toggle() {
-        if (adapter)
-            adapter.enabled = !adapter.enabled;
+        if (!adapter || power.running)
+            return;
+        power.command = ["sh", Quickshell.shellDir + "/scripts/bt-power.sh", adapter.enabled ? "off" : "on"];
+        power.running = true;
+    }
+
+    Process {
+        id: power
+        onExited: code => {
+            if (code !== 0)
+                console.warn("Bluetooth: bt-power.sh exited", code);
+        }
     }
 
     // Scan, and be visible and pairable, together (settings page only).

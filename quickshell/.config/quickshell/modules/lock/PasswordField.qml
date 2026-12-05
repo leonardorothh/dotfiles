@@ -1,4 +1,5 @@
 import QtQuick
+import "LockLogic.js" as Logic
 import qs.components
 import qs.config
 import qs.services
@@ -71,7 +72,9 @@ Item {
             // Any key (including Shift alone) reveals the field.
             Keys.onPressed: event => {
                 root.lock.view.reveal();
-                if (event.key === Qt.Key_Escape) {
+                if (!Logic.acceptsKey(event.isAutoRepeat, event.key)) {
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Escape) {
                     root.lock.password = "";
                     root.lock.error = "";
                     root.lock.view.dismiss();

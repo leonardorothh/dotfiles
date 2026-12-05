@@ -29,6 +29,34 @@ Singleton {
         property bool locked: false
     }
 
+    // A shell that died while locked leaves the compositor locked with no
+    // password field. A starting shell takes such a lock back
+    // (hyprland misc.allow_session_lock_restore lets it). The answer can be
+    // missing right after start, so it is asked a few times. The delay also
+    // lets a reload restore `locked` first.
+    property int _recoveryTries: 20
+
+    Timer {
+        id: recovery
+        interval: 500
+        running: true
+        onTriggered: if (!root.locked)
+            stranded.running = true
+    }
+
+    Process {
+        id: stranded
+        command: ["sh", Quickshell.shellDir + "/scripts/lock-stranded.sh"]
+        onExited: code => {
+            if (code === 0) {
+                console.warn("Session: taking back an orphaned session lock");
+                root.lock();
+            } else if (code === 2 && --root._recoveryTries > 0) {
+                recovery.restart();
+            }
+        }
+    }
+
     function suspend() {
         _run(["systemctl", "suspend"]);
     }

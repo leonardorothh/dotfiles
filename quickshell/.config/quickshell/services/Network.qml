@@ -183,6 +183,10 @@ Singleton {
         p.running = true;
     }
 
+    // nmcli translates states and errors, which are parsed here. C.UTF-8
+    // rather than C keeps non-ASCII network names intact.
+    readonly property var cLocale: ({ LC_ALL: "C.UTF-8" })
+
     // nmcli with a bound on how long activation may wait.
     function nm(args, onDone) {
         run(["nmcli", "--wait", "45"].concat(args), onDone);
@@ -192,6 +196,7 @@ Singleton {
         id: procComponent
         Process {
             id: proc
+            environment: root.cLocale
             property var cb: null
             property int code: -1
             property int pending: 3
@@ -353,6 +358,7 @@ Singleton {
     // Profiles added, changed or removed outside the shell.
     Process {
         id: nmMonitor
+        environment: root.cLocale
         running: true
         // setpriv: ends with the shell, even when it is killed.
         command: ["setpriv", "--pdeathsig", "TERM", "--", "nmcli", "monitor"]

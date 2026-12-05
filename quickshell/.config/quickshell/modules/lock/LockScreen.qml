@@ -10,9 +10,10 @@ import qs.services
 // by the surfaces on every monitor, so typing on any screen works.
 //
 // Recovery if the shell ever dies while locked: switch to a TTY
-// (Ctrl+Alt+F2), log in and run `qs` with WAYLAND_DISPLAY set, then lock
-// again; Hyprland's misc.allow_session_lock_restore lets the new lock take
-// over and the password unlocks as usual.
+// (Ctrl+Alt+F3), log in and run `qs -d` with WAYLAND_DISPLAY and
+// HYPRLAND_INSTANCE_SIGNATURE set (the directory name under
+// $XDG_RUNTIME_DIR/hypr). The new shell takes the orphaned lock back (services/Session.qml, allowed by
+// Hyprland's misc.allow_session_lock_restore) and the password unlocks.
 Scope {
     id: root
 
@@ -101,6 +102,8 @@ Scope {
             if (locked) {
                 root.reset();
                 Faillock.refresh();
+                // The password is typed in the main layout.
+                Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", "0"]);
             } else if (Session.locked && !root.unlocking) {
                 // The compositor refused or dropped the lock (e.g. another
                 // locker is running). Keep the flag honest.

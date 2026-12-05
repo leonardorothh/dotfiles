@@ -22,6 +22,16 @@ Item {
         }
     }
 
+    function repeat(name, isRepeat, key, want) {
+        const got = L.acceptsKey(isRepeat, key);
+        if (got === want) {
+            console.log("PASS " + name);
+        } else {
+            failures++;
+            console.log("FAIL " + name + ": got " + got + " want " + want);
+        }
+    }
+
     Component.onCompleted: {
         check("idle", {}, "rest");
         check("typing", { revealed: true, latest: "password" }, "password");
@@ -36,6 +46,11 @@ Item {
         check("countdown beats osd", { latest: "osd", osdActive: true, alert: true, preempts: true }, "alert");
         check("osd expired while typing", { revealed: true, latest: "osd" }, "password");
         check("alert after expired osd", { latest: "osd", alert: true }, "alert");
+        repeat("typed key", false, Qt.Key_A, true);
+        repeat("held key does not type", true, Qt.Key_A, false);
+        repeat("held return does not submit", true, Qt.Key_Return, false);
+        repeat("held backspace clears", true, Qt.Key_Backspace, true);
+        repeat("held delete clears", true, Qt.Key_Delete, true);
         Qt.exit(failures);
     }
 }
