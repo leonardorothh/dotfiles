@@ -237,4 +237,17 @@ Singleton {
         readonly property int emojiSize: root.s(28)
         readonly property string emojiFont: "Noto Color Emoji"
     }
+
+    // Theme and wallpaper switcher (modules/switcher). The width is the
+    // island's widest state, so the bar window does not grow.
+    readonly property QtObject switcher: QtObject {
+        readonly property int width: root.island.maxWidth
+        readonly property int tabsHeight: root.s(32)
+        readonly property int itemWidth: root.s(260)
+        readonly property int itemHeight: root.s(160)
+        readonly property real sideScale: 0.6             // items beside the selected one
+        readonly property int captionHeight: root.s(22)
+        readonly property int chipHeight: root.s(24)
+        readonly property int hintHeight: root.s(18)
+    }
 }

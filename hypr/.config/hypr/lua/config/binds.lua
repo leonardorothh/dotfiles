@@ -26,6 +26,12 @@ B.bind("shell.displays", "Display mode", "Shell", mod .. " + P", exec("qs ipc ca
 B.bind("shell.displays_revert", "Revert display change", "Shell", mod .. " + Escape",
     exec("qs ipc call displays revert"), { locked = true }, run("qs ipc call displays revert"))
 
+-- Wallpaper and theme carousel in the island.
+B.bind("shell.wallpaper_switcher", "Wallpaper switcher", "Shell", mod .. " + W",
+    exec("qs ipc call switcher toggle wallpaper"), nil, run("qs ipc call switcher toggle wallpaper"))
+B.bind("shell.theme_switcher", "Theme switcher", "Shell", mod .. " + SHIFT + W",
+    exec("qs ipc call switcher toggle theme"), nil, run("qs ipc call switcher toggle theme"))
+
 -- Screenshot and recording (the shell's capture tool).
 local function capture(call) return exec("qs ipc call capture " .. call), nil, run("qs ipc call capture " .. call) end
 B.bind("screenshot.region", "Screenshot region", "Screenshot", "Print", capture("open shot region"))

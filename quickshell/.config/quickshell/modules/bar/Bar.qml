@@ -149,6 +149,21 @@ Scope {
                 }
             }
 
+            // `qs ipc call switcher toggle wallpaper` (SUPER+W, SUPER+SHIFT+W).
+            IpcHandler {
+                target: "switcher"
+                function toggle(tab: string): void {
+                    island.toggleSwitcher(tab.toLowerCase() === "theme" ? 1 : 0);
+                }
+                function open(tab: string): void {
+                    island.openSwitcher(tab.toLowerCase() === "theme" ? 1 : 0);
+                }
+                function close(): void {
+                    if (island.switcherOpen)
+                        island.collapse();
+                }
+            }
+
             // `qs ipc call launcher toggle` (SUPER+R), `qs ipc call launcher open emoji`.
             IpcHandler {
                 target: "launcher"

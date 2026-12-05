@@ -4,6 +4,7 @@ import qs.config
 import qs.services
 import qs.modules.auth
 import qs.modules.launcher
+import qs.modules.switcher
 import qs.modules.settings
 import "../../services/BarLogic.js" as Logic
 
@@ -19,6 +20,8 @@ import "../../services/BarLogic.js" as Logic
 //             a click outside or on it, or the toggle shortcut). Volume,
 //             brightness and critical notifications cover it for a moment
 //   launcher  SUPER+R: app launcher, calculator, emoji, clipboard (until closed)
+//   switcher  SUPER+W / SUPER+SHIFT+W: wallpaper and theme carousel (until
+//             closed)
 //   auth      a password prompt (polkit / sudo): takes over any state and
 //             blocks the others until it ends
 //   bluetooth a Bluetooth pairing request while the settings window is not
@@ -51,6 +54,7 @@ Item {
 
     readonly property bool expanded: mode === "expanded"
     readonly property bool launcherOpen: mode === "launcher"
+    readonly property bool switcherOpen: mode === "switcher"
     readonly property bool authOpen: mode === "auth"
     readonly property bool bluetoothOpen: mode === "bluetooth"
     readonly property bool alertOpen: mode === "alert"
@@ -62,7 +66,7 @@ Item {
     property bool covering: false
     readonly property bool dashboardOpen: expanded || covering
     // States that stay until closed and take the keyboard.
-    readonly property bool interactive: dashboardOpen || launcherOpen || authOpen || bluetoothOpen || projectionOpen || displayConfirmOpen
+    readonly property bool interactive: dashboardOpen || launcherOpen || switcherOpen || authOpen || bluetoothOpen || projectionOpen || displayConfirmOpen
 
     // Every mode change goes through here: `instant` has to be set before
     // the shape's behaviors see the new size.
@@ -140,6 +144,24 @@ Item {
     }
     function toggleLauncher() {
         launcherOpen ? collapse() : openLauncher(0);
+    }
+    // tab: 0 wallpaper, 1 theme.
+    function openSwitcher(tab) {
+        if (prompting)
+            return;
+        eventTimer.stop();
+        ShellState.trayMenuItem = null;
+        setMode("switcher");
+        switcher.open(tab);
+    }
+    // Open on the other tab switches to it instead of closing.
+    function toggleSwitcher(tab) {
+        if (switcherOpen && switcher.current === tab)
+            collapse();
+        else if (switcherOpen)
+            switcher.current = tab;
+        else
+            openSwitcher(tab);
     }
     // Open the control center on a tab by name ("Overview", "General", ...).
     function openTab(name) {
@@ -319,6 +341,12 @@ Item {
                 h: launcher.implicitHeight,
                 r: Appearance.island.expandedRadius
             };
+        case "switcher":
+            return {
+                w: switcher.implicitWidth,
+                h: switcher.implicitHeight,
+                r: Appearance.island.expandedRadius
+            };
         case "expanded":
             return {
                 w: controlCenter.implicitWidth,
@@ -405,12 +433,12 @@ Item {
             id: shapeArea
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: root.launcherOpen || root.authOpen || root.bluetoothOpen || root.projectionOpen || root.displayConfirmOpen ? Qt.ArrowCursor : Qt.PointingHandCursor
+            cursorShape: root.launcherOpen || root.switcherOpen || root.authOpen || root.bluetoothOpen || root.projectionOpen || root.displayConfirmOpen ? Qt.ArrowCursor : Qt.PointingHandCursor
             // A notification event opens the list it belongs to. Clicks on
             // the launcher background do nothing (it closes with Esc,
             // SUPER+R or a click outside).
             onClicked: {
-                if (root.launcherOpen || root.authOpen || root.bluetoothOpen || root.projectionOpen || root.displayConfirmOpen)
+                if (root.launcherOpen || root.switcherOpen || root.authOpen || root.bluetoothOpen || root.projectionOpen || root.displayConfirmOpen)
                     return;
                 if (root.alertOpen)
                     Alerts.dismiss();
@@ -484,6 +512,15 @@ Item {
             anchors.top: parent.top
             Launcher {
                 id: launcher
+                onCloseRequested: root.collapse()
+            }
+        }
+        IslandView {
+            instant: root.instant
+            active: root.switcherOpen
+            anchors.top: parent.top
+            Switcher {
+                id: switcher
                 onCloseRequested: root.collapse()
             }
         }
