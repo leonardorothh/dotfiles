@@ -24,6 +24,8 @@ Pick one DNS for every network, encrypted when possible, without breaking name r
 
 - The root script applies the change, then resolves a test name. On failure it reverts to the state before this action, in the same run, so the revert does not depend on the shell or on a second password.
 - With no network connection, nothing is changed.
+- Exception (approved after review): Automatic is kept even when the test name does not resolve, as long as the network brought a DNS server, so it stays reachable behind a sign-in portal. Presets and Restore still revert.
+- One change at a time (lock file); an interrupted or half-finished run is completed or reverted.
 - Server addresses and TLS names are validated before the script runs and again inside it.
 - Files not written by the rice are never edited; only `resolv.conf` is replaced, after being saved.
 

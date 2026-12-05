@@ -24,12 +24,9 @@ SettingsCard {
         nameField.text = c.name;
     }
     Component.onCompleted: load()
-    Connections {
-        target: Dns
-        function onCurrentChanged() {
-            root.load();
-        }
-    }
+    // A string, so a refresh that finds the same setup keeps what is typed.
+    readonly property string applied: JSON.stringify(Dns.current)
+    onAppliedChanged: load()
 
     readonly property bool shown: visible && ShellState.settingsOpen
     onShownChanged: if (shown)
@@ -90,7 +87,7 @@ SettingsCard {
     SettingRow {
         visible: root.mode === "custom"
         label: "TLS server name"
-        description: "Optional, to check the server's certificate"
+        description: "Optional. Opportunistic encryption does not verify the certificate"
         control: TextField {
             id: nameField
             width: 260

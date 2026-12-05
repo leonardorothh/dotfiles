@@ -29,20 +29,40 @@ setup() {
     mkdir -p "$bin" "$root/etc"
     : >"$dir/calls"
     echo "nameserver 10.0.0.53" >"$resolv"
-    for tool in sh cat rm cp mv ln mkdir grep sed sleep readlink chmod mktemp dirname timeout; do
+    for tool in sh cat rm cp mv ln mkdir grep sed sleep readlink chmod mktemp dirname timeout flock kill; do
         ln -s "$(command -v "$tool")" "$bin/$tool"
     done
     echo yes >"$dir/online"
     # resolvectl answers: "ok" or "fail"; one per call, the last repeats.
     echo ok >"$dir/answers"
     stub ip "[ \$(cat '$dir/online') = yes ] && echo 'default via 10.0.0.1 dev wlan0'; exit 0"
-    stub systemctl 'case $1 in
-is-enabled) echo disabled; exit 1 ;;
-is-active) [ "$3" = tailscaled.service ] && exit 0; exit 3 ;;
-esac
-exit 0'
+    units=$dir/units
+    mkdir -p "$units"
+    : >"$units/active.tailscaled.service"
+    stub systemctl "$(printf 'units=%s\n' "$units"; cat <<'STUB'
+verb=$1; shift
+[ "$1" = --quiet ] && shift
+# A signal sent to the script from inside one of its steps.
+if [ -s "$units/kill" ] && [ "$verb $1" = "$(sed -n 1p "$units/kill")" ]; then
+    n=$(sed -n 2p "$units/kill")
+    if [ "$n" -gt 1 ]; then printf '%s\n%s\n' "$verb $1" $((n - 1)) >"$units/kill"; else rm "$units/kill"; fi
+    kill -TERM $PPID
+fi
+for u in "$@"; do
+    case $verb in
+    is-active) [ -e "$units/active.$u" ]; exit ;;
+    is-enabled) if [ -e "$units/enabled.$u" ]; then echo enabled; exit 0; fi; echo disabled; exit 1 ;;
+    start | restart | reload-or-restart) : >"$units/active.$u" ;;
+    stop) rm -f "$units/active.$u" ;;
+    enable) : >"$units/enabled.$u" ;;
+    disable) rm -f "$units/enabled.$u" ;;
+    esac
+done
+exit 0
+STUB
+)"
+    stub nmcli 'exit 0'
     stub resolvectl "a=\$(sed -n 1p '$dir/answers'); [ \$(grep -c . '$dir/answers') -gt 1 ] && sed -i 1d '$dir/answers'; [ \"\$a\" = ok ]"
-    ln -s "$(command -v sed)" "$bin/sed" 2>/dev/null
     stub getent 'exit 0'
 }
 run() { env -i PATH="$bin" DNS_ROOT="$root" DNS_TRIES=1 "$(command -v sh)" "$script" "$@" >"$dir/out" 2>&1; }
@@ -123,11 +143,7 @@ check "failed restore keeps link" linked
 check "failed restore keeps original" has "10.0.0.53" "$state/resolv.conf"
 
 setup
-stub systemctl 'case $1 in
-is-enabled) echo disabled; exit 1 ;;
-is-active) case $3 in tailscaled.service | systemd-resolved-monitor.socket) exit 0 ;; esac; exit 3 ;;
-esac
-exit 0'
+: >"$units/active.systemd-resolved-monitor.socket"
 run set dns.google 8.8.8.8
 : >"$dir/calls"
 run restore
@@ -151,5 +167,95 @@ setup
 run auto; rc=$?
 check "auto without setup" [ $rc -eq 0 ]
 check "auto without setup untouched" original
+
+active() { [ -e "$units/active.$1" ]; }
+
+# Interrupted while switching: everything back, tailscaled running again.
+setup
+printf 'restart NetworkManager.service\n1\n' >"$units/kill"
+run set dns.google 8.8.8.8; rc=$?
+check "interrupted exit" [ $rc -eq 3 ]
+check "interrupted original" original
+check "interrupted tailscale running" active tailscaled.service
+check "interrupted no state" [ ! -e "$state" ]
+
+# A second signal while reverting does not cut the revert short.
+setup
+printf 'restart NetworkManager.service\n2\n' >"$units/kill"
+run set dns.google 8.8.8.8
+check "twice interrupted original" original
+check "twice interrupted tailscale running" active tailscaled.service
+check "twice interrupted no state" [ ! -e "$state" ]
+
+# Interrupted while saving the original: no half state is left behind.
+setup
+printf 'is-active systemd-resolved.service\n1\n' >"$units/kill"
+run set dns.google 8.8.8.8
+check "interrupted save no state" [ ! -e "$state" ]
+check "interrupted save original" original
+
+# State present but the system not switched (power loss): switch it fully.
+setup
+run set dns.google 8.8.8.8
+rm "$resolv" "$units/enabled.systemd-resolved.service"
+echo "nameserver 10.0.0.53" >"$resolv"
+: >"$dir/calls"
+run set - 9.9.9.9; rc=$?
+check "half switched exit" [ $rc -eq 0 ]
+check "half switched enables" called "systemctl enable systemd-resolved.service"
+check "half switched restarts network" called "systemctl restart NetworkManager.service"
+check "half switched linked" linked
+
+setup
+mkdir -p "$root/run"
+exec 8>"$root/run/rice-dns.lock"
+flock -n 8
+run set dns.google 8.8.8.8; rc=$?
+check "locked exit" [ $rc -eq 6 ]
+check "locked untouched" original
+run status
+check "status ignores the lock" has "setup=no" "$dir/out"
+exec 8>&-
+
+setup
+rm "$bin/ln"
+stub ln 'exit 1'
+run set dns.google 8.8.8.8; rc=$?
+check "failed link is a failure" [ $rc -eq 3 ]
+
+# Automatic must stay reachable behind a sign-in portal.
+setup
+run set dns.google 8.8.8.8
+echo fail >"$dir/answers"
+stub nmcli 'echo 10.0.0.1'
+run auto; rc=$?
+check "portal auto exit" [ $rc -eq 0 ]
+check "portal auto applied" [ ! -e "$dropin" ]
+setup
+run set dns.google 8.8.8.8
+echo fail >"$dir/answers"
+run auto; rc=$?
+check "auto without network dns exit" [ $rc -eq 3 ]
+check "auto without network dns reverted" has "DNS=8.8.8.8" "$dropin"
+
+setup
+run set dns.google 8.8.8.8
+: >"$dir/calls"
+run restore
+check "restore reads resolv.conf" called "getent -s dns ahosts"
+
+setup
+nl='
+'
+for bad in "8.8.8.8${nl}DNSSEC=yes" ":" "1:2" "abcd:" ":abcd" "1::2::3" "12345::1" "1:2:3:4:5:6:7:8:9" "010.1.1.1"; do
+    run set - "$bad"; rc=$?
+    check "invalid address $bad" [ $rc -eq 2 ]
+done
+check "invalid untouched" original
+for good in "::1" "fe80::" "2001:db8:0:0:0:0:0:1" "2620:fe::fe:9"; do
+    setup
+    run set - "$good"; rc=$?
+    check "valid address $good" [ $rc -eq 0 ]
+done
 
 exit $failures

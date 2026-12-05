@@ -23,8 +23,13 @@ Singleton {
 
     readonly property string _script: Quickshell.shellDir + "/scripts/global-dns.sh"
 
+    // Set when a refresh arrives while a read is running.
+    property bool _again: false
+
     function refresh() {
-        if (!reader.running)
+        if (reader.running)
+            _again = true;
+        else
             reader.running = true;
     }
 
@@ -60,6 +65,10 @@ Singleton {
                 root.servers = s.servers;
                 root.ready = true;
             }
+        }
+        onRunningChanged: if (!running && root._again) {
+            root._again = false;
+            Qt.callLater(root.refresh);
         }
     }
 

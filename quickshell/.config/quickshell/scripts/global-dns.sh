@@ -6,7 +6,7 @@
 #   restore                     undo the whole setup
 # Every change is applied, tested and, when names stop resolving, reverted in
 # the same run. Exit: 0 ok, 2 invalid, 3 failed and reverted, 4 no network,
-# 5 failed and names still do not resolve.
+# 5 failed and names still do not resolve, 6 another change is running.
 # Test hooks: DNS_ROOT, DNS_TRIES (pkexec drops both).
 
 root=${DNS_ROOT:-}
@@ -26,11 +26,32 @@ if [ "$1" = status ]; then
     exit 0
 fi
 
+valid_ipv6() {
+    case $1 in
+    *[!0-9a-fA-F:]* | *:::* | *::*::*) return 1 ;;
+    :[!:]* | *[!:]:) return 1 ;;
+    esac
+    groups=0
+    rest=$1:
+    while [ -n "$rest" ]; do
+        group=${rest%%:*}
+        rest=${rest#*:}
+        [ ${#group} -le 4 ] || return 1
+        [ -z "$group" ] || groups=$((groups + 1))
+    done
+    case $1 in
+    *::*) [ $groups -le 7 ] ;;
+    *) [ $groups -eq 8 ] ;;
+    esac
+}
+
 valid_ip() {
     case $1 in
     *:*)
-        case $1 in *[!0-9a-fA-F:]* | *:::*) return 1 ;; esac
-        return 0 ;;
+        valid_ipv6 "$1"
+        return ;;
+    # Also keeps a second line away from grep, which matches any line.
+    "" | *[!0-9.]*) return 1 ;;
     esac
     printf '%s\n' "$1" | grep -qE '^((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])$'
 }
@@ -47,19 +68,34 @@ resolves() {
     done
     return 1
 }
-through_resolved() { resolves resolvectl query --cache=no "$probe"; }
-through_system() { resolves getent ahosts "$probe"; }
+linked() { [ "$(readlink "$resolv")" = "$stub" ]; }
+# Switched: resolv.conf points at resolved, which also starts after a reboot.
+switched() { linked && systemctl is-enabled --quiet "$resolved"; }
+through_resolved() { linked && resolves resolvectl query --cache=no "$probe"; }
+# `-s dns` reads resolv.conf; nsswitch alone would ask resolved when it runs.
+through_system() { resolves getent -s dns ahosts "$probe"; }
+# Automatic also holds when the probe fails but the network brought a DNS
+# server: behind a sign-in portal nothing resolves before logging in.
+automatic() {
+    linked || return 1
+    through_resolved || nmcli -g IP4.DNS,IP6.DNS device show 2>/dev/null | grep -q .
+}
 
 # tailscaled puts back its own resolv.conf when it stops: stop it before the
 # file is touched, start it afterwards so it detects the new setup.
+# Remembered until it is started again: a revert after an interrupted switch
+# finds it stopped and still has to bring it back.
+tailscale=
 tailscale_stop() {
-    tailscale=
     if systemctl is-active --quiet tailscaled.service; then
         tailscale=1
         systemctl stop tailscaled.service
     fi
 }
-tailscale_start() { [ -z "$tailscale" ] || systemctl start tailscaled.service; }
+tailscale_start() {
+    [ -n "$tailscale" ] || return 0
+    systemctl start tailscaled.service && tailscale=
+}
 
 # put_dropin <file>: installs it, or removes the drop-in when it is missing.
 put_dropin() {
@@ -106,33 +142,39 @@ deactivate() {
     tailscale_start
 }
 
+# Built aside and moved into place, so $state is either complete or missing.
 save_original() {
-    mkdir -p "$state"
-    chmod 755 "$state"
-    rm -f "$state/resolv.conf"
-    [ ! -e "$resolv" ] && [ ! -L "$resolv" ] || cp -P "$resolv" "$state/resolv.conf"
-    systemctl is-enabled "$resolved" >"$state/enabled" 2>/dev/null
-    if systemctl is-active --quiet "$resolved"; then echo yes; else echo no; fi >"$state/active"
+    new=$state.tmp
+    rm -rf "$new"
+    mkdir -p "$new"
+    chmod 755 "$new"
+    [ ! -e "$resolv" ] && [ ! -L "$resolv" ] || cp -P "$resolv" "$new/resolv.conf" || exit 3
+    systemctl is-enabled "$resolved" >"$new/enabled" 2>/dev/null
+    if systemctl is-active --quiet "$resolved"; then echo yes; else echo no; fi >"$new/active"
     for socket in $sockets; do
         ! systemctl is-active --quiet "$socket" || echo "$socket"
-    done >"$state/sockets"
+    done >"$new/sockets"
+    mv "$new" "$state" || exit 3
 }
 
 work=
 # What undoes the running action; also runs when the script is interrupted.
 undo=
 revert() {
+    # A second signal must not cut the revert short.
+    trap '' HUP INT TERM PIPE
     [ -n "$undo" ] || return 0
     step=$undo
     undo=
     $step
 }
 finish() {
+    trap '' HUP INT TERM PIPE
     revert
     [ -z "$work" ] || rm -rf "$work"
 }
 trap finish EXIT
-trap 'exit 3' HUP INT TERM
+trap 'exit 3' HUP INT TERM PIPE
 
 undo_setup() {
     deactivate
@@ -159,19 +201,31 @@ verdict() {
     exit 5
 }
 
+# One change at a time: the shell forgets a running one when it reloads.
+lock() {
+    mkdir -p "$root/run"
+    exec 9>"$root/run/rice-dns.lock"
+    flock -n 9 || exit 6
+}
+
 prepare() {
     online || exit 4
     work=$(mktemp -d) || exit 3
     [ ! -f "$dropin" ] || cp "$dropin" "$work/previous"
 }
 
-# Applies the drop-in <file> (missing: none) on a system already switched.
+# change <file> <test>: applies the drop-in <file> (missing: none) after the
+# first activation. A half switched system is switched again in full.
 change() {
-    undo=undo_change
-    put_dropin "$1"
-    [ "$(readlink "$resolv")" = "$stub" ] || ln -sfn "$stub" "$resolv"
-    systemctl reload-or-restart "$resolved"
-    verdict through_resolved
+    if switched; then
+        undo=undo_change
+        put_dropin "$1"
+        systemctl reload-or-restart "$resolved"
+    else
+        undo=undo_setup
+        activate "$1"
+    fi
+    verdict "$2"
 }
 
 case $1 in
@@ -187,10 +241,11 @@ set)
         [ "$name" = - ] || ip="$ip#$name"
         servers="$servers${servers:+ }$ip"
     done
+    lock
     prepare
     printf '# Written by the rice (Settings > Network > DNS).\n[Resolve]\nDNS=%s\nDomains=~.\nDNSOverTLS=opportunistic\n' "$servers" >"$work/new"
     if [ -d "$state" ]; then
-        change "$work/new"
+        change "$work/new" through_resolved
     else
         save_original
         undo=undo_setup
@@ -199,11 +254,13 @@ set)
     fi
     ;;
 auto)
+    lock
     [ -d "$state" ] || exit 0
     prepare
-    change "$work/none"
+    change "$work/none" automatic
     ;;
 restore)
+    lock
     [ -d "$state" ] || exit 0
     prepare
     cp -R -P "$state" "$work/state"

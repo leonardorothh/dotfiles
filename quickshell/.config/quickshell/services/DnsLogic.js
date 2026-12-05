@@ -34,11 +34,18 @@ function current(status) {
     };
 }
 
+// Same rules as valid_ip in global-dns.sh.
+function validIpv6(s) {
+    if (!/^[0-9a-fA-F:]+$/.test(s) || s.includes(":::") || s.split("::").length > 2 || /^:[^:]|[^:]:$/.test(s))
+        return false;
+    const groups = s.split(":").filter(g => g);
+    return groups.every(g => g.length <= 4) && (s.includes("::") ? groups.length <= 7 : groups.length === 8);
+}
+
 function validIp(s) {
     if (s.includes(":"))
-        return /^[0-9a-fA-F:]+$/.test(s) && !s.includes(":::");
-    const parts = s.split(".");
-    return parts.length === 4 && parts.every(p => /^\d{1,3}$/.test(p) && Number(p) <= 255);
+        return validIpv6(s);
+    return /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/.test(s);
 }
 
 // One or two addresses separated by commas or spaces, or null.
@@ -74,6 +81,8 @@ function errorText(code) {
         return "No network connection: nothing was changed";
     case 5:
         return "The change failed and names still do not resolve";
+    case 6:
+        return "Another DNS change is still running";
     case 126:
         return "Cancelled";
     case 127:
