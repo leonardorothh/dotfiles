@@ -115,13 +115,12 @@ Column {
         }
         SwitchRow {
             label: "Own opacity"
-            description: BarSettings.notch ? "A notch is always opaque" : "Off follows the panel opacity in Appearance"
-            enabled: !BarSettings.notch
+            description: BarSettings.notch ? "Off keeps the notch opaque" : "Off follows the panel opacity in Appearance"
             key: "customOpacity"
         }
         SliderSetting {
             label: "Bar opacity"
-            enabled: !BarSettings.notch && BarSettings.customOpacity
+            enabled: BarSettings.customOpacity
             key: "opacity"
             from: 0.3
             to: 1

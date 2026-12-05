@@ -52,11 +52,12 @@ Row {
                     ShellState.trayMenuItem = menuOpen ? null : modelData;
             }
 
+            // Only marks the item whose menu is open: hover grows the icon.
             Rectangle {
                 anchors.fill: parent
                 radius: height / 2
-                color: entry.menuOpen ? Colors.alpha(Colors.primary, 0.18) : Colors.foreground
-                opacity: entry.menuOpen ? 1 : (area.pressed ? 0.16 : (area.containsMouse ? 0.08 : 0))
+                color: Colors.alpha(Colors.primary, 0.18)
+                opacity: entry.menuOpen ? 1 : 0
 
                 Behavior on opacity {
                     NumberAnimation {
@@ -70,7 +71,7 @@ Row {
                 implicitSize: Appearance.island.trayIcon
                 source: TrayIcons.source(entry.modelData.icon)
                 asynchronous: true
-                scale: area.pressed ? 0.88 : 1
+                scale: area.pressed ? 0.88 : (area.containsMouse ? 1.12 : 1)
 
                 Behavior on scale {
                     NumberAnimation {

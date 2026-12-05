@@ -88,8 +88,11 @@ Singleton {
         // Space above the island; none for a notch.
         readonly property int gap: BarSettings.notch ? 0 : root.s(BarSettings.topGap)
         readonly property int earSize: root.s(12)         // notch top corners
-        // Fill opacity of the bar shapes: a notch is opaque.
-        readonly property real barOpacity: BarSettings.notch ? 1 : (BarSettings.customOpacity ? BarSettings.opacity : Look.opacity)
+        // Fill opacity of the bar shapes. Without its own value a notch is
+        // opaque and the pill follows the panels. Game mode turns blur off,
+        // so the notch goes opaque with it.
+        readonly property real barOpacity: BarSettings.notch && GameMode.enabled ? 1
+            : BarSettings.customOpacity ? BarSettings.opacity : (BarSettings.notch ? 1 : Look.opacity)
         readonly property int pillHeight: root.s(BarSettings.height)
         readonly property int pillPadding: root.s(BarSettings.padding) // horizontal padding of the pill
         readonly property real digitPop: 1.3              // clock digit that just changed

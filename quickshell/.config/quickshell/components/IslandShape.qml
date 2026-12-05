@@ -6,7 +6,7 @@ import qs.services
 // The outline of the island and of the pills that stand in for it. Floating:
 // a rounded rectangle with a thin border. Notch: flat against the top screen
 // edge, concave corners ("ears") flaring outward at the top, rounded at the
-// bottom, opaque and without a border. The ears are drawn outside the item's
+// bottom, without a border and opaque unless the bar has its own opacity. The ears are drawn outside the item's
 // bounds, so callers leave `ear` px free on each side. Content is clipped to
 // the body.
 Item {

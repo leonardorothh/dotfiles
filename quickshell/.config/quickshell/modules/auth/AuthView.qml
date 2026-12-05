@@ -149,7 +149,8 @@ Item {
                     text: Auth.detail
                     color: Colors.foreground
                     font.family: Appearance.font.mono
-                    font.pixelSize: Appearance.font.size.small
+                    font.weight: Font.Bold
+                    font.pixelSize: Appearance.font.size.normal
                     wrapMode: Text.WrapAnywhere
                     maximumLineCount: 4
                     elide: Text.ElideRight
@@ -225,7 +226,8 @@ Item {
                 selectionColor: Colors.alpha(Colors.primary, 0.4)
                 selectedTextColor: Colors.foreground
                 font.family: Appearance.font.text
-                font.pixelSize: Appearance.font.size.normal
+                // Smaller while masked: the dots look big at the body size.
+                font.pixelSize: Auth.echo ? Appearance.font.size.normal : Appearance.font.size.small
                 renderType: Text.NativeRendering
                 readOnly: Auth.busy
                 clip: true
