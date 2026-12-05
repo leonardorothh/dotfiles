@@ -53,6 +53,9 @@ Item {
         check("formatUptime h", P.formatUptime(11520), "3h 12m");
         check("formatUptime d", P.formatUptime(187200), "2d 4h");
         check("formatUptime m", P.formatUptime(720), "12m");
+        check("root disk", P.rootDisk([{ target: "/boot" }, { target: "/", size: 2 }]), { target: "/", size: 2 });
+        check("root disk missing", P.rootDisk([{ target: "/boot" }]), null);
+        check("root disk empty", P.rootDisk([]), null);
         console.log(failures ? failures + " FAILED" : "ALL PASS");
         Qt.exit(failures ? 1 : 0);
     }

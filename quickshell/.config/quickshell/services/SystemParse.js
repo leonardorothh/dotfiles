@@ -127,6 +127,11 @@ function parseDf(text) {
     return order.map(s => bySource[s]);
 }
 
+// The root filesystem row of parseDf, or null.
+function rootDisk(disks) {
+    return (disks ?? []).find(d => d.target === "/") ?? null;
+}
+
 function _scaled(n, base, units) {
     let i = 0;
     while (n >= base && i < units.length - 1) {

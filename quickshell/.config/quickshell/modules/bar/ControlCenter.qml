@@ -28,8 +28,8 @@ Item {
             ready: true
         },
         {
-            name: "Wallpaper",
-            icon: "\u{f03d8}", // palette
+            name: "System",
+            icon: "\u{f012a}", // chart-line
             ready: true
         },
         {
@@ -40,8 +40,10 @@ Item {
     ]
 
     property int current: 0
+    // Is the control center on screen? Set by the island.
+    property bool shown: false
     // Indexed like `tabs`; null for tabs not built yet.
-    readonly property var pages: [overview, general, focusTab, wallpaper, powerTab]
+    readonly property var pages: [overview, general, focusTab, system, powerTab]
     readonly property Item currentPage: pages[current] ?? overview
 
     // Width follows the current tab too (Overview is wider than General).
@@ -142,8 +144,9 @@ Item {
         IslandView {
             active: root.current === 3
             anchors.top: parent.top
-            WallpaperTab {
-                id: wallpaper
+            SystemTab {
+                id: system
+                active: root.shown && root.current === 3
             }
         }
         IslandView {

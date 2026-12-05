@@ -113,8 +113,8 @@ Singleton {
         readonly property real trayCapsule: Theme.dark ? 0.07 : 0.75
         readonly property int trayMenuWidth: root.s(220)
         readonly property int trayMenuRow: root.s(30)
-        readonly property int wallpaperColumns: 4
-        readonly property int wallpaperGridHeight: root.s(268) // about 3 rows of thumbnails, scrolls
+        readonly property int systemRing: root.s(76)      // System tab usage rings
+        readonly property int systemRingWidth: root.s(6)
         readonly property int expandedRadius: root.s(Look.radius * 2.8)
         // Island fill opacity. Below 1 the Hyprland blur behind the layer
         // shows through (layer rule `rice-bar`: blur + ignore_alpha 0.2, so

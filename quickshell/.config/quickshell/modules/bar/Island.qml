@@ -464,6 +464,7 @@ Item {
             anchors.top: parent.top
             ControlCenter {
                 id: controlCenter
+                shown: root.mode === "expanded"
                 onSettingsRequested: {
                     root.collapse();
                     ShellState.settingsOpen = true;
