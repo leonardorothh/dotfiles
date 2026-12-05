@@ -1,0 +1,3 @@
+module qs.services
+singleton Colors 1.0 Colors.qml
+singleton DockApps 1.0 DockApps.qml

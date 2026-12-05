@@ -12,30 +12,33 @@ Rectangle {
     signal chosen
 
     readonly property var entries: {
-        if (!item)
+        // The actions keep their own reference: a click closes the menu,
+        // which clears `item`, before it runs one.
+        const target = item;
+        if (!target)
             return [];
         const out = [];
-        if (DockApps.entry(item)) {
-            out.push(item.pinned ? {
+        if (DockApps.entry(target)) {
+            out.push(target.pinned ? {
                 label: "Unpin",
                 icon: "\u{f0404}", // pin-off
-                run: () => DockApps.unpin(item.id)
+                run: () => DockApps.unpin(target.id)
             } : {
                 label: "Pin to dock",
                 icon: "\u{f0403}", // pin
-                run: () => DockApps.pin(item.id)
+                run: () => DockApps.pin(target.id)
             });
             out.push({
                 label: "New window",
                 icon: "\u{f0415}", // plus
-                run: () => DockApps.launchNew(item)
+                run: () => DockApps.launchNew(target)
             });
         }
-        if (item.windows.length > 0)
+        if (target.windows.length > 0)
             out.push({
-                label: item.windows.length > 1 ? "Close all windows" : "Close",
+                label: target.windows.length > 1 ? "Close all windows" : "Close",
                 icon: "\u{f0156}", // close
-                run: () => DockApps.closeAll(item)
+                run: () => DockApps.closeAll(target)
             });
         return out;
     }

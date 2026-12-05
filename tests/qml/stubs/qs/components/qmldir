@@ -1,0 +1,3 @@
+module qs.components
+Icon 1.0 Icon.qml
+StyledText 1.0 StyledText.qml
