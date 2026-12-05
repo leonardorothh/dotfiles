@@ -13,6 +13,10 @@ set -u
 theme=$1 size=$2
 [[ -n $theme && $size =~ ^[0-9]+$ ]] || { echo "usage: $0 <theme> <size>" >&2; exit 2; }
 
+# One writer at a time: the apply-*.sh scripts rewrite the same files.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rice-appconf.lock"
+flock 9
+
 hyprctl setcursor "$theme" "$size" >/dev/null
 
 gs() {

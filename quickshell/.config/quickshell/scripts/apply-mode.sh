@@ -14,6 +14,10 @@ set -u
 mode=$1 gtk=$2 icons=$3
 [[ $mode == dark || $mode == light ]] || { echo "usage: $0 <dark|light> <gtk> <icons>" >&2; exit 2; }
 
+# One writer at a time: the apply-*.sh scripts rewrite the same files.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rice-appconf.lock"
+flock 9
+
 if [[ $mode == dark ]]; then scheme=prefer-dark prefer=1; else scheme=prefer-light prefer=0; fi
 
 gs() {

@@ -8,8 +8,8 @@ import Quickshell.Io
 //
 // Settings.appearance holds the saved values. This service holds a draft:
 // `Appearance` (the design tokens) and the desktop (Hyprland blur and
-// shadows, cursor, icon theme, accent source) follow the draft at once, so
-// every change is visible before it is confirmed. save() writes the draft to
+// shadows, cursor, app font, icon theme, accent source) follow the draft at
+// once, so every change is visible before it is confirmed. save() writes the draft to
 // Settings.appearance; revert() goes back to it. Closing the settings window
 // with unsaved changes reverts them.
 Singleton {
@@ -177,6 +177,8 @@ Singleton {
     Component.onCompleted: {
         revert();
         rescan();
+        if (Settings.loaded)
+            _applySavedFont();
     }
 
     // ---- Desktop side effects of the draft (debounced) ----
@@ -239,6 +241,51 @@ Singleton {
         stderr: StdioCollector {
             onStreamFinished: if (text.trim())
                 console.warn("Look: apply-cursor:", text.trim())
+        }
+    }
+
+    // App font: GTK and Qt follow the body font and size
+    // (scripts/apply-fonts.sh).
+    readonly property string _fontState: fontText + "/" + fontSize
+    on_FontStateChanged: fontTimer.restart()
+
+    // At start the saved values may equal the defaults, which emits no change,
+    // and a reload with the settings window open keeps the draft on the
+    // defaults: take the saved values and apply them once.
+    function _applySavedFont() {
+        revert();
+        fontTimer.restart();
+    }
+
+    Connections {
+        target: Settings
+        function onLoadedChanged() {
+            if (Settings.loaded)
+                root._applySavedFont();
+        }
+    }
+
+    Timer {
+        id: fontTimer
+        interval: 300
+        onTriggered: {
+            // Before the settings are read the draft only holds defaults.
+            if (!Settings.loaded)
+                return;
+            if (fontProc.running) {
+                restart();
+                return;
+            }
+            fontProc.command = [Quickshell.shellDir + "/scripts/apply-fonts.sh", root.fontText, String(root.fontSize)];
+            fontProc.running = true;
+        }
+    }
+
+    Process {
+        id: fontProc
+        stderr: StdioCollector {
+            onStreamFinished: if (text.trim())
+                console.warn("Look: apply-fonts:", text.trim())
         }
     }
 
