@@ -262,3 +262,12 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - A plain Quickshell `IdleMonitor` never fires again once its `timeout` changes: use `components/IdleTimer.qml`.
 - Changing `WlrLayershell.layer` does nothing while a fullscreen window covers the surface (no frames, so no commit): map a separate window on `Overlay`.
 - A QML property named `on<Name>` next to a property `<name>` gets no binding (`onBattery` + `battery`): pick another name.
+
+- Robustness fixes (2026-12-05), spec `docs/superpowers/specs/2026-12-05-robustness-fixes-design.md`, found by `docs/omarchy-analysis.md`: Bluetooth on/off through rfkill (`scripts/bt-power.sh`, only `hci*` blocked), a starting shell takes back an orphaned session lock (`scripts/lock-stranded.sh`, `Session.qml`), the lock password field ignores auto-repeat, locking returns to the first keyboard layout, `nmcli` runs with `LC_ALL=C.UTF-8`. Faillock limits unchanged (user's choice).
+  - Verified: new tests pass, Bluetooth off/on through the script on the real machine, network info, log clean. Tested by the user: recovery after killing the shell while locked (`sh tests/manual/lock_recovery_live.sh`). Not verified: Bluetooth tile click and reboot with it off, held key on wake, layout reset on lock (only matters with a `switchKeys` choice; `Super+M` reorders the list).
+  - `tests/qml/scrollbar_test.qml` times out (it did before these changes). `tests/scripts/no_orphans_test.sh` restarts the live shell.
+
+## Next (2026-12-05)
+- Work is on branch `fix/robustness` (not pushed, not merged).
+- Pending user test: turn Bluetooth off with the bar tile, reboot, check it stays off (`rfkill list bluetooth` shows `hci0` soft blocked). Then held key on the blanked lock screen.
+- Omarchy analysis done from the source, no VM (`docs/omarchy-analysis.md`). Separating system, user and generated config is deferred until the user decides the system defaults. Suggested next block: theme and wallpaper switcher (needs a design first).
