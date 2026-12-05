@@ -205,7 +205,7 @@ Singleton {
     readonly property bool portal: Networking.connectivity === NetworkConnectivity.Portal
 
     function openPortal() {
-        Quickshell.execDetached(["xdg-open", "http://neverssl.com"]);
+        Quickshell.execDetached(["sh", Quickshell.shellDir + "/scripts/captive-portal.sh"]);
     }
 
     // ---- nmcli runner ---------------------------------------------------

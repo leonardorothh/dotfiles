@@ -304,3 +304,15 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - QR button on the connected and saved Wi-Fi rows (`modules/settings/WifiQr.qml`); "Connection quality" card (`services/NetQuality.qml`, `modules/settings/QualityCard.qml`); logic in `services/NetShareLogic.js`, test `tests/qml/net_share_logic_test.qml`.
 - Verified on the machine: latency, loss and rate show, no `ping` left after closing Settings, the QR view renders (temporary profile, deleted). User tests passed (phone scan included). No independent review.
 - Next batches: captive portal (always the system default browser, re-check every 2 s, close when online); global DNS through `systemd-resolved` (`/etc/resolv.conf` is currently written by Tailscale and resolved is inactive); Wi-Fi band lock with rollback (read the band with `nmcli`, `iw` is not installed; test on `1B83_Fibra`).
+
+## Network block, batch 2: captive portal (2026-12-05)
+- Merged into `main` (2026-12-05), not pushed. Spec and plan: `docs/superpowers/*/2026-12-05-captive-portal*`.
+- `scripts/captive-portal.sh`, run by `Network.openPortal()`; test `tests/scripts/captive_portal_test.sh`. Needs `jq`.
+- Verified live with a fake `nmcli`: Brave Origin app window floats at 900x700 and closes on `full`. The user ran the script online and it worked. Not verified: a real portal network, Firefox on the real machine, the "Open" button (only shown with a real portal). No independent review.
+- **To test at UFFS (Google login portal):**
+  1. Does "Open" show on Settings > Network? If not, run `sh quickshell/.config/quickshell/scripts/captive-portal.sh` by hand.
+  2. Does the Google login load inside the floating window, and does the window close by itself after signing in?
+  3. A pop-up window from the login is not floated or closed (expected).
+  4. Login page does not load: try `tailscale set --accept-dns=false`, retry, then set it back to `true`.
+  5. HTTPS error page: Brave may have forced HTTPS on the check URL.
+  6. On failure, keep the output of `nmcli networking connectivity check` and a screenshot of the window.

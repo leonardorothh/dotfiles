@@ -1,0 +1,108 @@
+#!/bin/sh
+# Opens the network's sign-in page in the system default browser, in its own
+# floating window, and closes that window once NetworkManager reports full
+# connectivity. Only the window opened here is ever closed.
+# Test hooks: PORTAL_INTERVAL, PORTAL_TIMEOUT (seconds).
+
+# Plain HTTP on purpose: the portal redirects it to its login page.
+url=http://ping.archlinux.org/nm-check.txt
+host=ping.archlinux.org
+interval=${PORTAL_INTERVAL:-2}
+timeout=${PORTAL_TIMEOUT:-600}
+run=${XDG_RUNTIME_DIR:-/tmp}
+lock=$run/rice-captive-portal.lock
+state=$run/rice-captive-portal.window
+
+dispatch() { hyprctl dispatch "$1" >/dev/null 2>&1; }
+
+# "address class" per window; fails when Hyprland cannot be asked.
+windows() {
+    json=$(hyprctl clients -j 2>/dev/null) || return 1
+    printf '%s' "$json" | jq -r '.[] | "\(.address) \(.class)"'
+}
+
+exec 9>"$lock"
+if ! flock -n 9; then
+    # A watch is already running: bring its window back.
+    address=$(cat "$state" 2>/dev/null)
+    [ -n "$address" ] && dispatch "hl.dsp.focus({ window = \"address:$address\" })"
+    exit 0
+fi
+rm -f "$state"
+trap 'rm -f "$state"' EXIT
+
+# The command of the default browser, without the desktop file field codes.
+desktop=$(xdg-settings get default-web-browser 2>/dev/null)
+command=
+IFS=:
+for base in ${XDG_DATA_HOME:-$HOME/.local/share} ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+    file=$base/applications/$desktop
+    if [ -n "$desktop" ] && [ -f "$file" ]; then
+        command=$(sed -n 's/^Exec=//p' "$file" | head -n1 | sed 's/ @@[a-z]*//g; s/ %[a-zA-Z]//g; s/"//g')
+        break
+    fi
+done
+unset IFS
+
+case $desktop in
+*firefox* | *librewolf* | *waterfox* | *floorp* | *zen*)
+    mode=--new-window
+    pattern='firefox|librewolf|waterfox|floorp|zen' ;;
+*chrom* | *brave* | *vivaldi* | *edge* | *opera*)
+    mode=--app
+    # App windows are classed after the page's host.
+    pattern=$(printf '%s' "$host" | sed 's/\./[.]/g') ;;
+*)
+    mode= ;;
+esac
+
+before=$(windows) || mode=
+if [ -n "$mode" ] && [ -n "$command" ]; then
+    # Detached and without the lock: a browser that was not running yet stays
+    # in the foreground until it quits.
+    if [ "$mode" = --app ]; then
+        setsid -f $command "--app=$url" 9>&- >/dev/null 2>&1
+    else
+        setsid -f $command --new-window "$url" 9>&- >/dev/null 2>&1
+    fi
+else
+    mode=
+    setsid -f xdg-open "$url" 9>&- >/dev/null 2>&1
+fi
+
+# The new window of that browser, for up to 10 s.
+address=
+tries=0
+while [ -n "$mode" ] && [ -z "$address" ] && [ $tries -lt 50 ]; do
+    sleep 0.2
+    tries=$((tries + 1))
+    address=$(windows | grep -E " .*($pattern)" | while read -r a rest; do
+        printf '%s\n' "$before" | grep -q "^$a " || { echo "$a"; break; }
+    done)
+done
+if [ -n "$address" ]; then
+    echo "$address" >"$state"
+    w="window = \"address:$address\""
+    dispatch "hl.dsp.window.float({ action = \"enable\", $w })"
+    dispatch "hl.dsp.window.resize({ x = 900, y = 700, $w })"
+    dispatch "hl.dsp.window.center({ $w })"
+fi
+
+started=$(date +%s)
+while :; do
+    # nmcli translates its answer.
+    if [ "$(LC_ALL=C nmcli networking connectivity check 2>/dev/null)" = full ]; then
+        [ -n "$address" ] && dispatch "hl.dsp.window.close({ window = \"address:$address\" })"
+        notify-send -a Network "Signed in" "The internet connection works now." 9>&-
+        exit 0
+    fi
+    if [ -n "$address" ]; then
+        # Closed by hand: stop watching.
+        if now=$(windows) && ! printf '%s\n' "$now" | grep -q "^$address "; then
+            exit 0
+        fi
+    elif [ $(($(date +%s) - started)) -ge "$timeout" ]; then
+        exit 0
+    fi
+    sleep "$interval"
+done
