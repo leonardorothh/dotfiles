@@ -1,6 +1,6 @@
 {
   // Theme & icons
-  "workbench.colorTheme": "Min Dark",
+  "workbench.colorTheme": "Dracula Theme",
   "workbench.iconTheme": "material-icon-theme",
   "workbench.productIconTheme": "material-product-icons",
 
@@ -68,4 +68,7 @@
   "editor.linkedEditing": true,
   "editor.stickyScroll.enabled": false,
   "haskell.manageHLS": "PATH",
+  "[haskell]": {
+    "editor.defaultFormatter": "haskell.haskell",
+  },
 }
