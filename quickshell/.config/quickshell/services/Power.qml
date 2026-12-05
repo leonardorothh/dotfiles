@@ -14,7 +14,9 @@ Singleton {
     readonly property real percentage: battery?.percentage ?? 0 // 0..1
     readonly property bool charging: battery?.state === UPowerDeviceState.Charging || battery?.state === UPowerDeviceState.PendingCharge
     readonly property bool full: battery?.state === UPowerDeviceState.FullyCharged
-    readonly property bool onBattery: UPower.onBattery
+    // Not named `onBattery`: next to `battery`, QML reads `onBattery:` as a
+    // handler of that property and the value stays false.
+    readonly property bool unplugged: UPower.onBattery
 
     // Battery health in percent of the design capacity (-1 unknown) and
     // charge cycles (-1 unknown, read from sysfs).

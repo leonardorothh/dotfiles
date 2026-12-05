@@ -37,7 +37,7 @@ Singleton {
 
     function lid(closed) {
         if (closed) {
-            run(Power.onBattery ? Settings.power.lidBattery : Settings.power.lidAc);
+            run(Power.unplugged ? Settings.power.lidBattery : Settings.power.lidAc);
         } else {
             Session.screensOn();
         }

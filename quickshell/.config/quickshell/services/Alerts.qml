@@ -143,7 +143,7 @@ Singleton {
     function _checkBattery() {
         if (!_ready || !Power.hasBattery)
             return;
-        const r = Logic.batteryStep(persist.fired, Math.round(Power.percentage * 100), Power.onBattery, Settings.notifications.batteryLow, Settings.notifications.batteryCritical);
+        const r = Logic.batteryStep(persist.fired, Math.round(Power.percentage * 100), Power.unplugged, Settings.notifications.batteryLow, Settings.notifications.batteryCritical);
         persist.fired = r.fired;
         if (!r.alert)
             return;
@@ -157,8 +157,8 @@ Singleton {
     function _checkSource() {
         if (!_ready)
             return;
-        const event = Logic.plugEvent(persist.onBattery, Power.onBattery);
-        persist.onBattery = Power.onBattery;
+        const event = Logic.plugEvent(persist.onBattery, Power.unplugged);
+        persist.onBattery = Power.unplugged;
         if (event === "plug" && (_event === "low" || _event === "critical"))
             _event = "";
         if (event && Settings.notifications.chargerAlerts)
@@ -174,7 +174,7 @@ Singleton {
             root._ready = true;
             if (!persist.initialised) {
                 persist.initialised = true;
-                persist.onBattery = Power.onBattery;
+                persist.onBattery = Power.unplugged;
             }
             root._checkSource();
         }
@@ -184,7 +184,7 @@ Singleton {
         target: Power
         // The battery levels are also re-checked only after the debounce,
         // so a bouncing connector does not re-arm them.
-        function onOnBatteryChanged() {
+        function onUnpluggedChanged() {
             debounce.restart();
         }
         function onPercentageChanged() {
@@ -241,7 +241,7 @@ Singleton {
                 kind: root.kind,
                 text: root.text,
                 fired: persist.fired,
-                onBattery: Power.onBattery,
+                onBattery: Power.unplugged,
                 percent: Math.round(Power.percentage * 100),
                 lockAt: root._warnAt.lock,
                 screenAt: root._warnAt.screen
