@@ -323,3 +323,30 @@ function expandHome(path, home) {
     const text = String(path).trim();
     return text === "~" || text.startsWith("~/") ? home + text.slice(1) : text;
 }
+
+function _json(text) {
+    try {
+        const value = JSON.parse(text);
+        return Array.isArray(value) ? value : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+// This machine's IPv4 on the local network (the default route with the lowest
+// metric that is not a tunnel) and on Tailscale; "" when absent.
+// Takes `ip -j -4 addr show` and `ip -j -4 route show default`.
+function addresses(addrJson, routeJson) {
+    const links = _json(addrJson);
+    const ipOf = name => (links.find(l => l.ifname === name)?.addr_info ?? []).find(a => a.family === "inet" && a.scope === "global")?.local ?? "";
+    const routes = _json(routeJson).filter(r => !/^(tailscale|wg|tun|tap)/.test(r.dev) && ipOf(r.dev) !== "");
+    routes.sort((a, b) => (a.metric ?? 0) - (b.metric ?? 0));
+    return {
+        lan: routes.length > 0 ? ipOf(routes[0].dev) : "",
+        tailscale: ipOf("tailscale0")
+    };
+}
+
+function addressLines(found) {
+    return "Local network: " + (found.lan || "not connected") + "\nTailscale: " + (found.tailscale || "not connected");
+}

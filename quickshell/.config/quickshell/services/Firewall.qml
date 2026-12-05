@@ -14,7 +14,7 @@ import "FirewallLogic.js" as L
 // `Settings.network.firewallExceptions`.
 //
 // qs ipc call firewall get | enable <bool> | exception <id> <bool>
-//   | importFile <path> | remove <id> | unlock
+//   | importFile <path> | remove <id> | unlock | addresses
 Singleton {
     id: root
 
@@ -140,6 +140,30 @@ Singleton {
         } else if (_finishing) {
             _finishing = false;
             busy = false;
+        }
+    }
+
+    // ---- Addresses (to reach this machine, e.g. over SSH) ----
+
+    property var addresses: ({
+            lan: "",
+            tailscale: ""
+        })
+    readonly property string addressLines: L.addressLines(addresses)
+
+    function refreshAddresses() {
+        addressReader.running = true;
+    }
+
+    Process {
+        id: addressReader
+        command: ["sh", "-c", 'ip -j -4 addr show; printf "\\036"; ip -j -4 route show default']
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const part = text.split("\u001e");
+                root.addresses = L.addresses(part[0], part[1] ?? "");
+            }
         }
     }
 
@@ -388,6 +412,9 @@ Singleton {
         }
         function importFile(path: string): void {
             root.importFile(path);
+        }
+        function addresses(): string {
+            return JSON.stringify(root.addresses);
         }
         function unlock(): void {
             root.unlock();

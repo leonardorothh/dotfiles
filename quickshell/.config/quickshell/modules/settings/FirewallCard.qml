@@ -15,8 +15,18 @@ SettingsCard {
 
     readonly property bool shown: visible && ShellState.settingsOpen
     // The terminal may have changed the rules since the last look.
-    onShownChanged: if (shown)
-        Firewall.refresh()
+    onShownChanged: if (shown) {
+        Firewall.refresh();
+        Firewall.refreshAddresses();
+    }
+
+    // Networks and Tailscale come and go while the page is open.
+    Timer {
+        interval: 5000
+        repeat: true
+        running: root.shown
+        onTriggered: Firewall.refreshAddresses()
+    }
 
     // A file picker when one is installed, else a path field.
     property string picker: ""
@@ -104,7 +114,8 @@ SettingsCard {
             readonly property string note: Firewall.rules ? Firewall.noteOf(modelData.id) : ""
 
             label: item.title
-            description: Firewall.summary(item.specs) + (note ? " · " + note : "")
+            // Under SSH: where to point the client.
+            description: Firewall.summary(item.specs) + (note ? " · " + note : "") + (modelData.id === "ssh" ? "\n" + Firewall.addressLines : "")
             control: Row {
                 spacing: Appearance.spacing.sm
                 PillButton {

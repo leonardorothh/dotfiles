@@ -82,6 +82,14 @@ Item {
         check("note any proto deny", note("### tuple ### reject any 22 0.0.0.0/0 any 0.0.0.0/0 in\n"), "another rule blocks this port");
         check("note none", [note(""), note(rule("tcp", "22", "ssh"))], ["", ""]);
         check("home path", [L.expandHome("~/a b", "/h/u"), L.expandHome("~", "/h/u"), L.expandHome(" /x/~ ", "/h/u"), L.expandHome("~other/x", "/h/u")], ["/h/u/a b", "/h/u", "/x/~", "~other/x"]);
+        const addr = (name, ip, scope) => ({ ifname: name, addr_info: [{ family: "inet", local: ip, scope: scope ?? "global" }] });
+        const all = JSON.stringify([addr("lo", "127.0.0.1", "host"), addr("docker0", "172.17.0.1"), addr("enp0", "172.20.10.2"), addr("wlp2s0", "192.168.100.10"), addr("tailscale0", "100.101.102.103")]);
+        const routes = JSON.stringify([{ dst: "default", dev: "wlp2s0", metric: 600 }, { dst: "default", dev: "enp0", metric: 100 }, { dst: "default", dev: "tailscale0", metric: 1 }]);
+        check("addresses", L.addresses(all, routes), { lan: "172.20.10.2", tailscale: "100.101.102.103" });
+        check("vpn route is not the local network", L.addresses(JSON.stringify([addr("wg0", "10.8.0.2"), addr("wlp2s0", "192.168.1.5")]), JSON.stringify([{ dev: "wg0", metric: 50 }, { dev: "wlp2s0", metric: 600 }])).lan, "192.168.1.5");
+        check("offline", L.addresses(JSON.stringify([addr("lo", "127.0.0.1", "host"), { ifname: "tailscale0", addr_info: [] }]), "[]"), { lan: "", tailscale: "" });
+        check("no ip output", L.addresses("", "junk"), { lan: "", tailscale: "" });
+        check("address lines", [L.addressLines({ lan: "192.168.1.5", tailscale: "100.1.2.3" }), L.addressLines({ lan: "", tailscale: "" })], ["Local network: 192.168.1.5\nTailscale: 100.1.2.3", "Local network: not connected\nTailscale: not connected"]);
         Qt.exit(failures);
     }
 }
