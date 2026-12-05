@@ -29,5 +29,7 @@ ShellRoot {
         Proxy.busy;
         // Input settings and shortcuts IPC; leaves a stale capture submap.
         Input.capturing;
+        // System info IPC (idle until a page or `system monitor true` asks).
+        SystemInfo.active;
     }
 }
