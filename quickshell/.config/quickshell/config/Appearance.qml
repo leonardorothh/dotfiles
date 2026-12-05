@@ -95,6 +95,7 @@ Singleton {
         readonly property int maxWidth: root.s(620)        // widest state, sizes the window
         readonly property int notificationWidth: root.s(230)
         readonly property int notificationHeight: root.s(36)
+        readonly property int countdownWidth: root.s(80)   // bar of an idle countdown alert
         readonly property int maxHeight: root.s(440)       // tallest control center tab, sizes the window
         readonly property int headerHeight: root.s(44)     // control center tab icons
         readonly property int footerHeight: root.s(30)     // workspace dots

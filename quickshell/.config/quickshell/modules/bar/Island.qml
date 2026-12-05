@@ -11,6 +11,8 @@ import qs.modules.settings
 //   media     temporary: a new track started        (Config.island.mediaTimeout)
 //   osd       temporary: volume/brightness changed  (Config.island.osdTimeout)
 //   notification temporary: a notification arrived (Config.island.notificationTimeout)
+//   alert     temporary: charger, battery or idle countdown
+//             (services/Alerts.qml owns its duration)
 //   expanded  click: control center with tabs (until closed)
 //   launcher  SUPER+R: app launcher, calculator, emoji, clipboard (until closed)
 //   auth      a password prompt (polkit / sudo): takes over any state and
@@ -19,7 +21,8 @@ import qs.modules.settings
 //             focused (services/BluetoothAgent.qml): like auth, but waits
 //             while an auth prompt is open
 //
-// Temporary events never interrupt the expanded state. Every view is laid
+// Temporary events never interrupt the expanded state; only a countdown or a
+// critical battery alert closes the control center or the launcher. Every view is laid
 // out at its own target size and only fades, so nothing reflows while the
 // shape animates.
 Item {
@@ -34,13 +37,14 @@ Item {
     readonly property bool launcherOpen: mode === "launcher"
     readonly property bool authOpen: mode === "auth"
     readonly property bool bluetoothOpen: mode === "bluetooth"
+    readonly property bool alertOpen: mode === "alert"
     // Prompts that only end through their service (answer / cancel).
     readonly property bool prompting: Auth.active || BluetoothAgent.showInIsland
     // States that stay until closed and take the keyboard.
     readonly property bool interactive: expanded || launcherOpen || authOpen || bluetoothOpen
 
     function restingMode() {
-        return Auth.active ? "auth" : (BluetoothAgent.showInIsland ? "bluetooth" : "pill");
+        return Auth.active ? "auth" : (BluetoothAgent.showInIsland ? "bluetooth" : (Alerts.kind !== "" ? "alert" : "pill"));
     }
 
     function expand() {
@@ -80,6 +84,10 @@ Item {
     function showEvent(kind, timeout) {
         if (interactive)
             return;
+        // Volume and brightness may cover a charger or battery alert; a
+        // countdown is never covered.
+        if (alertOpen && (kind !== "osd" || Alerts.countingDown))
+            return;
         mode = kind;
         eventTimer.interval = timeout;
         eventTimer.restart();
@@ -87,7 +95,7 @@ Item {
 
     Timer {
         id: eventTimer
-        onTriggered: root.mode = "pill"
+        onTriggered: root.mode = root.restingMode()
     }
 
     Connections {
@@ -108,8 +116,22 @@ Item {
                 ShellState.trayMenuItem = null;
                 root.mode = "bluetooth";
             } else if (root.mode === "bluetooth") {
-                root.mode = "pill";
+                root.mode = root.restingMode();
             }
+        }
+    }
+    Connections {
+        target: Alerts
+        function onRaised() {
+            if (root.prompting || (root.interactive && !Alerts.preempts))
+                return;
+            eventTimer.stop();
+            ShellState.trayMenuItem = null;
+            root.mode = "alert";
+        }
+        function onKindChanged() {
+            if (Alerts.kind === "" && root.alertOpen)
+                root.mode = root.restingMode();
         }
     }
     Connections {
@@ -179,6 +201,12 @@ Item {
                 w: notificationView.implicitWidth,
                 h: notificationView.implicitHeight,
                 r: notificationView.implicitHeight / 2
+            };
+        case "alert":
+            return {
+                w: alertView.implicitWidth,
+                h: alertView.implicitHeight,
+                r: alertView.implicitHeight / 2
             };
         case "osd":
             return {
@@ -259,7 +287,12 @@ Item {
             onClicked: {
                 if (root.launcherOpen || root.authOpen || root.bluetoothOpen)
                     return;
-                root.mode === "notification" ? root.openTab("overview") : root.toggle();
+                if (root.alertOpen)
+                    Alerts.dismiss();
+                else if (root.mode === "notification")
+                    root.openTab("overview");
+                else
+                    root.toggle();
             }
         }
 
@@ -283,6 +316,13 @@ Item {
             OsdView {
                 id: osdView
                 kind: root.osdKind
+            }
+        }
+        IslandView {
+            active: root.alertOpen
+            anchors.top: parent.top
+            AlertView {
+                id: alertView
             }
         }
         IslandView {

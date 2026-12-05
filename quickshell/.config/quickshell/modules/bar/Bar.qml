@@ -60,6 +60,12 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
             }
 
+            // Alerts also show over fullscreen windows.
+            AlertOverlay {
+                target: panel.modelData
+                active: island.alertOpen
+            }
+
             // Click outside closes the expanded island. A password prompt
             // stays (collapse ignores it); clicking its field takes the
             // keyboard back.

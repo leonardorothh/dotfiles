@@ -3,23 +3,38 @@ import qs.config
 import qs.services
 import qs.modules.bar
 
-// Volume / brightness pill while locked. The bar's island is hidden under
-// the lock surface, so the lock shows the same OSD at the island's place.
-// The media keys keep working while locked (Hyprland binds with locked = true).
+// Volume / brightness pill and system alerts while locked. The bar's island
+// is hidden under the lock surface, so the lock shows the same views at the
+// island's place. The media keys keep working while locked (Hyprland binds
+// with locked = true).
 Rectangle {
     id: root
 
     property string kind: "volume"
-    property bool shown: false
+    // What arrived last: "osd" | "alert". A countdown or a critical alert
+    // wins over the OSD in any case.
+    property string latest: "alert"
+    readonly property bool alertShown: Alerts.kind !== "" && (Alerts.preempts || latest === "alert" || !hideTimer.running)
+    readonly property bool shown: alertShown || hideTimer.running
+    // Kept during the fade-out, so the content does not switch under it.
+    property bool showingAlert: false
+
+    Binding {
+        target: root
+        property: "showingAlert"
+        value: root.alertShown
+        when: root.shown
+        restoreMode: Binding.RestoreNone
+    }
 
     function show(k) {
         kind = k;
-        shown = true;
+        latest = "osd";
         hideTimer.restart();
     }
 
-    width: osd.implicitWidth
-    height: osd.implicitHeight
+    width: showingAlert ? alert.implicitWidth : osd.implicitWidth
+    height: showingAlert ? alert.implicitHeight : osd.implicitHeight
     radius: height / 2
     color: Colors.alpha(Colors.background, Appearance.island.backgroundOpacity)
     border.width: 1
@@ -46,9 +61,14 @@ Rectangle {
     Timer {
         id: hideTimer
         interval: Config.island.osdTimeout
-        onTriggered: root.shown = false
     }
 
+    Connections {
+        target: Alerts
+        function onRaised() {
+            root.latest = "alert";
+        }
+    }
     Connections {
         target: Audio
         function onChanged() {
@@ -64,6 +84,11 @@ Rectangle {
 
     OsdView {
         id: osd
+        visible: !root.showingAlert
         kind: root.kind
+    }
+    AlertView {
+        id: alert
+        visible: root.showingAlert
     }
 }
