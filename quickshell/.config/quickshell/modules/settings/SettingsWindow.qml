@@ -92,8 +92,8 @@ Scope {
             id: "notifications",
             name: "Notifications",
             icon: "\u{f009a}", // bell
-            ready: false,
-            keywords: ["Do Not Disturb", "Notification history", "Allowed apps", "Notification priority", "Hide during games", "Do Not Disturb schedule"],
+            ready: true,
+            keywords: ["Do Not Disturb", "Notification popups", "Allowed apps", "Notification priority", "Hide during games", "Games", "Fullscreen notifications", "Do Not Disturb schedule", "Low battery alert"],
             aliases: ["notificacoes", "nao perturbe", "dnd"]
         },
         {
@@ -279,6 +279,7 @@ Scope {
                                 wallpaper: wallpaperPage,
                                 sound: soundPage,
                                 power: powerPage,
+                                notifications: notificationsPage,
                                 bluetooth: bluetoothPage,
                                 network: networkPage,
                                 input: inputPage,
@@ -326,6 +327,12 @@ Scope {
                         }
                     }
 
+                    Component {
+                        id: notificationsPage
+                        NotificationsPage {
+                            width: page.width
+                        }
+                    }
                     Component {
                         id: powerPage
                         PowerPage {
