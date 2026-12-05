@@ -29,3 +29,6 @@ end
 -- shell changes both live through lib/input.lua and lib/binds.lua.
 guarded("input", input.apply_all)
 guarded("shortcuts", input.apply_shortcuts, settings.load("shortcuts"))
+-- The last display profile (Settings > Displays), by description; the
+-- shell applies the full profile for the connected screens after start.
+guarded("displays", require("lib.displays").apply_active)

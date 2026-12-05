@@ -63,7 +63,7 @@ end
 
 -- Domains that must have a defaults file: their absence means the rice
 -- package is not stowed.
-M.with_defaults = { hyprland = true, input = true }
+M.with_defaults = { hyprland = true, input = true, displays = true }
 
 -- Kind of a JSON value for type checks: "object", "list" or the Lua type.
 local function kind(v)

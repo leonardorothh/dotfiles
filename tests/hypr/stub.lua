@@ -12,7 +12,7 @@ local function dispatcher(name)
 end
 
 function S.reset()
-    S.calls = { bind = {}, unbind = {}, config = {}, gesture = {}, print = {}, seq = {}, animation = {}, curve = {} }
+    S.calls = { bind = {}, unbind = {}, config = {}, gesture = {}, print = {}, seq = {}, animation = {}, curve = {}, monitor = {}, workspace_rule = {} }
     local dsp = setmetatable({
         window = setmetatable({}, { __index = function(_, k) return dispatcher("window." .. k) end }),
         workspace = setmetatable({}, { __index = function(_, k) return dispatcher("workspace." .. k) end }),
@@ -29,6 +29,8 @@ function S.reset()
             table.insert(S.calls.seq, { op = "unbind", keys = keys })
         end,
         config = function(t) table.insert(S.calls.config, t) end,
+        monitor = function(t) table.insert(S.calls.monitor, t) end,
+        workspace_rule = function(t) table.insert(S.calls.workspace_rule, t) end,
         gesture = function(t) table.insert(S.calls.gesture, t) end,
         animation = function(t) table.insert(S.calls.animation, t) end,
         curve = function(name, t) table.insert(S.calls.curve, { name = name, def = t }) end,
