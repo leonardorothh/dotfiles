@@ -33,6 +33,8 @@ ShellRoot {
         Proxy.busy;
         // Register the firewall IPC (Settings > Network > Firewall).
         Firewall.busy;
+        // Register the SSH server IPC (Settings > Network).
+        Ssh.busy;
         // Input settings and shortcuts IPC; leaves a stale capture submap.
         Input.capturing;
         // System info IPC (idle until a page or `system monitor true` asks).
