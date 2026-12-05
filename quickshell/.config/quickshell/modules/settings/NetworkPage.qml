@@ -59,6 +59,8 @@ Column {
     }
 
     readonly property var currentSaved: Network.saved.find(s => s.active) ?? null
+    // On screen: secrets are read and probes run only then.
+    readonly property bool shown: visible && ShellState.settingsOpen
 
     EthernetCard {
         width: parent.width
@@ -83,6 +85,7 @@ Column {
             id: currentRow
             visible: Network.activeWifi !== null
             readonly property string key: "current:" + (root.currentSaved?.uuid ?? "")
+            readonly property string qrKey: "qr:current:" + (root.currentSaved?.uuid ?? "")
             icon: Network.signalIcon(Network.signal)
             iconColor: Colors.primary
             label: Network.ssid
@@ -94,20 +97,42 @@ Column {
                     onClicked: Network.disconnectWifi()
                 }
                 IconButton {
+                    visible: root.currentSaved !== null && !root.currentSaved.enterprise
+                    icon: root.expanded === currentRow.qrKey ? "\u{f0143}" : "\u{f0432}" // chevron-up / qrcode
+                    onClicked: root.toggle(currentRow.qrKey)
+                }
+                IconButton {
                     icon: root.expanded === currentRow.key ? "\u{f0143}" : "\u{f02fd}" // chevron-up / information-outline
                     enabled: root.currentSaved !== null
                     onClicked: root.toggle(currentRow.key)
                 }
             }
-            below: Loader {
+            below: Column {
                 width: parent.width
-                // An inactive Loader keeps its last size: collapse it.
-                height: item ? item.implicitHeight : 0
-                active: root.expanded === currentRow.key && root.currentSaved !== null
-                visible: active
-                sourceComponent: ConnectionDetails {
-                    uuid: root.currentSaved?.uuid ?? ""
-                    active: true
+                height: visible ? implicitHeight : 0
+                visible: currentDetails.active || currentQr.active
+
+                Loader {
+                    id: currentDetails
+                    width: parent.width
+                    // An inactive Loader keeps its last size: collapse it.
+                    height: item ? item.implicitHeight : 0
+                    active: root.expanded === currentRow.key && root.currentSaved !== null
+                    visible: active
+                    sourceComponent: ConnectionDetails {
+                        uuid: root.currentSaved?.uuid ?? ""
+                        active: true
+                    }
+                }
+                Loader {
+                    id: currentQr
+                    width: parent.width
+                    height: item ? item.implicitHeight : 0
+                    active: root.shown && root.expanded === currentRow.qrKey && root.currentSaved !== null
+                    visible: active
+                    sourceComponent: WifiQr {
+                        uuid: root.currentSaved?.uuid ?? ""
+                    }
                 }
             }
         }
@@ -143,6 +168,11 @@ Column {
                 }
             }
         }
+    }
+
+    QualityCard {
+        width: parent.width
+        active: root.shown
     }
 
     // --- Available networks ---
@@ -355,6 +385,7 @@ Column {
                 readonly property var prof: Network.saved.find(s => s.uuid === modelData.uuid) ?? modelData
                 readonly property string detailsKey: "details:" + prof.uuid
                 readonly property string forgetKey: "forget:" + prof.uuid
+                readonly property string qrKey: "qr:" + prof.uuid
 
                 icon: prof.enterprise ? "\u{f0306}" : "\u{f05a9}" // key / wifi
                 iconColor: prof.active ? Colors.primary : Colors.foreground
@@ -389,6 +420,11 @@ Column {
                         onToggled: Network.setAutoconnect(savedRow.prof.uuid, !savedRow.prof.autoconnect)
                     }
                     IconButton {
+                        visible: !savedRow.prof.enterprise
+                        icon: root.expanded === savedRow.qrKey ? "\u{f0143}" : "\u{f0432}" // chevron-up / qrcode
+                        onClicked: root.toggle(savedRow.qrKey)
+                    }
+                    IconButton {
                         icon: root.expanded === savedRow.detailsKey ? "\u{f0143}" : "\u{f02fd}"
                         onClicked: root.toggle(savedRow.detailsKey)
                     }
@@ -401,7 +437,7 @@ Column {
                 below: Column {
                     width: parent.width
                     height: visible ? implicitHeight : 0
-                    visible: root.expanded === savedRow.forgetKey || detailsLoader.active
+                    visible: root.expanded === savedRow.forgetKey || detailsLoader.active || qrLoader.active
                     spacing: Appearance.spacing.sm
 
                     Row {
@@ -424,6 +460,16 @@ Column {
                                 root.expanded = "";
                                 Network.forget(savedRow.prof.uuid);
                             }
+                        }
+                    }
+                    Loader {
+                        id: qrLoader
+                        width: parent.width
+                        height: item ? item.implicitHeight : 0
+                        active: root.shown && root.expanded === savedRow.qrKey
+                        visible: active
+                        sourceComponent: WifiQr {
+                            uuid: savedRow.prof.uuid
                         }
                     }
                     Loader {
