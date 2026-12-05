@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "UserLogic.js" as UserLogic
 
 // User preferences edited from the Settings window, one JSON file per
 // domain in ~/.config/rice/settings/ (outside the repo, so editing them
@@ -70,7 +71,9 @@ Singleton {
 
     // Display name and avatar shown on the lockscreen, with fallbacks.
     readonly property string userName: Quickshell.env("USER") ?? ""
-    readonly property string displayName: profile.name || userName
+    // The system real name (/etc/passwd) unless the shell has its own.
+    readonly property string displayName: profile.name || _realName || userName
+    property string _realName: ""
     // An empty avatar falls back to ~/.face (the freedesktop convention),
     // then to "" (the Avatar component shows an icon).
     readonly property string avatarPath: profile.avatar || (_hasFace ? faceFile.path : "")
@@ -153,6 +156,13 @@ Singleton {
         domain: "capture"
         dir: root._dir
         onRead: v => root.capture = v
+    }
+
+    FileView {
+        path: "/etc/passwd"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root._realName = UserLogic.realName(text(), root.userName)
     }
 
     // Only probes whether ~/.face exists (no warning when it does not).

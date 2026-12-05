@@ -105,6 +105,14 @@ Scope {
             aliases: ["energia", "bateria", "suspender", "tampa"]
         },
         {
+            id: "user",
+            name: "User",
+            icon: "\u{f0004}", // account
+            ready: true,
+            keywords: ["Profile photo", "Real name", "Username", "Computer name", "Hostname", "Avatar"],
+            aliases: ["usuario", "perfil", "foto", "nome", "conta"]
+        },
+        {
             id: "system",
             name: "System",
             icon: "\u{f02fd}", // information-outline
@@ -286,6 +294,7 @@ Scope {
                                 input: inputPage,
                                 windows: windowsPage,
                                 bar: barPage,
+                                user: userPage,
                                 system: systemPage
                             })[ShellState.settingsSection] ?? soonPage
                         opacity: status === Loader.Ready ? 1 : 0
@@ -384,6 +393,12 @@ Scope {
                     Component {
                         id: windowsPage
                         WindowsPage {
+                            width: page.width
+                        }
+                    }
+                    Component {
+                        id: userPage
+                        UserPage {
                             width: page.width
                         }
                     }

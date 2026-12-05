@@ -105,7 +105,10 @@ Singleton {
         readonly property int notificationWidth: root.s(230)
         readonly property int notificationHeight: Math.max(root.s(36), pillHeight)
         readonly property int countdownWidth: root.s(80)   // bar of an idle countdown alert
-        readonly property int maxHeight: root.s(440)       // tallest control center tab, sizes the window
+        // Picture beside the real name on the Overview tab; follows the text.
+        readonly property int profileSize: root.font.size.normal * 2
+        // Tallest control center tab, sizes the window.
+        readonly property int maxHeight: root.s(440) + profileSize + root.spacing.sm
         readonly property int headerHeight: root.s(44)     // control center tab icons
         readonly property int footerHeight: root.s(30)     // workspace dots
         readonly property int overviewHeight: root.s(112)  // top strip: clock, weather, media
@@ -173,6 +176,12 @@ Singleton {
         readonly property real dim: 0.28          // black overlay on the wallpaper
         readonly property int hideFieldMs: 15000  // empty field goes back to the hint
         readonly property int shakeDistance: root.s(10)
+    }
+
+    // Settings > User: sizes follow the settings rows and the text.
+    readonly property QtObject user: QtObject {
+        readonly property int pictureSize: root.settings.rowHeight * 2
+        readonly property real fieldShare: 0.34   // text field width / row width
     }
 
     // Password prompt (an island mode).

@@ -18,7 +18,7 @@ Item {
     readonly property int trayHeight: tray.count > 0 ? Appearance.island.trayHeight : 0
 
     implicitWidth: Appearance.island.overviewWidth
-    implicitHeight: Appearance.island.overviewHeight + Appearance.island.overviewListHeight + trayHeight
+    implicitHeight: strip.height + Appearance.island.overviewListHeight + trayHeight
 
     readonly property int pad: Appearance.spacing.lg + 4
 
@@ -34,14 +34,50 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: Appearance.island.overviewHeight
+        // Grows with its left column (larger fonts, longer content).
+        height: Math.max(Appearance.island.overviewHeight, info.implicitHeight + Appearance.spacing.md * 2)
 
-        // Left: clock and date
+        // Left: user, clock and date
         Column {
+            id: info
             anchors.left: parent.left
             anchors.leftMargin: root.pad
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
+
+            // Picture and real name; opens Settings > User.
+            Item {
+                implicitWidth: who.implicitWidth
+                implicitHeight: who.implicitHeight + Appearance.spacing.xs
+
+                Row {
+                    id: who
+                    spacing: Appearance.spacing.sm
+                    opacity: whoArea.containsMouse ? 0.75 : 1
+
+                    Avatar {
+                        size: Appearance.island.profileSize
+                    }
+                    StyledText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, root.width / 3)
+                        text: Settings.displayName
+                        font.pixelSize: Appearance.font.size.small
+                        font.weight: Appearance.font.weight.semibold
+                    }
+                }
+                MouseArea {
+                    id: whoArea
+                    anchors.fill: who
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        ShellState.dashboardDismissed();
+                        ShellState.navigateSettings("user");
+                        ShellState.settingsOpen = true;
+                    }
+                }
+            }
 
             Row {
                 spacing: Appearance.spacing.xs
