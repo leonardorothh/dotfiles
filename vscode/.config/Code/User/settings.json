@@ -1,6 +1,14 @@
 {
   // Theme & icons
   "workbench.colorTheme": "Dracula Theme",
+  // An unfocused window keeps the focused title bar colors: otherwise the bar
+  // flashes when its workspace slides in and the window takes the focus.
+  "workbench.colorCustomizations": {
+    "[Dracula Theme]": {
+      "titleBar.inactiveBackground": "#21222C",
+      "titleBar.inactiveForeground": "#F8F8F2"
+    }
+  },
   "workbench.iconTheme": "material-icon-theme",
   "workbench.productIconTheme": "material-product-icons",
 
