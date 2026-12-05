@@ -279,6 +279,25 @@ Singleton {
             property int batteryCritical: 5
             // Countdown before the automatic lock and screen off (0 = off).
             property int idleWarningSeconds: 30
+
+            // Popups (services/Notifs.qml, rules in services/NotifPolicy.js).
+            property bool enabled: true
+            property bool animations: true
+            property bool hideInGames: true
+            // Extra window classes treated as games, besides Steam's.
+            property var gameClasses: []
+            property bool showOverFullscreen: false
+            // Do Not Disturb set by hand; with a schedule it holds until
+            // `dndUntil` (epoch ms).
+            property bool dnd: false
+            property real dndUntil: 0
+            property bool scheduleEnabled: false
+            property string scheduleStart: "22:00"
+            property string scheduleEnd: "07:00"
+            // Weekdays the window starts on (0 = Sunday).
+            property var scheduleDays: [0, 1, 2, 3, 4, 5, 6]
+            // App name -> { mode: "allow" | "history" | "block", priority, icon }.
+            property var apps: ({})
         }
     }
 

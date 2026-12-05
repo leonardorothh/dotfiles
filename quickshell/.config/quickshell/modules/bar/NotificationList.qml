@@ -49,13 +49,13 @@ Item {
 
         Icon {
             anchors.horizontalCenter: parent.horizontalCenter
-            icon: ShellState.dnd ? "\u{f009b}" : "\u{f009c}" // bell-off / bell-outline
+            icon: Notifs.dnd ? "\u{f009b}" : "\u{f009c}" // bell-off / bell-outline
             color: Colors.foregroundMuted
             font.pixelSize: 24
         }
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: ShellState.dnd ? "Do Not Disturb is on" : "No notifications"
+            text: Notifs.dnd ? "Do Not Disturb is on" : "No notifications"
             color: Colors.foregroundMuted
             font.pixelSize: Appearance.font.size.small
         }

@@ -51,11 +51,11 @@ Item {
             }
             ToggleTile {
                 width: toggles.tileWidth
-                icon: ShellState.dnd ? "\u{f00a0}" : "\u{f009a}" // bell-sleep / bell
+                icon: Notifs.dnd ? "\u{f00a0}" : "\u{f009a}" // bell-sleep / bell
                 title: "Do Not Disturb"
-                status: ShellState.dnd ? "On" : "Off"
-                checked: ShellState.dnd
-                onToggled: ShellState.dnd = !ShellState.dnd
+                status: Notifs.dnd ? "On" : "Off"
+                checked: Notifs.dnd
+                onToggled: Notifs.toggleDnd()
             }
             ToggleTile {
                 width: toggles.tileWidth

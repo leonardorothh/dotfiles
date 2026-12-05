@@ -8,9 +8,6 @@ import Quickshell
 Singleton {
     id: root
 
-    // Do Not Disturb. Read by the notification server (slice 3).
-    property alias dnd: persist.dnd
-
     // System tray item whose menu is open in the Overview tab, or null.
     // Shared so Esc and closing the island can dismiss the menu.
     property var trayMenuItem: null
@@ -47,7 +44,6 @@ Singleton {
     PersistentProperties {
         id: persist
         reloadableId: "shellState"
-        property bool dnd: false
         property bool settingsOpen: false
         property string settingsSection: "appearance"
     }
