@@ -338,3 +338,10 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Saved Wi-Fi rows have a "Connect" button (`Network.connectSaved`), so switching networks no longer needs a disconnect. User test passed.
 
 The network block (QR and quality, captive portal, global DNS, band lock) is complete. Pending: the captive portal at UFFS.
+
+## Network extras (2026-12-05)
+- Merged into `main` (2026-12-05), not pushed.
+- "Restart Wi-Fi" row (`scripts/wifi-restart.sh`, `Network.restartWifi()`) and a hardware block warning. Test `tests/scripts/wifi_restart_test.sh`. User test on the real radio passed.
+- Captive portal pauses a Tailscale exit node and restores it. Without `tailscale set --operator=<user>` it only warns (not set on this machine, and the tailnet offers no exit node): tested with stand-ins only.
+- Optional, for later (user's request): Wi-Fi power saving and regulatory domain from the time zone; disk speed test.
+- Fixed: "Available networks" showed "Looking for networks" until the scan ended when only the connected network was cached.

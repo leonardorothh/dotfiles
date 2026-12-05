@@ -21,7 +21,7 @@ setup() {
     bin=$dir/bin
     mkdir -p "$bin" "$dir/data/applications" "$dir/run"
     : >"$dir/calls"
-    for tool in sh cat rm sleep jq flock sed grep head date setsid mktemp mv; do
+    for tool in sh cat rm sleep jq flock sed grep head date setsid mktemp mv id; do
         ln -s "$(command -v "$tool")" "$bin/$tool"
     done
     printf '[Desktop Entry]\nExec=%s %%U\n' "$2" >"$dir/data/applications/$1"
@@ -105,5 +105,41 @@ setup weird.desktop weird weird
 printf 'portal\n' >"$dir/answers"
 PORTAL_TIMEOUT=1 run; status=$?
 check "gives up" [ $status -eq 0 ]
+
+# A Tailscale exit node would send the sign-in page into the blocked tunnel.
+tailnet() {
+    stub tailscale "cat '$dir/tailscale.json'"
+    echo "$1" >"$dir/tailscale.json"
+    stub curl "[ ! -e '$dir/denied' ]"
+}
+setup brave-x.desktop brave-x brave-ping.archlinux.org__nm-check.txt-Default
+tailnet '{"ExitNodeStatus":{"ID":"n1"}}'
+run
+check "exit node paused" called "set-use-exit-node-enabled?enabled=false"
+check "exit node restored" called "set-use-exit-node-enabled?enabled=true"
+
+setup brave-x.desktop brave-x brave-ping.archlinux.org__nm-check.txt-Default
+tailnet '{"ExitNodeStatus":null}'
+run
+check "no exit node, nothing paused" not_called "set-use-exit-node-enabled"
+
+setup brave-x.desktop brave-x brave-ping.archlinux.org__nm-check.txt-Default
+tailnet '{"ExitNodeStatus":{"ID":"n1"}}'
+: >"$dir/denied"
+run; status=$?
+check "denied still signs in" [ $status -eq 0 ]
+check "denied says how to allow it" called "tailscale set --operator="
+check "denied restores nothing" not_called "enabled=true"
+check "denied still opens" called "brave-x --app=$url"
+
+setup brave-x.desktop brave-x brave-ping.archlinux.org__nm-check.txt-Default
+tailnet '{"ExitNodeStatus":{"ID":"n1"}}'
+printf 'portal\n' >"$dir/answers"
+env -i PATH="$bin" HOME="$dir" XDG_DATA_HOME="$dir/data" XDG_RUNTIME_DIR="$dir/run" PORTAL_INTERVAL=0.1 sh "$script" >/dev/null 2>&1 &
+watch=$!
+sleep 1.5
+kill -TERM $watch
+wait $watch
+check "interrupted restores the exit node" called "set-use-exit-node-enabled?enabled=true"
 
 exit $failures

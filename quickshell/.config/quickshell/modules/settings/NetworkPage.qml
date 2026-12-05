@@ -62,10 +62,17 @@ Column {
             root.scanning = false;
         }
     }
+    Connections {
+        target: Network
+        function onRestarted() {
+            if (root.wanted)
+                root.rescan();
+        }
+    }
     // The first results may arrive after the page opened with nothing.
     Connections {
         target: Network
-        enabled: root.scanning && root.found.length === 0
+        enabled: root.scanning && root.listed.total === 0
         function onNetworksChanged() {
             root.takeResult();
         }
@@ -139,7 +146,8 @@ Column {
         SettingRow {
             label: "Wi-Fi"
             // A band change in progress owns the connection.
-            description: !Network.wifiAvailable ? "Turned off by the hardware switch" : (Network.wifiEnabled ? "" : "Off")
+            description: !Network.wifiAvailable ? "Blocked by a hardware switch or key: unblock it on the computer" : (Network.wifiEnabled ? "" : "Off")
+            descriptionColor: Network.wifiAvailable ? Colors.foregroundMuted : Colors.red
             enabled: Network.wifiAvailable && !WifiBand.busy
             control: Toggle {
                 checked: Network.wifiEnabled
@@ -227,6 +235,16 @@ Column {
                 text: "Open"
                 highlighted: true
                 onClicked: Network.openPortal()
+            }
+        }
+        SettingRow {
+            label: "Wi-Fi not working?"
+            description: Network.restarting ? "Restarting…" : (Network.restartError || "Unblocks the radio and turns it off and on")
+            descriptionColor: Network.restartError !== "" && !Network.restarting ? Colors.red : Colors.foregroundMuted
+            control: PillButton {
+                text: "Restart Wi-Fi"
+                enabled: !Network.restarting && !WifiBand.busy
+                onClicked: Network.restartWifi()
             }
         }
         // Revert armed on a profile whose details are closed: keep it visible.

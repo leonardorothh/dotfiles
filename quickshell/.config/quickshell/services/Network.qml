@@ -73,6 +73,31 @@ Singleton {
         Networking.wifiEnabled = !Networking.wifiEnabled;
     }
 
+    // ---- Restart --------------------------------------------------------
+
+    property bool restarting: false
+    property string restartError: ""
+    signal restarted
+
+    // scripts/wifi-restart.sh: lifts the software block and cycles the radio.
+    function restartWifi() {
+        if (restarting)
+            return;
+        restarting = true;
+        restartError = "";
+        restart.running = true;
+    }
+
+    Process {
+        id: restart
+        command: ["sh", Quickshell.shellDir + "/scripts/wifi-restart.sh"]
+        onExited: code => {
+            root.restartError = code === 0 ? "" : (code === 3 ? "Blocked by a hardware switch or key: unblock it on the computer" : "Wi-Fi did not come back on");
+            root.restarting = false;
+            root.restarted();
+        }
+    }
+
     // ---- Scan results ---------------------------------------------------
 
     // Scanned networks, one per SSID (strongest), connected first, then by

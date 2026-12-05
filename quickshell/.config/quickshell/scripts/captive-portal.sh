@@ -29,7 +29,37 @@ if ! flock -n 9; then
     exit 0
 fi
 rm -f "$state"
-trap 'rm -f "$state"' EXIT
+
+# tailscaled's own switch: it remembers the node, so the same one comes back.
+exit_node() {
+    curl -fsS --max-time 5 --unix-socket /var/run/tailscale/tailscaled.sock -X POST \
+        "http://local-tailscaled.sock/localapi/v0/set-use-exit-node-enabled?enabled=$1" >/dev/null 2>&1
+}
+say() { notify-send -a Network "$@" 9>&-; }
+paused=
+cleanup() {
+    rm -f "$state"
+    [ -n "$paused" ] || return 0
+    paused=
+    if exit_node true; then
+        say "Tailscale" "The exit node is on again."
+    else
+        say -u critical "Tailscale" "The exit node could not be turned back on."
+    fi
+}
+trap cleanup EXIT
+trap 'exit 0' HUP INT TERM
+
+# An exit node sends the sign-in page into a tunnel the portal still blocks.
+if command -v tailscale >/dev/null 2>&1 &&
+    tailscale status --json 2>/dev/null | jq -e '.ExitNodeStatus != null' >/dev/null 2>&1; then
+    if exit_node false; then
+        paused=1
+        say "Tailscale" "Exit node paused until you are signed in."
+    else
+        say -u critical "Tailscale is using an exit node" "The sign-in page may not load. To let the shell pause it: sudo tailscale set --operator=$(id -un)"
+    fi
+fi
 
 # The command of the default browser, without the desktop file field codes.
 desktop=$(xdg-settings get default-web-browser 2>/dev/null)
