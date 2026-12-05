@@ -489,7 +489,13 @@ Column {
                 icon: prof.enterprise ? "\u{f0306}" : "\u{f05a9}" // key / wifi
                 iconColor: prof.active ? Colors.primary : Colors.foreground
                 label: prof.name
+                readonly property string error: root.errorFor(prof.ssid)
+                descriptionColor: error !== "" && !prof.active ? Colors.red : Colors.foregroundMuted
                 description: {
+                    if (Network.busy === prof.ssid && !prof.active)
+                        return "Connecting…";
+                    if (error !== "" && !prof.active)
+                        return error;
                     const parts = [];
                     if (prof.active)
                         parts.push("Connected");
@@ -507,6 +513,12 @@ Column {
                 }
                 control: Row {
                     spacing: Appearance.spacing.sm
+                    PillButton {
+                        visible: !savedRow.prof.active
+                        text: "Connect"
+                        enabled: Network.busy === "" && Network.wifiEnabled
+                        onClicked: Network.connectSaved(savedRow.prof.uuid, savedRow.prof.ssid, savedRow.prof.enterprise)
+                    }
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Auto-connect"

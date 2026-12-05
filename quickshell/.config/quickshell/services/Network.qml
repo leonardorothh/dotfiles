@@ -564,6 +564,12 @@ Singleton {
         }
     }
 
+    // A saved row connects its own profile (a name may have several).
+    function connectSaved(uuid, ssidName, enterprise) {
+        _start(ssidName);
+        nm(["connection", "up", "uuid", uuid], (ok, o, e) => _finish(ssidName, ok, e, enterprise));
+    }
+
     function connectWithPassword(ssidName, psk) {
         const known = savedFor(ssidName);
         _start(ssidName);

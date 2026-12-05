@@ -335,5 +335,6 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - `scripts/wifi-band.sh` (transient user service, checks and reverts), `services/WifiBand.qml`, `WifiBandLogic.js`, `modules/settings/BandSelector.qml`; "Unlock" pill on locked saved rows. Tests: `tests/scripts/wifi_band_test.sh`, `tests/qml/wifi_band_logic_test.qml`.
 - Verified: tests, selector on screen on `1B83_Fibra`. On the real machine the forced failure (`6GHz`) reverted, reconnected and exited 3; the user also switched 5 GHz, 2.4 GHz and Automatic from the page (all worked). The selector stayed stale after a change made outside it: it now rereads after every NetworkManager event. The "Unlock" pill works (it only removes the lock). No independent review.
 - Review (Sonnet), fixed: failed restore reported as success, single reconnect, success not checking which profile is connected, controls live during a change, stale error under another network, silent routers, two adapters. Tests pass. The user repeated the switches and the forced failure afterwards: all passed.
+- Saved Wi-Fi rows have a "Connect" button (`Network.connectSaved`), so switching networks no longer needs a disconnect. User test passed.
 
 The network block (QR and quality, captive portal, global DNS, band lock) is complete. Pending: the captive portal at UFFS.
