@@ -1,0 +1,81 @@
+.pragma library
+
+// Pure rules of wired networking (services/Network.qml).
+
+// Interface of the default route with the lowest metric among the physical
+// ones; VPN and other virtual devices are ignored.
+function primaryIfname(routes, physical) {
+    let best = "", metric = Infinity;
+    for (const r of routes) {
+        const m = r.metric ?? 0;
+        if (physical.includes(r.dev) && m < metric) {
+            best = r.dev;
+            metric = m;
+        }
+    }
+    return best;
+}
+
+// Title and status line of the control center's network tile.
+function tile(s) {
+    let status;
+    if (s.wiredRoute)
+        status = "Connected" + (s.wifiEnabled ? "" : " · Wi-Fi off");
+    else
+        status = !s.wifiEnabled ? "Off" : (s.ssid || "Not connected");
+    return {
+        wired: s.wiredRoute,
+        title: s.wiredRoute ? "Ethernet" : "Wi-Fi",
+        status: status + (s.vpn ? " · VPN" : "")
+    };
+}
+
+function connectedFirst(devices) {
+    return devices.filter(d => d.connected).concat(devices.filter(d => !d.connected));
+}
+
+// Fields of one `nmcli -t` line; ":" and "\\" come escaped with "\\". The
+// QML engine has no regex lookbehind.
+function splitTerse(line) {
+    return (line.match(/(?:\\.|[^:\\])*(?::|$)/g) ?? []).map(s => s.replace(/:$/, "").replace(/\\(.)/g, "$1"));
+}
+
+// {ifname: {name, uuid}} of the wired profiles in
+// `nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active`.
+function wiredProfiles(text) {
+    const out = {};
+    for (const line of text.split("\n")) {
+        const f = splitTerse(line);
+        if (f[2] === "802-3-ethernet" && f[3])
+            out[f[3]] = { name: f[0], uuid: f[1] };
+    }
+    return out;
+}
+
+// True while some wired row has a cable and an active or activating profile:
+// a reactivation (IP change, revert) must not count as unplugged.
+function wiredUp(rows) {
+    return rows.some(d => d.hasLink && d.uuid !== "");
+}
+
+// The prompt ends with its countdown.
+function revertExpired(deadline, now) {
+    return now >= deadline;
+}
+
+// {ifname: first address} of `ip -j -4 address`.
+function firstAddresses(links) {
+    const out = {};
+    for (const l of links)
+        if (l.addr_info?.length)
+            out[l.ifname] = l.addr_info[0].local;
+    return out;
+}
+
+function parseJson(text) {
+    try {
+        return JSON.parse(text);
+    } catch (e) {
+        return [];
+    }
+}

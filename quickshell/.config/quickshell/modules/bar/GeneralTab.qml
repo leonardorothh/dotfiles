@@ -34,7 +34,7 @@ Item {
             ToggleTile {
                 width: toggles.tileWidth
                 icon: Network.icon
-                title: "Wi-Fi"
+                title: Network.tileTitle
                 status: Network.status
                 checked: Network.wifiEnabled
                 available: Network.wifiAvailable

@@ -6,10 +6,10 @@ import qs.services
 
 // Settings > Network. Wi-Fi power and the current network, networks found
 // by the scan (connect, password, Enterprise form), "Join other network",
-// saved networks (auto-connect, forget), Ethernet, VPN, proxy and the
-// speed test. Each connection folds
-// out its details and IPv4/DNS editor (ConnectionDetails). Scanning runs
-// only while this page is on screen. One row is expanded at a time.
+// saved networks (auto-connect, forget), Ethernet (on top while connected),
+// VPN, proxy and the speed test. Each connection folds out its details and
+// IPv4/DNS editor (ConnectionDetails). Scanning runs only while this page is
+// on screen. One row is expanded at a time.
 Column {
     id: root
 
@@ -59,6 +59,12 @@ Column {
     }
 
     readonly property var currentSaved: Network.saved.find(s => s.active) ?? null
+
+    EthernetCard {
+        width: parent.width
+        page: root
+        onTop: true
+    }
 
     // --- Wi-Fi ---
     SettingsCard {
@@ -435,18 +441,9 @@ Column {
         }
     }
 
-    // --- Ethernet ---
-    SettingsCard {
+    EthernetCard {
         width: parent.width
-        title: "Ethernet"
-        visible: Network.ethernet.present
-
-        SettingRow {
-            icon: "\u{f0200}" // ethernet
-            iconColor: Network.ethernet.connected ? Colors.primary : Colors.foreground
-            label: Network.ethernet.profile || Network.ethernet.ifname
-            description: !Network.ethernet.hasLink ? "Cable unplugged" : (Network.ethernet.connected ? "Connected" : "Not connected") + (Network.ethernet.speed > 0 ? " · " + Network.ethernet.speed + " Mb/s" : "")
-        }
+        page: root
     }
 
     VpnCard {

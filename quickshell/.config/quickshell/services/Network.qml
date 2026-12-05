@@ -4,13 +4,15 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
+import "NetworkLogic.js" as Logic
 
 // Wi-Fi and Ethernet through NetworkManager. Live state (devices, scan,
 // signal) comes from Quickshell.Networking; every action and everything the
 // API lacks (saved profiles, Enterprise, IPv4/DNS) runs `nmcli` through
 // run(), which logs failures with secret values masked. The control center
-// tile uses `icon`, `status`, `wifiEnabled`, `wifiAvailable`, `toggleWifi`;
-// the settings page (modules/settings/NetworkPage.qml) uses the rest.
+// tile uses `icon`, `tileTitle`, `status`, `wifiEnabled`, `wifiAvailable`,
+// `toggleWifi`; the settings page (modules/settings/NetworkPage.qml) uses the
+// rest. Pure wired rules live in NetworkLogic.js.
 //
 // qs ipc call network info | scan on|off | connect <ssid> <password> |
 //                     disconnect | forget <name|uuid> |
@@ -23,7 +25,8 @@ Singleton {
     readonly property bool wifiAvailable: Networking.wifiHardwareEnabled
 
     readonly property var wifiDevice: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
-    readonly property var wiredDevice: Networking.devices.values.find(d => d.type === DeviceType.Wired) ?? null
+    readonly property var wiredDevices: Logic.connectedFirst(Networking.devices.values.filter(d => d.type === DeviceType.Wired))
+    readonly property var wiredDevice: wiredDevices[0] ?? null
     readonly property string wifiIfname: wifiDevice?.name ?? ""
 
     readonly property var activeWifi: wifiDevice?.networks.values.find(n => n.connected) ?? null
@@ -31,9 +34,23 @@ Singleton {
     readonly property real signal: activeWifi?.signalStrength ?? 0 // 0..1
     readonly property bool wired: wiredDevice?.connected ?? false
 
+    // True while a cable carries the default route (a cable without a route,
+    // such as a direct link to a device, leaves the Wi-Fi tile as it is).
+    property string primaryIfname: ""
+    readonly property bool wiredRoute: wiredDevices.some(d => d.connected && d.name === primaryIfname)
+    readonly property var tileInfo: Logic.tile({
+        wifiEnabled: wifiEnabled,
+        ssid: ssid,
+        wiredRoute: wiredRoute,
+        vpn: vpnActive
+    })
+    readonly property string tileTitle: tileInfo.title
+
     // An active VPN shows the lock variant of the signal glyph (or the VPN
     // glyph when there is no Wi-Fi link) and " · VPN" in the status.
     readonly property string icon: {
+        if (wiredRoute)
+            return "\u{f0200}"; // ethernet
         if (vpnActive && (!wifiEnabled || !activeWifi))
             return "\u{f0582}"; // vpn
         if (!wifiEnabled)
@@ -43,7 +60,7 @@ Singleton {
         return signalIcon(signal, vpnActive);
     }
 
-    readonly property string status: (!wifiEnabled ? "Off" : (ssid || (wired ? "Wired" : "Not connected"))) + (vpnActive ? " · VPN" : "")
+    readonly property string status: tileInfo.status
 
     // Material Design wifi-strength-1..4; each "_lock" variant sits two
     // code points after its base glyph.
@@ -143,14 +160,47 @@ Singleton {
 
     // ---- Ethernet and connectivity --------------------------------------
 
+    property var _wiredProfiles: ({})  // ifname -> {name, uuid}
+    property var _addresses: ({})      // ifname -> IPv4
+
+    // One row per wired device, connected first.
+    readonly property var wiredRows: wiredDevices.map(d => ({
+                ifname: d.name,
+                hasLink: d.hasLink ?? false,
+                connected: d.connected,
+                speed: d.linkSpeed ?? 0,
+                name: _wiredProfiles[d.name]?.name ?? "",
+                uuid: _wiredProfiles[d.name]?.uuid ?? "",
+                address: d.connected ? (_addresses[d.name] ?? "") : ""
+            }))
+
+    readonly property bool wiredUp: Logic.wiredUp(wiredRows)
+
     readonly property var ethernet: ({
             present: wiredDevice !== null,
             hasLink: wiredDevice?.hasLink ?? false,
             connected: wiredDevice?.connected ?? false,
             speed: wiredDevice?.linkSpeed ?? 0,
-            profile: wiredDevice?.network?.name ?? "",
+            profile: wiredRows[0]?.name ?? "",
             ifname: wiredDevice?.name ?? ""
         })
+
+    function refreshWired() {
+        run(["ip", "-j", "route", "show", "default"], (ok, text) => {
+            if (ok)
+                root.primaryIfname = Logic.primaryIfname(Logic.parseJson(text), [root.wifiIfname].concat(root.wiredDevices.map(d => d.name)));
+        });
+        run(["ip", "-j", "-4", "address"], (ok, text) => {
+            if (ok)
+                root._addresses = Logic.firstAddresses(Logic.parseJson(text));
+        });
+        run(["nmcli", "-t", "-f", "NAME,UUID,TYPE,DEVICE", "connection", "show", "--active"], (ok, text) => {
+            if (ok)
+                root._wiredProfiles = Logic.wiredProfiles(text);
+        });
+    }
+    // Devices appear after startup and on hotplug.
+    onWiredDevicesChanged: savedRefresh.restart()
 
     readonly property bool portal: Networking.connectivity === NetworkConnectivity.Portal
 
@@ -334,6 +384,7 @@ Singleton {
 
     Component.onCompleted: {
         refreshSaved();
+        refreshWired();
         refreshVpns();
         refreshRevert();
     }
@@ -344,6 +395,7 @@ Singleton {
         interval: 400
         onTriggered: {
             root.refreshSaved();
+            root.refreshWired();
             root.refreshVpns();
         }
     }
@@ -774,15 +826,14 @@ Singleton {
         });
     }
 
-    // Clears pendingRevert once the deadline passed (the timer fired).
+    // The prompt goes away when the countdown ends; the systemd timer does the
+    // revert, and `nmcli monitor` reports the restarted connection.
     Timer {
         running: root.pendingRevert !== null
-        interval: 1000
+        interval: 250
         repeat: true
-        onTriggered: if (root.pendingRevert && Date.now() > root.pendingRevert.deadline + 1500) {
-            root.refreshRevert();
-            root.refreshSaved();
-        }
+        onTriggered: if (root.pendingRevert && Logic.revertExpired(root.pendingRevert.deadline, Date.now()))
+            root.pendingRevert = null
     }
 
     // ---- VPN ------------------------------------------------------------
