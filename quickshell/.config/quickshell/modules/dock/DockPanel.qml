@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.config
 import qs.services
@@ -24,12 +25,51 @@ PanelWindow {
 
     // Item whose menu is open, and whether an icon is being dragged: both
     // keep a dynamic dock on screen.
-    property var menuItem: null
-    property bool dragging: false
+    property string menuKey: ""
+    readonly property var menuItem: menuKey ? DockApps.item(menuKey) : null
+    property string dragKey: ""
+    readonly property bool dragging: dragKey !== ""
+    // Pointer of a drag, along the edge and away from it.
+    property real dragAlong: 0
+    property real dragDepth: 0
+
+    function openMenu(key) {
+        dragKey = "";
+        menuKey = key;
+    }
+    function closeMenu() {
+        menuKey = "";
+    }
+    function moveDrag(at) {
+        dragAlong = vertical ? at.y : at.x;
+        dragDepth = position === "left" ? at.x : (position === "right" ? width - at.x : height - at.y);
+    }
+    function endDrag(at) {
+        moveDrag(at);
+        const key = dragKey;
+        const index = dropAt;
+        dragKey = "";
+        if (key && index >= 0)
+            DockApps.pin(key, index);
+    }
+    // The last window of an app may close under its menu or its drag.
+    onAppKeysChanged: {
+        if (menuKey && !appKeys.includes(menuKey))
+            menuKey = "";
+        if (dragKey && !appKeys.includes(dragKey))
+            dragKey = "";
+    }
+    Connections {
+        target: DockApps
+        function onMenuAsked(key) {
+            panel.openMenu(key);
+        }
+    }
 
     // ---- slots ----
     readonly property var appKeys: DockApps.keys
-    readonly property var slots: {
+    // The slots as they are, and as shown while a drag opens a gap.
+    readonly property var baseSlots: {
         const pinned = DockApps.items.filter(i => i.pinned).map(i => i.key);
         const running = DockApps.items.filter(i => !i.pinned).map(i => i.key);
         const out = DockSettings.appsButton ? ["@apps"] : [];
@@ -39,14 +79,43 @@ PanelWindow {
         out.push(...running);
         return out;
     }
-    readonly property int iconCount: slots.filter(k => k !== "@separator").length
+    readonly property var slots: {
+        if (!dragging || dropAt < 0)
+            return baseSlots;
+        const pinned = DockApps.items.filter(i => i.pinned && i.key !== dragKey).map(i => i.key);
+        const running = DockApps.items.filter(i => !i.pinned && i.key !== dragKey).map(i => i.key);
+        pinned.splice(dropAt, 0, dragKey);
+        const out = DockSettings.appsButton ? ["@apps"] : [];
+        out.push(...pinned);
+        if (running.length > 0)
+            out.push("@separator");
+        out.push(...running);
+        return out;
+    }
+    // Drop position among the other pins, -1 outside the pinned group. Worked
+    // out from the resting layout, so the opening gap does not move it.
+    readonly property int dropAt: {
+        if (!dragging || dragDepth > tokens.gap + thickness + iconSize)
+            return -1;
+        const widths = baseSlots.map(k => k === "@separator" ? 1 : iconSize);
+        const total = widths.reduce((a, b) => a + b, 0) + tokens.spacing * Math.max(0, widths.length - 1);
+        const at = Logic.place(widths, widths, tokens.spacing, Math.round((length - total) / 2), null);
+        const pinned = DockApps.items.filter(i => i.pinned).map(i => i.key);
+        const slot = iconSize + tokens.spacing;
+        const first = at[DockSettings.appsButton ? 1 : 0] ?? 0;
+        const from = pinned.length > 0 ? first - slot / 2 : first - slot;
+        const to = pinned.length > 0 ? at[baseSlots.indexOf(pinned[pinned.length - 1])] + iconSize + slot / 2 : first;
+        const others = pinned.filter(k => k !== dragKey).map(k => at[baseSlots.indexOf(k)] + iconSize / 2);
+        return Logic.dropIndex(others, dragAlong, from, to);
+    }
+    readonly property int iconCount: baseSlots.filter(k => k !== "@separator").length
 
     // ---- sizes ----
     readonly property real strengthSetting: Appearance.anim.fast === 0 ? 1 : DockSettings.magnification
     readonly property real length: vertical ? height : width
     // Room the zoomed dock needs along the edge, about 2.5 icons grown.
     readonly property real growth: Appearance.s(DockSettings.iconSize) * (strengthSetting - 1) * 2.5
-    readonly property int separatorSlot: slots.includes("@separator") ? 1 + tokens.spacing : 0
+    readonly property int separatorSlot: baseSlots.includes("@separator") ? 1 + tokens.spacing : 0
     readonly property int iconSize: Logic.fitSize(Appearance.s(DockSettings.iconSize), iconCount, length - 2 * tokens.gap - growth - separatorSlot, tokens.spacing, tokens.padding)
     readonly property int maxSize: Math.ceil(iconSize * strengthSetting)
     readonly property int thickness: iconSize + 2 * tokens.padding
@@ -57,6 +126,8 @@ PanelWindow {
     readonly property var restWidths: slots.map(k => k === "@separator" ? 1 : iconSize)
     readonly property real restLength: restWidths.reduce((a, b) => a + b, 0) + tokens.spacing * Math.max(0, slots.length - 1)
     readonly property real restStart: Math.round((length - restLength) / 2)
+
+    readonly property var restPlaces: Logic.place(baseSlots.map(k => k === "@separator" ? 1 : iconSize), baseSlots.map(k => k === "@separator" ? 1 : iconSize), tokens.spacing, restStart, null)
 
     // Pointer position along the edge; kept when the pointer leaves, so the
     // icons shrink where they are.
@@ -135,6 +206,14 @@ PanelWindow {
 
     WlrLayershell.namespace: "rice-dock"
     WlrLayershell.layer: WlrLayer.Top
+    // The keyboard only while a menu is open (Esc closes it).
+    WlrLayershell.keyboardFocus: menuItem ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+    HyprlandFocusGrab {
+        windows: [panel]
+        active: panel.menuItem !== null
+        onCleared: panel.closeMenu()
+    }
 
     // Window coordinates of a box `deep` thick, `depth` away from the edge.
     function boxX(along, depth, alongSize, deep) {
@@ -163,10 +242,38 @@ PanelWindow {
     }
     mask: Region {
         item: hit
+
+        Region {
+            item: menuBox
+        }
     }
 
     Item {
         anchors.fill: parent
+        focus: panel.menuItem !== null
+        Keys.onEscapePressed: panel.closeMenu()
+
+        // The menu opens over the icon, away from the edge.
+        Item {
+            id: menuBox
+
+            readonly property int index: panel.baseSlots.indexOf(panel.menuKey)
+            readonly property real center: index < 0 ? 0 : panel.restPlaces[index] + panel.iconSize / 2
+            readonly property real depth: panel.tokens.gap + panel.thickness + panel.tokens.spacing
+
+            width: panel.menuItem ? menu.width : 0
+            height: panel.menuItem ? menu.height : 0
+            visible: panel.menuItem !== null
+            x: panel.vertical ? panel.boxX(0, depth, 0, width) : Math.max(panel.tokens.gap, Math.min(panel.width - width - panel.tokens.gap, center - width / 2))
+            y: panel.vertical ? Math.max(panel.tokens.gap, Math.min(panel.height - height - panel.tokens.gap, center - height / 2)) : panel.boxY(0, depth, 0, height)
+            z: 1
+
+            DockMenu {
+                id: menu
+                item: panel.menuItem
+                onChosen: panel.closeMenu()
+            }
+        }
 
         HoverHandler {
             id: hover
@@ -198,8 +305,10 @@ PanelWindow {
 
             Repeater {
                 // Keyed by value, so a rebuilt list keeps its delegates.
+                // The resting slots: a drag only moves the delegates, so
+                // the dragged one lives until the button is released.
                 model: ScriptModel {
-                    values: panel.slots
+                    values: panel.baseSlots
                 }
 
                 Item {
@@ -208,7 +317,8 @@ PanelWindow {
                     required property string modelData
                     readonly property int index: panel.slots.indexOf(modelData)
                     readonly property bool separator: modelData === "@separator"
-                    readonly property real along: panel.places[index] ?? 0
+                    readonly property bool dragged: panel.dragKey === modelData
+                    readonly property real along: dragged ? panel.dragAlong - alongSize / 2 : (panel.places[index] ?? 0)
                     readonly property real alongSize: panel.widths[index] ?? 0
                     // Separators stay put; icons grow away from the edge.
                     readonly property real deep: separator ? panel.iconSize : alongSize
@@ -218,8 +328,24 @@ PanelWindow {
                     y: panel.boxY(along, depth, alongSize, deep)
                     width: panel.vertical ? deep : alongSize
                     height: panel.vertical ? alongSize : deep
-                    // The hovered icon's label draws over its neighbors.
-                    z: icon.item?.hovered ? 1 : 0
+                    // A drop into the pins may leave no separator.
+                    visible: index >= 0
+                    // The dragged icon and the hovered icon's label draw over
+                    // the neighbors.
+                    z: dragged ? 2 : (icon.item?.hovered ? 1 : 0)
+
+                    Behavior on x {
+                        enabled: panel.dragging && !slot.dragged
+                        NumberAnimation {
+                            duration: Appearance.anim.fast
+                        }
+                    }
+                    Behavior on y {
+                        enabled: panel.dragging && !slot.dragged
+                        NumberAnimation {
+                            duration: Appearance.anim.fast
+                        }
+                    }
 
                     Rectangle {
                         visible: slot.separator
@@ -236,8 +362,22 @@ PanelWindow {
                             size: slot.alongSize
                             maxSize: panel.maxSize
                             showLabel: panel.shown && !panel.held
-                            onActivated: item ? DockApps.activate(item) : ShellState.launcherRequested(panel.modelData)
-                            onLaunched: item ? DockApps.launchNew(item) : ShellState.launcherRequested(panel.modelData)
+                            onActivated: {
+                                panel.closeMenu();
+                                item ? DockApps.activate(item) : ShellState.launcherRequested(panel.modelData);
+                            }
+                            onLaunched: {
+                                panel.closeMenu();
+                                item ? DockApps.launchNew(item) : ShellState.launcherRequested(panel.modelData);
+                            }
+                            onMenuRequested: if (item)
+                                panel.openMenu(slot.modelData)
+                            onDragStarted: {
+                                panel.closeMenu();
+                                panel.dragKey = slot.modelData;
+                            }
+                            onDragMoved: at => panel.moveDrag(at)
+                            onDragEnded: at => panel.endDrag(at)
                         }
                     }
                 }

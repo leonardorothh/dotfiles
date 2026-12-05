@@ -21,6 +21,13 @@ Item {
     signal activated
     signal launched
     signal menuRequested
+    // Left drag of an app with a desktop entry; positions in window
+    // coordinates.
+    signal dragStarted
+    signal dragMoved(point at)
+    signal dragEnded(point at)
+
+    readonly property bool draggable: (item?.id ?? "") !== ""
 
     width: size
     height: size
@@ -106,7 +113,36 @@ Item {
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
+        preventStealing: true
+
+        property point from
+        property bool moved: false // a drag is not also a click
+
+        onPressed: event => {
+            from = mapToItem(null, event.x, event.y);
+            moved = false;
+        }
+        onPositionChanged: event => {
+            if (!(pressedButtons & Qt.LeftButton) || !root.draggable)
+                return;
+            const at = mapToItem(null, event.x, event.y);
+            if (!moved && Math.hypot(at.x - from.x, at.y - from.y) < Qt.styleHints.startDragDistance)
+                return;
+            if (!moved) {
+                moved = true;
+                root.dragStarted();
+            }
+            root.dragMoved(at);
+        }
+        onReleased: event => {
+            if (moved)
+                root.dragEnded(mapToItem(null, event.x, event.y));
+        }
+        onCanceled: if (moved)
+            root.dragEnded(Qt.point(-1, -1))
         onClicked: event => {
+            if (moved)
+                return;
             if (event.button === Qt.RightButton)
                 root.menuRequested();
             else if (event.button === Qt.MiddleButton)

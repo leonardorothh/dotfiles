@@ -40,6 +40,8 @@ Item {
         check("resting places", D.place([40, 40], [40, 40], 8, 100, null), [100, 148]);
         check("the point under the pointer stays put", [D.place([40, 40], [60, 40], 8, 100, 120), D.place([40, 40], [40, 60], 8, 100, 168)], [[90, 158], [90, 138]]);
         check("pointer past the ends", [D.place([40, 40], [40, 60], 8, 100, 500), D.place([40, 40], [60, 40], 8, 100, 0)], [[80, 128], [100, 168]]);
+        check("drop in the pinned group", [D.dropIndex([100, 148], 60, 76, 172), D.dropIndex([100, 148], 90, 76, 172), D.dropIndex([100, 148], 120, 76, 172), D.dropIndex([100, 148], 160, 76, 172), D.dropIndex([100, 148], 173, 76, 172)], [-1, 0, 1, 2, -1]);
+        check("drop with no other pin", [D.dropIndex([], 80, 76, 124), D.dropIndex([], 200, 76, 124)], [0, -1]);
 
         console.log(failures === 0 ? "ALL PASS" : failures + " FAILED");
         Qt.exit(failures === 0 ? 0 : 1);

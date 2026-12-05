@@ -187,3 +187,11 @@ function place(rest, now, spacing, start, pointer) {
     }
     return out;
 }
+
+// Where a dragged icon lands among the other pins (`centers`, along the
+// edge), or -1 outside the pinned group [from, to].
+function dropIndex(centers, along, from, to) {
+    if (along < from || along > to)
+        return -1;
+    return centers.filter(c => c < along).length;
+}

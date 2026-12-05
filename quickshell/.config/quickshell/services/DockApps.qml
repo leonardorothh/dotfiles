@@ -10,8 +10,8 @@ import "DockLogic.js" as Logic
 // What the dock shows and what its icons do: pinned apps and open windows,
 // grouped by app. Windows of every workspace count.
 //
-// IPC: `qs ipc call dock list | activate <key> | pin <id> | unpin <id> |
-// reveal | conceal | toggle | get <key> | set <key> <value> | save | revert`.
+// IPC: `qs ipc call dock list | activate <key> | menu <key> | pin <id> |
+// unpin <id> | reveal | conceal | toggle | get <key> | set <key> <value> | save | revert`.
 Singleton {
     id: root
 
@@ -49,6 +49,9 @@ Singleton {
 
     // Show state asked over IPC for the dynamic dock: "" | "shown" | "hidden".
     property string forced: ""
+
+    // `qs ipc call dock menu <key>`: the panels open that icon's menu.
+    signal menuAsked(string key)
 
     function item(key) {
         return items.find(i => i.key === key) ?? null;
@@ -130,6 +133,12 @@ Singleton {
             if (!item)
                 return "no item " + key;
             root.activate(item);
+            return "ok";
+        }
+        function menu(key: string): string {
+            if (!root.item(key))
+                return "no item " + key;
+            root.menuAsked(key);
             return "ok";
         }
         function pin(id: string): string {
