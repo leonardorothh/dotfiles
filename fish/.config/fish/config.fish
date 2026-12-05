@@ -8,7 +8,7 @@ set -l custom_paths \
     $HOME/.npm-global/bin \
     $HOME/.local/share/pnpm \
     $HOME/.cabal/bin \
-    $HOME/.ghcup/bin \
+    $HOME/.ghcup/bin
 
 for dir in $custom_paths
     if test -d $dir
@@ -86,4 +86,3 @@ function fastfetch --description "Run fastfetch with a random GIF logo if availa
         command fastfetch $argv
     end
 end
-set -q GHCUP_INSTALL_BASE_PREFIX[1]; or set GHCUP_INSTALL_BASE_PREFIX $HOME ; set -gx PATH $HOME/.cabal/bin /home/leonardoroth/.ghcup/bin $PATH # ghcup-env
