@@ -269,5 +269,5 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 
 ## Next (2026-12-05)
 - Work is on branch `fix/robustness` (not pushed, not merged).
-- Pending user test: turn Bluetooth off with the bar tile, reboot, check it stays off (`rfkill list bluetooth` shows `hci0` soft blocked). Then held key on the blanked lock screen.
+- Tested by the user (2026-12-05): Bluetooth stays off after a reboot, and a key held to wake the blanked lock screen leaves only one character in the password field.
 - Omarchy analysis done from the source, no VM (`docs/omarchy-analysis.md`). Separating system, user and generated config is deferred until the user decides the system defaults. Suggested next block: theme and wallpaper switcher (needs a design first).
