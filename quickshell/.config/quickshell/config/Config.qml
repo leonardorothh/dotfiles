@@ -53,7 +53,7 @@ Singleton {
         readonly property int temperature: 4000
     }
 
-    // Wallpaper gallery (control center Wallpaper tab).
+    // Wallpapers (Wallpaper service and Settings > Wallpaper).
     readonly property QtObject wallpaper: QtObject {
         readonly property string directory: Quickshell.env("HOME") + "/Pictures/Wallpapers"
         // matugen needs an explicit index without a terminal; 0 is the most

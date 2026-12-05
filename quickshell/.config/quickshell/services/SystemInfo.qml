@@ -75,6 +75,8 @@ Singleton {
         if (active) {
             _prevCpu = null;
             _prevNet = null;
+            rxRate = 0;
+            txRate = 0;
             cpuHistory = [];
             rxHistory = [];
             txHistory = [];

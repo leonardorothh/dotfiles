@@ -24,6 +24,8 @@ end
 for _, domain in ipairs({ "hyprland", "appearance", "network" }) do
     guarded(domain, settings.apply, domain)
 end
+-- Game Mode keeps the effects off across reloads.
+guarded("game mode", require("lib.gamemode").apply_if_on)
 -- Keyboard, pointer, touchpad, devices and the 3-finger swipe; then the
 -- saved shortcut overrides over config/binds.lua. Load time only: the
 -- shell changes both live through lib/input.lua and lib/binds.lua.

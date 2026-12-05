@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 
 // Frames over looks: while on, Hyprland animations, blur and shadows and the
@@ -11,7 +10,9 @@ import Quickshell.Io
 // reloads, off in a new shell.
 //
 // Blur and shadows go through Look (it owns them), animations through the
-// eval below; Appearance and WindowSettings also respect the flag.
+// eval below; Appearance and WindowSettings also respect the flag. A marker
+// file in $XDG_RUNTIME_DIR keeps the effects off across Hyprland reloads
+// (hypr lua/lib/gamemode.lua).
 //
 // qs ipc call gamemode toggle | state
 Singleton {
@@ -41,15 +42,6 @@ Singleton {
         }
     }
 
-    // A Hyprland reload (every wallpaper change) restores the saved effects.
-    Connections {
-        target: Hyprland
-        function onRawEvent(event) {
-            if (event.name === "configreloaded" && root.enabled)
-                root._apply();
-        }
-    }
-
     Timer {
         id: applyTimer
         interval: 200
@@ -62,7 +54,9 @@ Singleton {
             }
             const animations = !root.enabled && (WindowSettings.value("animations.enabled") ?? true);
             Look.reapplyHyprland();
-            evalProc.command = ["hyprctl", "eval", 'require("lib.settings").preview("hyprland", { animations = { enabled = ' + animations + " } })"];
+            const lua = 'require("lib.settings").preview("hyprland", { animations = { enabled = ' + animations + " } })";
+            // The marker first, so a reload right now already sees it.
+            evalProc.command = ["sh", "-c", 'if [ "$1" = true ]; then : > "$XDG_RUNTIME_DIR/rice-game-mode"; else rm -f "$XDG_RUNTIME_DIR/rice-game-mode"; fi; exec hyprctl eval "$2"', "sh", String(root.enabled), lua];
             evalProc.running = true;
         }
     }

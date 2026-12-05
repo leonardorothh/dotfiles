@@ -354,7 +354,8 @@ Singleton {
     Process {
         id: nmMonitor
         running: true
-        command: ["nmcli", "monitor"]
+        // setpriv: ends with the shell, even when it is killed.
+        command: ["setpriv", "--pdeathsig", "TERM", "--", "nmcli", "monitor"]
         stdout: SplitParser {
             onRead: line => {
                 // Any change (also VPN and WireGuard device states).

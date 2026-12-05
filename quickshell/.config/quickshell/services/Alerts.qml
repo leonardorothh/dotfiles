@@ -10,7 +10,8 @@ import "AlertLogic.js" as Logic
 // System alerts: charger plugged or unplugged, low and critical battery, and
 // a countdown before the automatic lock and screen off. Holds the one current
 // alert; the island and the lockscreen draw it (modules/bar/AlertView.qml).
-// They ignore Do Not Disturb, like the volume OSD.
+// They ignore Do Not Disturb, like the volume OSD. Caffeine stops the idle
+// countdowns.
 Singleton {
     id: root
 
@@ -219,7 +220,7 @@ Singleton {
 
     IdleTimer {
         seconds: root._warnAt.lock
-        active: !Session.locked
+        active: !Session.locked && !Caffeine.enabled
         onIsIdleChanged: isIdle ? root._startCountdown("lock", Settings.notifications.idleWarningSeconds) : root._endCountdown("lock")
         onEnabledChanged: if (!enabled)
             root._endCountdown("lock")
@@ -227,6 +228,7 @@ Singleton {
 
     IdleTimer {
         seconds: root._warnAt.screen
+        active: !Caffeine.enabled
         onIsIdleChanged: isIdle ? root._startCountdown("screen", Settings.notifications.idleWarningSeconds) : root._endCountdown("screen")
         onEnabledChanged: if (!enabled)
             root._endCountdown("screen")

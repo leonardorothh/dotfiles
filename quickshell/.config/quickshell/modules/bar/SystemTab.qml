@@ -139,7 +139,8 @@ Item {
                     }
                     StyledText {
                         anchors.right: parent.right
-                        text: "\u2193 " + P.formatRate(SystemInfo.rxRate) + "   \u2191 " + P.formatRate(SystemInfo.txRate)
+                        // No rate until two samples exist.
+                        text: SystemInfo.rxHistory.length > 0 ? "\u2193 " + P.formatRate(SystemInfo.rxRate) + "   \u2191 " + P.formatRate(SystemInfo.txRate) : "\u2014"
                         color: Colors.foregroundMuted
                         font.pixelSize: Appearance.font.size.small
                         font.features: { "tnum": 1 }

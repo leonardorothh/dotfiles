@@ -64,10 +64,13 @@ Singleton {
         run(Settings.power.powerButton);
     }
 
-    // Blocks logind's own handling while the shell runs.
+    // Blocks logind's own handling while the shell runs. `cat` holds it
+    // until its stdin closes, which also happens when the shell is killed
+    // (`sleep infinity` would outlive it).
     Process {
         running: true
-        command: ["systemd-inhibit", "--what=handle-lid-switch:handle-power-key", "--who=rice", "--why=Lid and power button are handled by the shell", "--mode=block", "sleep", "infinity"]
+        stdinEnabled: true
+        command: ["systemd-inhibit", "--what=handle-lid-switch:handle-power-key", "--who=rice", "--why=Lid and power button are handled by the shell", "--mode=block", "cat"]
         onExited: code => console.warn("PowerButtons: inhibitor exited with", code)
     }
 
