@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
+import qs.components
 import qs.config
 import "AlertLogic.js" as Logic
 
@@ -217,19 +217,16 @@ Singleton {
         }
     }
 
-    IdleMonitor {
-        enabled: root._warnAt.lock > 0 && !Session.locked
-        timeout: Math.max(1, root._warnAt.lock)
-        respectInhibitors: true
+    IdleTimer {
+        seconds: root._warnAt.lock
+        active: !Session.locked
         onIsIdleChanged: isIdle ? root._startCountdown("lock", Settings.notifications.idleWarningSeconds) : root._endCountdown("lock")
         onEnabledChanged: if (!enabled)
             root._endCountdown("lock")
     }
 
-    IdleMonitor {
-        enabled: root._warnAt.screen > 0
-        timeout: Math.max(1, root._warnAt.screen)
-        respectInhibitors: true
+    IdleTimer {
+        seconds: root._warnAt.screen
         onIsIdleChanged: isIdle ? root._startCountdown("screen", Settings.notifications.idleWarningSeconds) : root._endCountdown("screen")
         onEnabledChanged: if (!enabled)
             root._endCountdown("screen")

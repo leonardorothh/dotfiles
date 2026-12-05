@@ -2,7 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
+import qs.components
 
 // Idle actions (lock, screen off, suspend) driven by `Settings.idle`, so
 // changing a timeout applies at once without restarting anything.
@@ -14,36 +14,29 @@ Singleton {
 
     // Dim before the screen goes off. Machines with a light sensor use
     // automatic brightness instead.
-    IdleMonitor {
+    IdleTimer {
         id: dimMonitor
-        enabled: Settings.power.dimMinutes > 0 && !Brightness.hasLightSensor
-        timeout: Math.max(1, Settings.power.dimMinutes) * 60
-        respectInhibitors: true
+        active: !Brightness.hasLightSensor
+        seconds: Settings.power.dimMinutes * 60
         onIsIdleChanged: isIdle ? Brightness.dim(Settings.power.dimPercent) : Brightness.undim()
     }
 
-    IdleMonitor {
+    IdleTimer {
         id: lockMonitor
-        enabled: Settings.idle.lockMinutes > 0
-        timeout: Math.max(1, Settings.idle.lockMinutes) * 60
-        respectInhibitors: true
+        seconds: Settings.idle.lockMinutes * 60
         onIsIdleChanged: if (isIdle)
             Session.lock()
     }
 
-    IdleMonitor {
+    IdleTimer {
         id: screenMonitor
-        enabled: Settings.idle.screenOffMinutes > 0
-        timeout: Math.max(1, Settings.idle.screenOffMinutes) * 60
-        respectInhibitors: true
+        seconds: Settings.idle.screenOffMinutes * 60
         onIsIdleChanged: isIdle ? Session.screensOff() : Session.screensOn()
     }
 
-    IdleMonitor {
+    IdleTimer {
         id: suspendMonitor
-        enabled: Settings.idle.suspendMinutes > 0
-        timeout: Math.max(1, Settings.idle.suspendMinutes) * 60
-        respectInhibitors: true
+        seconds: Settings.idle.suspendMinutes * 60
         onIsIdleChanged: if (isIdle)
             Session.suspend()
     }
