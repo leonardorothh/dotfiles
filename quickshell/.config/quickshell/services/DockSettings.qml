@@ -1,0 +1,82 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import "DockLogic.js" as Logic
+
+// The dock's options (Settings > Bar & Dock), with a live preview.
+//
+// Settings.dock holds the saved values. This service holds a draft the dock
+// follows at once, always inside the allowed ranges (DockLogic.sanitize).
+// save() writes it, revert() goes back; closing the settings window with
+// unsaved changes reverts them. The pinned apps are not part of the draft.
+Singleton {
+    id: root
+
+    readonly property var keys: Object.keys(Logic.defaults)
+
+    property bool enabled: true
+    property string mode: "dynamic"
+    property string position: "bottom"
+    property int iconSize: 40
+    property real magnification: 1.5
+    property bool appsButton: true
+
+    function _saved(key) {
+        return Logic.sanitize(key, Settings.dock[key]);
+    }
+    function _same(a, b) {
+        return typeof a === "number" ? Math.abs(a - b) < 0.001 : a === b;
+    }
+
+    readonly property bool dirty: keys.some(k => !_same(root[k], _saved(k)))
+
+    function set(key, value) {
+        if (!keys.includes(key)) {
+            console.warn("DockSettings: unknown key", key);
+            return;
+        }
+        root[key] = Logic.sanitize(key, value);
+    }
+    function save() {
+        // Snapshot first: each write runs the change handler below.
+        const draft = keys.map(k => [k, root[k]]);
+        for (const [k, v] of draft)
+            if (Settings.dock[k] !== v)
+                Settings.dock[k] = v;
+    }
+    function revert() {
+        for (const k of keys)
+            root[k] = _saved(k);
+    }
+    function resetDefaults() {
+        for (const k of keys)
+            root[k] = Logic.defaults[k];
+    }
+
+    // Saved values changed (load, save, hand edit): take them, unless the
+    // settings window is open with a draft of its own.
+    readonly property string _savedState: JSON.stringify(keys.map(k => _saved(k)))
+    on_SavedStateChanged: if (!ShellState.settingsOpen)
+        revert()
+
+    // A reload keeps the settings window open, and this draft starts before
+    // the files are read: take the saved values once they are there.
+    Connections {
+        target: Settings
+        function onLoadedChanged() {
+            if (Settings.loaded)
+                root.revert();
+        }
+    }
+
+    Connections {
+        target: ShellState
+        function onSettingsOpenChanged() {
+            if (!ShellState.settingsOpen && root.dirty)
+                root.revert();
+        }
+    }
+
+    Component.onCompleted: revert()
+}

@@ -31,6 +31,8 @@ ShellRoot {
         Input.capturing;
         // System info IPC (idle until a page or `system monitor true` asks).
         SystemInfo.active;
+        // Dock items and the dock IPC.
+        DockApps.items;
         // Charger, battery and idle warnings.
         Alerts.kind;
     }

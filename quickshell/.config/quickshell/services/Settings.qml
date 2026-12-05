@@ -41,6 +41,7 @@ Singleton {
     readonly property alias shortcuts: shortcutsFile.adapter
     readonly property alias notifications: notificationsFile.adapter
     readonly property alias bar: barFile.adapter
+    readonly property alias dock: dockFile.adapter
 
     // Keyboard, pointer and touchpad (Settings > Keyboard & Mouse), sparse:
     // only keys the user changed; a missing key keeps
@@ -71,7 +72,7 @@ Singleton {
 
     // True once every domain file has been read (or created with the
     // defaults).
-    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && notificationsFile.done && barFile.done && _inputDone && hyprlandFile.done
+    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && notificationsFile.done && barFile.done && dockFile.done && _inputDone && hyprlandFile.done
 
     // Set once the migration ran and the folder exists: the files only
     // start loading then, so they never race the split.
@@ -291,6 +292,28 @@ Singleton {
             property real opacity: 0.72
             property bool pillWorkspaces: false
             property int workspaceMin: 5
+        }
+    }
+
+    SettingsFile {
+        id: dockFile
+        domain: "dock"
+        dir: root._dir
+        // The dock (Settings > Bar & Dock). Edited through the DockSettings
+        // service, except `pinned`, which services/DockApps.qml writes at
+        // once; defaults and ranges in services/DockLogic.js.
+        JsonAdapter {
+            property bool enabled: true
+            // fixed (reserves space) | dynamic (appears at the screen edge).
+            property string mode: "dynamic"
+            // bottom | left | right.
+            property string position: "bottom"
+            property int iconSize: 40
+            // Hover zoom; 1.0 is off.
+            property real magnification: 1.5
+            property bool appsButton: true
+            // Desktop ids, in dock order.
+            property var pinned: []
         }
     }
 
