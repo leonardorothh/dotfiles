@@ -6,13 +6,17 @@ import qs.services
 // Temporary event: a notification arrived. Compact, a little larger than
 // the pill: app icon and a generic "Notification received". The content is
 // read in the control center (click opens Overview). Critical ones (alarms
-// like the focus timer) show their summary instead, in red.
+// like the focus timer) show their summary instead, in red. A sender can
+// ask for its summary without the alarm look with the `x-rice-show-summary`
+// hint (the Claude Code waiting notification).
 Item {
     id: root
 
     property var notification: null
 
     readonly property bool critical: notification ? Notifs.isCritical(notification) : false
+
+    readonly property bool showSummary: critical || !!notification?.hints["x-rice-show-summary"]
 
     implicitWidth: Math.max(Appearance.island.notificationWidth, row.implicitWidth + Appearance.spacing.lg * 2)
     implicitHeight: Appearance.island.notificationHeight
@@ -29,7 +33,7 @@ Item {
         }
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.critical ? (root.notification?.summary || "Notification received") : "Notification received"
+            text: root.showSummary ? (root.notification?.summary || "Notification received") : "Notification received"
             color: root.critical ? Colors.red : Colors.foreground
             font.weight: Appearance.font.weight.semibold
         }
