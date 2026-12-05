@@ -38,6 +38,7 @@ cat >"$tmp/bin/pkexec" <<EOF
 #!/bin/sh
 echo pkexec >>"$tmp/calls"
 [ -e "$tmp/cancel" ] && exit 126
+[ -e "$tmp/race" ] && cat "$tmp/race" >>"$tmp/etc/user.rules"
 exec "\$@"
 EOF
 chmod +x "$tmp/bin/ufw" "$tmp/bin/systemctl" "$tmp/bin/pkexec"
@@ -96,7 +97,16 @@ ShellRoot {
         () => Firewall.importFile("$profile"),
         () => { dump("replaced"); mark("disable"); },
         () => Firewall.setEnabled(false),
-        () => { dump("disable"); mark("end"); }
+        () => { dump("disable"); mark("stale", "printf '### tuple ### allow tcp 22 0.0.0.0/0 any 0.0.0.0/0 in\\n' >\"$tmp/etc/user.rules\""); },
+        () => Firewall.setException("ssh", true),
+        () => { dump("stale"); mark("race on", ': >"$tmp/etc/user.rules"; printf "### tuple ### allow tcp 22 0.0.0.0/0 any 0.0.0.0/0 in\\\\n" >"$tmp/race"'); },
+        () => Firewall.refresh(),
+        () => Firewall.setException("ssh", true),
+        () => { dump("race on"); mark("race off", 'rm "$tmp/race"; : >"$tmp/etc/user.rules"'); },
+        () => Firewall.setException("ssh", true),
+        () => mark("stale off", 'printf "### tuple ### allow tcp 22 0.0.0.0/0 any 0.0.0.0/0 in\\\\n" >"$tmp/etc/user.rules"'),
+        () => Firewall.setException("ssh", false),
+        () => { dump("stale off"); mark("end"); }
     ]
 
     Process { id: marker }
@@ -160,3 +170,8 @@ expect replaced '"imp-dev-server":"off"},"error":""}'
 expect disable 'TEST disable {"installed":true,"enabled":false,'
 calls "disable calls" disable "pkexec
 ufw disable"
+expect "stale click" 'TEST stale {"installed":true,"enabled":false,"states":{"spotify":"off","localsend":"off","ssh":"conflict","imp-dev-server":"off"},"error":"The rules changed outside this screen"}'
+calls "stale click asks nothing" stale ""
+calls "rule added during the prompt is kept" "race on" "pkexec"
+expect "race reported" 'TEST race on {"installed":true,"enabled":false,"states":{"spotify":"off","localsend":"off","ssh":"conflict","imp-dev-server":"off"},"error":"The rules changed outside this screen"}'
+calls "stale off deletes nothing" "stale off" ""

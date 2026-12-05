@@ -61,7 +61,7 @@ SettingsCard {
         icon: "\u{f0498}" // shield
         iconColor: open ? Colors.yellow : (Firewall.enabled ? Colors.primary : Colors.foreground)
         label: "Firewall"
-        description: open ? "Warning: incoming connections are allowed by default" : (Firewall.enabled ? "Incoming connections blocked, outgoing allowed" : "Off")
+        description: open ? "Warning: incoming connections are allowed by default" : (Firewall.enabled ? Firewall.policyText : "Off")
         control: Toggle {
             checked: Firewall.enabled
             enabled: !Firewall.busy
@@ -144,8 +144,8 @@ SettingsCard {
     }
 
     SettingRow {
-        visible: Firewall.installed && Firewall.rules.other > 0
-        label: "Other rules: " + Firewall.rules.other
+        visible: Firewall.installed && Firewall.otherRules > 0
+        label: "Other rules: " + Firewall.otherRules
         description: "Managed from the terminal"
     }
 

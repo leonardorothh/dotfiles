@@ -58,6 +58,10 @@ Singleton {
         return e ? L.state(e, rules) : "off";
     }
 
+    // Rules the screen has no row for.
+    readonly property int otherRules: L.otherCount(rules, exceptions)
+    readonly property string policyText: L.policyText(policy)
+
     function summary(specs) {
         return L.summary(specs);
     }
@@ -65,6 +69,14 @@ Singleton {
     // ---- Reading ----
 
     property bool _again: false
+
+    // Waiting for a fresh read before it changes anything.
+    property var _next: null
+
+    function _fresh(next) {
+        _next = next;
+        refresh();
+    }
 
     function refresh() {
         if (reader.running)
@@ -79,31 +91,54 @@ Singleton {
         id: reader
         // Sections split by the record separator character.
         command: ["sh", "-c", 'command -v ufw >/dev/null && echo yes; printf "\\036"; cat "$1/ufw.conf"; printf "\\036"; cat "$2"; printf "\\036"; cat "$1/user.rules" "$1/user6.rules"', "sh", root.ufwDir, root.defaultsFile]
+        property int steps: 0
+        onRunningChanged: if (running)
+            steps = 0
+        // Done once the process exited and stdout is read (either order).
+        function step() {
+            if (++steps === 2)
+                Qt.callLater(root._read, state.text);
+        }
+        onExited: step()
         stdout: StdioCollector {
-            onStreamFinished: {
-                const part = text.split("\u001e");
-                root.installed = part[0].trim() === "yes";
-                root.enabled = root.installed && L.parseEnabled(part[1] ?? "");
-                root.policy = L.parsePolicy(part[2] ?? "");
-                root.rules = L.parseRules(part[3] ?? "");
-                if (root._again) {
-                    root._again = false;
-                    Qt.callLater(() => reader.running = true);
-                    return;
-                }
-                root.ready = true;
-                if (root._finishing) {
-                    root._finishing = false;
-                    root.busy = false;
-                }
-            }
+            id: state
+            onStreamFinished: reader.step()
+        }
+    }
+
+    function _read(text) {
+        const part = text.split("\u001e");
+        root.installed = part[0].trim() === "yes";
+        root.enabled = root.installed && L.parseEnabled(part[1] ?? "");
+        root.policy = L.parsePolicy(part[2] ?? "");
+        root.rules = L.parseRules(part[3] ?? "");
+        // A newer read was asked for while this one ran.
+        if (_again) {
+            _again = false;
+            reader.running = true;
+            return;
+        }
+        ready = true;
+        if (_next) {
+            const next = _next;
+            _next = null;
+            next();
+        } else if (_finishing) {
+            _finishing = false;
+            busy = false;
         }
     }
 
     // ---- Changes ----
 
-    readonly property string _addScript: 'c=$1; shift; while [ $# -ge 2 ]; do ufw allow proto "$1" to any port "$2" comment "$c" || exit; shift 2; done'
-    readonly property string _deleteScript: 'while [ $# -ge 2 ]; do ufw delete allow proto "$1" to any port "$2" || exit; shift 2; done'
+    // The password prompt can stay open for long: right before changing
+    // anything, as root, each rule is checked again. An incoming rule open to
+    // anywhere on the same ports with another comment means: touch nothing.
+    readonly property string _guard: 'check() { cat "$1/user.rules" "$1/user6.rules" 2>/dev/null | awk -v p="$2" -v n="$3" -v c="comment=$4" \'$2 == "tuple" && (NF == 10 || NF == 11) && $10 == "in" && ($7 == "0.0.0.0/0" || $7 == "::/0") && $8 == "any" && $9 == $7 && $5 == p && $6 == n && $11 != c { bad = 1 } END { exit bad }\' || { echo "The rules changed outside this screen" >&2; exit 3; }; }; '
+    // Arguments: rules dir, comment, its hex form, then proto/ports pairs.
+    readonly property string _addScript: _guard + 'd=$1 c=$2 h=$3; shift 3; i=0; for a; do i=$((i+1)); [ $((i%2)) = 1 ] && { p=$a; continue; }; check "$d" "$p" "$a" "$h"; done; while [ $# -ge 2 ]; do ufw allow proto "$1" to any port "$2" comment "$c" || exit; shift 2; done'
+    // Arguments: rules dir, then hex comment/proto/ports triples.
+    readonly property string _deleteScript: _guard + 'd=$1; shift; i=0; for a; do case $((i%3)) in 0) h=$a ;; 1) p=$a ;; 2) check "$d" "$p" "$a" "$h" ;; esac; i=$((i+1)); done; while [ $# -ge 3 ]; do ufw delete allow proto "$2" to any port "$3" || exit; shift 3; done'
 
     // Called after a successful root command.
     property var _then: null
@@ -131,6 +166,15 @@ Singleton {
         const args = [];
         for (const s of specs)
             args.push(s.proto, s.ports);
+        return args;
+    }
+
+    // Delete arguments for everything these exception ids own.
+    function _triples(ids) {
+        const args = [];
+        for (const id of ids)
+            for (const s of L.owned(id, rules))
+                args.push(L.hex("rice:" + id), s.proto, s.ports);
         return args;
     }
 
@@ -174,23 +218,25 @@ Singleton {
     }
 
     // On only from "off": ports another rule owns are never taken over. Off
-    // deletes what is ours, also when only part of it is there.
+    // deletes what is ours, also when only part of it is there. Both decide on
+    // a fresh read: the terminal may have changed the rules.
     function setException(id, on) {
-        const e = find(id);
-        if (busy || !installed || !e)
+        if (busy || !installed || !find(id))
             return;
-        if (on) {
-            if (L.state(e, rules) !== "off")
-                return;
-            _begin();
-            _root(_addScript, ["rice:" + id].concat(_pairs(L.missing(e, rules))));
-        } else {
-            const mine = L.owned(id, rules);
-            if (mine.length === 0)
-                return;
-            _begin();
-            _root(_deleteScript, _pairs(mine));
-        }
+        _begin();
+        _fresh(() => {
+            const e = root.find(id);
+            const state = e ? L.state(e, root.rules) : "off";
+            if (e && on && state === "off")
+                root._root(root._addScript, [root.ufwDir, "rice:" + id, L.hex("rice:" + id)].concat(root._pairs(L.missing(e, root.rules))));
+            else if (e && !on && L.owned(id, root.rules).length > 0)
+                root._root(root._deleteScript, [root.ufwDir].concat(root._triples([id])));
+            else {
+                if ((on && state === "conflict") || (!on && state !== "off"))
+                    root.lastError = "The rules changed outside this screen";
+                root._finish();
+            }
+        });
     }
 
     function _store(list) {
@@ -201,14 +247,16 @@ Singleton {
         if (busy || !imported.some(e => e.id === id))
             return;
         const drop = () => root._store(root.imported.filter(e => e.id !== id));
-        const mine = L.owned(id, rules);
         _begin();
-        if (mine.length === 0) {
-            drop();
-            _finish();
-        } else {
-            _root(_deleteScript, _pairs(mine), drop);
-        }
+        _fresh(() => {
+            const args = root._triples([id]);
+            if (args.length === 0) {
+                drop();
+                root._finish();
+            } else {
+                root._root(root._deleteScript, [root.ufwDir].concat(args), drop);
+            }
+        });
     }
 
     // ---- Import ----
@@ -231,16 +279,16 @@ Singleton {
             return;
         }
         // Replaced exceptions that are open are closed first.
-        const open = [];
-        for (const e of result.profiles)
-            open.push(...L.owned(e.id, rules));
         const save = () => root._store(L.merge(root.imported, result.profiles));
-        if (open.length === 0) {
-            save();
-            _finish();
-        } else {
-            _root(_deleteScript, _pairs(open), save);
-        }
+        _fresh(() => {
+            const args = root._triples(result.profiles.map(e => e.id));
+            if (args.length === 0) {
+                save();
+                root._finish();
+            } else {
+                root._root(root._deleteScript, [root.ufwDir].concat(args), save);
+            }
+        });
     }
 
     Process {
@@ -278,7 +326,7 @@ Singleton {
             return JSON.stringify({
                 installed: root.installed,
                 enabled: root.enabled,
-                other: root.rules.other,
+                other: root.otherRules,
                 states: states,
                 error: root.lastError
             });

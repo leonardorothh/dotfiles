@@ -51,6 +51,8 @@ Item {
         const half = L.parseRules(rule("udp", "57621", "spotify"));
         check("partial", [L.state(spotify, half), L.missing(spotify, half)], ["partial", [{ proto: "tcp", ports: "57621" }]]);
         check("merge", L.merge([{ id: "a", title: "1" }, { id: "b" }], [{ id: "c" }, { id: "a", title: "2" }]), [{ id: "a", title: "2" }, { id: "b" }, { id: "c" }]);
+        check("orphan rule counted", L.otherCount(L.parseRules(rule("tcp", "5173", "imp-gone") + rule("tcp", "5173", "imp-gone", "::/0") + rule("tcp", "22", "ssh") + rule("tcp", "80", "")), L.builtins()), 2);
+        check("policy text", [L.policyText({ input: "DROP", output: "ACCEPT" }), L.policyText({ input: "REJECT", output: "DROP" })], ["Incoming connections blocked, outgoing allowed", "Incoming connections blocked, outgoing blocked"]);
         Qt.exit(failures);
     }
 }

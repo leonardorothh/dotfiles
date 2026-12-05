@@ -116,6 +116,11 @@ function parsePolicy(defaultsText) {
     };
 }
 
+// How ufw stores a rule comment (ids and prefix are ASCII).
+function hex(text) {
+    return Array.from(text).map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+}
+
 function _unhex(hex) {
     return hex.replace(/../g, pair => String.fromCharCode(parseInt(pair, 16)));
 }
@@ -184,6 +189,18 @@ function state(exception, rules) {
 
 function summary(specs) {
     return specs.map(s => s.ports + "/" + s.proto).join(", ");
+}
+
+// Rules without a row on the screen: not ours, or ours for an exception that
+// is no longer listed (settings reset, entry edited away).
+function otherCount(rules, exceptions) {
+    const ids = exceptions.map(e => e.id);
+    return Object.keys(rules.mine).filter(id => !ids.includes(id)).reduce((n, id) => n + rules.mine[id].length, rules.other);
+}
+
+function policyText(policy) {
+    const word = value => value === "ACCEPT" ? "allowed" : "blocked";
+    return "Incoming connections " + word(policy.input) + ", outgoing " + word(policy.output);
 }
 
 // Imported exceptions replace the stored one with the same id, in place.

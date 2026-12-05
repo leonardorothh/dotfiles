@@ -97,12 +97,15 @@ Item {
             StyledText {
                 width: parent.width
                 text: root.label
+                // Names may come from files, networks or devices.
+                textFormat: Text.PlainText
                 font.pixelSize: Appearance.font.size.normal
             }
             StyledText {
                 width: parent.width
                 visible: root.description !== ""
                 text: root.description
+                textFormat: Text.PlainText
                 color: Colors.foregroundMuted
                 font.pixelSize: Appearance.font.size.small
                 wrapMode: Text.WordWrap
