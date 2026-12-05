@@ -30,6 +30,16 @@ function tile(s) {
     };
 }
 
+// The rows of "Available networks": the connected one left out, strongest
+// first, cut to `limit` unless `all`. `total` counts before the cut.
+function listedNetworks(list, connected, all, limit) {
+    const others = list.filter(n => n.name !== connected).sort((a, b) => b.signalStrength - a.signalStrength);
+    return {
+        rows: all ? others : others.slice(0, limit),
+        total: others.length
+    };
+}
+
 function connectedFirst(devices) {
     return devices.filter(d => d.connected).concat(devices.filter(d => !d.connected));
 }

@@ -539,14 +539,16 @@ Singleton {
 
     // Known: bring its profile up. Open: connect. Otherwise open the
     // password field or the Enterprise form.
-    function connectNetwork(ssidName) {
+    // `listed`: the row's own copy ({security}); with the scanner off the
+    // device no longer lists networks that were never saved.
+    function connectNetwork(ssidName, listed) {
         const known = savedFor(ssidName);
         if (known) {
             _start(ssidName);
             nm(["connection", "up", "uuid", known.uuid], (ok, o, e) => _finish(ssidName, ok, e, known.enterprise));
             return;
         }
-        const kind = securityKind(_network(ssidName));
+        const kind = securityKind(_network(ssidName) ?? listed);
         lastError = { text: "", ssid: "" };
         if (kind === "open") {
             _start(ssidName);

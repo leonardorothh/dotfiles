@@ -3,6 +3,7 @@ import Quickshell
 import qs.components
 import qs.config
 import qs.services
+import "../../services/NetworkLogic.js" as Logic
 
 // Settings > Network. Wi-Fi power and the current network, networks found
 // by the scan (connect, password, Enterprise form), "Join other network",
@@ -15,11 +16,59 @@ Column {
 
     spacing: Appearance.spacing.xl
 
-    readonly property bool scanning: visible && ShellState.settingsOpen && Network.wifiEnabled
+    // "Available networks" holds still: the page scans for a few seconds when
+    // it opens (or on Rescan) and then keeps that result, so the rows do not
+    // move under the pointer or the focused field.
+    readonly property bool wanted: visible && ShellState.settingsOpen && Network.wifiEnabled
+    property bool scanning: false
+    property bool showAll: false
+    property var found: [] // [{name, signalStrength, security}]
+    readonly property var listed: Logic.listedNetworks(found, Network.ssid, showAll, 10)
+
+    function takeResult() {
+        found = Network.networks.map(n => ({
+                    name: n.name,
+                    signalStrength: n.signalStrength,
+                    security: n.security
+                }));
+    }
+    function rescan() {
+        takeResult();
+        scanning = true;
+        scanTime.restart();
+    }
+    onWantedChanged: {
+        if (wanted) {
+            rescan();
+        } else {
+            scanTime.stop();
+            scanning = false;
+            showAll = false;
+        }
+    }
     onScanningChanged: Network.scan(scanning, root)
-    Component.onCompleted: if (scanning)
-        Network.scan(true, root)
+    Component.onCompleted: if (wanted)
+        rescan()
     Component.onDestruction: Network.scan(false, root)
+
+    Timer {
+        id: scanTime
+        interval: 8000
+        onTriggered: {
+            // Not while a form is open: its row would move.
+            if (!/^(pw|eap):|^hidden$/.test(root.expanded))
+                root.takeResult();
+            root.scanning = false;
+        }
+    }
+    // The first results may arrive after the page opened with nothing.
+    Connections {
+        target: Network
+        enabled: root.scanning && root.found.length === 0
+        function onNetworksChanged() {
+            root.takeResult();
+        }
+    }
 
     // Expanded row: "pw:<ssid>", "eap:<ssid>", "details:<uuid>",
     // "forget:<uuid>", "hidden", "vpnpath", "vpnlogin", "vpnremove:<uuid>",
@@ -51,7 +100,7 @@ Column {
     }
 
     function hasRow(ssid) {
-        return Network.networks.some(n => n.name === ssid && !n.connected);
+        return listed.rows.some(n => n.name === ssid);
     }
 
     function errorFor(ssid) {
@@ -179,19 +228,20 @@ Column {
     SettingsCard {
         width: parent.width
         visible: Network.wifiEnabled
-        title: "Available networks" + (Network.wifiDevice?.scannerEnabled ? "  ·  scanning…" : "")
+        title: "Available networks" + (root.scanning ? "  ·  scanning…" : "")
 
         Repeater {
-            // ScriptModel keeps delegates (and what is typed in their
-            // forms) when the list re-sorts after every scan.
+            // Matched by name: a new scan result keeps the delegates (and
+            // what is typed in their forms).
             model: ScriptModel {
-                values: Network.networks.filter(n => !n.connected)
+                values: root.listed.rows
+                objectProp: "name"
             }
 
             SettingRow {
                 id: netRow
                 required property var modelData
-                readonly property var net: modelData
+                readonly property var net: root.found.find(n => n.name === modelData.name) ?? modelData
                 readonly property string ssid: net.name
                 readonly property string kind: Network.securityKind(net)
                 readonly property bool known: Network.savedFor(ssid) !== null
@@ -222,7 +272,7 @@ Column {
                         visible: netRow.kind !== "unsupported"
                         text: "Connect"
                         enabled: !netRow.connecting && Network.busy === ""
-                        onClicked: Network.connectNetwork(netRow.ssid)
+                        onClicked: Network.connectNetwork(netRow.ssid, netRow.net)
                     }
                 }
                 below: Column {
@@ -275,6 +325,24 @@ Column {
                             Component.onCompleted: focusFirst()
                         }
                     }
+                }
+            }
+        }
+
+        SettingRow {
+            label: root.listed.total === 0 ? (root.scanning ? "Looking for networks" : "No networks found") : root.listed.rows.length + " of " + root.listed.total + " networks"
+            description: root.listed.total === 0 ? "Networks in range appear here" : "Strongest first"
+            control: Row {
+                spacing: Appearance.spacing.sm
+                PillButton {
+                    visible: root.listed.total > 10
+                    text: root.showAll ? "Show fewer" : "Show all"
+                    onClicked: root.showAll = !root.showAll
+                }
+                PillButton {
+                    text: root.scanning ? "Scanning…" : "Rescan"
+                    enabled: !root.scanning
+                    onClicked: root.rescan()
                 }
             }
         }
@@ -357,11 +425,6 @@ Column {
                     font.pixelSize: Appearance.font.size.small
                 }
             }
-        }
-        SettingRow {
-            visible: Network.networks.filter(n => !n.connected).length === 0
-            label: "Looking for networks"
-            description: "Networks in range appear here"
         }
     }
 

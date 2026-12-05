@@ -324,3 +324,7 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Recovery by hand: `sudo systemctl stop tailscaled; sudo rm -f /etc/systemd/resolved.conf.d/50-rice-dns.conf /etc/resolv.conf; sudo systemctl disable --now systemd-resolved; sudo systemctl restart NetworkManager; sudo systemctl start tailscaled; sudo rm -rf /var/lib/rice-dns`.
 - Next: batch 4, Wi-Fi band lock with rollback.
 - Review (Sonnet) of batch 3, fixed and merged into `main`, not pushed: interrupted or repeated runs left `tailscaled` stopped or a half state, no lock, loose IPv6/IPv4 validation, failed `resolv.conf` link ignored, restore probe not reading `resolv.conf`, card dropping typed input. Automatic is now kept behind a portal when the network brought a DNS server (approved). Tests pass; the real apply, Automatic and restore cycle was repeated and matched the starting state. Open: `pkexec` runs a script the user can edit (install a root-owned copy in the installer).
+
+## Wi-Fi list holds still (2026-12-05)
+- "Available networks" scans for 8 s when Settings > Network opens (or on "Rescan"), then keeps that result; the 10 strongest with "Show all". Merged into `main`, not pushed. Test `tests/qml/net_list_test.qml`.
+- With the scanner off, Quickshell stops listing never-saved networks (16 dropped to 2): the page keeps its own copy and `Network.connectNetwork(ssid, listed)` uses it. User tests passed (connecting from the list after the scan, Show all and Rescan).
