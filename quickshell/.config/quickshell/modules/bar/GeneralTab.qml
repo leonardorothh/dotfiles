@@ -22,7 +22,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Appearance.spacing.md
 
-        // Quick toggles, 2x2.
+        // Quick toggles, two per row.
         Grid {
             id: toggles
             width: parent.width
@@ -65,6 +65,14 @@ Item {
                 checked: NightLight.enabled
                 available: NightLight.available
                 onToggled: NightLight.toggle()
+            }
+            ToggleTile {
+                width: toggles.tileWidth
+                icon: "\u{f0176}" // coffee
+                title: "Caffeine"
+                status: Caffeine.enabled ? "Staying awake" : "Off"
+                checked: Caffeine.enabled
+                onToggled: Caffeine.toggle()
             }
         }
 
