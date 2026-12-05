@@ -204,6 +204,32 @@ Singleton {
         return true;
     }
 
+    // New positions from the arrangement ({ identity: { x, y } }); no
+    // confirm needed.
+    function setPositions(positions) {
+        const p = _base();
+        if (!p)
+            return;
+        for (const id in positions) {
+            if (!p.outputs[id])
+                continue;
+            p.outputs[id].x = positions[id].x;
+            p.outputs[id].y = positions[id].y;
+        }
+        apply(p, true);
+    }
+
+    // Short name for the UI: "Built-in display", "<make> <model>" or the port.
+    function label(identity) {
+        const o = output(identity);
+        if (!o)
+            return identity;
+        if (L.isInternal(o.name))
+            return "Built-in display";
+        const name = ((o.make || "") + " " + (o.model || "")).trim();
+        return name || o.name;
+    }
+
     function setPrimary(identity) {
         const p = _base();
         if (!p || !p.outputs[identity])
@@ -381,13 +407,15 @@ Singleton {
     // the current layout goes back on top.
     property bool _reloaded: false
 
+    // Screens as they were when the reload started (set before the refresh).
+    property var _beforeReload: null
+
     function _reapply() {
         if (pending)
             _send(pending.after);
-        else if (known)
-            apply(_copy(saved), false);
-        else if (clamshell)
-            apply(profile, false);
+        else if (_beforeReload)
+            apply(_beforeReload, false);
+        _beforeReload = null;
     }
 
     Connections {
@@ -450,8 +478,12 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (event.name === "configreloaded")
+            if (event.name === "configreloaded") {
+                // Several reloads in a row: keep the layout from before the first.
+                if (!root._reloaded)
+                    root._beforeReload = root.profile;
                 root._reloaded = true;
+            }
             if (event.name.startsWith("monitor") || event.name === "configreloaded")
                 debounce.restart();
         }

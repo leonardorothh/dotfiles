@@ -68,8 +68,8 @@ Scope {
             id: "displays",
             name: "Displays",
             icon: "\u{f0379}", // monitor
-            ready: false,
-            keywords: ["Resolution", "Refresh rate", "Scale", "Rotation", "Main display", "Arrangement", "Brightness", "HDR", "VRR", "Projector"],
+            ready: true,
+            keywords: ["Display", "Monitor", "Screen", "Resolution", "Refresh rate", "Scale", "Rotation", "Projector", "Mirror", "Extend", "Primary display", "Main display", "Arrangement", "Identify", "Brightness", "HDR", "VRR", "Display profiles", "Ask when a display is connected"],
             aliases: ["tela", "monitor", "resolucao", "brilho", "projetor"]
         },
         {
@@ -279,6 +279,7 @@ Scope {
                                 wallpaper: wallpaperPage,
                                 sound: soundPage,
                                 power: powerPage,
+                                displays: displaysPage,
                                 notifications: notificationsPage,
                                 bluetooth: bluetoothPage,
                                 network: networkPage,
@@ -331,6 +332,12 @@ Scope {
                     Component {
                         id: notificationsPage
                         NotificationsPage {
+                            width: page.width
+                        }
+                    }
+                    Component {
+                        id: displaysPage
+                        DisplaysPage {
                             width: page.width
                         }
                     }
