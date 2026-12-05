@@ -88,6 +88,13 @@ Singleton {
         readonly property int pomodoroRounds: 4
     }
 
+    // Settings > System > Updates: terminal the update runs in, and how long a
+    // check may take before it counts as failed.
+    readonly property QtObject updates: QtObject {
+        readonly property string terminal: "kitty"
+        readonly property int timeoutS: 60
+    }
+
     // Power tab: seconds a confirmation stays armed before it cancels.
     readonly property QtObject power: QtObject {
         readonly property int confirmSeconds: 5

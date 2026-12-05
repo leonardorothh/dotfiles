@@ -39,5 +39,7 @@ ShellRoot {
         Alerts.kind;
         // Screens: profiles on hotplug, projection popup, clamshell, IPC.
         Displays.outputs;
+        // Update checks IPC (idle until the System page or `updates check`).
+        Updates.checking;
     }
 }

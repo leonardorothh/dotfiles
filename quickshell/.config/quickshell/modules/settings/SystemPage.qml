@@ -8,14 +8,18 @@ import "../../services/SystemParse.js" as P
 
 // Settings > System. A quick look at the machine: what it is (Overview),
 // how busy and hot it is (Live, sampled every second by SystemInfo only
-// while this page exists), how full the disks are (Storage), plus restart
-// actions for the shell and the compositor. Read-only otherwise.
+// while this page exists), how full the disks are (Storage), whether
+// updates are pending, plus restart actions for the shell and the
+// compositor.
 Column {
     id: root
 
     spacing: Appearance.spacing.xl
 
-    Component.onCompleted: SystemInfo.monitor(true, root)
+    Component.onCompleted: {
+        SystemInfo.monitor(true, root);
+        Updates.check();
+    }
     Component.onDestruction: SystemInfo.monitor(false, root)
 
     function temp(v) {
@@ -86,6 +90,37 @@ Column {
         SettingRow {
             label: "Hyprland"
             valueText: SystemInfo.hyprVersion
+        }
+    }
+
+    // --- Updates ---
+    SettingsCard {
+        width: parent.width
+        title: "Updates"
+
+        SettingRow {
+            label: Updates.checking ? "Checking…" : ({
+                    "pending": "Updates available",
+                    "none": "System is up to date",
+                    "failed": "Could not check"
+                })[Updates.state] ?? "Updates"
+            description: Updates.checking || !Updates.detail ? "" : (Updates.state === "failed" ? "Failed: " : "") + Updates.detail
+            control: Row {
+                spacing: Appearance.spacing.sm
+                PillButton {
+                    icon: "\u{f0450}" // reload
+                    text: "Check"
+                    enabled: !Updates.checking
+                    onClicked: Updates.check()
+                }
+                PillButton {
+                    icon: "\u{f01da}" // download
+                    text: "Update"
+                    highlighted: enabled
+                    enabled: Updates.state === "pending" && !Updates.checking
+                    onClicked: Updates.update()
+                }
+            }
         }
     }
 
@@ -214,14 +249,6 @@ Column {
                 onClicked: reload.start()
             }
         }
-    }
-
-    StyledText {
-        width: parent.width
-        wrapMode: Text.WordWrap
-        text: "Coming later: updates, installed packages, startup apps and user services."
-        color: Colors.foregroundMuted
-        font.pixelSize: Appearance.font.size.small
     }
 
     // `hyprctl reload`, then report what `hyprctl configerrors` says.
