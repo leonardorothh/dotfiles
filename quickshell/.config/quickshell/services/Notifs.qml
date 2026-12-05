@@ -97,6 +97,10 @@ Singleton {
             const arrived = Object.assign({}, root._arrived);
             arrived[n.id] = new Date();
             root._arrived = arrived;
+            // Battery alerts are shown by services/Alerts.qml already: they
+            // only go into the history.
+            if (n.hints["x-rice-announced"])
+                return;
             if (!ShellState.dnd || root.isCritical(n))
                 root.popup(n);
         }

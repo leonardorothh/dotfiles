@@ -33,6 +33,16 @@ Singleton {
         readonly property int settleMs: 1500
     }
 
+    // System alerts (charger, battery) in the island.
+    readonly property QtObject alerts: QtObject {
+        // The power source must hold this long before it is announced, so a
+        // loose connector does not flood the island.
+        readonly property int plugDebounceMs: 1000
+        readonly property int chargerMs: 3000
+        readonly property int lowMs: 6000
+        readonly property int criticalMs: 10000
+    }
+
     // Brightness is polled from sysfs (inotify does not fire on backlight files).
     readonly property QtObject brightness: QtObject {
         readonly property int pollMs: 250
