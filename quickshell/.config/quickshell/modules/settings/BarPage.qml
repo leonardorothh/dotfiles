@@ -4,8 +4,9 @@ import qs.config
 import qs.services
 import "../../services/BarLogic.js" as Logic
 
-// Settings > Bar & Dock. Style, content and workspace dots of the bar,
-// previewed live through the BarSettings draft (kept only on Save).
+// Settings > Bar & Dock. Style, content and workspace dots of the bar, and
+// the dock, previewed live through the BarSettings and DockSettings drafts
+// (kept only on Save).
 Column {
     id: root
 
@@ -41,6 +42,29 @@ Column {
             value: BarSettings[row.key]
             onMoved: v => BarSettings.set(row.key, v)
             onCommitted: v => BarSettings.set(row.key, v)
+        }
+    }
+
+    // A slider bound to one numeric key of the dock draft.
+    component DockSlider: SettingRow {
+        id: row
+        property string key: ""
+        property real from: 0
+        property real to: 1
+        property real step: 1
+        property var format: v => v + " px"
+
+        enabled: DockSettings.enabled
+        valueText: format(slider.shown)
+        below: StepSlider {
+            id: slider
+            width: parent.width
+            from: row.from
+            to: row.to
+            stepSize: row.step
+            value: DockSettings[row.key]
+            onMoved: v => DockSettings.set(row.key, v)
+            onCommitted: v => DockSettings.set(row.key, v)
         }
     }
 
@@ -160,9 +184,70 @@ Column {
         title: "Dock"
 
         SettingRow {
-            label: "Dock"
-            description: "The dock comes in a later module"
-            enabled: false
+            label: "Show dock"
+            description: "Pinned and running apps; right click an icon to pin it"
+            control: Toggle {
+                checked: DockSettings.enabled
+                onToggled: DockSettings.set("enabled", !checked)
+            }
+        }
+        SettingRow {
+            label: "Mode"
+            description: DockSettings.mode === "fixed" ? "Always visible, windows make room" : "Hidden until the pointer touches the screen edge"
+            enabled: DockSettings.enabled
+            control: Segmented {
+                options: [{
+                        value: "fixed",
+                        label: "Fixed"
+                    }, {
+                        value: "dynamic",
+                        label: "Dynamic"
+                    }]
+                current: DockSettings.mode
+                onSelected: v => DockSettings.set("mode", v)
+            }
+        }
+        SettingRow {
+            label: "Position"
+            enabled: DockSettings.enabled
+            control: Segmented {
+                options: [{
+                        value: "left",
+                        label: "Left"
+                    }, {
+                        value: "bottom",
+                        label: "Bottom"
+                    }, {
+                        value: "right",
+                        label: "Right"
+                    }]
+                current: DockSettings.position
+                onSelected: v => DockSettings.set("position", v)
+            }
+        }
+        DockSlider {
+            label: "Icon size"
+            key: "iconSize"
+            from: 28
+            to: 56
+        }
+        DockSlider {
+            label: "Magnification"
+            description: DockSettings.magnification > 1 && !Look.animations ? "Off while animations are off" : "Zoom of the icon under the pointer"
+            key: "magnification"
+            from: 1
+            to: 2
+            step: 0.1
+            format: v => v.toFixed(1) + "x"
+        }
+        SettingRow {
+            label: "All applications button"
+            description: "Opens the launcher in the bar"
+            enabled: DockSettings.enabled
+            control: Toggle {
+                checked: DockSettings.appsButton
+                onToggled: DockSettings.set("appsButton", !checked)
+            }
         }
     }
 
@@ -170,6 +255,9 @@ Column {
         anchors.right: parent.right
         text: "Reset to defaults"
         icon: "\u{f0450}" // restore
-        onClicked: BarSettings.resetDefaults()
+        onClicked: {
+            BarSettings.resetDefaults();
+            DockSettings.resetDefaults();
+        }
     }
 }

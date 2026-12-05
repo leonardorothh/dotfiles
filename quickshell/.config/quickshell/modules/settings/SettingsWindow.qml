@@ -29,8 +29,8 @@ Scope {
             name: "Bar & Dock",
             icon: "\u{f0570}", // view-day
             ready: true,
-            keywords: ["Island size", "Margins", "Bar transparency", "Bar modules", "Temperature", "Date", "Clock", "24-hour clock", "Battery in the bar", "Bar height", "Notch", "Dock position", "Workspaces", "Workspace dots"],
-            aliases: ["barra", "dock", "ilha", "notch", "relogio", "workspace", "bateria na barra", "temperatura"]
+            keywords: ["Island size", "Margins", "Bar transparency", "Bar modules", "Temperature", "Date", "Clock", "24-hour clock", "Battery in the bar", "Bar height", "Notch", "Dock", "Dock position", "Dock mode", "Dock icon size", "Magnification", "Pinned apps", "Workspaces", "Workspace dots"],
+            aliases: ["barra", "dock", "magnificacao", "fixar", "ilha", "notch", "relogio", "workspace", "bateria na barra", "temperatura"]
         },
         {
             id: "wallpaper",
@@ -115,7 +115,7 @@ Scope {
     ]
 
     // Drafts with unsaved changes (shared save bar).
-    readonly property bool draftDirty: Look.dirty || Input.dirty || WindowSettings.dirty || BarSettings.dirty
+    readonly property bool draftDirty: Look.dirty || Input.dirty || WindowSettings.dirty || BarSettings.dirty || DockSettings.dirty
 
     function sectionInfo(id) {
         return sections.find(s => s.id === id) ?? null;
@@ -401,8 +401,8 @@ Scope {
                     }
                 }
 
-                // Unsaved appearance, bar, input and window changes (Look,
-                // BarSettings, Input and WindowSettings drafts): previewed live, kept only on
+                // Unsaved appearance, bar, dock, input and window changes (Look,
+                // BarSettings, DockSettings, Input and WindowSettings drafts): previewed live, kept only on
                 // Save. Closing the window reverts them.
                 Rectangle {
                     id: saveBar
@@ -451,6 +451,8 @@ Scope {
                                     WindowSettings.revert();
                                 if (BarSettings.dirty)
                                     BarSettings.revert();
+                                if (DockSettings.dirty)
+                                    DockSettings.revert();
                             }
                         }
                         PillButton {
@@ -466,6 +468,8 @@ Scope {
                                     WindowSettings.save();
                                 if (BarSettings.dirty)
                                     BarSettings.save();
+                                if (DockSettings.dirty)
+                                    DockSettings.save();
                             }
                         }
                     }
