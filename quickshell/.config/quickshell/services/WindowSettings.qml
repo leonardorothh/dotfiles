@@ -167,6 +167,12 @@ Singleton {
         const next = _merge(defaults, draft);
         const diff = _diff(_applied ?? _merge(defaults, Settings.hyprland), next);
         _applied = next;
+        // Game mode keeps animations off; it applies this value when it ends.
+        if (GameMode.enabled && diff.animations) {
+            delete diff.animations.enabled;
+            if (Object.keys(diff.animations).length === 0)
+                delete diff.animations;
+        }
         if (Object.keys(diff).length > 0)
             _eval('require("lib.settings").preview("hyprland", ' + _lua(diff) + ")");
     }

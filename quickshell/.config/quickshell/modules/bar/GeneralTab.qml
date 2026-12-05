@@ -68,6 +68,14 @@ Item {
             }
             ToggleTile {
                 width: toggles.tileWidth
+                icon: "\u{f0297}" // gamepad-variant
+                title: "Game Mode"
+                status: GameMode.enabled ? "Effects off" : "Off"
+                checked: GameMode.enabled
+                onToggled: GameMode.toggle()
+            }
+            ToggleTile {
+                width: toggles.tileWidth
                 icon: "\u{f0176}" // coffee
                 title: "Caffeine"
                 status: Caffeine.enabled ? "Staying awake" : "Off"

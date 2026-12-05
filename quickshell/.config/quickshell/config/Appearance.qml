@@ -70,8 +70,9 @@ Singleton {
     }
 
     // Motion. Animate state changes with these durations and curve.
-    // Durations divide by the speed setting; animations off makes them 0.
-    readonly property real _animFactor: Look.animations ? 1 / Math.max(0.1, Look.animationSpeed) : 0
+    // Durations divide by the speed setting; animations off or game mode makes
+    // them 0.
+    readonly property real _animFactor: Look.animations && !GameMode.enabled ? 1 / Math.max(0.1, Look.animationSpeed) : 0
     readonly property QtObject anim: QtObject {
         readonly property int fast: Math.round(150 * root._animFactor)
         readonly property int normal: Math.round(250 * root._animFactor)

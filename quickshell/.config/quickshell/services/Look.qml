@@ -187,7 +187,7 @@ Singleton {
     // lua/lib/settings.lua (the same mapping Hyprland uses at start). Also
     // re-applied after each matugen run: its post_hook reloads Hyprland,
     // which reads the saved values back.
-    readonly property string _hyprState: blur + "/" + shadows
+    readonly property string _hyprState: blur + "/" + shadows + "/" + GameMode.enabled
     on_HyprStateChanged: hyprTimer.restart()
     function reapplyHyprland() {
         hyprTimer.restart();
@@ -197,7 +197,10 @@ Singleton {
         id: hyprTimer
         interval: 150
         onTriggered: {
-            const lua = 'require("lib.settings").preview("appearance", { blur = ' + Number(root.blur) + ", shadows = " + !!root.shadows + " })";
+            // Game mode keeps both off whatever the draft says.
+            const blur = GameMode.enabled ? 0 : Number(root.blur);
+            const shadows = !GameMode.enabled && !!root.shadows;
+            const lua = 'require("lib.settings").preview("appearance", { blur = ' + blur + ", shadows = " + shadows + " })";
             hyprEval.command = ["hyprctl", "eval", lua];
             hyprEval.running = true;
         }
