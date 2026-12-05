@@ -272,6 +272,13 @@ Item {
         }
     }
     Connections {
+        target: Input
+        function onLayoutSwitched() {
+            root.osdKind = "layout";
+            root.showEvent("osd", Config.island.osdTimeout);
+        }
+    }
+    Connections {
         target: DdcBrightness
         function onChanged() {
             root.osdKind = "ddc";

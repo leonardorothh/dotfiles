@@ -55,7 +55,7 @@ Column {
         title: "Overview"
 
         SettingRow {
-            icon: "\u{f08c7}" // arch
+            icon: P.distroIcon(SystemInfo.osId, SystemInfo.osIdLike)
             label: SystemInfo.os || "Linux"
             description: SystemInfo.host
         }

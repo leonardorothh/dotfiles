@@ -10,12 +10,14 @@ import "../../services/BarLogic.js" as Logic
 //              on the right with cover, seekable progress and controls
 //              (page dots switch between MPRIS players)
 //   below:     notifications grouped by app on the left, month calendar
-//              on the right, system tray icons under the calendar (the row
-//              exists only while some app has a tray item)
+//              on the right
+//   bottom:    screenshot and recording shortcuts on the left, system tray
+//              icons under the calendar
 Item {
     id: root
 
-    readonly property int trayHeight: tray.count > 0 ? Appearance.island.trayHeight : 0
+    // The bottom row: capture shortcuts and the tray.
+    readonly property int trayHeight: Appearance.island.trayHeight
 
     implicitWidth: Appearance.island.overviewWidth
     implicitHeight: strip.height + Appearance.island.overviewListHeight + trayHeight
@@ -241,10 +243,40 @@ Item {
         anchors.top: divider.bottom
         anchors.topMargin: Appearance.spacing.sm
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: root.trayHeight
         anchors.left: parent.left
         anchors.leftMargin: root.pad
         anchors.right: calendar.left
         anchors.rightMargin: Appearance.spacing.lg
+    }
+
+    // Screenshot and recording, on the tray's row.
+    Row {
+        anchors.left: parent.left
+        anchors.leftMargin: root.pad
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 2
+        spacing: Appearance.spacing.xs
+
+        IconButton {
+            icon: "\u{f0100}" // camera
+            onClicked: {
+                ShellState.dashboardDismissed();
+                Capture.openSoon("shot");
+            }
+        }
+        IconButton {
+            icon: Capture.recording ? "\u{f04db}" : "\u{f044a}" // stop / record
+            color: Capture.recording ? Colors.red : Colors.foreground
+            onClicked: {
+                if (Capture.recording) {
+                    Capture.stop();
+                    return;
+                }
+                ShellState.dashboardDismissed();
+                Capture.openSoon("record");
+            }
+        }
     }
 
     // One capsule behind all tray icons, so they read on any theme.

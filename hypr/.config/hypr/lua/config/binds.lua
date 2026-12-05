@@ -42,9 +42,13 @@ B.bind("window.pseudo", "Toggle pseudotile", "Windows", mod .. " + SHIFT + P", h
     run("Toggle pseudotile"))
 B.bind("window.split", "Toggle split", "Windows", mod .. " + J", hl.dsp.layout("togglesplit"), nil,
     run("Toggle split direction"))
-B.bind("session.exit", "Exit Hyprland", "Windows", mod .. " + M",
+B.bind("session.exit", "Exit Hyprland", "Windows", mod .. " + SHIFT + M",
     exec("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), nil,
     run("Exit Hyprland"))
+
+-- Keyboard layout: the island shows the new one.
+B.bind("keyboard.nextLayout", "Next keyboard layout", "Windows", mod .. " + M",
+    exec("qs ipc call input nextLayout"), nil, run("qs ipc call input nextLayout"))
 
 -- Focus
 for _, dir in ipairs({ "left", "right", "up", "down" }) do

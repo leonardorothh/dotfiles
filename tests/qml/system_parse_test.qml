@@ -56,6 +56,13 @@ Item {
         check("root disk", P.rootDisk([{ target: "/boot" }, { target: "/", size: 2 }]), { target: "/", size: 2 });
         check("root disk missing", P.rootDisk([{ target: "/boot" }]), null);
         check("root disk empty", P.rootDisk([]), null);
+        check("distroIcon arch", P.distroIcon("arch", ""), "\u{f303}");
+        check("distroIcon ubuntu over idLike", P.distroIcon("ubuntu", "debian"), "\u{f31b}");
+        check("distroIcon opensuse variant", P.distroIcon("opensuse-tumbleweed", "opensuse suse"), "\u{f314}");
+        check("distroIcon unknown uses idLike", P.distroIcon("mydistro", "foo arch"), "\u{f303}");
+        check("distroIcon unknown", P.distroIcon("mydistro", ""), "\u{f31a}");
+        check("distroIcon empty", P.distroIcon(undefined, undefined), "\u{f31a}");
+        check("distroIcon inherited key", P.distroIcon("constructor", ""), "\u{f31a}");
         console.log(failures ? failures + " FAILED" : "ALL PASS");
         Qt.exit(failures ? 1 : 0);
     }

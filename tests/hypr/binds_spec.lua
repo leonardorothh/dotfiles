@@ -212,7 +212,7 @@ S.test("Escape cannot be taken by a shortcut", function()
     S.eq(B.custom_bind({ id = "c", keys = "escape", action = { type = "exec", command = "x" } }), false)
 end)
 
-S.test("config.binds registers the 59 base binds with unique keys", function()
+S.test("config.binds registers the 62 base binds with unique keys", function()
     local home = os.tmpname()
     os.remove(home)
     os.execute("mkdir -p " .. home)
@@ -220,7 +220,7 @@ S.test("config.binds registers the 59 base binds with unique keys", function()
     os.getenv = function(k) if k == "HOME" then return home end return getenv(k) end
     require("config.binds")
     os.getenv = getenv
-    S.eq(#S.calls.bind, 59, "bind count")
+    S.eq(#S.calls.bind, 62, "bind count")
     local seen = {}
     for _, b in ipairs(S.calls.bind) do
         S.ok(not seen[b.keys], "duplicate keys " .. b.keys)

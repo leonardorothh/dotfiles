@@ -30,6 +30,9 @@ Singleton {
     // Static.
     property bool staticReady: false
     property string os: ""
+    // os-release ID and ID_LIKE.
+    property string osId: ""
+    property string osIdLike: ""
     property string host: ""
     property string kernel: ""
     property string cpuName: ""
@@ -241,6 +244,8 @@ Singleton {
                 const uptime = r("Uptime"), cpu = r("CPU"), gpu = r("GPU");
                 const mem = r("Memory");
                 root.os = os?.prettyName ?? "";
+                root.osId = os?.id ?? "";
+                root.osIdLike = os?.idLike ?? "";
                 root.host = host?.family || host?.name || "";
                 root.kernel = kernel?.release ?? "";
                 root.cpuName = cpu?.cpu ?? "";

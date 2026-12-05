@@ -3,6 +3,7 @@ import Quickshell
 import qs.components
 import qs.config
 import qs.services
+import "../../services/KeyboardLogic.js" as Keyboard
 
 // Settings > Keyboard & Mouse. Keyboard layouts and repeat, pointer,
 // touchpad and global shortcuts. Every change is a draft in services/Input
@@ -60,8 +61,7 @@ Column {
     ]
 
     function layoutLabel(l) {
-        const found = Input.layoutsAvailable.find(x => x.layout === l.layout && x.variant === (l.variant ?? ""));
-        return found ? found.description : l.layout + (l.variant ? " (" + l.variant + ")" : "");
+        return Keyboard.label(l, Input.layoutsAvailable);
     }
 
     // "Default" button for rows the user changed.
@@ -119,7 +119,7 @@ Column {
 
         SettingRow {
             label: "Layouts"
-            description: root.layouts.length > 1 ? "The first one is used at start" : "Add another to switch between them"
+            description: root.layouts.length > 1 ? "The highlighted one is in use; SUPER+M switches" : "Add another to switch between them"
             control: Row {
                 spacing: Appearance.spacing.sm
                 DefaultButton {
@@ -157,6 +157,8 @@ Column {
                         width: chipRow.implicitWidth + Appearance.spacing.md * 2
                         radius: height / 2
                         color: Colors.surfaceContainer
+                        border.width: index === 0 && root.layouts.length > 1 ? 1 : 0
+                        border.color: Colors.primary
 
                         Row {
                             id: chipRow

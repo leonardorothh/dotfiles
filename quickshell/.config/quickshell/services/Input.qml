@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import "KeyboardLogic.js" as Keyboard
 
 // Keyboard, pointer, touchpad and global shortcuts (Settings > Keyboard &
 // Mouse), with a live preview like `Look`.
@@ -248,6 +249,42 @@ Singleton {
             if (kb)
                 root._run(() => root._layoutIndex > 0 ? ["hyprctl", "switchxkblayout", "all", String(root._layoutIndex)] : null);
         }
+    }
+
+    // ---- Layout switching ----
+    // The first layout of the list is the one in use, so switching rotates the
+    // list: Settings shows it and it survives reloads and restarts. The island
+    // shows the new name, or that there is only one.
+    property string layoutName: ""
+    property bool layoutAlone: false
+    signal layoutSwitched
+
+    function nextLayout() {
+        if (!Settings.loaded || Object.keys(defaults).length === 0)
+            return;
+        const saved = _effectiveInput(Settings.input);
+        const shown = value("layouts") ?? [];
+        if (shown.length === 0)
+            return;
+        layoutAlone = shown.length < 2;
+        const next = Keyboard.rotate(shown);
+        layoutName = Keyboard.label(next[0], layoutsAvailable);
+        if (!layoutAlone) {
+            _appliedInput = _appliedInput ?? saved;
+            // An unsaved edit of the list stays a draft.
+            if (_canon(shown) === _canon(saved.layouts)) {
+                const input = _clone(Settings.input) ?? {};
+                if (_canon(next) === _canon(defaults.layouts))
+                    delete input.layouts;
+                else
+                    input.layouts = next;
+                _saving = true;
+                Settings.input = input;
+                _saving = false;
+            }
+            set("layouts", next);
+        }
+        layoutSwitched();
     }
 
     // ---- Shortcuts ----
@@ -755,6 +792,9 @@ Singleton {
         }
         function save(): void {
             root.save();
+        }
+        function nextLayout(): void {
+            root.nextLayout();
         }
         function revert(): void {
             root.revert();

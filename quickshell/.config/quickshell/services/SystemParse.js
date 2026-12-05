@@ -163,3 +163,20 @@ function formatUptime(seconds) {
         return h + "h " + m + "m";
     return m + "m";
 }
+
+// Nerd Font logo for an os-release ID, else the first known one in ID_LIKE,
+// else Tux.
+const DISTRO_ICONS = {
+    "alpine": "\u{f300}", "arch": "\u{f303}", "centos": "\u{f304}", "debian": "\u{f306}",
+    "devuan": "\u{f307}", "elementary": "\u{f309}", "fedora": "\u{f30a}", "gentoo": "\u{f30d}",
+    "linuxmint": "\u{f30e}", "mageia": "\u{f310}", "manjaro": "\u{f312}", "nixos": "\u{f313}",
+    "opensuse": "\u{f314}", "opensuse-leap": "\u{f314}", "opensuse-tumbleweed": "\u{f314}",
+    "raspbian": "\u{f315}", "rhel": "\u{f316}", "slackware": "\u{f318}", "ubuntu": "\u{f31b}",
+    "almalinux": "\u{f31d}", "artix": "\u{f31f}", "endeavouros": "\u{f322}", "kali": "\u{f327}",
+    "pop": "\u{f32a}", "rocky": "\u{f32b}", "void": "\u{f32e}", "zorin": "\u{f32f}"
+};
+
+function distroIcon(id, idLike) {
+    const known = [id].concat(String(idLike || "").split(" ")).find(k => Object.prototype.hasOwnProperty.call(DISTRO_ICONS, k));
+    return known ? DISTRO_ICONS[known] : "\u{f31a}";
+}

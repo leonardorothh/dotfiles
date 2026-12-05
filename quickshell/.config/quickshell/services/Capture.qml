@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import qs.config
 import "CaptureLogic.js" as Logic
 
 // Screenshots and screen recording. Opening freezes every screen with grim,
@@ -92,6 +93,19 @@ Singleton {
         frozenDir = Quickshell.env("XDG_RUNTIME_DIR") + "/rice-capture/" + Date.now();
         freezer.command = ["sh", "-c", freezer.script, "sh", frozenDir, needed.join(" "), Quickshell.screens.map(s => s.name).join(" ")];
         freezer.running = true;
+    }
+
+    // From a button in the island: wait until it has closed, so it stays out
+    // of the frozen picture.
+    function openSoon(newJob) {
+        deferred.job = newJob;
+        deferred.restart();
+    }
+    Timer {
+        id: deferred
+        property string job: "shot"
+        interval: Appearance.anim.slow + 100
+        onTriggered: root.open(job, "region", false)
     }
 
     function cancel() {

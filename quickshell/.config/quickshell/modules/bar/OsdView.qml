@@ -3,15 +3,19 @@ import qs.components
 import qs.config
 import qs.services
 
-// Temporary event: volume or brightness changed.
+// Temporary event: volume, brightness or keyboard layout changed.
 Item {
     id: root
 
-    // "volume" | "brightness" | "ddc" (external screen, DdcBrightness)
+    // "volume" | "brightness" | "ddc" (external screen, DdcBrightness) |
+    // "layout" (keyboard, Input.nextLayout)
     property string kind: "volume"
 
     readonly property real value: kind === "volume" ? (Audio.muted ? 0 : Audio.volume) : (kind === "ddc" ? DdcBrightness.osdLevel : Brightness.level)
+    readonly property bool isLayout: kind === "layout"
     readonly property string glyph: {
+        if (isLayout)
+            return "\u{f030c}"; // keyboard
         if (kind !== "volume")
             return value < 0.34 ? "\u{f00de}" : (value < 0.67 ? "\u{f00df}" : "\u{f00e0}");
         if (Audio.muted || value <= 0)
@@ -32,7 +36,21 @@ Item {
         color: root.kind === "volume" && Audio.muted ? Colors.foregroundMuted : Colors.primary
     }
 
+    StyledText {
+        visible: root.isLayout
+        anchors.left: icon.right
+        anchors.leftMargin: Appearance.spacing.md
+        anchors.right: parent.right
+        anchors.rightMargin: Appearance.spacing.lg
+        anchors.verticalCenter: parent.verticalCenter
+        horizontalAlignment: Text.AlignHCenter
+        elide: Text.ElideRight
+        text: Input.layoutAlone ? "Only one layout" : Input.layoutName
+        font.pixelSize: Appearance.font.size.small
+    }
+
     ProgressLine {
+        visible: !root.isLayout
         anchors.left: icon.right
         anchors.leftMargin: Appearance.spacing.md
         anchors.right: label.left
@@ -45,6 +63,7 @@ Item {
 
     StyledText {
         id: label
+        visible: !root.isLayout
         anchors.right: parent.right
         anchors.rightMargin: Appearance.spacing.lg
         anchors.verticalCenter: parent.verticalCenter
