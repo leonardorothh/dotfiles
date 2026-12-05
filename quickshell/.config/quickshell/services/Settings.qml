@@ -312,6 +312,13 @@ Singleton {
             // Hover zoom; 1.0 is off.
             property real magnification: 1.5
             property bool appsButton: true
+            // Space between the dock and its screen edge.
+            property int edgeGap: 6
+            // The dock's background spans the whole edge.
+            property bool fullWidth: false
+            // false: the dock follows the Appearance panel opacity.
+            property bool customOpacity: false
+            property real opacity: 0.72
             // Desktop ids, in dock order.
             property var pinned: []
         }

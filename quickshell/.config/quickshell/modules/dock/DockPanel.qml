@@ -22,6 +22,9 @@ PanelWindow {
     readonly property bool vertical: position !== "bottom"
     readonly property bool fixed: DockSettings.mode === "fixed"
     readonly property var tokens: Appearance.dock
+    readonly property bool fullWidth: DockSettings.fullWidth
+    // Distance from the screen edge (user setting).
+    readonly property int gap: Appearance.s(DockSettings.edgeGap)
 
     // Item whose menu is open, and whether an icon is being dragged: both
     // keep a dynamic dock on screen.
@@ -95,7 +98,7 @@ PanelWindow {
     // Drop position among the other pins, -1 outside the pinned group. Worked
     // out from the resting layout, so the opening gap does not move it.
     readonly property int dropAt: {
-        if (!dragging || dragDepth > tokens.gap + thickness + iconSize)
+        if (!dragging || dragDepth > gap + thickness + iconSize)
             return -1;
         const widths = baseSlots.map(k => k === "@separator" ? 1 : iconSize);
         const total = widths.reduce((a, b) => a + b, 0) + tokens.spacing * Math.max(0, widths.length - 1);
@@ -116,11 +119,11 @@ PanelWindow {
     // Room the zoomed dock needs along the edge, about 2.5 icons grown.
     readonly property real growth: Appearance.s(DockSettings.iconSize) * (strengthSetting - 1) * 2.5
     readonly property int separatorSlot: baseSlots.includes("@separator") ? 1 + tokens.spacing : 0
-    readonly property int iconSize: Logic.fitSize(Appearance.s(DockSettings.iconSize), iconCount, length - 2 * tokens.gap - growth - separatorSlot, tokens.spacing, tokens.padding)
+    readonly property int iconSize: Logic.fitSize(Appearance.s(DockSettings.iconSize), iconCount, length - 2 * tokens.margin - growth - separatorSlot, tokens.spacing, tokens.padding)
     readonly property int maxSize: Math.ceil(iconSize * strengthSetting)
     readonly property int thickness: iconSize + 2 * tokens.padding
-    readonly property int windowDepth: tokens.gap + thickness + (maxSize - iconSize) + tokens.headroom
-    readonly property int sideDepth: tokens.gap + thickness + (maxSize - iconSize) + tokens.labelWidth + tokens.spacing
+    readonly property int windowDepth: gap + thickness + (maxSize - iconSize) + tokens.headroom
+    readonly property int sideDepth: gap + thickness + (maxSize - iconSize) + tokens.labelWidth + tokens.spacing
 
     // ---- geometry along the edge ----
     readonly property var restWidths: slots.map(k => k === "@separator" ? 1 : iconSize)
@@ -150,6 +153,10 @@ PanelWindow {
     readonly property real dockStart: (places.length > 0 ? places[0] : restStart) - tokens.padding
     readonly property real dockLength: places.length > 0 ? places[places.length - 1] + widths[widths.length - 1] + tokens.padding - dockStart : 0
 
+    // The background: around the icons, or the whole edge.
+    readonly property real shapeStart: fullWidth ? 0 : dockStart
+    readonly property real shapeLength: slots.length === 0 ? 0 : (fullWidth ? length : dockLength)
+
     // ---- reveal ----
     property bool revealed: false
     readonly property bool held: menuItem !== null || dragging
@@ -162,7 +169,7 @@ PanelWindow {
             easing.type: Appearance.anim.curve
         }
     }
-    readonly property real hiddenBy: (1 - slide) * (tokens.gap + thickness + maxSize)
+    readonly property real hiddenBy: (1 - slide) * (gap + thickness + maxSize)
 
     Timer {
         id: revealTimer
@@ -201,7 +208,7 @@ PanelWindow {
     anchors.top: vertical
     implicitWidth: vertical ? sideDepth : 0
     implicitHeight: vertical ? 0 : windowDepth
-    exclusiveZone: fixed ? tokens.gap + thickness : 0
+    exclusiveZone: fixed ? gap + thickness : 0
     color: "transparent"
 
     WlrLayershell.namespace: "rice-dock"
@@ -227,22 +234,37 @@ PanelWindow {
         return vertical ? along : height - depth - deep;
     }
 
-    // The input area: from the screen edge to the dock (to the zoomed icons
-    // while hovered), or the hot strip along the resting dock while hidden.
+    // The input area: from the screen edge to the dock, or the hot strip
+    // along the resting dock while hidden.
     Item {
         id: hit
-        readonly property real along: panel.shown ? panel.dockStart : panel.restStart - panel.tokens.padding
-        readonly property real alongSize: panel.slots.length === 0 ? 0 : (panel.shown ? panel.dockLength : panel.restLength + 2 * panel.tokens.padding)
-        readonly property real deep: !panel.shown ? panel.tokens.revealStrip : panel.tokens.gap + (hover.hovered ? panel.tokens.padding + panel.maxSize : panel.thickness)
+        readonly property real along: panel.fullWidth ? 0 : (panel.shown ? panel.dockStart : panel.restStart - panel.tokens.padding)
+        readonly property real alongSize: panel.slots.length === 0 ? 0 : (panel.fullWidth ? panel.length : (panel.shown ? panel.dockLength : panel.restLength + 2 * panel.tokens.padding))
+        readonly property real deep: panel.shown ? panel.gap + panel.thickness : panel.tokens.revealStrip
 
         x: panel.boxX(along, 0, alongSize, deep)
         y: panel.boxY(along, 0, alongSize, deep)
         width: panel.vertical ? deep : alongSize
         height: panel.vertical ? alongSize : deep
     }
+    // Room for the zoomed icons while hovered, only along the icons.
+    Item {
+        id: zoomHit
+        readonly property bool open: panel.shown && hover.hovered
+        readonly property real alongSize: open ? panel.dockLength : 0
+        readonly property real deep: open ? panel.gap + panel.tokens.padding + panel.maxSize : 0
+
+        x: panel.boxX(panel.dockStart, 0, alongSize, deep)
+        y: panel.boxY(panel.dockStart, 0, alongSize, deep)
+        width: panel.vertical ? deep : alongSize
+        height: panel.vertical ? alongSize : deep
+    }
     mask: Region {
         item: hit
 
+        Region {
+            item: zoomHit
+        }
         Region {
             item: menuBox
         }
@@ -259,13 +281,13 @@ PanelWindow {
 
             readonly property int index: panel.baseSlots.indexOf(panel.menuKey)
             readonly property real center: index < 0 ? 0 : panel.restPlaces[index] + panel.iconSize / 2
-            readonly property real depth: panel.tokens.gap + panel.thickness + panel.tokens.spacing
+            readonly property real depth: panel.gap + panel.thickness + panel.tokens.spacing
 
             width: panel.menuItem ? menu.width : 0
             height: panel.menuItem ? menu.height : 0
             visible: panel.menuItem !== null
-            x: panel.vertical ? panel.boxX(0, depth, 0, width) : Math.max(panel.tokens.gap, Math.min(panel.width - width - panel.tokens.gap, center - width / 2))
-            y: panel.vertical ? Math.max(panel.tokens.gap, Math.min(panel.height - height - panel.tokens.gap, center - height / 2)) : panel.boxY(0, depth, 0, height)
+            x: panel.vertical ? panel.boxX(0, depth, 0, width) : Math.max(panel.tokens.margin, Math.min(panel.width - width - panel.tokens.margin, center - width / 2))
+            y: panel.vertical ? Math.max(panel.tokens.margin, Math.min(panel.height - height - panel.tokens.margin, center - height / 2)) : panel.boxY(0, depth, 0, height)
             z: 1
 
             DockMenu {
@@ -293,12 +315,13 @@ PanelWindow {
             }
 
             Rectangle {
-                x: panel.boxX(panel.dockStart, panel.tokens.gap, panel.dockLength, panel.thickness)
-                y: panel.boxY(panel.dockStart, panel.tokens.gap, panel.dockLength, panel.thickness)
-                width: panel.vertical ? panel.thickness : panel.dockLength
-                height: panel.vertical ? panel.dockLength : panel.thickness
-                radius: Math.min(panel.thickness / 2, Appearance.rounding.large * 1.2)
-                color: Colors.alpha(Colors.background, Appearance.island.backgroundOpacity)
+                x: panel.boxX(panel.shapeStart, panel.gap, panel.shapeLength, panel.thickness)
+                y: panel.boxY(panel.shapeStart, panel.gap, panel.shapeLength, panel.thickness)
+                width: panel.vertical ? panel.thickness : panel.shapeLength
+                height: panel.vertical ? panel.shapeLength : panel.thickness
+                // A full edge dock is a straight band.
+                radius: panel.fullWidth ? 0 : Math.min(panel.thickness / 2, Appearance.rounding.large * 1.2)
+                color: Colors.alpha(Colors.background, panel.tokens.opacity)
                 border.width: 1
                 border.color: Colors.alpha(Colors.border, 0.6)
             }
@@ -322,7 +345,7 @@ PanelWindow {
                     readonly property real alongSize: panel.widths[index] ?? 0
                     // Separators stay put; icons grow away from the edge.
                     readonly property real deep: separator ? panel.iconSize : alongSize
-                    readonly property real depth: panel.tokens.gap + panel.tokens.padding
+                    readonly property real depth: panel.gap + panel.tokens.padding
 
                     x: panel.boxX(along, depth, alongSize, deep)
                     y: panel.boxY(along, depth, alongSize, deep)

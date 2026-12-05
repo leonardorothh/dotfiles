@@ -9,12 +9,18 @@ const defaults = {
     position: "bottom",
     iconSize: 40,
     magnification: 1.5,
-    appsButton: true
+    appsButton: true,
+    edgeGap: 6,
+    fullWidth: false,
+    customOpacity: false,
+    opacity: 0.72
 };
 
 // Numeric keys: [min, max, whole number].
 const ranges = {
     iconSize: [28, 56, true],
+    edgeGap: [0, 120, true],
+    opacity: [0.3, 1, false],
     magnification: [1, 2, false]
 };
 

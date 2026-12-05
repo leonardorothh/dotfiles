@@ -29,8 +29,8 @@ Scope {
             name: "Bar & Dock",
             icon: "\u{f0570}", // view-day
             ready: true,
-            keywords: ["Island size", "Margins", "Bar transparency", "Bar modules", "Temperature", "Date", "Clock", "24-hour clock", "Battery in the bar", "Bar height", "Notch", "Dock", "Dock position", "Dock mode", "Dock icon size", "Magnification", "Pinned apps", "Workspaces", "Workspace dots"],
-            aliases: ["barra", "dock", "magnificacao", "fixar", "ilha", "notch", "relogio", "workspace", "bateria na barra", "temperatura"]
+            keywords: ["Island size", "Margins", "Bar transparency", "Bar modules", "Temperature", "Date", "Clock", "24-hour clock", "Battery in the bar", "Bar height", "Notch", "Dock", "Dock position", "Dock mode", "Dock icon size", "Dock distance from the edge", "Dock full width", "Dock opacity", "Magnification", "Pinned apps", "Workspaces", "Workspace dots"],
+            aliases: ["barra", "dock", "magnificacao", "fixar", "altura da dock", "largura da dock", "opacidade da dock", "ilha", "notch", "relogio", "workspace", "bateria na barra", "temperatura"]
         },
         {
             id: "wallpaper",

@@ -45,18 +45,12 @@ Item {
             fallback: "\u{f08c6}" // application
         }
 
-        Rectangle {
+        Icon {
             visible: root.item === null
-            anchors.fill: parent
-            radius: Appearance.rounding.normal * 1.4
-            color: Colors.alpha(Colors.foreground, 0.1)
-
-            Icon {
-                anchors.centerIn: parent
-                icon: "\u{f003b}" // apps
-                color: Colors.primary
-                font.pixelSize: Math.round(root.maxSize * 0.6)
-            }
+            anchors.centerIn: parent
+            icon: "\u{f003b}" // apps
+            color: Colors.primary
+            font.pixelSize: Math.round(root.maxSize * 0.8)
         }
     }
 

@@ -232,6 +232,22 @@ Column {
             to: 56
         }
         DockSlider {
+            label: "Distance from the edge"
+            description: "Space between the dock and its screen edge"
+            key: "edgeGap"
+            from: 0
+            to: 120
+        }
+        SettingRow {
+            label: "Full width"
+            description: DockSettings.position === "bottom" ? "The dock spans the whole screen width" : "The dock spans the whole screen height"
+            enabled: DockSettings.enabled
+            control: Toggle {
+                checked: DockSettings.fullWidth
+                onToggled: DockSettings.set("fullWidth", !checked)
+            }
+        }
+        DockSlider {
             label: "Magnification"
             description: DockSettings.magnification > 1 && !Look.animations ? "Off while animations are off" : "Zoom of the icon under the pointer"
             key: "magnification"
@@ -239,6 +255,24 @@ Column {
             to: 2
             step: 0.1
             format: v => v.toFixed(1) + "x"
+        }
+        SettingRow {
+            label: "Own opacity"
+            description: "Off follows the panel opacity in Appearance"
+            enabled: DockSettings.enabled
+            control: Toggle {
+                checked: DockSettings.customOpacity
+                onToggled: DockSettings.set("customOpacity", !checked)
+            }
+        }
+        DockSlider {
+            label: "Dock opacity"
+            enabled: DockSettings.enabled && DockSettings.customOpacity
+            key: "opacity"
+            from: 0.3
+            to: 1
+            step: 0.05
+            format: v => Math.round(v * 100) + " %"
         }
         SettingRow {
             label: "All applications button"

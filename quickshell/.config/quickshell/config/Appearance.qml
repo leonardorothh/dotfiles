@@ -123,7 +123,10 @@ Singleton {
     // Dock (modules/dock/). The icon size and the zoom are user settings
     // (DockSettings).
     readonly property QtObject dock: QtObject {
-        readonly property int gap: root.s(6)              // from the screen edge
+        // Fill opacity of the dock's background (label and menu follow the
+        // panel opacity, so they stay readable).
+        readonly property real opacity: DockSettings.customOpacity ? DockSettings.opacity : Look.opacity
+        readonly property int margin: root.s(6)           // icons and menu from the window ends
         readonly property int padding: root.s(8)          // around the icons; holds the dots
         readonly property int spacing: root.s(8)
         readonly property int dot: root.s(4)

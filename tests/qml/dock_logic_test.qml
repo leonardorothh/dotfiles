@@ -42,6 +42,8 @@ Item {
         check("pointer past the ends", [D.place([40, 40], [40, 60], 8, 100, 500), D.place([40, 40], [60, 40], 8, 100, 0)], [[80, 128], [100, 168]]);
         check("drop in the pinned group", [D.dropIndex([100, 148], 60, 76, 172), D.dropIndex([100, 148], 90, 76, 172), D.dropIndex([100, 148], 120, 76, 172), D.dropIndex([100, 148], 160, 76, 172), D.dropIndex([100, 148], 173, 76, 172)], [-1, 0, 1, 2, -1]);
         check("drop with no other pin", [D.dropIndex([], 80, 76, 124), D.dropIndex([], 200, 76, 124)], [0, -1]);
+        check("edge distance and full width", [D.defaults.edgeGap, D.defaults.fullWidth, D.sanitize("edgeGap", -4), D.sanitize("edgeGap", 999), D.parse("edgeGap", "0"), D.parse("fullWidth", "true")], [6, false, 0, 120, 0, true]);
+        check("own opacity", [D.defaults.customOpacity, D.defaults.opacity, D.sanitize("opacity", 0), D.sanitize("opacity", 3), D.sanitize("opacity", "x"), D.parse("opacity", "0.5"), D.parse("customOpacity", "true")], [false, 0.72, 0.3, 1, 0.72, 0.5, true]);
 
         console.log(failures === 0 ? "ALL PASS" : failures + " FAILED");
         Qt.exit(failures === 0 ? 0 : 1);

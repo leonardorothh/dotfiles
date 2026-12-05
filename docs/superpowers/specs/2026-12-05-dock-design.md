@@ -99,6 +99,10 @@ the adapter like the `bar` domain.
 | iconSize | 28 to 56 | 40 |
 | magnification | 1.0 to 2.0 | 1.5 |
 | appsButton | bool | true |
+| edgeGap | 0 to 120, distance from the screen edge | 6 |
+| fullWidth | bool, background spans the whole edge, no rounding | false |
+| customOpacity | bool, off follows the panel opacity | false |
+| opacity | 0.3 to 1, dock background | 0.72 |
 | pinned | list of desktop ids | empty |
 
 All keys except `pinned` follow the draft pattern of `BarSettings`

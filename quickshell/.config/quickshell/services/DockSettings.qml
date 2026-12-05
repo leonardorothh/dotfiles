@@ -21,6 +21,10 @@ Singleton {
     property int iconSize: 40
     property real magnification: 1.5
     property bool appsButton: true
+    property int edgeGap: 6
+    property bool fullWidth: false
+    property bool customOpacity: false
+    property real opacity: 0.72
 
     function _saved(key) {
         return Logic.sanitize(key, Settings.dock[key]);
