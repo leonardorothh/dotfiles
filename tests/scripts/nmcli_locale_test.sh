@@ -4,6 +4,7 @@
 # language. C.UTF-8 keeps non-ASCII network names intact.
 . "$(dirname "$0")/qs_harness.sh"
 service Network.qml
+service NetworkLogic.js
 printf '#!/bin/sh\necho "$LC_ALL $*" >>"%s/calls"\n[ "$1" = monitor ] && sleep 2\nexit 0\n' "$tmp" >"$tmp/bin/nmcli"
 chmod +x "$tmp/bin/nmcli"
 stub shell.qml <<'QML'
