@@ -221,6 +221,7 @@ Item {
             "HDMI-A-1": 5
         });
         check("ddc level", [D.parseVcp("VCP 10 C 40 80"), D.parseVcp("garbage")], [50, -1]);
+        check("current tile", [D.currentChoice(mirror, [laptop, projector]), D.currentChoice(extend, [laptop, projector]), D.currentChoice(external, [laptop, projector]), D.currentChoice(internal, [laptop, projector]), D.currentChoice(D.profileFromOutputs([projector], ""), [projector])], ["mirror", "extend", "external", "internal", "external"]);
         check("primary defaults", [D.defaultPrimary(current, [laptop, projector]), D.defaultPrimary(external, [laptop, projector]), D.defaultPrimary({
                 primary: "HDMI-A-1",
                 outputs: current.outputs

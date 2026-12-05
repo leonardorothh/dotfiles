@@ -14,7 +14,7 @@ import "DisplayLogic.js" as L
 // them through hypr lua/lib/displays.lua (apply_file on a JSON file in
 // $XDG_RUNTIME_DIR). Rules in DisplayLogic.js.
 //
-// qs ipc call displays info | popup | choose <mirror|extend|external|internal>
+// qs ipc call displays info | popup | close | choose <mirror|extend|external|internal>
 //   | keep | revert | set <identity> <field> <value> | primary <identity>
 //   | identify | brightness <identity> <0-100> | brightnessStep <+N|-N>
 Singleton {
@@ -495,6 +495,9 @@ Singleton {
         }
         function popup(): void {
             root.openPopup();
+        }
+        function close(): void {
+            root.closePopup();
         }
         function choose(name: string): void {
             root.choose(name);

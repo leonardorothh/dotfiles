@@ -361,3 +361,19 @@ function parseVcp(text) {
     const m = /VCP 10 C (\d+) (\d+)/.exec(text ?? "");
     return m ? Math.round(Number(m[1]) * 100 / Math.max(1, Number(m[2]))) : -1;
 }
+
+// Projection tile matching a profile: mirror (an external mirrors),
+// external (laptop panel off or absent), internal (every external off),
+// else extend.
+function currentChoice(profile, outputs) {
+    const ids = identities(outputs);
+    const panel = outputs.find(o => isInternal(o.name));
+    const externals = outputs.filter(o => !isInternal(o.name)).map(o => profile.outputs[ids[o.name]]).filter(e => e);
+    if (externals.some(e => e.enabled && e.mirror !== ""))
+        return "mirror";
+    if (!panel || !profile.outputs[ids[panel.name]]?.enabled)
+        return "external";
+    if (externals.length > 0 && externals.every(e => !e.enabled))
+        return "internal";
+    return "extend";
+}

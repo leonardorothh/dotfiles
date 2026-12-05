@@ -29,6 +29,11 @@ import qs.modules.settings
 Item {
     id: root
 
+    // Output name of this island's screen. Events (notifications, OSD,
+    // alerts) and the display prompts only show on the primary screen.
+    property string screenName: ""
+    readonly property bool isPrimary: Displays.primaryPort === "" || screenName === Displays.primaryPort
+
     // Starts on a pending password prompt (it survives config reloads).
     property string mode: Auth.active ? "auth" : (BluetoothAgent.showInIsland ? "bluetooth" : "pill")
     property string osdKind: "volume"
@@ -46,10 +51,12 @@ Item {
     readonly property bool authOpen: mode === "auth"
     readonly property bool bluetoothOpen: mode === "bluetooth"
     readonly property bool alertOpen: mode === "alert"
+    readonly property bool projectionOpen: mode === "projection"
+    readonly property bool displayConfirmOpen: mode === "displayConfirm"
     // Prompts that only end through their service (answer / cancel).
-    readonly property bool prompting: Auth.active || BluetoothAgent.showInIsland
+    readonly property bool prompting: Auth.active || BluetoothAgent.showInIsland || displayConfirmOpen
     // States that stay until closed and take the keyboard.
-    readonly property bool interactive: expanded || launcherOpen || authOpen || bluetoothOpen
+    readonly property bool interactive: expanded || launcherOpen || authOpen || bluetoothOpen || projectionOpen || displayConfirmOpen
 
     // Every mode change goes through here: `instant` has to be set before
     // the shape's behaviors see the new size.
@@ -59,7 +66,32 @@ Item {
     }
 
     function restingMode() {
-        return Auth.active ? "auth" : (BluetoothAgent.showInIsland ? "bluetooth" : (Alerts.kind !== "" ? "alert" : "pill"));
+        return Auth.active ? "auth" : (BluetoothAgent.showInIsland ? "bluetooth" : (displayMode() || (Alerts.kind !== "" && isPrimary ? "alert" : "pill")));
+    }
+
+    // Display prompt waiting on this island, or "".
+    function displayMode() {
+        if (!isPrimary)
+            return "";
+        if (Displays.pending)
+            return "displayConfirm";
+        if (Displays.popupRequested && !Session.locked)
+            return "projection";
+        return "";
+    }
+
+    // A display prompt appeared or ended: open it, or leave it.
+    function _displayChanged() {
+        if (Auth.active || BluetoothAgent.showInIsland)
+            return;
+        const want = displayMode();
+        if (want !== "") {
+            eventTimer.stop();
+            ShellState.trayMenuItem = null;
+            setMode(want);
+        } else if (projectionOpen || displayConfirmOpen) {
+            setMode(restingMode());
+        }
     }
 
     function expand() {
@@ -72,6 +104,11 @@ Item {
         // A password or pairing prompt only ends through its service.
         if (prompting)
             return;
+        // Closing the projection popup keeps the screens as they are.
+        if (projectionOpen) {
+            Displays.closePopup();
+            return;
+        }
         eventTimer.stop();
         ShellState.trayMenuItem = null;
         setMode("pill");
@@ -97,7 +134,7 @@ Item {
         expand();
     }
     function showEvent(kind, timeout) {
-        if (interactive)
+        if (interactive || !isPrimary)
             return;
         // Volume and brightness may cover a charger or battery alert; a
         // countdown is never covered.
@@ -138,7 +175,7 @@ Item {
     Connections {
         target: Alerts
         function onRaised() {
-            if (root.prompting || (root.interactive && !Alerts.preempts))
+            if (!root.isPrimary || root.prompting || (root.interactive && !Alerts.preempts))
                 return;
             eventTimer.stop();
             ShellState.trayMenuItem = null;
@@ -149,6 +186,26 @@ Item {
                 root.setMode(root.restingMode());
         }
     }
+    Connections {
+        target: Displays
+        function onPendingChanged() {
+            root._displayChanged();
+        }
+        function onPopupRequestedChanged() {
+            root._displayChanged();
+        }
+        function onPrimaryPortChanged() {
+            root._displayChanged();
+        }
+    }
+    Connections {
+        target: Session
+        function onLockedChanged() {
+            root._displayChanged();
+        }
+    }
+    // A prompt already waiting when the island is (re)created.
+    Component.onCompleted: _displayChanged()
     Connections {
         target: Media
         function onTrackChanged() {
@@ -200,6 +257,18 @@ Item {
             return {
                 w: pairingView.implicitWidth,
                 h: pairingView.implicitHeight,
+                r: Appearance.island.expandedRadius
+            };
+        case "projection":
+            return {
+                w: projectionView.implicitWidth,
+                h: projectionView.implicitHeight,
+                r: Appearance.island.expandedRadius
+            };
+        case "displayConfirm":
+            return {
+                w: displayConfirmView.implicitWidth,
+                h: displayConfirmView.implicitHeight,
                 r: Appearance.island.expandedRadius
             };
         case "launcher":
@@ -290,12 +359,12 @@ Item {
             id: shapeArea
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: root.launcherOpen || root.authOpen || root.bluetoothOpen ? Qt.ArrowCursor : Qt.PointingHandCursor
+            cursorShape: root.launcherOpen || root.authOpen || root.bluetoothOpen || root.projectionOpen || root.displayConfirmOpen ? Qt.ArrowCursor : Qt.PointingHandCursor
             // A notification event opens the list it belongs to. Clicks on
             // the launcher background do nothing (it closes with Esc,
             // SUPER+R or a click outside).
             onClicked: {
-                if (root.launcherOpen || root.authOpen || root.bluetoothOpen)
+                if (root.launcherOpen || root.authOpen || root.bluetoothOpen || root.projectionOpen || root.displayConfirmOpen)
                     return;
                 if (root.alertOpen)
                     Alerts.dismiss();
@@ -385,6 +454,24 @@ Item {
             PairingView {
                 id: pairingView
                 shown: root.mode === "bluetooth"
+            }
+        }
+        IslandView {
+            instant: root.instant
+            active: root.projectionOpen
+            anchors.top: parent.top
+            ProjectionView {
+                id: projectionView
+                shown: root.projectionOpen
+            }
+        }
+        IslandView {
+            instant: root.instant
+            active: root.displayConfirmOpen
+            anchors.top: parent.top
+            DisplayConfirmView {
+                id: displayConfirmView
+                shown: root.displayConfirmOpen
             }
         }
     }

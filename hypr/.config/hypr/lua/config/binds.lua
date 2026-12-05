@@ -18,6 +18,9 @@ B.bind("app.browser", "Open browser", "Apps", mod .. " + B", exec(vars.browser),
 B.bind("shell.lock", "Lock screen", "Shell", mod .. " + L", exec(vars.lock), nil, run(vars.lock))
 B.bind("shell.settings", "Settings", "Shell", mod .. " + I", exec("qs ipc call settings toggle"), nil,
     run("qs ipc call settings toggle"))
+-- Projection popup (Mirror / Extend / External only / Laptop only).
+B.bind("shell.displays", "Display mode", "Shell", mod .. " + P", exec("qs ipc call displays popup"), nil,
+    run("qs ipc call displays popup"))
 
 -- Screenshot
 B.bind("screenshot.region", "Screenshot region", "Screenshot", "Print",
@@ -31,7 +34,7 @@ B.bind("screenshot.window", "Screenshot window", "Screenshot", "SUPER + Print",
 B.bind("window.close", "Close window", "Windows", mod .. " + C", hl.dsp.window.close(), nil, run("Close window"))
 B.bind("window.float", "Toggle floating", "Windows", mod .. " + V", hl.dsp.window.float({ action = "toggle" }), nil,
     run("Toggle floating"))
-B.bind("window.pseudo", "Toggle pseudotile", "Windows", mod .. " + P", hl.dsp.window.pseudo(), nil,
+B.bind("window.pseudo", "Toggle pseudotile", "Windows", mod .. " + SHIFT + P", hl.dsp.window.pseudo(), nil,
     run("Toggle pseudotile"))
 B.bind("window.split", "Toggle split", "Windows", mod .. " + J", hl.dsp.layout("togglesplit"), nil,
     run("Toggle split direction"))

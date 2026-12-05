@@ -175,6 +175,14 @@ Singleton {
         readonly property int shakeDistance: root.s(10)
     }
 
+    // Projection popup and display confirm (island modes).
+    readonly property QtObject displays: QtObject {
+        readonly property int tile: root.s(96)
+        readonly property int tileIcon: root.s(30)
+        // Size of the screen name shown by Identify.
+        readonly property int identifySize: root.s(72)
+    }
+
     // Settings window (a floating window, sized by the Hyprland window rule
     // `rice-settings` too: keep both in sync).
     readonly property QtObject settings: QtObject {

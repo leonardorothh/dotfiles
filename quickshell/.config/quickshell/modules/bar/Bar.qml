@@ -56,9 +56,15 @@ Scope {
 
             Island {
                 id: island
+                screenName: panel.modelData.name
                 anchors.top: parent.top
                 anchors.topMargin: Appearance.island.gap
                 anchors.horizontalCenter: parent.horizontalCenter
+            }
+
+            // Settings > Displays > Identify: the screen's name, big.
+            IdentifyOverlay {
+                target: panel.modelData
             }
 
             // Alerts also show over fullscreen windows.
