@@ -98,41 +98,63 @@ SettingsCard {
         description: "Exceptions apply on every network, public ones included."
     }
 
-    Repeater {
+    component ExceptionList: Repeater {
+        id: list
+        property bool imported: false
+
         // Matched by id: rows stay while the state is read again.
         model: ScriptModel {
-            values: Firewall.installed && Firewall.known ? Firewall.exceptions : []
+            values: Firewall.installed && Firewall.known ? Firewall.exceptions.filter(e => e.imported === list.imported) : []
             objectProp: "id"
         }
 
-        SettingRow {
-            id: row
-            required property var modelData
-            readonly property var item: Firewall.find(modelData.id) ?? modelData
-            readonly property string status: Firewall.rules ? Firewall.stateOf(modelData.id) : "off"
+        delegate: ExceptionRow {}
+    }
 
-            readonly property string note: Firewall.rules ? Firewall.noteOf(modelData.id) : ""
+    component ExceptionRow: SettingRow {
+        id: row
+        required property var modelData
+        readonly property var item: Firewall.find(modelData.id) ?? modelData
+        readonly property string status: Firewall.rules ? Firewall.stateOf(modelData.id) : "off"
 
-            label: item.title
-            // Under SSH: where to point the client.
-            description: Firewall.summary(item.specs) + (note ? " · " + note : "") + (modelData.id === "ssh" ? "\n" + Firewall.addressLines : "")
-            control: Row {
-                spacing: Appearance.spacing.sm
-                PillButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: row.item.imported
-                    text: "Remove"
-                    enabled: !Firewall.busy
-                    onClicked: Firewall.remove(row.modelData.id)
-                }
-                Toggle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    checked: row.status === "on" || row.status === "partial"
-                    enabled: !Firewall.busy && row.status !== "conflict"
-                    onToggled: Firewall.setException(row.modelData.id, row.status === "off")
-                }
+        readonly property string note: Firewall.rules ? Firewall.noteOf(modelData.id) : ""
+
+        label: item.title
+        // Under SSH: where to point the client.
+        description: Firewall.summary(item.specs) + (note ? " · " + note : "") + (modelData.id === "ssh" ? "\n" + Firewall.addressLines : "")
+        control: Row {
+            spacing: Appearance.spacing.sm
+            PillButton {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: row.item.imported
+                text: "Remove"
+                enabled: !Firewall.busy
+                onClicked: Firewall.remove(row.modelData.id)
+            }
+            Toggle {
+                anchors.verticalCenter: parent.verticalCenter
+                checked: row.status === "on" || row.status === "partial"
+                enabled: !Firewall.busy && row.status !== "conflict"
+                onToggled: Firewall.setException(row.modelData.id, row.status === "off")
             }
         }
+    }
+
+    ExceptionList {}
+
+    // Right under SSH, the usual thing to reach through it.
+    SettingRow {
+        readonly property bool connected: Firewall.addresses.tailscale !== ""
+        label: "Tailscale"
+        description: connected ? "Connected. Reaches this computer from anywhere, without passing this firewall." : "Reach this computer from anywhere. Opens a terminal with the commands."
+        control: Toggle {
+            checked: Firewall.addresses.tailscale !== ""
+            onToggled: Firewall.setTailscale(Firewall.addresses.tailscale === "")
+        }
+    }
+
+    ExceptionList {
+        imported: true
     }
 
     SettingRow {

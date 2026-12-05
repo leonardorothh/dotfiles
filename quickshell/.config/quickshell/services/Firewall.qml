@@ -167,6 +167,12 @@ Singleton {
         }
     }
 
+    // Connect or disconnect in a terminal (scripts/tailscale.sh); the state
+    // is read back from the addresses.
+    function setTailscale(on) {
+        Quickshell.execDetached([Quickshell.shellDir + "/scripts/tailscale.sh", on ? "up" : "down"]);
+    }
+
     // ---- Changes ----
 
     // The password prompt can stay open for long: right before changing
