@@ -21,6 +21,10 @@ B.bind("shell.settings", "Settings", "Shell", mod .. " + I", exec("qs ipc call s
 -- Projection popup (Mirror / Extend / External only / Laptop only).
 B.bind("shell.displays", "Display mode", "Shell", mod .. " + P", exec("qs ipc call displays popup"), nil,
     run("qs ipc call displays popup"))
+-- Undo a display change waiting for Keep (resolution, scale, rotation...)
+-- without the mouse; also works while the session is locked.
+B.bind("shell.displays_revert", "Revert display change", "Shell", mod .. " + Escape",
+    exec("qs ipc call displays revert"), { locked = true }, run("qs ipc call displays revert"))
 
 -- Screenshot
 B.bind("screenshot.region", "Screenshot region", "Screenshot", "Print",
