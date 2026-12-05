@@ -169,7 +169,10 @@ function profileFromOutputs(outputs, primary) {
             hdr: o.colorManagementPreset === "hdr" || o.colorManagementPreset === "hdredid"
         };
     }
-    profile.primary = primary || defaultPrimary(profile, outputs);
+    // A saved primary that is off or mirroring now falls back.
+    profile.primary = defaultPrimary(Object.assign({}, profile, {
+        primary: primary
+    }), outputs);
     return profile;
 }
 
@@ -376,4 +379,42 @@ function currentChoice(profile, outputs) {
     if (externals.length > 0 && externals.every(e => !e.enabled))
         return "internal";
     return "extend";
+}
+
+// True when no output shows its own picture (everything off or mirroring):
+// the screens must be fixed at once (guard turns the panel back on).
+function needsRescue(profile) {
+    const outs = Object.values(profile?.outputs ?? {});
+    return outs.length > 0 && !outs.some(e => e.enabled && e.mirror === "");
+}
+
+// Confirm state after applying `next` over `before` (what is on screen).
+// A confirm already running keeps its last good state; any change during
+// it stays unconfirmed. Returns { pending: { before, after } | null, save }.
+function nextPending(pending, before, next, risky) {
+    if (pending)
+        return {
+            pending: {
+                before: pending.before,
+                after: next
+            },
+            save: false
+        };
+    if (risky)
+        return {
+            pending: {
+                before: before,
+                after: next
+            },
+            save: false
+        };
+    return {
+        pending: null,
+        save: true
+    };
+}
+
+// /proc/acpi/button/lid/*/state ("state:      closed") -> closed?
+function parseLidState(text) {
+    return /state:\s*closed/.test(text ?? "");
 }

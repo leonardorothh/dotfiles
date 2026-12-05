@@ -222,6 +222,54 @@ Item {
         });
         check("ddc level", [D.parseVcp("VCP 10 C 40 80"), D.parseVcp("garbage")], [50, -1]);
         check("current tile", [D.currentChoice(mirror, [laptop, projector]), D.currentChoice(extend, [laptop, projector]), D.currentChoice(external, [laptop, projector]), D.currentChoice(internal, [laptop, projector]), D.currentChoice(D.profileFromOutputs([projector], ""), [projector])], ["mirror", "extend", "external", "internal", "external"]);
+        // Final review fixes.
+        check("saved primary that is off is not used", D.profileFromOutputs([Object.assign({}, laptop, {
+                disabled: true
+            }), projector], "Lenovo 0x9050").primary, "HDMI-A-1");
+        check("nothing usable on screen needs a rescue", [D.needsRescue(current), D.needsRescue(D.profileFromOutputs([Object.assign({}, laptop, {
+                    disabled: true
+                })], ""))], [false, true]);
+        const before0 = {
+            tag: "good"
+        }, risky1 = {
+            tag: "risky1"
+        }, risky2 = {
+            tag: "risky2"
+        }, calm = {
+            tag: "calm"
+        };
+        check("first risky change starts a confirm", D.nextPending(null, before0, risky1, true), {
+            pending: {
+                before: before0,
+                after: risky1
+            },
+            save: false
+        });
+        check("second risky change keeps the last good state", D.nextPending({
+            before: before0,
+            after: risky1
+        }, risky1, risky2, true), {
+            pending: {
+                before: before0,
+                after: risky2
+            },
+            save: false
+        });
+        check("calm change during a confirm stays unconfirmed", D.nextPending({
+            before: before0,
+            after: risky1
+        }, risky1, calm, false), {
+            pending: {
+                before: before0,
+                after: calm
+            },
+            save: false
+        });
+        check("calm change with no confirm saves", D.nextPending(null, before0, calm, false), {
+            pending: null,
+            save: true
+        });
+        check("lid state", [D.parseLidState("state:      closed\n"), D.parseLidState("state:      open\n"), D.parseLidState("")], [true, false, false]);
         check("primary defaults", [D.defaultPrimary(current, [laptop, projector]), D.defaultPrimary(external, [laptop, projector]), D.defaultPrimary({
                 primary: "HDMI-A-1",
                 outputs: current.outputs

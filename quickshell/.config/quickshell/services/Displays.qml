@@ -92,15 +92,17 @@ Singleton {
         _send(g);
         if (!save)
             return;
-        if (confirm === undefined ? L.needsConfirm(before, g) : confirm) {
-            pending = {
-                before: before,
-                after: g
-            };
+        const risky = confirm === undefined ? L.needsConfirm(before, g) : confirm;
+        const next = L.nextPending(pending, before, g, risky);
+        if (next.save) {
+            _save(g);
+            return;
+        }
+        pending = next.pending;
+        // A new risky change gets the full time; a calm one keeps the clock.
+        if (risky || !countdown.running) {
             secondsLeft = confirmSeconds;
             countdown.restart();
-        } else {
-            _save(g);
         }
     }
 
@@ -446,9 +448,17 @@ Singleton {
             all[key].lastUsed = Date.now();
             Settings.displays.profiles = all;
             Settings.displays.active = key;
-        } else if (hasExternal && Settings.displays.popupOnUnknown) {
-            popupRequested = true;
+        } else {
+            // "External only" (saved or still unconfirmed) and the external
+            // went away: nothing shows a picture, bring the panel back.
+            if (L.needsRescue(profile))
+                apply(_copy(profile), false);
+            if (hasExternal && Settings.displays.popupOnUnknown)
+                popupRequested = true;
         }
+        // Lid already closed (read at start, or closed while docked).
+        if (lidClosed && !clamshell)
+            lidChanged(true);
         if (!first && added.length > 0) {
             _fillPorts = added;
             fillTimer.restart();
@@ -506,7 +516,23 @@ Singleton {
         onTriggered: root.identifying = false
     }
 
-    Component.onCompleted: refresh()
+    Component.onCompleted: {
+        lidReader.running = true;
+        refresh();
+    }
+
+    // The lid may already be closed when the shell starts (docked login,
+    // shell restart in clamshell): only switch events are seen after.
+    Process {
+        id: lidReader
+        command: ["sh", "-c", "cat /proc/acpi/button/lid/*/state 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (L.parseLidState(text))
+                    root.lidChanged(true);
+            }
+        }
+    }
 
     IpcHandler {
         target: "displays"
