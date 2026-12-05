@@ -7,4 +7,5 @@ QtObject {
     readonly property var rounding: ({ small: 6, normal: 10 })
     readonly property var font: ({ size: { small: 11 } })
     readonly property var island: ({ backgroundOpacity: 0.72 })
+    readonly property var anim: ({ fast: 0, normal: 0, curve: 0 })
 }

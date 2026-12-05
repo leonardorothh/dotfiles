@@ -2,6 +2,8 @@ import QtQuick
 import qs.components
 import qs.config
 import qs.services
+import Quickshell
+import "../../services/BarLogic.js" as Logic
 
 // Control center, Overview tab.
 //   top strip: big clock, date and weather on the left; the current track
@@ -19,6 +21,13 @@ Item {
     implicitHeight: Appearance.island.overviewHeight + Appearance.island.overviewListHeight + trayHeight
 
     readonly property int pad: Appearance.spacing.lg + 4
+
+    // Ticks only while the tab is on screen.
+    SystemClock {
+        id: secondClock
+        precision: SystemClock.Seconds
+        enabled: root.visible
+    }
 
     Item {
         id: strip
@@ -43,6 +52,13 @@ Item {
                     font.family: Appearance.font.display
                     font.pixelSize: Appearance.island.clockSize
                     font.weight: Appearance.font.weight.bold
+                    font.features: { "tnum": 1 }
+                }
+                StyledText {
+                    anchors.baseline: bigClock.baseline
+                    text: Logic.seconds(secondClock.date)
+                    color: Colors.alpha(Colors.foreground, 0.45)
+                    font.pixelSize: Appearance.font.size.small
                     font.features: { "tnum": 1 }
                 }
                 StyledText {
@@ -193,6 +209,16 @@ Item {
         anchors.leftMargin: root.pad
         anchors.right: calendar.left
         anchors.rightMargin: Appearance.spacing.lg
+    }
+
+    // One capsule behind all tray icons, so they read on any theme.
+    Rectangle {
+        anchors.fill: tray
+        anchors.leftMargin: -Appearance.spacing.xs
+        anchors.rightMargin: -Appearance.spacing.xs
+        visible: tray.count > 0
+        radius: height / 2
+        color: Colors.alpha(Colors.foreground, Appearance.island.trayCapsule)
     }
 
     TrayRow {

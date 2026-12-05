@@ -49,6 +49,15 @@ Item {
         const at = (h, m) => new Date(2026, 11, 5, h, m);
         check("short 12h", [B.shortTime(at(17, 7), false), B.shortTime(at(0, 5), false), B.shortTime(at(12, 0), false)], ["5:07", "12:05", "12:00"]);
         check("short 24h", [B.shortTime(at(17, 7), true), B.shortTime(at(0, 5), true)], ["17:07", "00:05"]);
+        check("seconds", [B.seconds(new Date(2026, 11, 5, 1, 2, 7)), B.seconds(new Date(2026, 11, 5, 1, 2, 45))], ["07", "45"]);
+        check("visualizer on by default", B.defaults.visualizer, true);
+        check("visualizer off hides the equalizer", B.segments(with_({ visualizer: false }), { focus: false, playing: true, hasBattery: false }), ["clock"]);
+        check("visualizer is not content", B.canSet(with_(allOff), "visualizer", false, false), true);
+        check("digit changes", [B.digitChanged("1", "2"), B.digitChanged("5", "5"), B.digitChanged("A", "P"), B.digitChanged("", "3"), B.digitChanged(" ", "1")], [true, false, false, false, false]);
+        const covers = (kind, critical, pointer) => B.coversDashboard(kind, critical, pointer);
+        check("volume and critical notifications cover the dashboard", [covers("osd", false, false), covers("notification", true, false)], [true, true]);
+        check("other popups do not", [covers("notification", false, false), covers("media", false, false)], [false, false]);
+        check("nothing covers it under the pointer", [covers("osd", false, true), covers("notification", true, true)], [false, false]);
         Qt.exit(failures ? 1 : 0);
     }
 }

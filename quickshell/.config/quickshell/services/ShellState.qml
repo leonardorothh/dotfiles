@@ -41,6 +41,10 @@ Singleton {
         settingsForward = settingsForward.slice(1);
     }
 
+    // A control center action handed over to another window (a tray app, a
+    // notification action): the control center closes.
+    signal dashboardDismissed
+
     // The dock asks the island of its screen to open the launcher (Bar.qml).
     signal launcherRequested(var screen)
 

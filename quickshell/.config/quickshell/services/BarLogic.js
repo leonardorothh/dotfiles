@@ -16,7 +16,8 @@ const defaults = {
     customOpacity: false,
     opacity: 0.72,
     pillWorkspaces: false,
-    workspaceMin: 5
+    workspaceMin: 5,
+    visualizer: true
 };
 
 // Numeric keys: [min, max, whole number].
@@ -73,7 +74,7 @@ function canSet(opts, key, value, hasBattery) {
 function segments(opts, state) {
     const on = enabledContent(opts, state.hasBattery);
     return [
-        ["equalizer", state.playing],
+        ["equalizer", state.playing && opts.visualizer],
         ["focus", state.focus],
         ["workspaces", on.includes("pillWorkspaces")],
         ["weather", on.includes("showWeather")],
@@ -93,6 +94,24 @@ function separated(list, name) {
 // Qt format strings for the clock.
 function timeFormats(h24) {
     return h24 ? { time: "HH:mm", ampm: "" } : { time: "hh:mm AP", ampm: "AP" };
+}
+
+// Two-digit seconds, for the dashboard clock.
+function seconds(date) {
+    return String(date.getSeconds()).padStart(2, "0");
+}
+
+// Whether a character of the clock turned into another digit.
+function digitChanged(prev, next) {
+    const digit = /^[0-9]$/;
+    return digit.test(prev) && digit.test(next) && prev !== next;
+}
+
+// Whether a popup may take the open control center's place for a moment:
+// volume / brightness and critical notifications, and never under the
+// pointer (the control center's own sliders raise the OSD too).
+function coversDashboard(kind, critical, pointerOnIsland) {
+    return !pointerOnIsland && (kind === "osd" || (kind === "notification" && critical));
 }
 
 // Hours and minutes without the AM/PM mark, for the big clocks. Qt's "h"

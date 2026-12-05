@@ -293,6 +293,8 @@ Singleton {
             property real opacity: 0.72
             property bool pillWorkspaces: false
             property int workspaceMin: 5
+            // Equalizer in the bar while music plays (runs cava).
+            property bool visualizer: true
         }
     }
 

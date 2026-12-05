@@ -36,7 +36,9 @@ Scope {
             // into its search). OnDemand, not Exclusive: switching to Exclusive
             // remaps the surface and clears the focus grab at once. The grab
             // itself hands the keyboard to the panel.
-            WlrLayershell.keyboardFocus: island.interactive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            // The control center is the exception: it holds the keyboard itself
+            // (no grab), so Esc works at once and screenshot tools keep it open.
+            WlrLayershell.keyboardFocus: island.dashboardOpen ? WlrKeyboardFocus.Exclusive : (island.interactive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None)
 
             mask: Region {
                 item: island
@@ -45,7 +47,7 @@ Scope {
             // Esc closes an open tray menu first, then the expanded island.
             Item {
                 anchors.fill: parent
-                focus: island.expanded
+                focus: island.dashboardOpen
                 Keys.onEscapePressed: {
                     if (ShellState.trayMenuItem)
                         ShellState.trayMenuItem = null;
@@ -81,13 +83,37 @@ Scope {
                 onDismissed: island.popupOverFullscreen = false
             }
 
-            // Click outside closes the expanded island. A password prompt
-            // stays (collapse ignores it); clicking its field takes the
-            // keyboard back.
+            // Click outside closes the launcher and the other open states
+            // through a focus grab. A password prompt stays (collapse ignores
+            // it); clicking its field takes the keyboard back.
             HyprlandFocusGrab {
+                id: focusGrab
                 windows: [panel]
-                active: island.interactive
                 onCleared: island.collapse()
+                Component.onCompleted: panel.armGrab()
+            }
+
+            // A new grab on every mode change, one turn later: the keyboard
+            // focus of the surface settles first.
+            function armGrab() {
+                focusGrab.active = false;
+                Qt.callLater(() => focusGrab.active = island.interactive && !island.dashboardOpen);
+            }
+            Connections {
+                target: island
+                function onModeChanged() {
+                    panel.armGrab();
+                }
+            }
+
+            // The control center closes on a real click outside it instead.
+            Variants {
+                model: island.dashboardOpen ? Quickshell.screens : []
+
+                ClickCatcher {
+                    hole: modelData === panel.modelData ? Qt.rect((modelData.width - island.width) / 2, Appearance.island.gap, island.width, island.height) : Qt.rect(0, 0, 0, 0)
+                    onClicked: island.collapse()
+                }
             }
 
             // The dock's "all applications" button.

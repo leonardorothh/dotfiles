@@ -32,6 +32,7 @@ Singleton {
     property real opacity: 0.72
     property bool pillWorkspaces: false
     property int workspaceMin: 5
+    property bool visualizer: true
 
     function _saved(key) {
         return Logic.sanitize(key, Settings.bar[key]);

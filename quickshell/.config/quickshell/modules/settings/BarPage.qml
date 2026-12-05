@@ -159,6 +159,11 @@ Column {
             hint: "Charge level, red when low"
             key: "showBattery"
         }
+        SwitchRow {
+            label: "Audio visualizer"
+            description: "Equalizer in the bar while music plays"
+            key: "visualizer"
+        }
     }
 
     SettingsCard {

@@ -91,6 +91,7 @@ Singleton {
         readonly property real barOpacity: BarSettings.notch ? 1 : (BarSettings.customOpacity ? BarSettings.opacity : Look.opacity)
         readonly property int pillHeight: root.s(BarSettings.height)
         readonly property int pillPadding: root.s(BarSettings.padding) // horizontal padding of the pill
+        readonly property real digitPop: 1.3              // clock digit that just changed
         readonly property int eventHeight: Math.max(root.s(40), pillHeight) // media / OSD events
         readonly property int mediaWidth: root.s(340)
         readonly property int osdWidth: root.s(280)
@@ -107,6 +108,9 @@ Singleton {
         readonly property int overviewListHeight: root.s(220) // notifications + calendar below it
         readonly property int trayHeight: root.s(32)      // tray row under the calendar (only with items)
         readonly property int trayIcon: root.s(22)
+        // Veil (foreground alpha) behind the tray icons: faint on dark themes,
+        // dark on light ones, so the light-colored icons read on both.
+        readonly property real trayCapsule: Theme.dark ? 0.07 : 0.75
         readonly property int trayMenuWidth: root.s(220)
         readonly property int trayMenuRow: root.s(30)
         readonly property int wallpaperColumns: 4

@@ -108,10 +108,9 @@ Row {
 
     Segment {
         name: "clock"
-        StyledText {
+        ClockDigits {
             anchors.verticalCenter: parent.verticalCenter
             text: Time.time
-            font.features: { "tnum": 1 }
         }
     }
 

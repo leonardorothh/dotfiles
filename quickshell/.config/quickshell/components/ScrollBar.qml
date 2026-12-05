@@ -11,7 +11,7 @@ Item {
     required property Flickable flickable
 
     readonly property real ratio: flickable.visibleArea.heightRatio
-    readonly property bool active: track.containsMouse || drag.drag.active
+    readonly property bool active: track.containsMouse || dragArea.drag.active
 
     width: 12
     visible: ratio < 1
@@ -42,7 +42,7 @@ Item {
         color: Colors.alpha(Colors.foreground, root.active ? 0.45 : 0.25)
         opacity: root.active || root.flickable.moving ? 1 : 0.6
         // Follows the content unless the user is dragging it.
-        y: drag.drag.active ? y : (root.height - height) * Math.max(0, Math.min(1, root.flickable.contentY / Math.max(1, root.flickable.contentHeight - root.flickable.height)))
+        y: dragArea.drag.active ? y : (root.height - height) * Math.max(0, Math.min(1, root.flickable.contentY / Math.max(1, root.flickable.contentHeight - root.flickable.height)))
 
         Behavior on width {
             NumberAnimation {
@@ -51,7 +51,9 @@ Item {
         }
 
         MouseArea {
-            id: drag
+            // Not `drag`: inside the handlers that name is this area, and
+            // `drag.active` was undefined, so a drag never scrolled.
+            id: dragArea
             anchors.fill: parent
             anchors.leftMargin: -4
             anchors.rightMargin: -3
@@ -60,7 +62,7 @@ Item {
             drag.axis: Drag.YAxis
             drag.minimumY: 0
             drag.maximumY: root.height - handle.height
-            onPositionChanged: if (drag.active)
+            onPositionChanged: if (dragArea.drag.active)
                 root._scrollTo(handle.y)
         }
     }

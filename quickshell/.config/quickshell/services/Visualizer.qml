@@ -5,7 +5,8 @@ import Quickshell
 import Quickshell.Io
 
 // Audio spectrum from cava (raw output), for the pill equalizer.
-// cava runs only while music plays, so it costs nothing when idle.
+// cava runs only while music plays and the visualizer is on (Settings > Bar
+// & Dock), so it costs nothing otherwise.
 // `available` stays false if cava is missing or exits, and the
 // equalizer hides itself.
 Singleton {
@@ -16,7 +17,7 @@ Singleton {
     property var values: Array(bars).fill(0)
     property bool available: false
 
-    readonly property bool wanted: Media.isPlaying
+    readonly property bool wanted: Media.isPlaying && BarSettings.visualizer
 
     Process {
         id: cava

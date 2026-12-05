@@ -35,7 +35,12 @@ Rectangle {
         id: cardArea
         anchors.fill: parent
         cursorShape: root.defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: root.defaultAction?.invoke()
+        onClicked: {
+            if (!root.defaultAction)
+                return;
+            ShellState.dashboardDismissed();
+            root.defaultAction.invoke();
+        }
     }
 
     Column {
@@ -121,7 +126,10 @@ Rectangle {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: action.modelData.invoke()
+                        onClicked: {
+                            ShellState.dashboardDismissed();
+                            action.modelData.invoke();
+                        }
                     }
                 }
             }

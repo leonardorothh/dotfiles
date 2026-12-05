@@ -68,7 +68,7 @@ Row {
             IconImage {
                 anchors.centerIn: parent
                 implicitSize: Appearance.island.trayIcon
-                source: entry.modelData.icon
+                source: TrayIcons.source(entry.modelData.icon)
                 asynchronous: true
                 scale: area.pressed ? 0.88 : 1
 
@@ -97,6 +97,7 @@ Row {
                     } else {
                         ShellState.trayMenuItem = null;
                         entry.modelData.activate();
+                        ShellState.dashboardDismissed();
                     }
                 }
                 onWheel: wheel => {

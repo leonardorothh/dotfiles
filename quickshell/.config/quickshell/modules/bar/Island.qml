@@ -5,6 +5,7 @@ import qs.services
 import qs.modules.auth
 import qs.modules.launcher
 import qs.modules.settings
+import "../../services/BarLogic.js" as Logic
 
 // The dynamic island: one shape that morphs between states.
 //
@@ -14,7 +15,9 @@ import qs.modules.settings
 //   notification temporary: a notification arrived (Config.island.notificationTimeout)
 //   alert     temporary: charger, battery or idle countdown
 //             (services/Alerts.qml owns its duration)
-//   expanded  click: control center with tabs (until closed)
+//   expanded  click: control center with tabs, opens on Overview (until Esc,
+//             a click outside or on it, or the toggle shortcut). Volume,
+//             brightness and critical notifications cover it for a moment
 //   launcher  SUPER+R: app launcher, calculator, emoji, clipboard (until closed)
 //   auth      a password prompt (polkit / sudo): takes over any state and
 //             blocks the others until it ends
@@ -22,7 +25,7 @@ import qs.modules.settings
 //             focused (services/BluetoothAgent.qml): like auth, but waits
 //             while an auth prompt is open
 //
-// Temporary events never interrupt the expanded state; only a countdown or a
+// Other temporary events never interrupt the expanded state; only a countdown or a
 // critical battery alert closes the control center or the launcher. Every view is laid
 // out at its own target size and only fades, so nothing reflows while the
 // shape animates.
@@ -55,18 +58,23 @@ Item {
     readonly property bool displayConfirmOpen: mode === "displayConfirm"
     // Prompts that only end through their service (answer / cancel).
     readonly property bool prompting: Auth.active || BluetoothAgent.showInIsland || displayConfirmOpen
+    // A popup is covering the open control center, which comes back after it.
+    property bool covering: false
+    readonly property bool dashboardOpen: expanded || covering
     // States that stay until closed and take the keyboard.
-    readonly property bool interactive: expanded || launcherOpen || authOpen || bluetoothOpen || projectionOpen || displayConfirmOpen
+    readonly property bool interactive: dashboardOpen || launcherOpen || authOpen || bluetoothOpen || projectionOpen || displayConfirmOpen
 
     // Every mode change goes through here: `instant` has to be set before
     // the shape's behaviors see the new size.
     function setMode(m) {
         instant = !Settings.notifications.animations && (m === "notification" || mode === "notification");
         mode = m;
+        if (m !== "osd" && m !== "notification")
+            covering = false;
     }
 
     function restingMode() {
-        return Auth.active ? "auth" : (BluetoothAgent.showInIsland ? "bluetooth" : (displayMode() || (Alerts.kind !== "" && isPrimary ? "alert" : "pill")));
+        return Auth.active ? "auth" : (BluetoothAgent.showInIsland ? "bluetooth" : (displayMode() || (Alerts.kind !== "" && isPrimary ? "alert" : (covering ? "expanded" : "pill"))));
     }
 
     // Display prompt waiting on this island, or "".
@@ -94,9 +102,16 @@ Item {
         }
     }
 
+    // Opens the control center on Overview; an open one keeps its tab.
     function expand() {
+        _showTab(dashboardOpen ? -1 : 0);
+    }
+    // index < 0 keeps the current tab.
+    function _showTab(index) {
         if (prompting)
             return;
+        if (index >= 0)
+            controlCenter.current = index;
         eventTimer.stop();
         setMode("expanded");
     }
@@ -130,12 +145,21 @@ Item {
     function openTab(name) {
         const i = controlCenter.tabs.findIndex(t => t.name.toLowerCase() === name.toLowerCase());
         if (i >= 0 && controlCenter.tabs[i].ready)
-            controlCenter.current = i;
-        expand();
+            _showTab(i);
+        else
+            expand();
     }
-    function showEvent(kind, timeout) {
-        if (interactive || !isPrimary)
+    function showEvent(kind, timeout, critical) {
+        if (!isPrimary)
             return;
+        if (dashboardOpen) {
+            if (!Logic.coversDashboard(kind, critical === true, pointer.hovered))
+                return;
+            // Before the mode changes, so the island stays interactive.
+            covering = true;
+        } else if (interactive) {
+            return;
+        }
         // Volume and brightness may cover a charger or battery alert; a
         // countdown is never covered.
         if (alertOpen && (kind !== "osd" || Alerts.countingDown))
@@ -201,11 +225,21 @@ Item {
     Connections {
         target: Session
         function onLockedChanged() {
+            if (Session.locked && root.dashboardOpen)
+                root.collapse();
             root._displayChanged();
         }
     }
     // A prompt already waiting when the island is (re)created.
     Component.onCompleted: _displayChanged()
+    // Something in the control center handed over to another window.
+    Connections {
+        target: ShellState
+        function onDashboardDismissed() {
+            if (root.dashboardOpen)
+                root.collapse();
+        }
+    }
     Connections {
         target: Media
         function onTrackChanged() {
@@ -219,7 +253,8 @@ Item {
             root.notification = n;
             root.popupOverFullscreen = overFullscreen;
             const t = n.expireTimeout > 0 ? n.expireTimeout : Config.island.notificationTimeout;
-            root.showEvent("notification", Notifs.isCritical(n) ? Config.island.criticalTimeout : Math.min(t, Config.island.notificationTimeout));
+            const critical = Notifs.isCritical(n);
+            root.showEvent("notification", critical ? Config.island.criticalTimeout : Math.min(t, Config.island.notificationTimeout), critical);
         }
     }
     Connections {
@@ -353,6 +388,10 @@ Item {
             }
         }
 
+        HoverHandler {
+            id: pointer
+        }
+
         // Click anywhere on the shape toggles the expanded state. Declared
         // before the views so their buttons sit on top and get clicks first.
         MouseArea {
@@ -370,6 +409,8 @@ Item {
                     Alerts.dismiss();
                 else if (root.mode === "notification")
                     root.openTab("overview");
+                else if (root.covering)
+                    root.expand();
                 else
                     root.toggle();
             }
