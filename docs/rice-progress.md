@@ -151,8 +151,11 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
   - Fixed on the way: the big clocks showed 24-hour numbers next to AM/PM (Qt's "h" without "AP").
   - Verified: logic test, screenshots (pill variants, notch states, light theme, scale 1.2, lock OSD in a preview window, settings page), save / revert / close / reset / restart, log and `hyprctl configerrors` clean. Not verified (user test): clicks on the page and the pill dots, the real lockscreen, a notch popup over a real fullscreen app, a machine without a battery.
 
+- Dock (2026-12-05), brief `design/references/dock/brief.md`, spec `docs/superpowers/specs/2026-12-05-dock-design.md`, plan `docs/superpowers/plans/2026-12-05-dock.md`. `modules/dock/` (`Dock`, `DockPanel`, `DockItem`, `DockMenu`), services `DockApps` (items, focus/cycle/launch/close/pin) and `DockSettings` (draft), rules in `services/DockLogic.js` (test `tests/qml/dock_logic_test.qml`), settings domain `dock` (`pinned` is saved at once), layer rule `rice-dock`, card on Settings > Bar & Dock. Bottom/left/right, Fixed or Dynamic (2 px edge strip), cosine magnification, right click menu, drag to pin/reorder, apps button opens the launcher in the island. IPC `qs ipc call dock list|activate <key>|menu <key>|pin <id>|unpin <id>|reveal|conceal|toggle|get|set|save|revert`.
+  - Verified: logic tests, screenshots (three positions, edge reveal, magnification and label, menu bottom/left, 18 pins shrinking on a vertical edge, class without desktop entry, settings card), reserved area per mode/position, focus of a window on another workspace, launcher opened by the apps button request, save/revert, log clean. Drag was only simulated. Not verified by click: left/middle/right click, window cycling, menu entries, outside click and Esc on the menu, real drag, settings controls.
+
 ## Next
-- Bar 4c deferred review minors: wrap `LockOsd` in a `Loader` on the lock surface; rename `PillView.state`; remove the unused `Appearance.island.backgroundOpacity`; `Look` shows defaults after a reload with the settings window open (same fix as `BarSettings`: revert when `Settings.loaded`).
+- Bar 4c deferred review minors: wrap `LockOsd` in a `Loader` on the lock surface; rename `PillView.state`; `Look` shows defaults after a reload with the settings window open (same fix as `BarSettings`: revert when `Settings.loaded`).
 - Notifications 6b-2 deferred review minors: with animations off `Island.instant` stays true until the next mode change; the "Ends on the next day" hint shows for an invalid end and there is none for equal times; Esc does not revert the time fields; an app icon is only captured from its first notification.
 - System 6a deferred review minors: VPN tun/wg traffic counted twice in the network rate; Reload shows "Reloaded" when `hyprctl reload` itself fails; restart confirm never auto-resets; "1000 B/s" / "1024 KiB" at unit boundaries; FileViews read /proc once at startup with no owner; sensor FileViews rebuilt on each activation.
 - Window rules editor (per-app match + float/size/opacity...): undecided, the user may build it as its own phase.
@@ -163,6 +166,9 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Sync the font settings (Look.fontText / fontSize) to GTK (`gtk-font-name` in gtk-3.0/4.0 settings.ini, gsettings `font-name`) and Qt (qt5ct/qt6ct `[Fonts]`), applied like the cursor (user request, 2026-12-01).
 
 ## Gotchas learned
+- `Toplevel.activate()` does not take Hyprland to another workspace: focus by address (`hl.dsp.focus({ window = "address:0x..." })`).
+- `qs ipc call <target> show` prints the target listing instead of calling a `show` function: pick another name.
+- A single `hl.dsp.cursor.move` only enters a layer surface; hover handlers get a position after a second move.
 - Quickshell hot-reloads a running shell when its files change: delete settings files only after `pkill -x qs`, or the running shell recreates them from memory.
 - Lua `x and t[k] or nil` also drops a `false` value: in the settings store a `false` default read that way looked like a missing key.
 - Hyprland rebuilds the keymap (back to the first layout) on any keyboard option set through `hl.config` (repeat_rate, kb_options, ...), not on pointer options: restore `active_layout_index` with `hyprctl switchxkblayout all <i>`.
