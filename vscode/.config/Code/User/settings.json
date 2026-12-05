@@ -1,6 +1,6 @@
 {
   // Theme & icons
-  "workbench.colorTheme": "Dracula Theme",
+  "workbench.colorTheme": "Matugen",
   // An unfocused window keeps the focused title bar colors: otherwise the bar
   // flashes when its workspace slides in and the window takes the focus.
   "workbench.colorCustomizations": {

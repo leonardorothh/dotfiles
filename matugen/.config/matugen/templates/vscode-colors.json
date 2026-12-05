@@ -1,0 +1,25 @@
+{
+  "special": {
+    "background": "{{ surfaces.background }}",
+    "foreground": "{{ text.foreground }}",
+    "cursor": "{{colors.primary.default.hex}}"
+  },
+  "colors": {
+    "color0": "{{ surfaces.background }}",
+    "color1": "{{ semantic_ansi.red }}",
+    "color2": "{{ semantic_ansi.green }}",
+    "color3": "{{ semantic_ansi.yellow }}",
+    "color4": "{{colors.primary.default.hex}}",
+    "color5": "{{ semantic_ansi.magenta }}",
+    "color6": "{{ semantic_ansi.cyan }}",
+    "color7": "{{ text.foreground }}",
+    "color8": "{{ semantic_ansi.bright_black }}",
+    "color9": "{{ semantic_ansi.bright_red }}",
+    "color10": "{{ semantic_ansi.bright_green }}",
+    "color11": "{{ semantic_ansi.bright_yellow }}",
+    "color12": "{{ semantic_ansi.bright_blue }}",
+    "color13": "{{ semantic_ansi.bright_magenta }}",
+    "color14": "{{ semantic_ansi.bright_cyan }}",
+    "color15": "{{ semantic_ansi.bright_white }}"
+  }
+}

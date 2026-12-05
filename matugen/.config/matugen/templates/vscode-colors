@@ -1,0 +1,16 @@
+{{ surfaces.background }}
+{{ semantic_ansi.red }}
+{{ semantic_ansi.green }}
+{{ semantic_ansi.yellow }}
+{{colors.primary.default.hex}}
+{{ semantic_ansi.magenta }}
+{{ semantic_ansi.cyan }}
+{{ text.foreground }}
+{{ semantic_ansi.bright_black }}
+{{ semantic_ansi.bright_red }}
+{{ semantic_ansi.bright_green }}
+{{ semantic_ansi.bright_yellow }}
+{{ semantic_ansi.bright_blue }}
+{{ semantic_ansi.bright_magenta }}
+{{ semantic_ansi.bright_cyan }}
+{{ semantic_ansi.bright_white }}

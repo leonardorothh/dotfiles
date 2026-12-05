@@ -196,6 +196,8 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Capture follow-up: recording quality Normal / High (default, `-q ultra -cr full`) / Max (CBR following size and fps) in the overlay; the six deferred review minors are fixed. Hyprland 0.57.2: special workspaces have a name and no `id`; `hyprctl -j clients` marks windows behind a fullscreen one `visible: false`.
 - Capture still to check with the user: region drag and window pick by mouse, the notification Edit button, clicks on the recording indicator, recorded sound, Max quality. Verified by the user: locking stops a recording (kept as is, idle auto-lock included). Committed and pushed to `main` (2026-12-05); next work comes from `pendentes.md` (local only, never commit it).
 
+- App themes (2026-12-05): btop, cava and VS Code follow the theme and wallpaper through matugen (`templates/btop.theme`, `cava.theme`, `vscode-colors{,.json}`). New stow packages `btop` and `cava` hold the app configs (theme name `rice`; the generated theme files are not versioned). VS Code uses the `haikalllp.matugen-theme` extension with `workbench.colorTheme: Matugen`; it declares `uiTheme: vs-dark` even for light palettes. Verified in a pseudo-terminal (btop, cava, SIGUSR2 reload) and through the generated VS Code theme file; the user approved the result. Deferred by the user: fastfetch, cursors and icon themes.
+
 ## Gotchas learned
 
 - A non-interactive shell starts `&` children with SIGINT ignored, and `sh` cannot undo it: start a process that must be stopped with SIGINT through `env --default-signal=INT`.

@@ -42,3 +42,21 @@ output_path = "~/.config/kdeglobals"
 input_path = "~/.config/matugen/templates/kdeglobals"
 output_path = "~/.local/share/color-schemes/Rice.colors"
 post_hook = "dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0 || true"
+
+[templates.btop]
+input_path = "~/.config/matugen/templates/btop.theme"
+output_path = "~/.config/btop/themes/rice.theme"
+post_hook = "pkill -USR2 -x btop || true"
+
+[templates.cava]
+input_path = "~/.config/matugen/templates/cava.theme"
+output_path = "~/.config/cava/themes/rice"
+post_hook = "pkill -USR2 -x cava || true"
+
+[templates.vscode-raw]
+input_path = "~/.config/matugen/templates/vscode-colors"
+output_path = "~/.cache/matugen/vscode-colors"
+
+[templates.vscode-json]
+input_path = "~/.config/matugen/templates/vscode-colors.json"
+output_path = "~/.cache/matugen/vscode-colors.json"
