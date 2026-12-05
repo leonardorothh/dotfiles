@@ -1,21 +1,106 @@
 #!/bin/sh
-# Settings > System > Updates > Update. Run detached: opens a terminal that
-# installs the updates, then asks the shell to check again.
-if [ "$1" = "--run" ]; then
+# Settings > System > Updates > Update. Run detached.
+#
+# Without arguments: updates the repositories and Flatpak in the background
+# (sudo password asked by the shell) and reports with notifications. AUR
+# packages are only announced: their PKGBUILDs should be read, so they are
+# installed in a terminal. --noconfirm takes pacman's default answers: a
+# conflict aborts the run, a replacement is accepted.
+#
+#   --run       interactive full update, inside a terminal
+#   --run-aur   interactive AUR update, inside a terminal
+#
+# One run at a time: the lock is also how the shell knows a run is going on.
+dir=$(dirname "$0")
+lock="${XDG_RUNTIME_DIR:-/tmp}/rice-system-update.lock"
+log="${XDG_CACHE_HOME:-$HOME/.cache}/rice/system-update.log"
+
+# Waits a moment: the shell takes the lock briefly to look at it.
+take_lock() { exec 9>"$lock" && flock -w 2 9; }
+release_lock() { exec 9>&-; }
+notify() { notify-send -a "System update" -h boolean:x-rice-show-summary:true "$@"; }
+has() { command -v "$1" >/dev/null; }
+
+open_terminal() {
+    terminal="${RICE_TERMINAL:-kitty}"
+    if ! has "$terminal"; then
+        notify "Could not open the terminal" "$terminal is not installed"
+        exit 1
+    fi
+    "$terminal" --title "System update" "$0" "$1" 9>&-
+    qs ipc call updates check
+}
+
+# A notification with an "Open terminal" button; waits for it to be answered.
+offer_terminal() {
+    mode=$1
+    shift
+    [ "$(notify --action=open="Open terminal" "$@")" = open ] && open_terminal "$mode"
+}
+
+case $1 in
+--run | --run-aur)
     # Ctrl+C cancels the running tool, not this script. A handler (unlike
     # ignoring the signal) is reset for the commands it starts.
     trap : INT
-    yay -Syu
-    # Also after a failed or cancelled yay run.
-    command -v flatpak >/dev/null && flatpak update
+    if ! take_lock; then
+        echo "An update is already running."
+    else
+        # The shell only watches the lock once it knows about the run.
+        qs ipc call updates probe 9>&-
+        if [ "$1" = --run-aur ]; then
+            yay -Sua 9>&-
+        else
+            yay -Syu 9>&-
+            # Also after a failed or cancelled yay run.
+            has flatpak && flatpak update 9>&-
+        fi
+    fi
+    release_lock
     printf '\nPress Enter to close. '
     read -r _
     exit 0
+    ;;
+esac
+
+take_lock || exit 1
+mkdir -p "$(dirname "$log")"
+: >"$log"
+notify "Update started"
+
+failed=
+SUDO_ASKPASS="$dir/askpass.sh" sudo -A pacman -Syu --noconfirm >>"$log" 2>&1 9>&- || failed=1
+if [ -z "$failed" ] && has flatpak; then
+    flatpak update -y --noninteractive >>"$log" 2>&1 9>&- || failed=1
 fi
-terminal="${RICE_TERMINAL:-kitty}"
-if ! command -v "$terminal" >/dev/null; then
-    notify-send -a "System update" "Could not open the terminal" "$terminal is not installed"
-    exit 1
+aur=
+aur_unknown=
+if [ -z "$failed" ] && has yay; then
+    errors="$log.aur"
+    aur=$(timeout "${RICE_AUR_TIMEOUT:-60}" yay -Qua 2>"$errors" 9>&-)
+    code=$?
+    # yay exits 1 both when there is nothing and when the AUR cannot be
+    # reached: only stderr tells them apart (same rule as UpdatesLogic.js).
+    if [ -z "$aur" ] && { [ "$code" -gt 1 ] ||
+        grep -qiE 'request failed|(^|[[:space:]])error:|^[[:space:]]*(->[[:space:]]*)?error([^-[:alnum:]_]|$)' "$errors"; }; then
+        aur_unknown=1
+    fi
+    cat "$errors" >>"$log"
+    rm -f "$errors"
 fi
-"$terminal" --title "System update" "$0" --run
+
+# Before the last notification, which may stay unanswered for hours.
+release_lock
 qs ipc call updates check
+
+if [ -n "$failed" ]; then
+    offer_terminal --run -u critical "System update failed" "Details in $log"
+    exit 1
+elif [ -n "$aur" ]; then
+    offer_terminal --run-aur "System updated, AUR updates pending"
+elif [ -n "$aur_unknown" ]; then
+    offer_terminal --run-aur "System updated, could not check the AUR" "Details in $log"
+else
+    notify "System updated"
+fi
+exit 0

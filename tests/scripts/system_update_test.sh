@@ -1,32 +1,127 @@
 #!/bin/sh
 # Run: sh tests/scripts/system_update_test.sh
-# Ctrl+C during yay (SIGINT to the whole foreground group) must not skip
-# Flatpak or the final prompt. Stand-in tools: nothing is installed.
+# Background update, terminal runs, lock and notifications. PATH holds only
+# stand-in tools and a few coreutils: nothing is installed, no real sudo.
 script="$(cd "$(dirname "$0")/../.." && pwd)/quickshell/.config/quickshell/scripts/system-update.sh"
 dir=$(mktemp -d) || exit 1
 trap 'rm -rf "$dir"' EXIT
-printf '#!/bin/sh\nkill -INT 0\nsleep 1\n' > "$dir/yay"
-printf '#!/bin/sh\necho "flatpak $*"\n' > "$dir/flatpak"
-chmod +x "$dir/yay" "$dir/flatpak"
-out=$(echo | PATH="$dir:$PATH" setsid -w "$script" --run 2>&1)
 failures=0
-for want in "flatpak update" "Press Enter to close."; do
-    case $out in
-        *"$want"*) echo "PASS $want" ;;
-        *) echo "FAIL $want"; failures=1 ;;
-    esac
-done
-# A missing terminal is reported, not ignored.
-printf '#!/bin/sh\necho "$*" >> "%s/notified"\n' "$dir" > "$dir/notify-send"
-printf '#!/bin/sh\n' > "$dir/qs"
-chmod +x "$dir/notify-send" "$dir/qs"
-PATH="$dir:$PATH" RICE_TERMINAL=rice-no-such-terminal "$script" >/dev/null 2>&1
+pass() { echo "PASS $1"; }
+fail() { echo "FAIL $1"; failures=1; }
+check() { name=$1; shift; if "$@"; then pass "$name"; else fail "$name"; fi; }
+called() { grep -q -- "$1" "$dir/calls" 2>/dev/null; }
+not_called() { ! called "$1"; }
+
+# A fresh sandbox: $bin is the whole PATH.
+setup() {
+    rm -rf "$dir/bin" "$dir/run" "$dir/cache" "$dir/calls"
+    bin=$dir/bin
+    mkdir -p "$bin" "$dir/run" "$dir/cache"
+    for tool in sh env cat rm sleep grep mkdir dirname flock setsid timeout; do
+        ln -s "$(command -v "$tool")" "$bin/$tool"
+    done
+    stub sudo 'exit ${SUDO_EXIT:-0}'
+    stub flatpak 'exit 0'
+    stub yay '[ "$1" = -Qua ] || exit 0; [ -n "$AUR" ] && echo "$AUR" && exit 0; exit 1'
+    stub qs 'exit 0'
+    stub kitty 'exit 0'
+    stub notify-send 'case "$*" in *--action*) sleep ${NOTIFY_SLEEP:-0}; echo "$NOTIFY_ANSWER" ;; esac'
+}
+stub() {
+    printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\n%s\n' "$1" "$dir" "$2" > "$bin/$1"
+    chmod +x "$bin/$1"
+}
+run() { env -i PATH="$bin" XDG_RUNTIME_DIR="$dir/run" XDG_CACHE_HOME="$dir/cache" "$@" </dev/null >"$dir/out" 2>&1; }
+
+setup
+run "$script"
+check "success exits 0" test $? = 0
+check "pacman through sudo askpass" called "^sudo -A pacman -Syu --noconfirm$"
+check "flatpak unattended" called "^flatpak update -y --noninteractive$"
+check "start notification" called "^notify-send .*Update started"
+check "success notification" called "^notify-send .*System updated$"
+check "recheck" called "^qs ipc call updates check$"
+check "AUR not installed unattended" not_called "^yay -S"
+
+setup
+run AUR="foo 1 -> 2" NOTIFY_ANSWER=open "$script"
+check "AUR notification" called "^notify-send .*System updated, AUR updates pending"
+check "AUR terminal on open" called "^kitty --title System update .*system-update.sh --run-aur$"
+
+setup
+run AUR="foo 1 -> 2" "$script"
+check "no terminal unless asked" not_called "^kitty"
+
+setup
+run SUDO_EXIT=1 NOTIFY_ANSWER=open "$script"
+check "failure notification" called "^notify-send .*-u critical.*System update failed"
+check "flatpak skipped after failure" not_called "^flatpak update"
+check "full terminal on open" called "^kitty --title System update .*system-update.sh --run$"
+
+setup
+run AUR=x NOTIFY_ANSWER=open RICE_TERMINAL=rice-no-such-terminal "$script"
+check "missing terminal" called "rice-no-such-terminal is not installed"
+
+setup
+flock "$dir/run/rice-system-update.lock" sleep 5 &
+holder=$!
+sleep 0.3
+run "$script"
 code=$?
-if [ "$code" != 0 ] && grep -q "rice-no-such-terminal is not installed" "$dir/notified" 2>/dev/null; then
-    echo "PASS missing terminal"
-else
-    echo "FAIL missing terminal (exit $code)"
-    failures=1
-fi
+check "second run refused" test "$code" != 0
+check "second run starts nothing" not_called "^sudo"
+kill $holder 2>/dev/null
+wait $holder 2>/dev/null
+pkill -f "$dir/run/rice-system-update.lock" 2>/dev/null
+sleep 0.3
+
+setup
+run AUR=x NOTIFY_SLEEP=4 "$script" &
+waiting=$!
+sleep 1.5
+check "recheck before the last notification is answered" called "^qs ipc call updates check$"
+check "lock free while it waits" flock -n "$dir/run/rice-system-update.lock" true
+wait $waiting
+
+setup
+rm "$bin/yay" "$bin/flatpak"
+run "$script"
+check "without yay and flatpak" called "^notify-send .*System updated$"
+
+setup
+# Ctrl+C during yay (SIGINT to the whole foreground group) must not skip
+# Flatpak or the final prompt.
+stub yay 'kill -INT 0; sleep 1'
+env -i PATH="$bin" XDG_RUNTIME_DIR="$dir/run" setsid -w "$script" --run </dev/null >"$dir/out" 2>&1
+check "flatpak after Ctrl+C" called "^flatpak update"
+check "final prompt after Ctrl+C" grep -q "Press Enter to close." "$dir/out"
+
+setup
+run "$script" --run-aur
+check "AUR terminal run" called "^yay -Sua$"
+check "AUR terminal run skips flatpak" not_called "^flatpak"
+
+check "terminal run tells the shell" called "^qs ipc call updates probe$"
+
+setup
+run "$script" --run
+check "full terminal run tells the shell" called "^qs ipc call updates probe$"
+
+setup
+stub yay 'echo " -> error: request failed" >&2; exit 1'
+run "$script"
+check "unreachable AUR is not called updated" called "^notify-send .*System updated, could not check the AUR"
+check "no plain success with unreachable AUR" not_called "^notify-send .*System updated$"
+
+setup
+stub yay 'echo "warning: libgpg-error is newer" >&2; exit 1'
+run "$script"
+check "a yay warning is still success" called "^notify-send .*System updated$"
+
+setup
+stub yay 'sleep 5'
+run RICE_AUR_TIMEOUT=1 "$script"
+check "stalled AUR query times out" called "^notify-send .*System updated, could not check the AUR"
+
 [ "$failures" = 0 ] && echo "ALL PASS"
 exit "$failures"

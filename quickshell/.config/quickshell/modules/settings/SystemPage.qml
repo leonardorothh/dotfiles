@@ -99,25 +99,25 @@ Column {
         title: "Updates"
 
         SettingRow {
-            label: Updates.checking ? "Checking…" : ({
+            label: Updates.updating ? "Updating…" : Updates.checking ? "Checking…" : ({
                     "pending": "Updates available",
                     "none": "System is up to date",
                     "failed": "Could not check"
                 })[Updates.state] ?? "Updates"
-            description: Updates.checking || !Updates.detail ? "" : (Updates.state === "failed" ? "Failed: " : "") + Updates.detail
+            description: Updates.updating || Updates.checking || !Updates.detail ? "" : (Updates.state === "failed" ? "Failed: " : "") + Updates.detail
             control: Row {
                 spacing: Appearance.spacing.sm
                 PillButton {
                     icon: "\u{f0450}" // reload
                     text: "Check"
-                    enabled: !Updates.checking
+                    enabled: !Updates.checking && !Updates.updating
                     onClicked: Updates.check()
                 }
                 PillButton {
                     icon: "\u{f01da}" // download
                     text: "Update"
                     highlighted: enabled
-                    enabled: Updates.state === "pending" && !Updates.checking
+                    enabled: Updates.state === "pending" && !Updates.checking && !Updates.updating
                     onClicked: Updates.update()
                 }
             }

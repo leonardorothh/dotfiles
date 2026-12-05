@@ -7,9 +7,9 @@ import qs.config
 import "UpdatesLogic.js" as U
 
 // Whether updates are pending (repositories, AUR, Flatpak), checked on
-// demand, and the terminal that installs them.
+// demand, and the script that installs them.
 //
-//   qs ipc call updates check | info
+//   qs ipc call updates check | info | probe
 Singleton {
     id: root
 
@@ -17,8 +17,14 @@ Singleton {
     // "" before the first check, then "pending", "none" or "failed".
     property string state: ""
     property string detail: ""
+    // A run of system-update.sh holds its lock.
+    property bool updating: false
+
+    readonly property string _lock: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/rice-system-update.lock"
 
     property var _results: ({})
+    // A check asked while one was running: its results may predate an update.
+    property bool _again: false
 
     // Never two at once: checkupdates locks its own package database.
     function check() {
@@ -30,9 +36,20 @@ Singleton {
         flatpak.running = true;
     }
 
+    // Like check(), but never dropped: runs after the current one.
+    function recheck() {
+        if (checking)
+            _again = true;
+        else
+            check();
+    }
+
     // Detached: a shell restart or reload must not kill a running update. The
-    // script asks for a new check when the terminal closes.
+    // script asks for a new check when it is done.
     function update() {
+        if (updating)
+            return;
+        updating = true;
         Quickshell.execDetached(["env", "RICE_TERMINAL=" + Config.updates.terminal, Quickshell.shellDir + "/scripts/system-update.sh"]);
     }
 
@@ -45,7 +62,27 @@ Singleton {
         const s = U.summary(results);
         state = s.state;
         detail = s.detail;
+        if (_again) {
+            _again = false;
+            // Later: the last process may still count as running here.
+            Qt.callLater(recheck);
+        }
     }
+
+    // The lock tells whether a run is going on, also one started before a
+    // shell restart.
+    Process {
+        id: lockProbe
+        command: ["flock", "-n", root._lock, "true"]
+        onExited: code => root.updating = code !== 0
+    }
+    Timer {
+        interval: 2000
+        repeat: true
+        running: root.updating
+        onTriggered: lockProbe.running = true
+    }
+    Component.onCompleted: lockProbe.running = true
 
     // One source. Exit 127 when the tool is missing, 124 on timeout.
     component Check: Process {
@@ -82,13 +119,18 @@ Singleton {
         target: "updates"
 
         function check(): void {
-            root.check();
+            root.recheck();
+        }
+        // A run started outside update() (a terminal) announces itself.
+        function probe(): void {
+            lockProbe.running = true;
         }
         function info(): string {
             return JSON.stringify({
                 state: root.state,
                 detail: root.detail,
-                checking: root.checking
+                checking: root.checking,
+                updating: root.updating
             });
         }
     }
