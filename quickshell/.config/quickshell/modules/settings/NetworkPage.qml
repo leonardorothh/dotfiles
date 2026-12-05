@@ -7,7 +7,7 @@ import qs.services
 // Settings > Network. Wi-Fi power and the current network, networks found
 // by the scan (connect, password, Enterprise form), "Join other network",
 // saved networks (auto-connect, forget), Ethernet (on top while connected),
-// VPN, proxy and the speed test. Each connection folds out its details and
+// VPN, firewall, proxy and the speed test. Each connection folds out its details and
 // IPv4/DNS editor (ConnectionDetails). Scanning runs only while this page is
 // on screen. One row is expanded at a time.
 Column {
@@ -449,6 +449,10 @@ Column {
     VpnCard {
         width: parent.width
         page: root
+    }
+
+    FirewallCard {
+        width: parent.width
     }
 
     ProxyCard {

@@ -31,6 +31,8 @@ ShellRoot {
         BluetoothAgent.running;
         // Register the proxy IPC (Settings > Network > Proxy).
         Proxy.busy;
+        // Register the firewall IPC (Settings > Network > Firewall).
+        Firewall.busy;
         // Input settings and shortcuts IPC; leaves a stale capture submap.
         Input.capturing;
         // System info IPC (idle until a page or `system monitor true` asks).

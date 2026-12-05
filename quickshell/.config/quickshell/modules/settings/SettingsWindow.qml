@@ -45,8 +45,8 @@ Scope {
             name: "Network",
             icon: "\u{f05a9}", // wifi
             ready: true,
-            keywords: ["Wi-Fi", "Available networks", "Saved networks", "Signal strength", "Ethernet", "VPN", "Proxy", "IP address", "DNS", "eduroam", "Hidden network", "Enterprise", "Forget network", "Auto-connect", "Gateway", "Captive portal", "WireGuard", "OpenVPN", "Import VPN", "Speed test", "PAC"],
-            aliases: ["rede", "internet", "wifi"]
+            keywords: ["Wi-Fi", "Available networks", "Saved networks", "Signal strength", "Ethernet", "VPN", "Proxy", "IP address", "DNS", "eduroam", "Hidden network", "Enterprise", "Forget network", "Auto-connect", "Gateway", "Captive portal", "WireGuard", "OpenVPN", "Import VPN", "Speed test", "PAC", "Firewall", "Ports", "SSH", "LocalSend", "Spotify Connect"],
+            aliases: ["rede", "internet", "wifi", "portas"]
         },
         {
             id: "bluetooth",
