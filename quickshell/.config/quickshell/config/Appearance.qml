@@ -158,7 +158,7 @@ Singleton {
         readonly property int clockTop: root.s(72)        // date baseline area from the top
         readonly property int avatarSize: root.s(52)
         readonly property int nameSize: root.s(15)
-        readonly property int bottomMargin: root.s(64)    // hint/field baseline from the bottom
+        readonly property int bottomMargin: root.s(64)    // hint baseline from the bottom
         readonly property int fieldWidth: root.s(220)
         readonly property int fieldHeight: root.s(32)
         readonly property int mediaWidth: root.s(320)
@@ -166,15 +166,21 @@ Singleton {
         // Media card after a click: big cover, album, seek bar with times.
         readonly property int mediaExpandedWidth: root.s(440)
         readonly property int mediaExpandedCover: root.s(128)
-        // Volume / brightness pill at the top while locked (island position).
-        readonly property int osdTop: root.s(6)
+        // Island at the top: gap above it, picture in the pill, password card.
+        readonly property int islandTop: root.s(6)
+        readonly property int pillAvatar: root.s(22)
+        readonly property int pillWidth: root.s(300)     // narrowest the island gets
+        readonly property int cardWidth: root.s(420)
+        readonly property int cardAvatar: root.s(64)
+        readonly property int cardPad: root.s(16)
         readonly property int edgeMargin: root.s(24)      // power buttons
         readonly property int powerButton: root.s(44)
         readonly property int powerIcon: root.s(20)
         readonly property real blur: 1.0          // MultiEffect blur amount (0..1)
         readonly property int blurMax: 64
         readonly property real dim: 0.28          // black overlay on the wallpaper
-        readonly property int hideFieldMs: 15000  // empty field goes back to the hint
+        readonly property real lightCard: 0.82    // card and button fill in light themes
+        readonly property int hideFieldMs: 15000  // an empty field closes the password card
         readonly property int shakeDistance: root.s(10)
     }
 

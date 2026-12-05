@@ -60,6 +60,11 @@ Singleton {
     readonly property color foregroundMuted: _pick("text", "foreground_muted")
     readonly property color onAccent: _pick("text", "on_accent")
 
+    // Over a dimmed picture (lockscreen wallpaper): text stays the theme's
+    // light tone in both modes.
+    readonly property bool isLight: background.hslLightness > foreground.hslLightness
+    readonly property color overImage: isLight ? background : foreground
+
     // Accents (matugen, follow the wallpaper)
     readonly property color primary: _pick("accents", "primary")
     readonly property color secondary: _pick("accents", "secondary")

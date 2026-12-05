@@ -198,6 +198,8 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 
 - App themes (2026-12-05): btop, cava and VS Code follow the theme and wallpaper through matugen (`templates/btop.theme`, `cava.theme`, `vscode-colors{,.json}`). New stow packages `btop` and `cava` hold the app configs (theme name `rice`; the generated theme files are not versioned). VS Code uses the `haikalllp.matugen-theme` extension with `workbench.colorTheme: Matugen`; it declares `uiTheme: vs-dark` even for light palettes. Verified in a pseudo-terminal (btop, cava, SIGUSR2 reload) and through the generated VS Code theme file; the user approved the result. Deferred by the user: fastfetch, cursors and icon themes.
 
+- Lock island (2026-12-05): the lock password is typed in an island at the top (`modules/lock/LockIsland.qml`, state in `LockViewState.qml` + `LockLogic.js`, test `tests/qml/lock_logic_test.qml`); `LockOsd.qml` is gone. Checked in a preview window with a fake lock object (rest, password, error, volume, notch and pill). The island is at least 300 px wide (card 420 px); text over the wallpaper uses `Colors.overImage` and light themes get solid media card and power buttons. Approved by the user; two monitors not checked.
+
 ## Gotchas learned
 
 - A non-interactive shell starts `&` children with SIGINT ignored, and `sh` cannot undo it: start a process that must be stopped with SIGINT through `env --default-signal=INT`.

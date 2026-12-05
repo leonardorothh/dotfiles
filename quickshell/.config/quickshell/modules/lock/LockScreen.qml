@@ -25,6 +25,10 @@ Scope {
     property int failSerial: 0
     // True while the fade-out runs, after PAM accepted the password.
     property bool unlocking: false
+    // What the island shows.
+    readonly property LockViewState view: LockViewState {
+        lock: root
+    }
 
     function submit() {
         if (busy || unlocking || password.length === 0)
@@ -47,6 +51,7 @@ Scope {
         error = "";
         failures = 0;
         unlocking = false;
+        view.reset();
     }
 
     PamContext {

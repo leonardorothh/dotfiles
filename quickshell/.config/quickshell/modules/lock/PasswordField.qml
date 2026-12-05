@@ -3,33 +3,20 @@ import qs.components
 import qs.config
 import qs.services
 
-// "Press any key to enter password" hint that turns into a password pill on
-// the first key. Enter submits, Esc clears and goes back to the hint, a wrong
-// password shakes the pill and shows the PAM message under it.
-// The text input keeps keyboard focus the whole time the surface is shown.
+// Password pill with the submit arrow, and the error under it. Enter submits,
+// Esc clears and closes the card. The text input keeps keyboard focus the
+// whole time the surface is shown, also while the card is not visible.
 Item {
     id: root
 
     required property var lock
 
-    // Field is shown (instead of the hint).
-    property bool revealed: false
+    // The submit arrow takes clicks (only while the card is shown).
+    property bool clickable: true
     readonly property bool hasError: lock.error !== "" || Faillock.locked
 
     implicitWidth: Appearance.lock.fieldWidth
-    implicitHeight: Appearance.lock.fieldHeight + message.height + Appearance.spacing.sm
-
-    function reveal() {
-        revealed = true;
-        hideTimer.restart();
-    }
-
-    Timer {
-        id: hideTimer
-        interval: Appearance.lock.hideFieldMs
-        onTriggered: if (input.text.length === 0 && !root.lock.busy)
-            root.revealed = false
-    }
+    implicitHeight: Appearance.lock.fieldHeight + (hasError ? message.implicitHeight + Appearance.spacing.sm : 0)
 
     // Shared state cleared from outside (wrong password, reset): mirror it.
     Connections {
@@ -39,26 +26,7 @@ Item {
                 input.text = root.lock.password;
         }
         function onFailSerialChanged() {
-            root.reveal();
-            shake.restart();
-        }
-    }
-
-    // ---- Hint -------------------------------------------------------------
-
-    StyledText {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: pill.verticalCenter
-        text: "Press any key to enter password"
-        font.pixelSize: Appearance.font.size.small
-        color: Colors.alpha(Colors.foreground, 0.6)
-        opacity: root.revealed ? 0 : 1
-        visible: opacity > 0
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Appearance.anim.normal
-            }
+            root.lock.view.reveal();
         }
     }
 
@@ -72,42 +40,11 @@ Item {
         color: Colors.alpha(Colors.foreground, 0.14)
         border.width: 1
         border.color: root.hasError ? Colors.red : (input.activeFocus ? Colors.alpha(Colors.primary, 0.7) : Colors.alpha(Colors.foreground, 0.2))
-        opacity: root.revealed ? 1 : 0
-        visible: opacity > 0
-        scale: root.revealed ? 1 : 0.92
 
-        // Horizontal offset driven by the shake animation.
-        property real shakeX: 0
-        transform: Translate {
-            x: pill.shakeX
-        }
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Appearance.anim.normal
-            }
-        }
-        Behavior on scale {
-            NumberAnimation {
-                duration: Appearance.anim.normal
-                easing.type: Appearance.anim.curve
-            }
-        }
         Behavior on border.color {
             ColorAnimation {
                 duration: Appearance.anim.fast
             }
-        }
-
-        SequentialAnimation {
-            id: shake
-            readonly property int d: Appearance.lock.shakeDistance
-            readonly property int t: 50
-            NumberAnimation { target: pill; property: "shakeX"; to: -shake.d; duration: shake.t }
-            NumberAnimation { target: pill; property: "shakeX"; to: shake.d; duration: shake.t }
-            NumberAnimation { target: pill; property: "shakeX"; to: -shake.d * 0.6; duration: shake.t }
-            NumberAnimation { target: pill; property: "shakeX"; to: shake.d * 0.6; duration: shake.t }
-            NumberAnimation { target: pill; property: "shakeX"; to: 0; duration: shake.t }
         }
 
         TextInput {
@@ -133,11 +70,11 @@ Item {
 
             // Any key (including Shift alone) reveals the field.
             Keys.onPressed: event => {
-                root.reveal();
+                root.lock.view.reveal();
                 if (event.key === Qt.Key_Escape) {
                     root.lock.password = "";
                     root.lock.error = "";
-                    root.revealed = false;
+                    root.lock.view.dismiss();
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     root.lock.submit();
@@ -180,6 +117,7 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 anchors.margins: -4
+                visible: root.clickable
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.lock.submit()
             }
@@ -192,8 +130,9 @@ Item {
         id: message
         anchors.top: pill.bottom
         anchors.topMargin: Appearance.spacing.sm
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.max(parent.width, implicitWidth)
+        width: parent.width
+        wrapMode: Text.WordWrap
+        visible: root.hasError
         horizontalAlignment: Text.AlignHCenter
         font.pixelSize: Appearance.font.size.small
         color: Colors.red
@@ -203,7 +142,7 @@ Item {
             if (Faillock.locked)
                 return Faillock.message;
             if (!root.hasError)
-                return " ";
+                return "";
             // pam_faillock locks the account after 3 failures by default.
             if (root.lock.failures > 0 && root.lock.error.indexOf("locked") < 0)
                 return root.lock.error + " (" + root.lock.failures + (root.lock.failures === 1 ? " attempt)" : " attempts)");

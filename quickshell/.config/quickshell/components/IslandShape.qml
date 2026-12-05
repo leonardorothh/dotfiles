@@ -15,6 +15,8 @@ Item {
     property real radius: height / 2
     property bool notch: BarSettings.notch
     property bool hovered: false
+    // Red outline (a rejected password).
+    property bool danger: false
     default property alias content: holder.data
 
     readonly property real ear: notch ? Math.min(Appearance.island.earSize, height / 2) : 0
@@ -82,8 +84,8 @@ Item {
 
         Outline {
             fillColor: Colors.alpha(Colors.background, Appearance.island.barOpacity)
-            strokeColor: root.notch ? "transparent" : Colors.alpha(Colors.border, 0.6)
-            strokeWidth: root.notch ? -1 : 1
+            strokeColor: root.danger ? Colors.red : (root.notch ? "transparent" : Colors.alpha(Colors.border, 0.6))
+            strokeWidth: root.notch && !root.danger ? -1 : 1
         }
         // Hover feedback on the whole shape.
         Outline {

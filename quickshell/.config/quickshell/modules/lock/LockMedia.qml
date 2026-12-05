@@ -20,7 +20,8 @@ Rectangle {
     width: expanded ? Appearance.lock.mediaExpandedWidth : Appearance.lock.mediaWidth
     height: expanded ? Appearance.lock.mediaExpandedCover + bigPad * 2 : Appearance.lock.mediaHeight
     radius: expanded ? Appearance.rounding.large + 6 : Appearance.rounding.large
-    color: Colors.alpha(Colors.background, 0.35)
+    // Light themes need a solid card for their dark text.
+    color: Colors.alpha(Colors.background, Colors.isLight ? Appearance.lock.lightCard : 0.35)
     border.width: 1
     border.color: Colors.alpha(Colors.foreground, 0.12)
     clip: true

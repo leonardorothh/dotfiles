@@ -5,11 +5,10 @@ import qs.config
 import qs.services
 
 // What one monitor shows while locked (macOS-like):
-//   blurred, dimmed wallpaper; date + big clock top center; the playing
-//   track under the clock; avatar, name and "press any key" hint at the
-//   bottom (the hint turns into the password field on the first key);
-//   power buttons bottom right; volume / brightness pill at the top while
-//   the media keys are used.
+//   blurred, dimmed wallpaper; the island at the top (user, password field,
+//   volume / brightness, alerts); date + big clock top center; the playing
+//   track under the clock; "press any key" hint at the bottom; power buttons
+//   bottom right.
 Item {
     id: root
 
@@ -62,8 +61,16 @@ Item {
         id: clock
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: Appearance.lock.clockTop
+        // Moves down while the password card is open, so it is never covered.
+        anchors.topMargin: Appearance.lock.clockTop + (island.current === "password" ? Math.max(0, island.y + island.cardHeight + Appearance.spacing.lg - Appearance.lock.clockTop) : 0)
         spacing: -Appearance.spacing.sm
+
+        Behavior on anchors.topMargin {
+            NumberAnimation {
+                duration: Appearance.anim.slow
+                easing.type: Appearance.anim.curve
+            }
+        }
 
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -71,7 +78,7 @@ Item {
             font.family: Appearance.font.display
             font.pixelSize: Appearance.lock.dateSize
             font.weight: Appearance.font.weight.semibold
-            color: Colors.alpha(Colors.foreground, 0.85)
+            color: Colors.alpha(Colors.overImage, 0.9)
         }
 
         StyledText {
@@ -80,7 +87,7 @@ Item {
             font.family: Appearance.font.display
             font.pixelSize: Appearance.lock.clockSize
             font.weight: Appearance.font.weight.bold
-            color: Colors.alpha(Colors.foreground, 0.85)
+            color: Colors.alpha(Colors.overImage, 0.9)
         }
     }
 
@@ -90,37 +97,33 @@ Item {
         anchors.topMargin: Appearance.spacing.xl
     }
 
-    // ---- User and password ------------------------------------------------
+    // ---- Hint -------------------------------------------------------------
 
-    Column {
+    StyledText {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Appearance.lock.bottomMargin
-        spacing: Appearance.spacing.sm
+        text: "Press any key to enter password"
+        font.pixelSize: Appearance.font.size.small
+        color: Colors.alpha(Colors.overImage, 0.75)
+        opacity: root.lock.view.revealed ? 0 : 1
+        visible: opacity > 0
 
-        Avatar {
-            anchors.horizontalCenter: parent.horizontalCenter
-        }
-
-        StyledText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Settings.displayName
-            font.pixelSize: Appearance.lock.nameSize
-            font.weight: Appearance.font.weight.semibold
-        }
-
-        PasswordField {
-            anchors.horizontalCenter: parent.horizontalCenter
-            lock: root.lock
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Appearance.anim.normal
+            }
         }
     }
 
-    // ---- Volume / brightness ----------------------------------------------
+    // ---- Island -----------------------------------------------------------
 
-    LockOsd {
+    LockIsland {
+        id: island
+        lock: root.lock
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: BarSettings.notch ? 0 : Appearance.lock.osdTop
+        anchors.topMargin: BarSettings.notch ? 0 : Appearance.lock.islandTop
     }
 
     // ---- Corners ----------------------------------------------------------

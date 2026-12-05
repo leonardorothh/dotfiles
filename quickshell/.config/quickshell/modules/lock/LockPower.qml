@@ -56,7 +56,10 @@ Row {
             width: Appearance.lock.powerButton
             height: width
             radius: width / 2
-            color: isArmed ? Colors.alpha(Colors.red, 0.25) : Colors.alpha(Colors.foreground, area.pressed ? 0.26 : (area.containsMouse ? 0.2 : 0.12))
+            // Light themes: a solid button under the dark icon.
+            readonly property color base: Colors.isLight ? Colors.alpha(Colors.background, area.containsMouse ? 0.95 : Appearance.lock.lightCard)
+                : Colors.alpha(Colors.foreground, area.pressed ? 0.26 : (area.containsMouse ? 0.2 : 0.12))
+            color: isArmed ? (Colors.isLight ? Colors.background : Colors.alpha(Colors.red, 0.25)) : base
             border.width: 1
             border.color: isArmed ? Colors.red : Colors.alpha(Colors.foreground, 0.18)
             scale: area.pressed ? 0.92 : 1
