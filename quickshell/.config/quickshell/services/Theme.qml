@@ -9,7 +9,7 @@ import qs.config
 //
 // A theme is a folder with one file per variant:
 //   ~/.config/rice/themes/<name>/<variant>.json
-// e.g. catppuccin/mocha.json, catppuccin/latte.json, default/dark.json.
+// e.g. catppuccin/mocha.json, catppuccin/latte.json, atol/dark.json.
 // Each file says its own `mode` (dark | light) and its `pair` (the variant
 // toggleMode jumps to), and defines surfaces, text and semantic colors (plus
 // fallback accents). The real accents always come from the wallpaper:
@@ -25,7 +25,7 @@ Singleton {
 
     readonly property string directory: Quickshell.env("HOME") + "/.config/rice/themes"
 
-    readonly property string name: Settings.theme.name || "default"
+    readonly property string name: Settings.theme.name || "atol"
     readonly property string variant: Settings.theme.variant || "dark"
     readonly property string mode: Settings.theme.mode === "light" ? "light" : "dark"
     readonly property bool dark: mode === "dark"

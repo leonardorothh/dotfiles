@@ -3,14 +3,14 @@
 -- rounding, blur, shadows and the rest come from the settings store
 -- (~/.config/rice/defaults/hyprland.json, applied by config/settings.lua).
 -- colors.lua is not versioned: a clean clone has none until the shell's first
--- render, so neutral colors (themes/default/dark.json) stand in.
+-- render, so the Atol Dark colors (themes/atol/dark.json) stand in.
 local ok, colors = pcall(require, "theme.colors")
 if not ok then
-    print("appearance.lua: no generated colors yet, using neutral ones")
+    print("appearance.lua: no generated colors yet, using Atol Dark")
     colors = {
-        active_border   = { colors = { "rgba(a4c8f8ee)", "rgba(d0b4f5ee)" }, angle = 45 },
-        inactive_border = "rgba(383838aa)",
-        shadow          = 0xee0D0D0D,
+        active_border   = { colors = { "rgba(ff8a5bee)", "rgba(6ccfc0ee)" }, angle = 45 },
+        inactive_border = "rgba(3a3330aa)",
+        shadow          = 0xee0a0807,
     }
 end
 
