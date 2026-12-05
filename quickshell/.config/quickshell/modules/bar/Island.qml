@@ -151,7 +151,8 @@ Item {
     Connections {
         target: Media
         function onTrackChanged() {
-            root.showEvent("media", Config.island.mediaTimeout);
+            if (Notifs.allowsTrackPopup())
+                root.showEvent("media", Config.island.mediaTimeout);
         }
     }
     Connections {

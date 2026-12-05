@@ -93,7 +93,7 @@ Scope {
             name: "Notifications",
             icon: "\u{f009a}", // bell
             ready: true,
-            keywords: ["Do Not Disturb", "Notification popups", "Allowed apps", "Notification priority", "Hide during games", "Games", "Fullscreen notifications", "Do Not Disturb schedule", "Low battery alert"],
+            keywords: ["Do Not Disturb", "Notification popups", "Track change popup", "Allowed apps", "Notification priority", "Hide during games", "Games", "Fullscreen notifications", "Do Not Disturb schedule", "Low battery alert"],
             aliases: ["notificacoes", "nao perturbe", "dnd"]
         },
         {

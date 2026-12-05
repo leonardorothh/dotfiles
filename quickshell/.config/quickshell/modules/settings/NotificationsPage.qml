@@ -113,6 +113,11 @@ Column {
             settingsKey: "enabled"
         }
         SwitchRow {
+            label: "Popup when the track changes"
+            description: "Hidden by Do Not Disturb and, if set below, during games"
+            settingsKey: "trackPopups"
+        }
+        SwitchRow {
             label: "Notification animations"
             settingsKey: "animations"
         }

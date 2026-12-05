@@ -64,6 +64,12 @@ Item {
         check("block beats critical", d({ app: "B", critical: true }, quiet).action, "drop");
         check("off beats critical", d({ critical: true }, quiet, { enabled: false }).action, "history");
         check("announced skips rules", d({ app: "B", announced: true }, quiet).action, "history");
+        const media = (on, dnd, gaming, hide) => P.showTrackPopup({ trackPopups: on, hideInGames: hide }, { dnd: dnd, gaming: gaming });
+        check("track popup", media(true, false, false, true), true);
+        check("track popup off", media(false, false, false, true), false);
+        check("track popup dnd", media(true, true, false, true), false);
+        check("track popup game", media(true, false, true, true), false);
+        check("track popup game allowed", media(true, false, true, false), true);
         Qt.exit(failures ? 1 : 0);
     }
 }

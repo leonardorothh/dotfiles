@@ -48,6 +48,17 @@ Singleton {
             end: Settings.notifications.scheduleEnd,
             days: Settings.notifications.scheduleDays
         })
+    // Whether the island may announce a new track right now.
+    function allowsTrackPopup() {
+        _tick();
+        return Policy.showTrackPopup({
+            trackPopups: Settings.notifications.trackPopups,
+            hideInGames: Settings.notifications.hideInGames
+        }, {
+            dnd: dnd,
+            gaming: gaming
+        });
+    }
     // Refreshed every minute (which also covers resume from suspend) and on
     // every change or incoming notification.
     readonly property bool dnd: Policy.effectiveDnd(Settings.notifications.dnd, Settings.notifications.dndUntil, schedule, _clock)

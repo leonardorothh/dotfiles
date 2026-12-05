@@ -90,6 +90,12 @@ function appRule(apps, name) {
     };
 }
 
+// The island's new-track popup (media players, not a notification).
+// s = { trackPopups, hideInGames }, st = { dnd, gaming }
+function showTrackPopup(s, st) {
+    return !!s.trackPopups && !st.dnd && !(st.gaming && s.hideInGames);
+}
+
 // n = { app, critical, announced }
 // s = { enabled, apps, hideInGames, showOverFullscreen }
 // st = { dnd, gaming }

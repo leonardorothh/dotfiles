@@ -122,3 +122,9 @@ Builder's calls (change on review):
 
 ## Left to the builder
 Control layout and widths, time input widget, file layout inside the page.
+
+## Follow-up: track change popup
+Requested after the first build: the island's new-track popup is not a
+notification, so none of the above reached it. "Popup when the track changes"
+(General, `trackPopups`, default on) switches it off, and Do Not Disturb and
+"Hide popups during games" hide it too.

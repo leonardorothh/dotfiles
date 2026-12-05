@@ -287,6 +287,8 @@ Singleton {
             // Extra window classes treated as games, besides Steam's.
             property var gameClasses: []
             property bool showOverFullscreen: false
+            // The island's popup when a player starts a new track.
+            property bool trackPopups: true
             // Do Not Disturb set by hand; with a schedule it holds until
             // `dndUntil` (epoch ms).
             property bool dnd: false
