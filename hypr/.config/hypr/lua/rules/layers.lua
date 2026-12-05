@@ -34,3 +34,14 @@ hl.layer_rule({
   blur = true,
   ignore_alpha = 0.2,
 })
+
+-- Quickshell dock: same treatment as the island.
+hl.layer_rule({
+  name = "rice-dock",
+  match = {
+    namespace = "rice-dock",
+  },
+  no_anim = true,
+  blur = true,
+  ignore_alpha = 0.2,
+})

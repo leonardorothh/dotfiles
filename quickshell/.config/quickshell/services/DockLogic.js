@@ -160,3 +160,30 @@ function fitSize(size, count, available, spacing, padding) {
     const room = Math.floor((available - 2 * padding - (count - 1) * spacing) / count);
     return Math.max(16, Math.min(size, room));
 }
+
+// Start of each slot along the edge. `rest` are the resting widths from
+// `start`, `now` the magnified ones. The point under the pointer stays where
+// it is, so the hovered icon does not slide away while the dock grows.
+function place(rest, now, spacing, start, pointer) {
+    let from = start;
+    if (pointer !== null && rest.length > 0) {
+        const total = w => w.reduce((a, b) => a + b, 0) + spacing * (w.length - 1);
+        const at = Math.max(0, Math.min(total(rest), pointer - start));
+        let before = 0, grown = 0, i = 0;
+        while (i < rest.length - 1 && at > before + rest[i] + spacing) {
+            before += rest[i] + spacing;
+            grown += now[i] + spacing;
+            i++;
+        }
+        const inside = at - before;
+        // Within the slot proportionally, within the gap after it as is.
+        const moved = inside <= rest[i] ? inside / rest[i] * now[i] : now[i] + inside - rest[i];
+        from = start + at - grown - moved;
+    }
+    const out = [];
+    for (const w of now) {
+        out.push(from);
+        from += w + spacing;
+    }
+    return out;
+}

@@ -4,6 +4,7 @@ import Quickshell
 import qs.services
 import qs.config
 import qs.modules.bar
+import qs.modules.dock
 import qs.modules.lock
 import qs.modules.settings
 
@@ -11,6 +12,7 @@ import qs.modules.settings
 // are built (bar, osd, notifications, launcher, ...).
 ShellRoot {
     Bar {}
+    Dock {}
     LockScreen {}
     SettingsWindow {}
 

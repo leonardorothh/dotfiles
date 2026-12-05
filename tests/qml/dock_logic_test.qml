@@ -37,6 +37,9 @@ Item {
         check("no pointer", D.magnify([20, 68], null, 40, 48, 1.5), [40, 40]);
         check("peak, falloff, outside", D.magnify([0, 60, 120], 0, 40, 48, 1.5).map(Math.round), [60, 50, 40]);
         check("fit", [D.fitSize(40, 5, 700, 8, 8), D.fitSize(40, 20, 700, 8, 8), D.fitSize(40, 200, 700, 8, 8)], [40, 26, 16]);
+        check("resting places", D.place([40, 40], [40, 40], 8, 100, null), [100, 148]);
+        check("the point under the pointer stays put", [D.place([40, 40], [60, 40], 8, 100, 120), D.place([40, 40], [40, 60], 8, 100, 168)], [[90, 158], [90, 138]]);
+        check("pointer past the ends", [D.place([40, 40], [40, 60], 8, 100, 500), D.place([40, 40], [60, 40], 8, 100, 0)], [[80, 128], [100, 168]]);
 
         console.log(failures === 0 ? "ALL PASS" : failures + " FAILED");
         Qt.exit(failures === 0 ? 0 : 1);

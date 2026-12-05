@@ -84,6 +84,15 @@ Scope {
                 onCleared: island.collapse()
             }
 
+            // The dock's "all applications" button.
+            Connections {
+                target: ShellState
+                function onLauncherRequested(screen) {
+                    if (screen === panel.modelData)
+                        island.openLauncher(0);
+                }
+            }
+
             // `qs ipc call island toggle`, `qs ipc call island open general`
             // (for Hyprland keybinds).
             IpcHandler {

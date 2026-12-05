@@ -118,7 +118,7 @@ enable, mode, position, icon size, magnification, apps button.
   the dock to `Bar.qml`.
 - `hypr/.config/hypr/lua/rules/layers.lua`: rule `rice-dock`, same as
   `rice-bar` (no_anim, blur, ignore_alpha).
-- IPC `qs ipc call dock show|hide|toggle|pin <id>|unpin <id>|get <key>|
+- IPC `qs ipc call dock reveal|conceal|toggle|pin <id>|unpin <id>|get <key>|
   set <key> <value>|save|revert`.
 
 ## Verification

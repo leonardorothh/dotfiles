@@ -11,7 +11,7 @@ import "DockLogic.js" as Logic
 // grouped by app. Windows of every workspace count.
 //
 // IPC: `qs ipc call dock list | activate <key> | pin <id> | unpin <id> |
-// show | hide | toggle | get <key> | set <key> <value> | save | revert`.
+// reveal | conceal | toggle | get <key> | set <key> <value> | save | revert`.
 Singleton {
     id: root
 
@@ -138,10 +138,10 @@ Singleton {
         function unpin(id: string): void {
             root.unpin(id);
         }
-        function show(): void {
+        function reveal(): void {
             root.forced = "shown";
         }
-        function hide(): void {
+        function conceal(): void {
             root.forced = "hidden";
         }
         function toggle(): void {

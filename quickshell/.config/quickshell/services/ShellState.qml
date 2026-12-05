@@ -41,6 +41,9 @@ Singleton {
         settingsForward = settingsForward.slice(1);
     }
 
+    // The dock asks the island of its screen to open the launcher (Bar.qml).
+    signal launcherRequested(var screen)
+
     PersistentProperties {
         id: persist
         reloadableId: "shellState"

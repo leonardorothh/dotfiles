@@ -120,6 +120,23 @@ Singleton {
         readonly property int clockSize: root.s(36)       // big clock in the expanded view
     }
 
+    // Dock (modules/dock/). The icon size and the zoom are user settings
+    // (DockSettings).
+    readonly property QtObject dock: QtObject {
+        readonly property int gap: root.s(6)              // from the screen edge
+        readonly property int padding: root.s(8)          // around the icons; holds the dots
+        readonly property int spacing: root.s(8)
+        readonly property int dot: root.s(4)
+        readonly property int labelHeight: root.s(26)
+        readonly property int labelWidth: root.s(220)     // longest app name
+        readonly property int menuWidth: root.s(180)
+        readonly property int menuRow: root.s(30)
+        readonly property int headroom: root.s(130)       // room above the zoomed icons for the menu
+        readonly property int revealStrip: 2              // hot edge of the hidden dock
+        readonly property int revealDelayMs: 120
+        readonly property int hideDelayMs: 400
+    }
+
     // Lockscreen: big clock top center, user at the bottom (macOS-like).
     readonly property QtObject lock: QtObject {
         readonly property int clockSize: root.s(112)
