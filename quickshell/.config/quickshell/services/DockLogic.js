@@ -3,18 +3,9 @@
 // Rules behind the dock (services/DockApps.qml, services/DockSettings.qml
 // and modules/dock/), free of QML so they can be tested.
 
-const defaults = {
-    enabled: true,
-    mode: "dynamic",
-    position: "bottom",
-    iconSize: 40,
-    magnification: 1.5,
-    appsButton: true,
-    edgeGap: 6,
-    fullWidth: false,
-    customOpacity: false,
-    opacity: 0.72
-};
+// The draft's keys. Their defaults (and so their types) are in
+// ~/.config/rice/defaults/dock.json: the functions below take that object.
+const keys = ["enabled", "mode", "position", "iconSize", "magnification", "appsButton", "edgeGap", "fullWidth", "customOpacity", "opacity"];
 
 // Numeric keys: [min, max, whole number].
 const ranges = {
@@ -30,9 +21,13 @@ const choices = {
 };
 
 // A value as the shell may use it: numbers are clamped, a wrong type or an
-// unknown choice (hand edited file) gives the default.
-function sanitize(key, value) {
+// unknown choice (hand edited file) gives the default. `defaults`: the
+// domain's defaults file.
+function sanitize(key, value, defaults) {
     const d = defaults[key];
+    // No defaults file (rice package not stowed): nothing to check against.
+    if (d === undefined)
+        return value;
     if (typeof value !== typeof d)
         return d;
     if (choices[key])
@@ -47,13 +42,13 @@ function sanitize(key, value) {
 }
 
 // An IPC argument (always a string) as a value of the key's type.
-function parse(key, text) {
+function parse(key, text, defaults) {
     const d = defaults[key];
     if (typeof d === "boolean")
-        return sanitize(key, text === "true" ? true : (text === "false" ? false : text));
+        return sanitize(key, text === "true" ? true : (text === "false" ? false : text), defaults);
     if (typeof d === "string")
-        return sanitize(key, String(text));
-    return sanitize(key, String(text).trim() === "" ? NaN : Number(text));
+        return sanitize(key, String(text), defaults);
+    return sanitize(key, String(text).trim() === "" ? NaN : Number(text), defaults);
 }
 
 // The pinned list from the file: unique non-empty strings, in order. It may

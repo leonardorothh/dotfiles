@@ -66,7 +66,7 @@ code wins.
 
 ## Out of scope
 
-Install script, package list, "Default apps" page, default theme colors (next block).
+Install script, package list, "Default apps" page.
 
 ## Batches
 
@@ -76,8 +76,28 @@ Each batch ends working on this machine, with tests, and is committed on its own
 |---|---|---|
 | 1 | Generated files out of git | wallpaper and theme changes leave `git status` clean; start without `colors.lua` works |
 | 2 | Defaults files, sparse writing, migrations | user files hold only changes; editing a default changes the running shell |
-| 3 | Base radius with window link | one slider moves shell and windows; unlinking restores the separate value |
-| 4 | `apps.json` and home paths | changing the file changes the binds; no `/home/<user>` in versioned configs |
-| 5 | `user/*.lua` layer | a user bind works after reload; a broken file prints one line and nothing else fails |
-| 6 | Restore defaults | button restores a domain and leaves a backup |
-| 7 | Region and weather | empty city shows "Choose city"; search and "Detect by IP" work; the current city survives |
+| 3 | Atol defaults (see below) | a clean `HOME` starts as Atol Dark with the product's look, binds, rules, avatar and name; nothing in the defaults describes the author's machine |
+| 4 | Base radius with window link | one slider moves shell and windows; unlinking restores the separate value |
+| 5 | `apps.json` and home paths | changing the file changes the binds; no `/home/<user>` in versioned configs |
+| 6 | `user/*.lua` layer | a user bind works after reload; a broken file prints one line and nothing else fails |
+| 7 | Restore defaults | button restores a domain and leaves a backup |
+| 8 | Region and weather | empty city shows "Choose city"; search and "Detect by IP" work; the current city survives |
+
+## Batch 3: Atol defaults
+
+Goal: the defaults describe the product, not the author's machine. Values live in
+`defaults/*.json`; structure (binds, window and layer rules, autostart, env) stays in the versioned
+Lua, with no literals, and the user changes it through the settings (`shortcuts.json` for binds).
+Each task starts with the user's decisions and is done with them, one at a time.
+
+| # | Task | Decision needed from the user | Done when |
+|---|---|---|---|
+| 3.1 | Audit | which items are product and which are personal | table of every Hyprland Lua file, defaults file and shell default: keep, move to defaults, or drop |
+| 3.2 | Theme Atol Dark / Atol Light | the palette (surfaces, text, accents, ANSI), from the coral brand color | `themes/atol/{dark,light}.json` replace `default`; a migration moves `theme.json` from `default` to `atol`; every template renders |
+| 3.3 | Complete Hyprland defaults | each value (gaps, border, decoration, animations and curves, layout, misc, cursor) | every option the config sets is in `defaults/hyprland.json` or `input.json`; no literal left in the Lua; a clean `HOME` gives the same desktop |
+| 3.4 | Default binds | the final list and keys | `config/binds.lua` holds the product's set with stable ids; `binds_spec.lua` counts it; overrides still apply |
+| 3.5 | Default window and layer rules | which rules are product (shell layers, dialogs, PiP) and which are personal apps | `rules/*.lua` keep only product rules |
+| 3.6 | Default avatar | the image (from the Atol logo set or a new one) | shipped in the `rice` package; used when `profile.avatar` is empty and `~/.face` is missing |
+| 3.7 | Default machine name | the name, and when to set it (first start only when the hostname is generic, or install script) | rule written and, if chosen, applied through `user-profile.sh host` |
+| 3.8 | Default wallpaper and look | the wallpaper, accent source, fonts, icon and cursor themes, opacity | `defaults/wallpaper.json` and `appearance.json` set; the wallpaper is shipped |
+| 3.9 | Clean start check | none | a throwaway `HOME` with empty `settings/` starts as Atol Dark with no warning in `qs log` or `hyprctl configerrors` |

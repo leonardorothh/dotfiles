@@ -1,0 +1,12 @@
+{
+    "mirror": true,
+    "colorSource": "",
+    "resize": "crop",
+    "cropGravity": "center",
+    "fillColor": "000000",
+    "filter": "Lanczos3",
+    "transitionType": "grow",
+    "transitionDuration": 1.0,
+    "transitionFps": 60,
+    "perOutput": "{}"
+}

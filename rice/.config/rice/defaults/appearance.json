@@ -1,0 +1,18 @@
+{
+    "accentFromWallpaper": true,
+    "opacity": 0.72,
+    "blur": 6,
+    "shadows": true,
+    "radius": 10,
+    "fontText": "SF Pro Text",
+    "fontDisplay": "SF Pro Display",
+    "fontSize": 13,
+    "fontWeight": "medium",
+    "iconTheme": "Papirus",
+    "folderColor": "",
+    "cursorTheme": "Adwaita",
+    "cursorSize": 24,
+    "animations": true,
+    "animationSpeed": 1.0,
+    "scale": 1.0
+}

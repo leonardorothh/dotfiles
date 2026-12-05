@@ -351,4 +351,14 @@ The network block (QR and quality, captive portal, global DNS, band lock) is com
 - Untracked: `theme/colors.lua`, both `gtk.css`, both `qt*ct/colors/rice.conf`; `~/.config/starship.toml` is now a real file and the `starship` stow package is gone (template is the source).
 - `appearance.lua` falls back to neutral colors; the shell renders on start when an output is missing. Tests: `tests/hypr/appearance_spec.lua`, `tests/scripts/clean_render_test.sh`.
 - Verified on the machine: deleted output re-rendered on restart, two theme switches leave `git status` unchanged. Not verified: a real clean install.
-- Next: batch 2 (defaults files for every domain, sparse writing, migrations).
+- Batch 2 done, see below.
+
+## Settings layers, batch 2: defaults files, sparse writing, migrations (2026-12-05)
+- Plan: `docs/superpowers/plans/2026-12-05-settings-layers-batch2.md`.
+- Every domain has `rice/.config/rice/defaults/<domain>.json`. `services/SettingsDomain.qml` replaces `SettingsFile.qml` + `JsonAdapter`: typed properties with no values, defaults read at creation (`blockLoading`) and watched, the user file holds only what differs (rules in `services/SettingsLogic.js`). Unknown user keys are kept; a user file that does not parse is never written. `network.proxy` is a `QtObject` group merged by key; `var` values are whole. `hyprland`, `capture`, `input` keep their own sparse files.
+- `Look`, `BarSettings`, `DockSettings` drafts hold no literals; their reset reads `Settings.<domain>.defaults`. `BarLogic`/`DockLogic` hold only key names, ranges and choices; `sanitize`/`parse` take the defaults object (type and invalid-value fallback come from the file). Their tests read the real defaults file (`QML_XHR_ALLOW_FILE_READ=1`) and check the key list against it.
+- Migrations: `rice/.config/rice/migrations/<unix time>-<name>.sh`, run by `scripts/run-migrations.sh` (shell start before the files load, and `system-update.sh`), markers in `~/.local/state/rice/migrations/`, the first failure stops the run with no marker. `1796510017-prune-defaults.sh` backs up `settings/` to `~/.local/state/rice/backups/` and prunes values equal to the default.
+- Tests: `tests/qml/settings_logic_test.qml`, `tests/scripts/settings_domain_test.sh`, `tests/migrations_test.sh`; `tests/hypr/settings_spec.lua` updated (appearance, network, shortcuts now require defaults).
+- Verified on the machine: migration ran once with a backup, user files now hold only changes, `bar set/save` adds and removes one key, editing `defaults/bar.json` changed the running bar, `qs log` clean, `hyprctl configerrors` empty.
+- Known: `tests/hypr/binds_spec.lua` expects 62 binds, there are 64 (fails before this batch too). Quickshell warns it was built against Qt 6.12.0 (system has 6.12.1): rebuild the package.
+- Next: batch 3, Atol defaults (tasks in the spec); base radius moved to batch 4.

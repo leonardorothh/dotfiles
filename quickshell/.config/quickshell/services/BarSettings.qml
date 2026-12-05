@@ -17,25 +17,26 @@ import "BarLogic.js" as Logic
 Singleton {
     id: root
 
-    readonly property var keys: Object.keys(Logic.defaults)
+    readonly property var keys: Logic.keys
 
-    property bool notch: false
-    property bool showWeather: false
-    property bool showDate: false
-    property bool showTime: true
-    property bool clock24h: false
-    property bool showBattery: false
-    property int topGap: 6
-    property int height: 30
-    property int padding: 14
-    property bool customOpacity: false
-    property real opacity: 0.72
-    property bool pillWorkspaces: false
-    property int workspaceMin: 5
-    property bool visualizer: true
+    // Draft, filled from Settings.bar by revert().
+    property bool notch
+    property bool showWeather
+    property bool showDate
+    property bool showTime
+    property bool clock24h
+    property bool showBattery
+    property int topGap
+    property int height
+    property int padding
+    property bool customOpacity
+    property real opacity
+    property bool pillWorkspaces
+    property int workspaceMin
+    property bool visualizer
 
     function _saved(key) {
-        return Logic.sanitize(key, Settings.bar[key]);
+        return Logic.sanitize(key, Settings.bar[key], Settings.bar.defaults);
     }
     function _same(a, b) {
         return typeof a === "number" ? Math.abs(a - b) < 0.001 : a === b;
@@ -48,7 +49,7 @@ Singleton {
             console.warn("BarSettings: unknown key", key);
             return;
         }
-        const v = Logic.sanitize(key, value);
+        const v = Logic.sanitize(key, value, Settings.bar.defaults);
         // The pill keeps at least one item.
         if (Logic.canSet(root, key, v, Power.hasBattery))
             root[key] = v;
@@ -64,9 +65,10 @@ Singleton {
         for (const k of keys)
             root[k] = _saved(k);
     }
+    // Defaults file (~/.config/rice/defaults/bar.json).
     function resetDefaults() {
         for (const k of keys)
-            root[k] = Logic.defaults[k];
+            root[k] = Logic.sanitize(k, Settings.bar.defaults[k], Settings.bar.defaults);
     }
 
     // Saved values changed (load, save, hand edit): take them, unless the
@@ -103,7 +105,7 @@ Singleton {
         function set(key: string, value: string): string {
             if (!root.keys.includes(key))
                 return "unknown key " + key + " (" + root.keys.join(", ") + ")";
-            root.set(key, Logic.parse(key, value));
+            root.set(key, Logic.parse(key, value, Settings.bar.defaults));
             return String(root[key]);
         }
         function save(): void {

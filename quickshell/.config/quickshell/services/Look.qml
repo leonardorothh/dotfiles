@@ -18,23 +18,23 @@ Singleton {
     // Keys of Settings.appearance mirrored by the draft.
     readonly property var keys: ["accentFromWallpaper", "opacity", "blur", "shadows", "radius", "fontText", "fontDisplay", "fontSize", "fontWeight", "iconTheme", "folderColor", "cursorTheme", "cursorSize", "animations", "animationSpeed", "scale"]
 
-    // Draft (defaults match Settings until it loads).
-    property bool accentFromWallpaper: true
-    property real opacity: 0.72
-    property int blur: 6
-    property bool shadows: true
-    property int radius: 10
-    property string fontText: "SF Pro Text"
-    property string fontDisplay: "SF Pro Display"
-    property int fontSize: 13
-    property string fontWeight: "medium"
-    property string iconTheme: "Papirus"
-    property string folderColor: ""
-    property string cursorTheme: "Adwaita"
-    property int cursorSize: 24
-    property bool animations: true
-    property real animationSpeed: 1.0
-    property real scale: 1.0
+    // Draft, filled from Settings.appearance once created (revert()).
+    property bool accentFromWallpaper
+    property real opacity
+    property int blur
+    property bool shadows
+    property int radius
+    property string fontText
+    property string fontDisplay
+    property int fontSize
+    property string fontWeight
+    property string iconTheme
+    property string folderColor
+    property string cursorTheme
+    property int cursorSize
+    property bool animations
+    property real animationSpeed
+    property real scale
 
     readonly property bool dirty: keys.some(k => !_same(root[k], Settings.appearance[k]))
 
@@ -69,28 +69,13 @@ Singleton {
             root[k] = Settings.appearance[k];
     }
 
-    // Defaults of the schema (Settings.qml), for "Reset to defaults".
+    // Defaults file (~/.config/rice/defaults/appearance.json), for
+    // "Reset to defaults".
     function resetDefaults() {
-        const d = {
-            accentFromWallpaper: true,
-            opacity: 0.72,
-            blur: 6,
-            shadows: true,
-            radius: 10,
-            fontText: "SF Pro Text",
-            fontDisplay: "SF Pro Display",
-            fontSize: 13,
-            fontWeight: "medium",
-            iconTheme: "Papirus",
-            folderColor: "",
-            cursorTheme: "Adwaita",
-            cursorSize: 24,
-            animations: true,
-            animationSpeed: 1.0,
-            scale: 1.0
-        };
+        const d = Settings.appearance.defaults;
         for (const k of keys)
-            root[k] = d[k];
+            if (d[k] !== undefined)
+                root[k] = d[k];
     }
 
     // Icon theme directory for a mode: "<family>-Dark" when it exists.

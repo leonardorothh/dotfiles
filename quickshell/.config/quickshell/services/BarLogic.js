@@ -3,22 +3,9 @@
 // Rules behind services/BarSettings.qml and the pill, free of QML so they
 // can be tested.
 
-const defaults = {
-    notch: false,
-    showWeather: false,
-    showDate: false,
-    showTime: true,
-    clock24h: false,
-    showBattery: false,
-    topGap: 6,
-    height: 30,
-    padding: 14,
-    customOpacity: false,
-    opacity: 0.72,
-    pillWorkspaces: false,
-    workspaceMin: 5,
-    visualizer: true
-};
+// The draft's keys. Their defaults (and so their types) are in
+// ~/.config/rice/defaults/bar.json: the functions below take that object.
+const keys = ["notch", "showWeather", "showDate", "showTime", "clock24h", "showBattery", "topGap", "height", "padding", "customOpacity", "opacity", "pillWorkspaces", "workspaceMin", "visualizer"];
 
 // Numeric keys: [min, max, whole number].
 const ranges = {
@@ -30,9 +17,12 @@ const ranges = {
 };
 
 // A value as the shell may use it: numbers are clamped, a wrong type (hand
-// edited file) gives the default.
-function sanitize(key, value) {
+// edited file) gives the default. `defaults`: the domain's defaults file.
+function sanitize(key, value, defaults) {
     const d = defaults[key];
+    // No defaults file (rice package not stowed): nothing to check against.
+    if (d === undefined)
+        return value;
     if (typeof value !== typeof d)
         return d;
     const range = ranges[key];
@@ -45,11 +35,11 @@ function sanitize(key, value) {
 }
 
 // An IPC argument (always a string) as a value of the key's type.
-function parse(key, text) {
+function parse(key, text, defaults) {
     const d = defaults[key];
     if (typeof d === "boolean")
-        return sanitize(key, text === "true" ? true : (text === "false" ? false : text));
-    return sanitize(key, String(text).trim() === "" ? NaN : Number(text));
+        return sanitize(key, text === "true" ? true : (text === "false" ? false : text), defaults);
+    return sanitize(key, String(text).trim() === "" ? NaN : Number(text), defaults);
 }
 
 // The options that put something in the resting pill. At least one stays on.

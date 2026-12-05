@@ -1,0 +1,13 @@
+{
+    "enabled": true,
+    "mode": "dynamic",
+    "position": "bottom",
+    "iconSize": 40,
+    "magnification": 1.5,
+    "appsButton": true,
+    "edgeGap": 6,
+    "fullWidth": false,
+    "customOpacity": false,
+    "opacity": 0.72,
+    "pinned": []
+}

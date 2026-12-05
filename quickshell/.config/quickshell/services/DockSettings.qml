@@ -13,21 +13,22 @@ import "DockLogic.js" as Logic
 Singleton {
     id: root
 
-    readonly property var keys: Object.keys(Logic.defaults)
+    readonly property var keys: Logic.keys
 
-    property bool enabled: true
-    property string mode: "dynamic"
-    property string position: "bottom"
-    property int iconSize: 40
-    property real magnification: 1.5
-    property bool appsButton: true
-    property int edgeGap: 6
-    property bool fullWidth: false
-    property bool customOpacity: false
-    property real opacity: 0.72
+    // Draft, filled from Settings.dock by revert().
+    property bool enabled
+    property string mode
+    property string position
+    property int iconSize
+    property real magnification
+    property bool appsButton
+    property int edgeGap
+    property bool fullWidth
+    property bool customOpacity
+    property real opacity
 
     function _saved(key) {
-        return Logic.sanitize(key, Settings.dock[key]);
+        return Logic.sanitize(key, Settings.dock[key], Settings.dock.defaults);
     }
     function _same(a, b) {
         return typeof a === "number" ? Math.abs(a - b) < 0.001 : a === b;
@@ -40,7 +41,7 @@ Singleton {
             console.warn("DockSettings: unknown key", key);
             return;
         }
-        root[key] = Logic.sanitize(key, value);
+        root[key] = Logic.sanitize(key, value, Settings.dock.defaults);
     }
     function save() {
         // Snapshot first: each write runs the change handler below.
@@ -53,9 +54,10 @@ Singleton {
         for (const k of keys)
             root[k] = _saved(k);
     }
+    // Defaults file (~/.config/rice/defaults/dock.json).
     function resetDefaults() {
         for (const k of keys)
-            root[k] = Logic.defaults[k];
+            root[k] = Logic.sanitize(k, Settings.dock.defaults[k], Settings.dock.defaults);
     }
 
     // Saved values changed (load, save, hand edit): take them, unless the
