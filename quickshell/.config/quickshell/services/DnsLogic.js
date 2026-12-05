@@ -1,0 +1,83 @@
+.pragma library
+
+// Pure rules of global DNS (services/Dns.qml, scripts/global-dns.sh).
+
+const presets = {
+    cloudflare: { name: "cloudflare-dns.com", servers: ["1.1.1.1", "1.0.0.1"] },
+    google: { name: "dns.google", servers: ["8.8.8.8", "8.8.4.4"] },
+    quad9: { name: "dns.quad9.net", servers: ["9.9.9.9", "149.112.112.112"] }
+};
+
+// `global-dns.sh status` output.
+function parseStatus(text) {
+    const value = key => new RegExp("^" + key + "=(.*)$", "m").exec(text)?.[1] ?? "";
+    return {
+        setup: value("setup") === "yes",
+        servers: value("dns").split(" ").filter(s => s)
+    };
+}
+
+// The mode a status shows, with the custom fields filled when it is custom.
+function current(status) {
+    if (status.servers.length === 0)
+        return { mode: "auto", servers: "", name: "" };
+    const written = status.servers.join(" ");
+    for (const mode in presets) {
+        const p = presets[mode];
+        if (written === p.servers.map(s => s + "#" + p.name).join(" "))
+            return { mode: mode, servers: "", name: "" };
+    }
+    return {
+        mode: "custom",
+        servers: status.servers.map(s => s.split("#")[0]).join(", "),
+        name: status.servers[0].split("#")[1] ?? ""
+    };
+}
+
+function validIp(s) {
+    if (s.includes(":"))
+        return /^[0-9a-fA-F:]+$/.test(s) && !s.includes(":::");
+    const parts = s.split(".");
+    return parts.length === 4 && parts.every(p => /^\d{1,3}$/.test(p) && Number(p) <= 255);
+}
+
+// One or two addresses separated by commas or spaces, or null.
+function parseServers(text) {
+    const list = String(text).split(/[,\s]+/).filter(s => s);
+    return list.length >= 1 && list.length <= 2 && list.every(validIp) ? list : null;
+}
+
+// TLS server name; empty means none.
+function validName(s) {
+    return s === "" || /^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$/.test(s);
+}
+
+// Arguments of global-dns.sh for a choice, or null when it is not valid.
+function scriptArgs(mode, serversText, name) {
+    if (mode === "auto")
+        return ["auto"];
+    const preset = presets[mode];
+    if (preset)
+        return ["set", preset.name].concat(preset.servers);
+    const servers = parseServers(serversText);
+    const tls = String(name).trim();
+    return servers && validName(tls) ? ["set", tls || "-"].concat(servers) : null;
+}
+
+function errorText(code) {
+    switch (code) {
+    case 0:
+        return "";
+    case 3:
+        return "Names stopped resolving: the previous setup is back";
+    case 4:
+        return "No network connection: nothing was changed";
+    case 5:
+        return "The change failed and names still do not resolve";
+    case 126:
+        return "Cancelled";
+    case 127:
+        return "Not authorized";
+    }
+    return "The change failed";
+}

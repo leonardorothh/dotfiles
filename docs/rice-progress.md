@@ -316,3 +316,10 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
   4. Login page does not load: try `tailscale set --accept-dns=false`, retry, then set it back to `true`.
   5. HTTPS error page: Brave may have forced HTTPS on the check URL.
   6. On failure, keep the output of `nmcli networking connectivity check` and a screenshot of the window.
+
+## Network block, batch 3: global DNS (2026-12-05)
+- Merged into `main` (2026-12-05), not pushed. Spec and plan: `docs/superpowers/*/2026-12-05-global-dns*`.
+- `scripts/global-dns.sh` (root, one `pkexec` per action, tests names and reverts), `services/Dns.qml`, `DnsLogic.js`, `modules/settings/DnsCard.qml`. Tests: `tests/scripts/global_dns_test.sh`, `tests/qml/dns_logic_test.qml`.
+- Verified on the real machine (user typed the password): Cloudflare with DNS over TLS, a `.ts.net` name, Automatic, Restore. Restore left `systemd-resolved` running: its two sockets started with it and kept listening, so the next lookup started it again. Fixed in the script and tests; the apply + restore cycle was repeated and the system matched its starting state (`resolved` and both sockets inactive). No independent review.
+- Recovery by hand: `sudo systemctl stop tailscaled; sudo rm -f /etc/systemd/resolved.conf.d/50-rice-dns.conf /etc/resolv.conf; sudo systemctl disable --now systemd-resolved; sudo systemctl restart NetworkManager; sudo systemctl start tailscaled; sudo rm -rf /var/lib/rice-dns`.
+- Next: batch 4, Wi-Fi band lock with rollback.

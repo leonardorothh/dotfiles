@@ -505,6 +505,10 @@ Column {
         width: parent.width
     }
 
+    DnsCard {
+        width: parent.width
+    }
+
     ProxyCard {
         width: parent.width
     }
