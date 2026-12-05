@@ -328,3 +328,12 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 ## Wi-Fi list holds still (2026-12-05)
 - "Available networks" scans for 8 s when Settings > Network opens (or on "Rescan"), then keeps that result; the 10 strongest with "Show all". Merged into `main`, not pushed. Test `tests/qml/net_list_test.qml`.
 - With the scanner off, Quickshell stops listing never-saved networks (16 dropped to 2): the page keeps its own copy and `Network.connectNetwork(ssid, listed)` uses it. User tests passed (connecting from the list after the scan, Show all and Rescan).
+- A `Loader` with an explicit size resizes its item: bind its height to `item.implicitHeight`, never to a height the item computes itself.
+
+## Network block, batch 4: Wi-Fi band lock (2026-12-05)
+- Merged into `main` (2026-12-05), not pushed. Spec and plan: `docs/superpowers/*/2026-12-05-wifi-band-lock*`.
+- `scripts/wifi-band.sh` (transient user service, checks and reverts), `services/WifiBand.qml`, `WifiBandLogic.js`, `modules/settings/BandSelector.qml`; "Unlock" pill on locked saved rows. Tests: `tests/scripts/wifi_band_test.sh`, `tests/qml/wifi_band_logic_test.qml`.
+- Verified: tests, selector on screen on `1B83_Fibra`. On the real machine the forced failure (`6GHz`) reverted, reconnected and exited 3; the user also switched 5 GHz, 2.4 GHz and Automatic from the page (all worked). The selector stayed stale after a change made outside it: it now rereads after every NetworkManager event. The "Unlock" pill works (it only removes the lock). No independent review.
+- Review (Sonnet), fixed: failed restore reported as success, single reconnect, success not checking which profile is connected, controls live during a change, stale error under another network, silent routers, two adapters. Tests pass. The user repeated the switches and the forced failure afterwards: all passed.
+
+The network block (QR and quality, captive portal, global DNS, band lock) is complete. Pending: the captive portal at UFFS.

@@ -4,6 +4,7 @@ import qs.components
 import qs.config
 import qs.services
 import "../../services/NetworkLogic.js" as Logic
+import "../../services/WifiBandLogic.js" as BandLogic
 
 // Settings > Network. Wi-Fi power and the current network, networks found
 // by the scan (connect, password, Enterprise form), "Join other network",
@@ -107,7 +108,21 @@ Column {
         return Network.lastError.ssid === ssid ? Network.lastError.text : "";
     }
 
-    readonly property var currentSaved: Network.saved.find(s => s.active) ?? null
+    // By name too: with two adapters the first active profile may be the other's.
+    readonly property var currentSaved: Network.saved.find(s => s.active && s.ssid === Network.ssid) ?? Network.saved.find(s => s.active) ?? null
+
+    // Saved profiles locked to a band offer the way back in their row.
+    function readLocks() {
+        if (shown)
+            WifiBand.refreshLocks(Network.saved.map(s => s.uuid));
+    }
+    Connections {
+        target: Network
+        function onSavedChanged() {
+            root.readLocks();
+        }
+    }
+    onShownChanged: readLocks()
     // On screen: secrets are read and probes run only then.
     readonly property bool shown: visible && ShellState.settingsOpen
 
@@ -123,8 +138,9 @@ Column {
 
         SettingRow {
             label: "Wi-Fi"
+            // A band change in progress owns the connection.
             description: !Network.wifiAvailable ? "Turned off by the hardware switch" : (Network.wifiEnabled ? "" : "Off")
-            enabled: Network.wifiAvailable
+            enabled: Network.wifiAvailable && !WifiBand.busy
             control: Toggle {
                 checked: Network.wifiEnabled
                 onToggled: Network.toggleWifi()
@@ -143,6 +159,7 @@ Column {
                 spacing: Appearance.spacing.sm
                 PillButton {
                     text: "Disconnect"
+                    enabled: !WifiBand.busy
                     onClicked: Network.disconnectWifi()
                 }
                 IconButton {
@@ -159,7 +176,21 @@ Column {
             below: Column {
                 width: parent.width
                 height: visible ? implicitHeight : 0
-                visible: currentDetails.active || currentQr.active
+                // Not by height: inside a hidden Column the selector measures 0.
+                visible: currentDetails.active || currentQr.active || (bandLoader.item?.offered ?? false)
+                spacing: Appearance.spacing.sm
+
+                Loader {
+                    id: bandLoader
+                    width: parent.width
+                    // A sized Loader sizes its item: read the implicit height.
+                    height: item?.offered ? item.implicitHeight : 0
+                    active: root.shown && root.currentSaved !== null
+                    sourceComponent: BandSelector {
+                        uuid: root.currentSaved?.uuid ?? ""
+                        ssid: Network.ssid
+                    }
+                }
 
                 Loader {
                     id: currentDetails
@@ -168,6 +199,7 @@ Column {
                     height: item ? item.implicitHeight : 0
                     active: root.expanded === currentRow.key && root.currentSaved !== null
                     visible: active
+                    enabled: !WifiBand.busy
                     sourceComponent: ConnectionDetails {
                         uuid: root.currentSaved?.uuid ?? ""
                         active: true
@@ -227,6 +259,8 @@ Column {
     // --- Available networks ---
     SettingsCard {
         width: parent.width
+        enabled: !WifiBand.busy
+        opacity: enabled ? 1 : 0.45
         visible: Network.wifiEnabled
         title: "Available networks" + (root.scanning ? "  ·  scanning…" : "")
 
@@ -433,6 +467,8 @@ Column {
         width: parent.width
         title: "Saved networks"
         visible: Network.saved.length > 0
+        enabled: !WifiBand.busy
+        opacity: enabled ? 1 : 0.45
 
         Repeater {
             // Matched by uuid: each refresh builds new objects, the delegates
@@ -481,6 +517,11 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         checked: savedRow.prof.autoconnect
                         onToggled: Network.setAutoconnect(savedRow.prof.uuid, !savedRow.prof.autoconnect)
+                    }
+                    PillButton {
+                        visible: !savedRow.prof.active && WifiBand.locks[savedRow.prof.uuid] !== undefined
+                        text: "Unlock " + BandLogic.label(WifiBand.locks[savedRow.prof.uuid] ?? "")
+                        onClicked: WifiBand.unlock(savedRow.prof.uuid)
                     }
                     IconButton {
                         visible: !savedRow.prof.enterprise
