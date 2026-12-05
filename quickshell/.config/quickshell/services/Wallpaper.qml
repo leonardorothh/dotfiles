@@ -112,6 +112,26 @@ Singleton {
     }
 
     property bool _rerenderPending: false
+
+    // The matugen outputs are not versioned: on a fresh install none exists,
+    // so render once when the shell starts and any of them is missing.
+    property bool _queried: false
+    readonly property bool _readyToCheck: _queried && Settings.loaded
+    on_ReadyToCheckChanged: if (_readyToCheck)
+        outputsCheck.running = true
+
+    Process {
+        id: outputsCheck
+        command: ["sh", "-c", 'sed -n \'s|^output_path = "~/\\(.*\\)"$|\\1|p\' "$HOME/.config/matugen/config.toml" | while read -r f; do [ -s "$HOME/$f" ] || exit 1; done']
+        onExited: code => {
+            if (code === 0 || root.busy)
+                return;
+            console.info("Wallpaper: generated theme files missing, rendering");
+            root.applying = root.current || Theme.path;
+            root._path = root.current;
+            root._runMatugen(root.current);
+        }
+    }
     property string _path: ""
     property bool _colors: false
 
@@ -268,6 +288,7 @@ Singleton {
                 const img = root._imageOf(root.colorSource);
                 if (img)
                     root.current = img;
+                root._queried = true;
             }
         }
     }

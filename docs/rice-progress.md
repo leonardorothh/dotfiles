@@ -300,13 +300,13 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 - Inside `onHostChanged`, a binding that depends on `host` (`wanted`) may still hold the old value: react to the derived property with its own change handler (`NetQuality.qml`).
 
 ## Network block, batch 1: Wi-Fi QR and connection quality (2026-12-05)
-- Merged into `main` (2026-12-05), not pushed. Spec and plan: `docs/superpowers/*/2026-12-05-network-qr-latency*`.
+- Merged into `main` and pushed (2026-12-05). Spec and plan: `docs/superpowers/*/2026-12-05-network-qr-latency*`.
 - QR button on the connected and saved Wi-Fi rows (`modules/settings/WifiQr.qml`); "Connection quality" card (`services/NetQuality.qml`, `modules/settings/QualityCard.qml`); logic in `services/NetShareLogic.js`, test `tests/qml/net_share_logic_test.qml`.
 - Verified on the machine: latency, loss and rate show, no `ping` left after closing Settings, the QR view renders (temporary profile, deleted). User tests passed (phone scan included). No independent review.
 - Next batches: captive portal (always the system default browser, re-check every 2 s, close when online); global DNS through `systemd-resolved` (`/etc/resolv.conf` is currently written by Tailscale and resolved is inactive); Wi-Fi band lock with rollback (read the band with `nmcli`, `iw` is not installed; test on `1B83_Fibra`).
 
 ## Network block, batch 2: captive portal (2026-12-05)
-- Merged into `main` (2026-12-05), not pushed. Spec and plan: `docs/superpowers/*/2026-12-05-captive-portal*`.
+- Merged into `main` and pushed (2026-12-05). Spec and plan: `docs/superpowers/*/2026-12-05-captive-portal*`.
 - `scripts/captive-portal.sh`, run by `Network.openPortal()`; test `tests/scripts/captive_portal_test.sh`. Needs `jq`.
 - Verified live with a fake `nmcli`: Brave Origin app window floats at 900x700 and closes on `full`. The user ran the script online and it worked. Not verified: a real portal network, Firefox on the real machine, the "Open" button (only shown with a real portal). No independent review.
 - **To test at UFFS (Google login portal):**
@@ -318,20 +318,20 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
   6. On failure, keep the output of `nmcli networking connectivity check` and a screenshot of the window.
 
 ## Network block, batch 3: global DNS (2026-12-05)
-- Merged into `main` (2026-12-05), not pushed. Spec and plan: `docs/superpowers/*/2026-12-05-global-dns*`.
+- Merged into `main` and pushed (2026-12-05). Spec and plan: `docs/superpowers/*/2026-12-05-global-dns*`.
 - `scripts/global-dns.sh` (root, one `pkexec` per action, tests names and reverts), `services/Dns.qml`, `DnsLogic.js`, `modules/settings/DnsCard.qml`. Tests: `tests/scripts/global_dns_test.sh`, `tests/qml/dns_logic_test.qml`.
 - Verified on the real machine (user typed the password): Cloudflare with DNS over TLS, a `.ts.net` name, Automatic, Restore. Restore left `systemd-resolved` running: its two sockets started with it and kept listening, so the next lookup started it again. Fixed in the script and tests; the apply + restore cycle was repeated and the system matched its starting state (`resolved` and both sockets inactive). No independent review.
 - Recovery by hand: `sudo systemctl stop tailscaled; sudo rm -f /etc/systemd/resolved.conf.d/50-rice-dns.conf /etc/resolv.conf; sudo systemctl disable --now systemd-resolved; sudo systemctl restart NetworkManager; sudo systemctl start tailscaled; sudo rm -rf /var/lib/rice-dns`.
 - Next: batch 4, Wi-Fi band lock with rollback.
-- Review (Sonnet) of batch 3, fixed and merged into `main`, not pushed: interrupted or repeated runs left `tailscaled` stopped or a half state, no lock, loose IPv6/IPv4 validation, failed `resolv.conf` link ignored, restore probe not reading `resolv.conf`, card dropping typed input. Automatic is now kept behind a portal when the network brought a DNS server (approved). Tests pass; the real apply, Automatic and restore cycle was repeated and matched the starting state. Open: `pkexec` runs a script the user can edit (install a root-owned copy in the installer).
+- Review (Sonnet) of batch 3, fixed, merged into `main` and pushed: interrupted or repeated runs left `tailscaled` stopped or a half state, no lock, loose IPv6/IPv4 validation, failed `resolv.conf` link ignored, restore probe not reading `resolv.conf`, card dropping typed input. Automatic is now kept behind a portal when the network brought a DNS server (approved). Tests pass; the real apply, Automatic and restore cycle was repeated and matched the starting state. Open: `pkexec` runs a script the user can edit (install a root-owned copy in the installer).
 
 ## Wi-Fi list holds still (2026-12-05)
-- "Available networks" scans for 8 s when Settings > Network opens (or on "Rescan"), then keeps that result; the 10 strongest with "Show all". Merged into `main`, not pushed. Test `tests/qml/net_list_test.qml`.
+- "Available networks" scans for 8 s when Settings > Network opens (or on "Rescan"), then keeps that result; the 10 strongest with "Show all". Merged into `main` and pushed. Test `tests/qml/net_list_test.qml`.
 - With the scanner off, Quickshell stops listing never-saved networks (16 dropped to 2): the page keeps its own copy and `Network.connectNetwork(ssid, listed)` uses it. User tests passed (connecting from the list after the scan, Show all and Rescan).
 - A `Loader` with an explicit size resizes its item: bind its height to `item.implicitHeight`, never to a height the item computes itself.
 
 ## Network block, batch 4: Wi-Fi band lock (2026-12-05)
-- Merged into `main` (2026-12-05), not pushed. Spec and plan: `docs/superpowers/*/2026-12-05-wifi-band-lock*`.
+- Merged into `main` and pushed (2026-12-05). Spec and plan: `docs/superpowers/*/2026-12-05-wifi-band-lock*`.
 - `scripts/wifi-band.sh` (transient user service, checks and reverts), `services/WifiBand.qml`, `WifiBandLogic.js`, `modules/settings/BandSelector.qml`; "Unlock" pill on locked saved rows. Tests: `tests/scripts/wifi_band_test.sh`, `tests/qml/wifi_band_logic_test.qml`.
 - Verified: tests, selector on screen on `1B83_Fibra`. On the real machine the forced failure (`6GHz`) reverted, reconnected and exited 3; the user also switched 5 GHz, 2.4 GHz and Automatic from the page (all worked). The selector stayed stale after a change made outside it: it now rereads after every NetworkManager event. The "Unlock" pill works (it only removes the lock). No independent review.
 - Review (Sonnet), fixed: failed restore reported as success, single reconnect, success not checking which profile is connected, controls live during a change, stale error under another network, silent routers, two adapters. Tests pass. The user repeated the switches and the forced failure afterwards: all passed.
@@ -340,8 +340,15 @@ Read this first in a fresh session, then `.claude/skills/rice/SKILL.md` and `des
 The network block (QR and quality, captive portal, global DNS, band lock) is complete. Pending: the captive portal at UFFS.
 
 ## Network extras (2026-12-05)
-- Merged into `main` (2026-12-05), not pushed.
+- Merged into `main` and pushed (2026-12-05).
 - "Restart Wi-Fi" row (`scripts/wifi-restart.sh`, `Network.restartWifi()`) and a hardware block warning. Test `tests/scripts/wifi_restart_test.sh`. User test on the real radio passed.
 - Captive portal pauses a Tailscale exit node and restores it. Without `tailscale set --operator=<user>` it only warns (not set on this machine, and the tailnet offers no exit node): tested with stand-ins only.
 - Optional, for later (user's request): Wi-Fi power saving and regulatory domain from the time zone; disk speed test.
 - Fixed: "Available networks" showed "Looking for networks" until the scan ended when only the connected network was cached.
+
+## Settings layers, batch 1: generated files out of git (2026-12-05)
+- On branch `feat/settings-layers`. Spec: `docs/superpowers/specs/2026-12-05-settings-layers-design.md` (7 batches); plan: `docs/superpowers/plans/2026-12-05-settings-layers-batch1.md`.
+- Untracked: `theme/colors.lua`, both `gtk.css`, both `qt*ct/colors/rice.conf`; `~/.config/starship.toml` is now a real file and the `starship` stow package is gone (template is the source).
+- `appearance.lua` falls back to neutral colors; the shell renders on start when an output is missing. Tests: `tests/hypr/appearance_spec.lua`, `tests/scripts/clean_render_test.sh`.
+- Verified on the machine: deleted output re-rendered on restart, two theme switches leave `git status` unchanged. Not verified: a real clean install.
+- Next: batch 2 (defaults files for every domain, sparse writing, migrations).
