@@ -34,6 +34,16 @@ Item {
         check("override holds", P.effectiveDnd(false, at(8, 7, 0).getTime(), night, at(7, 23, 0)), false);
         check("override expired", P.effectiveDnd(false, at(8, 7, 0).getTime(), night, at(14, 23, 0)), true);
         check("no schedule", P.effectiveDnd(true, 0, { enabled: false }, at(7, 12, 0)), true);
+        const empty = { enabled: true, start: "08:00", end: "09:00", days: [] };
+        const equal = { enabled: true, start: "08:00", end: "08:00", days: [1] };
+        check("override end", P.overrideUntil(night, at(7, 23, 0)), at(8, 7, 0).getTime());
+        check("override without schedule", P.overrideUntil({ enabled: false }, at(7, 12, 0)), 0);
+        for (const [name, sched] of [["no days", empty], ["equal times", equal]]) {
+            const until = P.overrideUntil(sched, at(7, 12, 0));
+            check("manual on holds, " + name, P.effectiveDnd(true, until, sched, at(7, 12, 0)), true);
+            check("manual off holds, " + name, P.effectiveDnd(false, until, sched, at(7, 12, 0)), false);
+        }
+        check("windowless override ends with a real schedule", P.effectiveDnd(true, -1, night, at(8, 12, 0)), false);
         check("steam", P.isGame("steam_app_570", []), true);
         check("steam client", P.isGame("steam", []), false);
         check("manual class", P.isGame("Minecraft", [" minecraft "]), true);

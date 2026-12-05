@@ -57,9 +57,18 @@ function nextBoundary(sched, date) {
     return next;
 }
 
-// With a schedule, a manual choice holds until `until` (epoch ms).
+// How long a manual choice made at `date` holds: epoch ms of the next
+// scheduled start or end, -1 if the schedule has no window to end it (no
+// weekday, equal or invalid times), 0 without a schedule.
+function overrideUntil(sched, date) {
+    if (!sched || !sched.enabled)
+        return 0;
+    return nextBoundary(sched, date) || -1;
+}
+
+// With a schedule, a manual choice holds until `until` (overrideUntil).
 function effectiveDnd(manual, until, sched, date) {
-    if (!sched || !sched.enabled || date.getTime() < until)
+    if (!sched || !sched.enabled || date.getTime() < until || (until === -1 && nextBoundary(sched, date) === 0))
         return !!manual;
     return inSchedule(sched, date);
 }

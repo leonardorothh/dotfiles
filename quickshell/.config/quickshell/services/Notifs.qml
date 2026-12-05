@@ -59,9 +59,7 @@ Singleton {
     }
 
     function setDnd(on) {
-        const now = new Date();
-        const until = Settings.notifications.scheduleEnabled ? Policy.nextBoundary(schedule, now) : 0;
-        Settings.notifications.dndUntil = until;
+        Settings.notifications.dndUntil = Policy.overrideUntil(schedule, new Date());
         Settings.notifications.dnd = on;
         _tick();
     }
