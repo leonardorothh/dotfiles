@@ -3,6 +3,10 @@
 // Rules behind Settings > System > Updates (services/Updates.qml), free of
 // QML so they can be tested.
 
+// An error report on stderr. "error" alone is not enough: yay's warnings list
+// package names, and some contain it (libgpg-error).
+const yayError = /request failed|(^|\s)error:|^\s*(->\s*)?error\b(?!-)/im;
+
 const labels = {
     system: "System",
     aur: "AUR",
@@ -21,7 +25,7 @@ function result(source, code, stdout, stderr) {
         return empty ? "none" : "pending";
     if (source === "system" && code === 2)
         return "none";
-    if (source === "aur" && code === 1 && empty && !/request failed|error/i.test(stderr))
+    if (source === "aur" && code === 1 && empty && !yayError.test(stderr))
         return "none";
     return "failed";
 }

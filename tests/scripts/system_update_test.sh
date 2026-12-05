@@ -16,5 +16,17 @@ for want in "flatpak update" "Press Enter to close."; do
         *) echo "FAIL $want"; failures=1 ;;
     esac
 done
+# A missing terminal is reported, not ignored.
+printf '#!/bin/sh\necho "$*" >> "%s/notified"\n' "$dir" > "$dir/notify-send"
+printf '#!/bin/sh\n' > "$dir/qs"
+chmod +x "$dir/notify-send" "$dir/qs"
+PATH="$dir:$PATH" RICE_TERMINAL=rice-no-such-terminal "$script" >/dev/null 2>&1
+code=$?
+if [ "$code" != 0 ] && grep -q "rice-no-such-terminal is not installed" "$dir/notified" 2>/dev/null; then
+    echo "PASS missing terminal"
+else
+    echo "FAIL missing terminal (exit $code)"
+    failures=1
+fi
 [ "$failures" = 0 ] && echo "ALL PASS"
 exit "$failures"

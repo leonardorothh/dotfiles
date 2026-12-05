@@ -22,6 +22,9 @@ Item {
         check("aur pending", U.result("aur", 0, "b 1 -> 2\n", ""), "pending");
         check("aur none", U.result("aur", 1, "", ""), "none");
         check("aur offline", U.result("aur", 1, "", " -> request failed: Get \"https://aur.archlinux.org\""), "failed");
+        check("aur warning naming a package with error", U.result("aur", 1, "", " -> Orphan (unmaintained) AUR Packages:  libgpg-error-git  error-prone"), "none");
+        check("aur error line", U.result("aur", 1, "", " -> error: could not parse response"), "failed");
+        check("aur pacman error", U.result("aur", 1, "", "error: failed to initialize alpm library"), "failed");
         check("flatpak pending", U.result("flatpak", 0, "org.x.App\n", ""), "pending");
         check("flatpak none", U.result("flatpak", 0, "\n", ""), "none");
         check("flatpak offline", U.result("flatpak", 1, "", "error: Unable to load summary"), "failed");

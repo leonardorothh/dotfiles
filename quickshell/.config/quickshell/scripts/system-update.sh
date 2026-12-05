@@ -12,5 +12,10 @@ if [ "$1" = "--run" ]; then
     read -r _
     exit 0
 fi
-"${RICE_TERMINAL:-kitty}" --title "System update" "$0" --run
+terminal="${RICE_TERMINAL:-kitty}"
+if ! command -v "$terminal" >/dev/null; then
+    notify-send -a "System update" "Could not open the terminal" "$terminal is not installed"
+    exit 1
+fi
+"$terminal" --title "System update" "$0" --run
 qs ipc call updates check
