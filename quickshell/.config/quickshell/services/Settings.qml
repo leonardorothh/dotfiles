@@ -432,6 +432,9 @@ Singleton {
             // Last 5 speed tests: [{time, pingMs, jitterMs, downMbps,
             // upMbps, colo}], newest last (services/SpeedTest.qml).
             property var speedHistory: []
+            // Firewall exceptions imported from ufw profile files:
+            // [{id, name, title, description, specs}] (services/Firewall.qml).
+            property var firewallExceptions: []
         }
     }
 
