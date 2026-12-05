@@ -23,8 +23,9 @@ Scope {
             screen: modelData
 
             anchors.top: true
-            // Slack for the spring overshoot of the morph animation.
-            implicitWidth: Appearance.island.maxWidth + 40
+            // Room for the notch corners, plus slack for the spring overshoot
+            // of the morph animation.
+            implicitWidth: Appearance.island.maxWidth + Appearance.island.earSize * 2 + Appearance.s(40)
             implicitHeight: Appearance.island.gap + Appearance.island.maxHeight + 20
             exclusiveZone: Appearance.island.gap + Appearance.island.pillHeight
             color: "transparent"

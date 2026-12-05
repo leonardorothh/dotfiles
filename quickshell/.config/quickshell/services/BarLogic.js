@@ -1,0 +1,104 @@
+.pragma library
+
+// Rules behind services/BarSettings.qml and the pill, free of QML so they
+// can be tested.
+
+const defaults = {
+    notch: false,
+    showWeather: false,
+    showDate: false,
+    showTime: true,
+    clock24h: false,
+    showBattery: false,
+    topGap: 6,
+    height: 30,
+    padding: 14,
+    customOpacity: false,
+    opacity: 0.72,
+    pillWorkspaces: false,
+    workspaceMin: 5
+};
+
+// Numeric keys: [min, max, whole number].
+const ranges = {
+    topGap: [0, 16, true],
+    height: [24, 44, true],
+    padding: [8, 32, true],
+    opacity: [0.3, 1, false],
+    workspaceMin: [1, 10, true]
+};
+
+// A value as the shell may use it: numbers are clamped, a wrong type (hand
+// edited file) gives the default.
+function sanitize(key, value) {
+    const d = defaults[key];
+    if (typeof value !== typeof d)
+        return d;
+    const range = ranges[key];
+    if (!range)
+        return value;
+    if (!Number.isFinite(value))
+        return d;
+    const v = Math.max(range[0], Math.min(range[1], value));
+    return range[2] ? Math.round(v) : v;
+}
+
+// An IPC argument (always a string) as a value of the key's type.
+function parse(key, text) {
+    const d = defaults[key];
+    if (typeof d === "boolean")
+        return sanitize(key, text === "true" ? true : (text === "false" ? false : text));
+    return sanitize(key, String(text).trim() === "" ? NaN : Number(text));
+}
+
+// The options that put something in the resting pill. At least one stays on.
+const contentKeys = ["pillWorkspaces", "showWeather", "showDate", "showTime", "showBattery"];
+
+// The content options in effect. Battery needs a battery; when nothing is
+// left (hand edited file), the time is.
+function enabledContent(opts, hasBattery) {
+    const on = contentKeys.filter(k => opts[k] && (k !== "showBattery" || hasBattery));
+    return on.length > 0 ? on : ["showTime"];
+}
+
+// False only for turning off the last content option.
+function canSet(opts, key, value, hasBattery) {
+    if (value || !contentKeys.includes(key))
+        return true;
+    return enabledContent(opts, hasBattery).some(k => k !== key);
+}
+
+// Groups of the pill, in order. The ones that come and go (equalizer, focus
+// timer) stay leftmost, whatever else is on.
+function segments(opts, state) {
+    const on = enabledContent(opts, state.hasBattery);
+    return [
+        ["equalizer", state.playing],
+        ["focus", state.focus],
+        ["workspaces", on.includes("pillWorkspaces")],
+        ["weather", on.includes("showWeather")],
+        ["date", on.includes("showDate")],
+        ["clock", on.includes("showTime")],
+        ["battery", on.includes("showBattery")]
+    ].filter(s => s[1]).map(s => s[0]);
+}
+
+// Whether a group draws a separator before itself: not the first one, and not
+// the time right after the equalizer.
+function separated(list, name) {
+    const i = list.indexOf(name);
+    return i > 0 && !(name === "clock" && list[i - 1] === "equalizer");
+}
+
+// Qt format strings for the clock.
+function timeFormats(h24) {
+    return h24 ? { time: "HH:mm", ampm: "" } : { time: "hh:mm AP", ampm: "AP" };
+}
+
+// Hours and minutes without the AM/PM mark, for the big clocks. Qt's "h"
+// only counts to 12 when the same format carries "AP", so this is by hand.
+function shortTime(date, h24) {
+    const two = n => String(n).padStart(2, "0");
+    const h = date.getHours();
+    return (h24 ? two(h) : String(h % 12 || 12)) + ":" + two(date.getMinutes());
+}

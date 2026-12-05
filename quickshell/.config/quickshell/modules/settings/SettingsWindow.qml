@@ -28,9 +28,9 @@ Scope {
             id: "bar",
             name: "Bar & Dock",
             icon: "\u{f0570}", // view-day
-            ready: false,
-            keywords: ["Island size", "Margins", "Bar transparency", "Bar modules", "Temperature", "Date", "Clock", "Notch", "Dock position", "Workspaces"],
-            aliases: ["barra", "dock", "ilha", "notch", "relogio", "workspace"]
+            ready: true,
+            keywords: ["Island size", "Margins", "Bar transparency", "Bar modules", "Temperature", "Date", "Clock", "24-hour clock", "Battery in the bar", "Bar height", "Notch", "Dock position", "Workspaces", "Workspace dots"],
+            aliases: ["barra", "dock", "ilha", "notch", "relogio", "workspace", "bateria na barra", "temperatura"]
         },
         {
             id: "wallpaper",
@@ -115,7 +115,7 @@ Scope {
     ]
 
     // Drafts with unsaved changes (shared save bar).
-    readonly property bool draftDirty: Look.dirty || Input.dirty || WindowSettings.dirty
+    readonly property bool draftDirty: Look.dirty || Input.dirty || WindowSettings.dirty || BarSettings.dirty
 
     function sectionInfo(id) {
         return sections.find(s => s.id === id) ?? null;
@@ -284,6 +284,7 @@ Scope {
                                 network: networkPage,
                                 input: inputPage,
                                 windows: windowsPage,
+                                bar: barPage,
                                 system: systemPage
                             })[ShellState.settingsSection] ?? soonPage
                         opacity: status === Loader.Ready ? 1 : 0
@@ -368,6 +369,12 @@ Scope {
                     }
 
                     Component {
+                        id: barPage
+                        BarPage {
+                            width: page.width
+                        }
+                    }
+                    Component {
                         id: windowsPage
                         WindowsPage {
                             width: page.width
@@ -394,8 +401,8 @@ Scope {
                     }
                 }
 
-                // Unsaved appearance, input and window changes (Look, Input
-                // and WindowSettings drafts): previewed live, kept only on
+                // Unsaved appearance, bar, input and window changes (Look,
+                // BarSettings, Input and WindowSettings drafts): previewed live, kept only on
                 // Save. Closing the window reverts them.
                 Rectangle {
                     id: saveBar
@@ -442,6 +449,8 @@ Scope {
                                     Input.revert();
                                 if (WindowSettings.dirty)
                                     WindowSettings.revert();
+                                if (BarSettings.dirty)
+                                    BarSettings.revert();
                             }
                         }
                         PillButton {
@@ -455,6 +464,8 @@ Scope {
                                     Input.save();
                                 if (WindowSettings.dirty)
                                     WindowSettings.save();
+                                if (BarSettings.dirty)
+                                    BarSettings.save();
                             }
                         }
                     }

@@ -3,13 +3,13 @@ import Quickshell.Hyprland
 import qs.config
 import qs.services
 
-// Workspace indicator for the control center footer. Shows workspaces
+// Workspace indicator (control center footer, and optionally the pill). Shows workspaces
 // 1..max(minimum, highest existing id). Active: elongated accent dot;
 // occupied: solid; empty: faint. Click switches workspace.
 Row {
     id: root
 
-    property int minimum: 5
+    property int minimum: BarSettings.workspaceMin
 
     readonly property var workspaces: Hyprland.workspaces.values.filter(w => w.id > 0)
     readonly property int activeId: Hyprland.focusedMonitor?.activeWorkspace?.id ?? 1

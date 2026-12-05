@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.config
 import qs.services
 import qs.modules.bar
@@ -7,7 +8,7 @@ import qs.modules.bar
 // is hidden under the lock surface, so the lock shows the same views at the
 // island's place. The media keys keep working while locked (Hyprland binds
 // with locked = true).
-Rectangle {
+IslandShape {
     id: root
 
     property string kind: "volume"
@@ -35,10 +36,8 @@ Rectangle {
 
     width: showingAlert ? alert.implicitWidth : osd.implicitWidth
     height: showingAlert ? alert.implicitHeight : osd.implicitHeight
-    radius: height / 2
-    color: Colors.alpha(Colors.background, Appearance.island.backgroundOpacity)
-    border.width: 1
-    border.color: Colors.alpha(Colors.border, 0.6)
+    // A notch grows out of the edge.
+    transformOrigin: notch ? Item.Top : Item.Center
 
     opacity: shown ? 1 : 0
     scale: shown ? 1 : 0.9

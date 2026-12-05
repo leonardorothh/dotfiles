@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.config
 import qs.services
 import qs.modules.auth
@@ -242,7 +243,7 @@ Item {
     implicitWidth: shape.width
     implicitHeight: shape.height
 
-    Rectangle {
+    IslandShape {
         id: shape
 
         anchors.horizontalCenter: parent.horizontalCenter
@@ -250,10 +251,7 @@ Item {
         width: root.current.w
         height: root.current.h
         radius: root.current.r
-        color: Colors.alpha(Colors.background, Appearance.island.backgroundOpacity)
-        border.width: 1
-        border.color: Colors.alpha(Colors.border, 0.6)
-        clip: true
+        hovered: shapeArea.containsMouse && !root.interactive
 
         Behavior on width {
             enabled: !root.instant
@@ -276,20 +274,6 @@ Item {
             NumberAnimation {
                 duration: Appearance.anim.slow
                 easing.type: Appearance.anim.curve
-            }
-        }
-
-        // Hover feedback on the whole shape.
-        Rectangle {
-            anchors.fill: parent
-            radius: parent.radius
-            color: Colors.foreground
-            opacity: shapeArea.containsMouse && !root.interactive ? 0.05 : 0
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Appearance.anim.fast
-                }
             }
         }
 

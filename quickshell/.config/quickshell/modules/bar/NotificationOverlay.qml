@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import qs.components
 import qs.config
 import qs.services
 
@@ -25,7 +26,8 @@ PanelWindow {
     anchors.top: true
     margins.top: Appearance.island.gap
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: view.implicitWidth
+    // Room for the notch corners on both sides.
+    implicitWidth: view.implicitWidth + shape.ear * 2
     implicitHeight: view.implicitHeight
     color: "transparent"
 
@@ -33,12 +35,11 @@ PanelWindow {
     WlrLayershell.namespace: "rice-bar"
     WlrLayershell.layer: WlrLayer.Overlay
 
-    Rectangle {
-        anchors.fill: parent
-        radius: height / 2
-        color: Colors.alpha(Colors.background, Appearance.island.backgroundOpacity)
-        border.width: 1
-        border.color: Colors.alpha(Colors.border, 0.6)
+    IslandShape {
+        id: shape
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: view.implicitWidth
+        height: view.implicitHeight
 
         // The expanded island would open behind the window: only dismiss.
         MouseArea {

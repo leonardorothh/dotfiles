@@ -1,0 +1,54 @@
+import QtQuick
+import "../../quickshell/.config/quickshell/services/BarLogic.js" as B
+
+// Run: QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 qml6 tests/qml/bar_logic_test.qml
+Item {
+    property int failures: 0
+
+    function check(name, got, want) {
+        const g = JSON.stringify(got), w = JSON.stringify(want);
+        if (g === w) {
+            console.log("PASS " + name);
+        } else {
+            failures++;
+            console.log("FAIL " + name + ": got " + g + " want " + w);
+        }
+    }
+
+    Component.onCompleted: {
+        const d = B.defaults;
+        const with_ = o => Object.assign({}, d, o);
+        const none = { focus: false, playing: false, hasBattery: false };
+        const on = (o, bat) => B.enabledContent(with_(o), bat);
+        const allOff = { showTime: false, showWeather: false, showDate: false, showBattery: false, pillWorkspaces: false };
+        const only = o => Object.assign({}, allOff, o);
+        check("default pill", B.segments(d, none), ["clock"]);
+        check("default content", on({}, false), ["showTime"]);
+        check("playing and focus stay leftmost", B.segments(with_({ pillWorkspaces: true, showWeather: true, showDate: true, showBattery: true }),
+            { focus: true, playing: true, hasBattery: true }), ["equalizer", "focus", "workspaces", "weather", "date", "clock", "battery"]);
+        check("equalizer left of the dots without time", B.segments(with_(only({ pillWorkspaces: true })),
+            { focus: false, playing: true, hasBattery: false }), ["equalizer", "workspaces"]);
+        check("no battery machine", B.segments(with_({ showBattery: true }), none), ["clock"]);
+        check("time off with date", B.segments(with_(only({ showDate: true })), none), ["date"]);
+        check("cannot turn off the last item", [B.canSet(d, "showTime", false, false), B.canSet(with_(only({ showDate: true })), "showDate", false, true)], [false, false]);
+        check("can turn off one of two", [B.canSet(with_({ showDate: true }), "showTime", false, false), B.canSet(with_({ showDate: true }), "showDate", false, false)], [true, true]);
+        check("turning on and other keys are free", [B.canSet(d, "showDate", true, false), B.canSet(d, "notch", false, false)], [true, true]);
+        check("battery does not count without one", B.canSet(with_({ showBattery: true }), "showTime", false, false), false);
+        check("battery counts on a laptop", B.canSet(with_({ showBattery: true }), "showTime", false, true), true);
+        check("hand edited all off keeps the time", [on(allOff, false), B.segments(with_(allOff), none)], [["showTime"], ["clock"]]);
+        check("battery only on a desktop keeps the time", on(only({ showBattery: true }), false), ["showTime"]);
+        check("focus is not an item", B.segments(with_(allOff), { focus: true, playing: false, hasBattery: false }), ["focus", "clock"]);
+        check("separators", [B.separated(["equalizer", "clock"], "clock"), B.separated(["equalizer", "clock"], "equalizer"),
+            B.separated(["equalizer", "focus", "clock"], "focus"), B.separated(["focus", "clock"], "clock"), B.separated(["equalizer", "workspaces"], "workspaces")],
+            [false, false, true, true, true]);
+        check("clamp", [B.sanitize("topGap", 99), B.sanitize("height", 2), B.sanitize("padding", 12.6), B.sanitize("opacity", 0), B.sanitize("workspaceMin", 50)], [16, 24, 13, 0.3, 10]);
+        check("wrong type", [B.sanitize("height", "tall"), B.sanitize("notch", "yes"), B.sanitize("opacity", null), B.sanitize("topGap", NaN)], [30, false, 0.72, 6]);
+        check("parse ipc", [B.parse("notch", "true"), B.parse("notch", "false"), B.parse("height", "36"), B.parse("height", "abc"), B.parse("height", "")], [true, false, 36, 30, 30]);
+        check("12h", B.timeFormats(false), { time: "hh:mm AP", ampm: "AP" });
+        check("24h", B.timeFormats(true), { time: "HH:mm", ampm: "" });
+        const at = (h, m) => new Date(2026, 11, 5, h, m);
+        check("short 12h", [B.shortTime(at(17, 7), false), B.shortTime(at(0, 5), false), B.shortTime(at(12, 0), false)], ["5:07", "12:05", "12:00"]);
+        check("short 24h", [B.shortTime(at(17, 7), true), B.shortTime(at(0, 5), true)], ["17:07", "00:05"]);
+        Qt.exit(failures ? 1 : 0);
+    }
+}

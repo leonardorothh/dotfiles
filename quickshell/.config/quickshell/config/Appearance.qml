@@ -84,17 +84,21 @@ Singleton {
 
     // Dynamic island (bar) geometry. Must fit a 1366x768 screen.
     readonly property QtObject island: QtObject {
-        readonly property int gap: root.s(6)              // space above the island
-        readonly property int pillHeight: root.s(30)
-        readonly property int pillPadding: root.s(14)     // horizontal padding of the pill
-        readonly property int eventHeight: root.s(40)     // media / OSD events
+        // Space above the island; none for a notch.
+        readonly property int gap: BarSettings.notch ? 0 : root.s(BarSettings.topGap)
+        readonly property int earSize: root.s(12)         // notch top corners
+        // Fill opacity of the bar shapes: a notch is opaque.
+        readonly property real barOpacity: BarSettings.notch ? 1 : (BarSettings.customOpacity ? BarSettings.opacity : Look.opacity)
+        readonly property int pillHeight: root.s(BarSettings.height)
+        readonly property int pillPadding: root.s(BarSettings.padding) // horizontal padding of the pill
+        readonly property int eventHeight: Math.max(root.s(40), pillHeight) // media / OSD events
         readonly property int mediaWidth: root.s(340)
         readonly property int osdWidth: root.s(280)
         readonly property int expandedWidth: root.s(460)   // control center width (General tab)
         readonly property int overviewWidth: root.s(620)   // Overview tab is wider: notifications + calendar
         readonly property int maxWidth: root.s(620)        // widest state, sizes the window
         readonly property int notificationWidth: root.s(230)
-        readonly property int notificationHeight: root.s(36)
+        readonly property int notificationHeight: Math.max(root.s(36), pillHeight)
         readonly property int countdownWidth: root.s(80)   // bar of an idle countdown alert
         readonly property int maxHeight: root.s(440)       // tallest control center tab, sizes the window
         readonly property int headerHeight: root.s(44)     // control center tab icons

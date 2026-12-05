@@ -40,6 +40,7 @@ Singleton {
     readonly property alias network: networkFile.adapter
     readonly property alias shortcuts: shortcutsFile.adapter
     readonly property alias notifications: notificationsFile.adapter
+    readonly property alias bar: barFile.adapter
 
     // Keyboard, pointer and touchpad (Settings > Keyboard & Mouse), sparse:
     // only keys the user changed; a missing key keeps
@@ -70,7 +71,7 @@ Singleton {
 
     // True once every domain file has been read (or created with the
     // defaults).
-    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && notificationsFile.done && _inputDone && hyprlandFile.done
+    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && notificationsFile.done && barFile.done && _inputDone && hyprlandFile.done
 
     // Set once the migration ran and the folder exists: the files only
     // start loading then, so they never race the split.
@@ -263,6 +264,33 @@ Singleton {
             // Dim after N idle minutes (0 = off) to dimPercent.
             property int dimMinutes: 0
             property int dimPercent: 20
+        }
+    }
+
+    SettingsFile {
+        id: barFile
+        domain: "bar"
+        dir: root._dir
+        // The bar (Settings > Bar & Dock). Edited through the BarSettings
+        // service; defaults and ranges in services/BarLogic.js.
+        JsonAdapter {
+            // Attached to the top edge instead of floating.
+            property bool notch: false
+            property bool showWeather: false
+            property bool showDate: false
+            property bool showTime: true
+            property bool clock24h: false
+            // Laptops only.
+            property bool showBattery: false
+            // Space above the floating island, pill height and side padding.
+            property int topGap: 6
+            property int height: 30
+            property int padding: 14
+            // false: the bar follows the Appearance panel opacity.
+            property bool customOpacity: false
+            property real opacity: 0.72
+            property bool pillWorkspaces: false
+            property int workspaceMin: 5
         }
     }
 

@@ -120,7 +120,7 @@ Item {
     LockOsd {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: Appearance.lock.osdTop
+        anchors.topMargin: BarSettings.notch ? 0 : Appearance.lock.osdTop
     }
 
     // ---- Corners ----------------------------------------------------------
