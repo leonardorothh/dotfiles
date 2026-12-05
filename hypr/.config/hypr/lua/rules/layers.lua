@@ -45,3 +45,13 @@ hl.layer_rule({
   blur = true,
   ignore_alpha = 0.2,
 })
+
+-- Capture overlay: it shows a frozen picture of the screen, which must not
+-- fade or slide in.
+hl.layer_rule({
+  name = "rice-capture",
+  match = {
+    namespace = "rice-capture",
+  },
+  no_anim = true,
+})

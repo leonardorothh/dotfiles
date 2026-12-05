@@ -26,13 +26,13 @@ B.bind("shell.displays", "Display mode", "Shell", mod .. " + P", exec("qs ipc ca
 B.bind("shell.displays_revert", "Revert display change", "Shell", mod .. " + Escape",
     exec("qs ipc call displays revert"), { locked = true }, run("qs ipc call displays revert"))
 
--- Screenshot
-B.bind("screenshot.region", "Screenshot region", "Screenshot", "Print",
-    exec("hyprshot -z -m region -o ~/Pictures/Screenshots"), nil, run("hyprshot -z -m region"))
-B.bind("screenshot.edit", "Screenshot region and edit", "Screenshot", "SHIFT + Print",
-    exec("hyprshot -z -m region --raw | satty --filename -"), nil, run("hyprshot region | satty"))
-B.bind("screenshot.window", "Screenshot window", "Screenshot", "SUPER + Print",
-    exec("hyprshot -m window -o ~/Pictures/Screenshots"), nil, run("hyprshot -m window"))
+-- Screenshot and recording (the shell's capture tool).
+local function capture(call) return exec("qs ipc call capture " .. call), nil, run("qs ipc call capture " .. call) end
+B.bind("screenshot.region", "Screenshot region", "Screenshot", "Print", capture("open shot region"))
+B.bind("screenshot.edit", "Screenshot region and edit", "Screenshot", "SHIFT + Print", capture("edit"))
+B.bind("screenshot.window", "Screenshot window", "Screenshot", "SUPER + Print", capture("open shot window"))
+B.bind("screenshot.screen", "Screenshot screen", "Screenshot", "CTRL + Print", capture("screen"))
+B.bind("capture.record", "Record screen / stop recording", "Screenshot", mod .. " + SHIFT + R", capture("record"))
 
 -- Window manager
 B.bind("window.close", "Close window", "Windows", mod .. " + C", hl.dsp.window.close(), nil, run("Close window"))

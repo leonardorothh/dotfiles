@@ -4,6 +4,7 @@ import Quickshell
 import qs.services
 import qs.config
 import qs.modules.bar
+import qs.modules.capture
 import qs.modules.dock
 import qs.modules.lock
 import qs.modules.settings
@@ -13,6 +14,7 @@ import qs.modules.settings
 ShellRoot {
     Bar {}
     Dock {}
+    CaptureWindows {}
     LockScreen {}
     SettingsWindow {}
 
@@ -41,5 +43,7 @@ ShellRoot {
         Displays.outputs;
         // Update checks IPC (idle until the System page or `updates check`).
         Updates.checking;
+        // Screenshot and recording IPC.
+        Capture.active;
     }
 }

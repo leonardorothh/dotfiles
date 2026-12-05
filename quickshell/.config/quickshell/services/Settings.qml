@@ -63,6 +63,11 @@ Singleton {
     property var hyprland: ({})
     onHyprlandChanged: hyprlandFile.write(hyprland)
 
+    // Capture tool (screenshots and recording), sparse over
+    // ~/.config/rice/defaults/capture.json. Read through services/Capture.qml.
+    property var capture: ({})
+    onCaptureChanged: captureFile.write(capture)
+
     // Display name and avatar shown on the lockscreen, with fallbacks.
     readonly property string userName: Quickshell.env("USER") ?? ""
     readonly property string displayName: profile.name || userName
@@ -73,7 +78,7 @@ Singleton {
 
     // True once every domain file has been read (or created with the
     // defaults).
-    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && notificationsFile.done && barFile.done && dockFile.done && displaysFile.done && _inputDone && hyprlandFile.done
+    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && notificationsFile.done && barFile.done && dockFile.done && displaysFile.done && _inputDone && hyprlandFile.done && captureFile.done
 
     // Set once the migration ran and the folder exists: the files only
     // start loading then, so they never race the split.
@@ -141,6 +146,13 @@ Singleton {
         domain: "hyprland"
         dir: root._dir
         onRead: v => root.hyprland = v
+    }
+
+    SparseSettingsFile {
+        id: captureFile
+        domain: "capture"
+        dir: root._dir
+        onRead: v => root.capture = v
     }
 
     // Only probes whether ~/.face exists (no warning when it does not).

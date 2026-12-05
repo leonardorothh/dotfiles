@@ -2,6 +2,7 @@ import QtQuick
 import qs.components
 import qs.config
 import qs.services
+import qs.modules.capture
 import "../../services/BarLogic.js" as Logic
 
 // Resting state. By default the time only (plus, leftmost, an audio
@@ -16,6 +17,7 @@ Row {
 
     readonly property var state: ({
             focus: Focus.active,
+            recording: Capture.recording,
             playing: Media.isPlaying && Visualizer.available,
             hasBattery: Power.hasBattery
         })
@@ -44,6 +46,14 @@ Row {
             id: holder
             anchors.verticalCenter: parent.verticalCenter
             spacing: Appearance.spacing.sm
+        }
+    }
+
+    // Elapsed time of a screen recording: click stops, right click pauses.
+    Segment {
+        name: "recording"
+        RecordIndicator {
+            anchors.verticalCenter: parent.verticalCenter
         }
     }
 

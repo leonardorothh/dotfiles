@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
+import qs.modules.capture
 import qs.services
 
 // The bar: a dynamic island floating at the top center of each screen.
@@ -73,6 +74,11 @@ Scope {
             AlertOverlay {
                 target: panel.modelData
                 active: island.alertOpen
+            }
+
+            // The recording indicator over fullscreen windows.
+            RecordOverlay {
+                target: panel.modelData
             }
 
             // Notification popups over fullscreen windows, when allowed.

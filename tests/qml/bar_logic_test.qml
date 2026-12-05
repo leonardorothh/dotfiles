@@ -38,6 +38,8 @@ Item {
         check("hand edited all off keeps the time", [on(allOff, false), B.segments(with_(allOff), none)], [["showTime"], ["clock"]]);
         check("battery only on a desktop keeps the time", on(only({ showBattery: true }), false), ["showTime"]);
         check("focus is not an item", B.segments(with_(allOff), { focus: true, playing: false, hasBattery: false }), ["focus", "clock"]);
+        check("recording leftmost", B.segments(d, { focus: false, playing: true, hasBattery: false, recording: true }), ["recording", "equalizer", "clock"]);
+        check("recording with all off", B.segments(with_(allOff), { focus: false, playing: false, hasBattery: false, recording: true }), ["recording", "clock"]);
         check("separators", [B.separated(["equalizer", "clock"], "clock"), B.separated(["equalizer", "clock"], "equalizer"),
             B.separated(["equalizer", "focus", "clock"], "focus"), B.separated(["focus", "clock"], "clock"), B.separated(["equalizer", "workspaces"], "workspaces")],
             [false, false, true, true, true]);

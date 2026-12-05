@@ -69,11 +69,12 @@ function canSet(opts, key, value, hasBattery) {
     return enabledContent(opts, hasBattery).some(k => k !== key);
 }
 
-// Groups of the pill, in order. The ones that come and go (equalizer, focus
-// timer) stay leftmost, whatever else is on.
+// Groups of the pill, in order. The ones that come and go (recording,
+// equalizer, focus timer) stay leftmost, whatever else is on.
 function segments(opts, state) {
     const on = enabledContent(opts, state.hasBattery);
     return [
+        ["recording", state.recording === true],
         ["equalizer", state.playing && opts.visualizer],
         ["focus", state.focus],
         ["workspaces", on.includes("pillWorkspaces")],

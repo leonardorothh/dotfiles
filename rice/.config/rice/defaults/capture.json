@@ -1,0 +1,8 @@
+{
+    "screenshotDir": "~/Pictures/Screenshots",
+    "recordingDir": "~/Videos/Recordings",
+    "maxFps": 60,
+    "quality": "high",
+    "systemSound": true,
+    "microphone": false
+}
