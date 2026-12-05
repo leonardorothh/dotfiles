@@ -66,6 +66,14 @@ Scope {
                 active: island.alertOpen
             }
 
+            // Notification popups over fullscreen windows, when allowed.
+            NotificationOverlay {
+                target: panel.modelData
+                active: island.notificationOverFullscreen
+                notification: island.notification
+                onDismissed: island.popupOverFullscreen = false
+            }
+
             // Click outside closes the expanded island. A password prompt
             // stays (collapse ignores it); clicking its field takes the
             // keyboard back.

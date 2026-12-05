@@ -32,6 +32,13 @@ Item {
     property string mode: Auth.active ? "auth" : (BluetoothAgent.showInIsland ? "bluetooth" : "pill")
     property string osdKind: "volume"
     property var notification: null
+    // The current popup also shows over a fullscreen window
+    // (NotificationOverlay); clicking the overlay clears this.
+    property bool popupOverFullscreen: false
+    readonly property bool notificationOverFullscreen: mode === "notification" && popupOverFullscreen
+    // The running mode change happens without motion (notification
+    // animations off).
+    property bool instant: false
 
     readonly property bool expanded: mode === "expanded"
     readonly property bool launcherOpen: mode === "launcher"
@@ -43,6 +50,13 @@ Item {
     // States that stay until closed and take the keyboard.
     readonly property bool interactive: expanded || launcherOpen || authOpen || bluetoothOpen
 
+    // Every mode change goes through here: `instant` has to be set before
+    // the shape's behaviors see the new size.
+    function setMode(m) {
+        instant = !Settings.notifications.animations && (m === "notification" || mode === "notification");
+        mode = m;
+    }
+
     function restingMode() {
         return Auth.active ? "auth" : (BluetoothAgent.showInIsland ? "bluetooth" : (Alerts.kind !== "" ? "alert" : "pill"));
     }
@@ -51,7 +65,7 @@ Item {
         if (prompting)
             return;
         eventTimer.stop();
-        mode = "expanded";
+        setMode("expanded");
     }
     function collapse() {
         // A password or pairing prompt only ends through its service.
@@ -59,7 +73,7 @@ Item {
             return;
         eventTimer.stop();
         ShellState.trayMenuItem = null;
-        mode = "pill";
+        setMode("pill");
     }
     function toggle() {
         interactive ? collapse() : expand();
@@ -69,7 +83,7 @@ Item {
             return;
         eventTimer.stop();
         launcher.open(tab ?? 0);
-        mode = "launcher";
+        setMode("launcher");
     }
     function toggleLauncher() {
         launcherOpen ? collapse() : openLauncher(0);
@@ -88,14 +102,14 @@ Item {
         // countdown is never covered.
         if (alertOpen && (kind !== "osd" || Alerts.countingDown))
             return;
-        mode = kind;
+        setMode(kind);
         eventTimer.interval = timeout;
         eventTimer.restart();
     }
 
     Timer {
         id: eventTimer
-        onTriggered: root.mode = root.restingMode()
+        onTriggered: root.setMode(root.restingMode())
     }
 
     Connections {
@@ -103,7 +117,7 @@ Item {
         function onActiveChanged() {
             eventTimer.stop();
             ShellState.trayMenuItem = null;
-            root.mode = root.restingMode();
+            root.setMode(root.restingMode());
         }
     }
     Connections {
@@ -114,9 +128,9 @@ Item {
             if (BluetoothAgent.showInIsland) {
                 eventTimer.stop();
                 ShellState.trayMenuItem = null;
-                root.mode = "bluetooth";
+                root.setMode("bluetooth");
             } else if (root.mode === "bluetooth") {
-                root.mode = root.restingMode();
+                root.setMode(root.restingMode());
             }
         }
     }
@@ -127,11 +141,11 @@ Item {
                 return;
             eventTimer.stop();
             ShellState.trayMenuItem = null;
-            root.mode = "alert";
+            root.setMode("alert");
         }
         function onKindChanged() {
             if (Alerts.kind === "" && root.alertOpen)
-                root.mode = root.restingMode();
+                root.setMode(root.restingMode());
         }
     }
     Connections {
@@ -142,8 +156,9 @@ Item {
     }
     Connections {
         target: Notifs
-        function onPopup(n) {
+        function onPopup(n, overFullscreen) {
             root.notification = n;
+            root.popupOverFullscreen = overFullscreen;
             const t = n.expireTimeout > 0 ? n.expireTimeout : Config.island.notificationTimeout;
             root.showEvent("notification", Notifs.isCritical(n) ? Config.island.criticalTimeout : Math.min(t, Config.island.notificationTimeout));
         }
@@ -240,6 +255,7 @@ Item {
         clip: true
 
         Behavior on width {
+            enabled: !root.instant
             NumberAnimation {
                 duration: Appearance.anim.slow
                 easing.type: Appearance.anim.morphCurve
@@ -247,6 +263,7 @@ Item {
             }
         }
         Behavior on height {
+            enabled: !root.instant
             NumberAnimation {
                 duration: Appearance.anim.slow
                 easing.type: Appearance.anim.morphCurve
@@ -254,6 +271,7 @@ Item {
             }
         }
         Behavior on radius {
+            enabled: !root.instant
             NumberAnimation {
                 duration: Appearance.anim.slow
                 easing.type: Appearance.anim.curve
@@ -297,6 +315,7 @@ Item {
         }
 
         IslandView {
+            instant: root.instant
             active: root.mode === "pill"
             anchors.verticalCenter: parent.verticalCenter
             PillView {
@@ -304,6 +323,7 @@ Item {
             }
         }
         IslandView {
+            instant: root.instant
             active: root.mode === "media"
             anchors.top: parent.top
             MediaEventView {
@@ -311,6 +331,7 @@ Item {
             }
         }
         IslandView {
+            instant: root.instant
             active: root.mode === "osd"
             anchors.top: parent.top
             OsdView {
@@ -319,6 +340,7 @@ Item {
             }
         }
         IslandView {
+            instant: root.instant
             active: root.alertOpen
             anchors.top: parent.top
             AlertView {
@@ -326,6 +348,7 @@ Item {
             }
         }
         IslandView {
+            instant: root.instant
             active: root.mode === "notification"
             anchors.top: parent.top
             NotificationEventView {
@@ -334,6 +357,7 @@ Item {
             }
         }
         IslandView {
+            instant: root.instant
             active: root.mode === "expanded"
             anchors.top: parent.top
             ControlCenter {
@@ -345,6 +369,7 @@ Item {
             }
         }
         IslandView {
+            instant: root.instant
             active: root.mode === "launcher"
             anchors.top: parent.top
             Launcher {
@@ -353,6 +378,7 @@ Item {
             }
         }
         IslandView {
+            instant: root.instant
             active: root.mode === "auth"
             anchors.top: parent.top
             AuthView {
@@ -361,6 +387,7 @@ Item {
             }
         }
         IslandView {
+            instant: root.instant
             active: root.mode === "bluetooth"
             anchors.top: parent.top
             PairingView {

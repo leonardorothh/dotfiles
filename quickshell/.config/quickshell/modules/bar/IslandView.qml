@@ -7,6 +7,8 @@ Item {
     id: root
 
     property bool active: false
+    // Switch without motion.
+    property bool instant: false
     default property alias content: holder.data
 
     anchors.horizontalCenter: parent.horizontalCenter
@@ -19,6 +21,7 @@ Item {
     enabled: active
 
     Behavior on opacity {
+        enabled: !root.instant
         NumberAnimation {
             // Fade in a bit slower than out, so the outgoing view clears first.
             duration: root.active ? Appearance.anim.normal : Appearance.anim.fast
@@ -26,6 +29,7 @@ Item {
         }
     }
     Behavior on scale {
+        enabled: !root.instant
         NumberAnimation {
             duration: Appearance.anim.slow
             easing.type: Appearance.anim.curve
