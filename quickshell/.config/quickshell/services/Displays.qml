@@ -76,7 +76,7 @@ Singleton {
     function apply(p, save, confirm) {
         if (!p || outputs.length === 0)
             return;
-        const before = profile;
+        const before = L.beforeOf(_sent, _sentKey, key, profile);
         let g = L.guard(p, outputs);
         const panel = _panelId();
         if (clamshell && panel && g.outputs[panel]) {
@@ -141,7 +141,13 @@ Singleton {
         Settings.displays.active = key;
     }
 
+    // Last layout sent and the set it was for (see DisplayLogic.beforeOf).
+    property var _sent: null
+    property string _sentKey: ""
+
     function _send(g) {
+        _sent = _copy(g);
+        _sentKey = key;
         const ports = {};
         for (const port in ids)
             ports[ids[port]] = port;
@@ -179,15 +185,30 @@ Singleton {
         }
         onExited: {
             root.refresh();
+            settleSoon.restart();
+            settleLate.restart();
             root._flush();
         }
+    }
+
+    // A real screen takes a moment to switch mode, scale or rotation: read
+    // the screens again once it has (the page and the next Revert use them).
+    Timer {
+        id: settleSoon
+        interval: 500
+        onTriggered: root.refresh()
+    }
+    Timer {
+        id: settleLate
+        interval: 1500
+        onTriggered: root.refresh()
     }
 
     // ---- page and popup actions ----
 
     // Base for an edit: the change waiting for Keep, else the screen state.
     function _base() {
-        return _copy(pending ? pending.after : profile);
+        return _copy(pending ? pending.after : L.beforeOf(_sent, _sentKey, key, profile));
     }
 
     // Changes fields of one output (Settings > Displays). Refuses to turn
@@ -491,7 +512,7 @@ Singleton {
             if (event.name === "configreloaded") {
                 // Several reloads in a row: keep the layout from before the first.
                 if (!root._reloaded)
-                    root._beforeReload = root.profile;
+                    root._beforeReload = L.beforeOf(root._sent, root._sentKey, root.key, root.profile);
                 root._reloaded = true;
             }
             if (event.name.startsWith("monitor") || event.name === "configreloaded")

@@ -418,3 +418,11 @@ function nextPending(pending, before, next, risky) {
 function parseLidState(text) {
     return /state:\s*closed/.test(text ?? "");
 }
+
+// State to come back to on Revert. Hyprland applies a mode, scale or
+// rotation on a real screen a moment after `hyprctl eval` returns, so the
+// screens read right after can still show the old layout: the last layout
+// sent for this same set wins over what was read.
+function beforeOf(sent, sentKey, key, seen) {
+    return sent && sentKey === key ? sent : seen;
+}

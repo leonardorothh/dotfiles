@@ -270,6 +270,12 @@ Item {
             save: true
         });
         check("lid state", [D.parseLidState("state:      closed\n"), D.parseLidState("state:      open\n"), D.parseLidState("")], [true, false, false]);
+        const seenOld = {
+            tag: "screen read too early"
+        }, sentLast = {
+            tag: "last sent"
+        };
+        check("good state is the last layout sent for this set", [D.beforeOf(sentLast, "k", "k", seenOld), D.beforeOf(sentLast, "old", "k", seenOld), D.beforeOf(null, "", "k", seenOld)], [sentLast, seenOld, seenOld]);
         check("primary defaults", [D.defaultPrimary(current, [laptop, projector]), D.defaultPrimary(external, [laptop, projector]), D.defaultPrimary({
                 primary: "HDMI-A-1",
                 outputs: current.outputs
