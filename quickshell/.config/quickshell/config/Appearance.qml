@@ -16,14 +16,13 @@ Singleton {
         return Math.round(px * Look.scale);
     }
 
-    // Typography. San Francisco for UI text, a separate font for icons
-    // (SF has no icon glyphs). If a family is missing, fontconfig falls back
+    // Typography. Inter for UI text (Inter Display for large text), a
+    // separate font for icons (Inter has no icon glyphs). If a family is missing, fontconfig falls back
     // to the closest installed font, so the shell still renders. Families,
     // body size and weight are user settings (Look).
     readonly property QtObject font: QtObject {
         readonly property string text: Look.fontText          // body and small text
         readonly property string display: Look.fontDisplay    // large text, titles
-        readonly property string rounded: "SF Pro Rounded" // optional friendly accents
         readonly property string mono: "JetBrainsMono Nerd Font Mono"
         // Propo: advance = glyph width, so wide glyphs (wifi) center. The
         // plain variant keeps a 600 advance and draws them off to the right.
