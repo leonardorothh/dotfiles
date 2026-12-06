@@ -399,4 +399,7 @@ The network block (QR and quality, captive portal, global DNS, band lock) is com
   - `Look.iconThemeFor()` returns `Papirus-Atol-<Mode>` for Papirus once built, so the mode switch (apply-mode.sh: gsettings, GTK ini, qt5ct/qt6ct) switches the folders too. The icon picker hides `Papirus-Atol-*`. Settings > Appearance shows two swatch rows.
   - Verified: GTK resolves `folder`, `folder-documents`, `user-home` from the new themes and other icons from Papirus-Dark/-Light; toggling the mode switches gsettings and qt6ct between the two; no new warning in the log.
   - Icon themes the system ships (package list, install script): `papirus-icon-theme` (default) and `adwaita-icon-theme` as the option. The picker hides `AdwaitaLegacy`. `breeze` shows on this machine only because `kiconthemes` pulls it in.
-- Next: rest of 3.8 (opacity, blur, shadows); fonts (Inter) decided.
+- 3.8, effects (user's decisions): panel opacity 0.8 (was 0.72), blur size 5 with 3 passes (was 6 / 3; 4 / 2 tried first, user is testing 5 / 3), soft wide shadows: range 20 (was 6), render_power 3, offset `0 4`, shadow color alpha `0x55` (was `0xee`) in the matugen Hyprland template and the Atol Dark fallback in `theme/appearance.lua`.
+  - Verified: `hyprctl getoption` shows the new values after a reload, `hyprctl configerrors` empty, Settings window screenshot readable.
+  - Gotcha: the shell's process is `qs`, not `quickshell`: `pkill -x quickshell` leaves it running, and a second `qs -d` then gives two shells, the old one previewing stale defaults over the new ones. Restart with `pkill -x qs`.
+- Next: fonts (Inter for `fontText`/`fontDisplay`, SF Pro stays selectable; package `inter-font`), then 3.9 clean start check.

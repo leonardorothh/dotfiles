@@ -1,7 +1,7 @@
 {
     "accentFromWallpaper": true,
-    "opacity": 0.72,
-    "blur": 6,
+    "opacity": 0.8,
+    "blur": 5,
     "shadows": true,
     "radius": 10,
     "fontText": "SF Pro Text",

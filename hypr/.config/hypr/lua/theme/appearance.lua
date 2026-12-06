@@ -10,7 +10,7 @@ if not ok then
     colors = {
         active_border   = { colors = { "rgba(ff8a5bee)", "rgba(6ccfc0ee)" }, angle = 45 },
         inactive_border = "rgba(3a3330aa)",
-        shadow          = 0xee0a0807,
+        shadow          = 0x550a0807,
     }
 end
 
