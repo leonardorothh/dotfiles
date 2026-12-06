@@ -11,6 +11,10 @@ Column {
 
     spacing: Appearance.spacing.xl
 
+    // Fonts, icon and cursor themes installed while the shell runs show up
+    // the next time the page opens.
+    Component.onCompleted: Look.rescan()
+
     // Selection (preview). Follows the applied theme until the user picks.
     property string selName: Theme.name
     property string selVariant: Theme.variant

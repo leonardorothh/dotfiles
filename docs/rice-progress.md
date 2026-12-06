@@ -389,4 +389,8 @@ The network block (QR and quality, captive portal, global DNS, band lock) is com
   - The magnifier is a lens ring with light glass (first version: a dark disk with a thick light halo, unreadable on white; user feedback).
   - Verified: all specs pass, `hyprctl reload` clean, Hyprland shows the Atol arrow (screenshot next to Adwaita, same size), toggling the mode switches gsettings and the visible cursor between Atol-Dark and Atol-Light. Not checked by eye yet: every shape in real apps (hand on links, I-beam, resize edges, busy ring animation).
   - The user's Saki cursor and the broken `~/.local/share/icons/default` (nwg-look, `Inherits=MeuCursor`) were deleted at the user's request.
+- Cursor extras (user's decision): Atol is the default; the system ships only `adwaita-cursors` and `bibata-cursor-theme-bin` besides it (package list, install script). phinger, Catppuccin and Capitaine were tried and removed. Omarchy v4.6.0 ships only Adwaita and has no cursor picker.
+  - Families that follow the mode, one list in `Look.qml` (`_cursorPairs`) and `lua/lib/settings.lua` (`cursor_pairs`): `-Dark`/`-Light` (Atol), `-Classic`/`-Ice` (Bibata-Modern, Bibata-Original) and `-Classic-Right`/`-Ice-Right` (the left-handed Bibata). The picker lists each family once: Adwaita, Atol, Bibata-Modern(-Right), Bibata-Original(-Right), and the four Amber themes as they are.
+  - Settings > Appearance rescans fonts, icon and cursor themes each time it opens (before, only at shell start, so themes installed while the shell ran never showed).
+  - Gotcha: `qs log` output goes through rtk; read it with `rtk bypass qs log` when grepping for a line.
 - Next: rest of 3.8 (icon theme, opacity, blur, shadows), after the user picks new themes; fonts (Inter) decided.

@@ -38,7 +38,8 @@ Singleton {
 
     readonly property bool dirty: keys.some(k => !_same(root[k], Settings.appearance[k]))
 
-    // Installed choices (scanned once; rescan() after installing).
+    // Installed choices (scanned at start and when Settings > Appearance
+    // opens).
     property var fonts: []        // font family names
     property var iconThemes: []   // families ("Papirus", "breeze", ...)
     property var cursorThemes: []
@@ -85,13 +86,28 @@ Singleton {
         return _iconDirs.includes(variant) ? variant : iconTheme;
     }
 
-    // Cursor theme directory for a mode: a family with "-Dark" and "-Light"
-    // themes (Atol) follows the mode; same rule as lua/lib/settings.lua.
+    // Cursor families that follow the mode: [dark suffix, light suffix,
+    // suffix of the family name]. Same list in lua/lib/settings.lua.
+    // "Atol" = Atol-Dark/-Light, "Bibata-Modern" = Bibata-Modern-Classic/-Ice,
+    // "Bibata-Modern-Right" = Bibata-Modern-Classic-Right/-Ice-Right.
+    readonly property var _cursorPairs: [["-Dark", "-Light", ""], ["-Classic", "-Ice", ""], ["-Classic-Right", "-Ice-Right", "-Right"]]
+
+    // [dark, light] themes of a family name, or null.
+    function _cursorFamily(name) {
+        for (const [dark, light, suffix] of _cursorPairs) {
+            if (suffix && !name.endsWith(suffix))
+                continue;
+            const base = name.slice(0, name.length - suffix.length);
+            if (_cursorDirs.includes(base + dark) && _cursorDirs.includes(base + light))
+                return [base + dark, base + light];
+        }
+        return null;
+    }
+
+    // Cursor theme directory for a mode: a family follows the mode.
     function cursorThemeFor(mode) {
-        const dark = cursorTheme + "-Dark", light = cursorTheme + "-Light";
-        if (!(_cursorDirs.includes(dark) && _cursorDirs.includes(light)))
-            return cursorTheme;
-        return mode === "light" ? light : dark;
+        const f = _cursorFamily(cursorTheme);
+        return f ? f[mode === "light" ? 1 : 0] : cursorTheme;
     }
     readonly property string activeCursorTheme: cursorThemeFor(Theme.mode)
 
@@ -419,10 +435,17 @@ Singleton {
                     return !(m && dirs.includes(m[1]));
                 });
                 root._cursorDirs = cursors;
-                // Families: "Atol-Dark" + "Atol-Light" show as "Atol".
+                // A family's two themes show once, by the family name
+                // ("Atol", "Bibata-Modern").
                 const family = n => {
-                    const m = n.match(/^(.*)-(Dark|Light)$/);
-                    return m && cursors.includes(m[1] + "-Dark") && cursors.includes(m[1] + "-Light") ? m[1] : "";
+                    for (const [dark, light, suffix] of root._cursorPairs)
+                        for (const end of [dark, light])
+                            if (n.endsWith(end)) {
+                                const base = n.slice(0, n.length - end.length);
+                                if (cursors.includes(base + dark) && cursors.includes(base + light))
+                                    return base + suffix;
+                            }
+                    return "";
                 };
                 const names = cursors.map(n => family(n) || n);
                 root.cursorThemes = names.filter((n, i) => names.indexOf(n) === i);

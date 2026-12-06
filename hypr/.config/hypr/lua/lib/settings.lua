@@ -89,8 +89,19 @@ local function sanitize(domain, user, defaults, prefix)
     end
 end
 
--- A cursor family with "<family>-Dark" and "<family>-Light" themes (Atol)
--- follows the theme's mode; any other name is used as is.
+-- Cursor families that follow the theme's mode: { dark suffix, light
+-- suffix, suffix of the family name }. Same list in services/Look.qml.
+--   Atol-Dark / Atol-Light                      -> Atol
+--   Bibata-Modern-Classic / Bibata-Modern-Ice   -> Bibata-Modern
+--   Bibata-Modern-Classic-Right / ...-Ice-Right -> Bibata-Modern-Right
+M.cursor_pairs = {
+    { "-Dark", "-Light", "" },
+    { "-Classic", "-Ice", "" },
+    { "-Classic-Right", "-Ice-Right", "-Right" },
+}
+
+-- The theme to use for a cursor setting: a family resolves to its dark or
+-- light theme by the theme's mode; any other name is used as is.
 function M.cursor_for_mode(name)
     local home = os.getenv("HOME") or ""
     local function exists(theme)
@@ -103,9 +114,17 @@ function M.cursor_for_mode(name)
         end
         return false
     end
-    if not (exists(name .. "-Dark") and exists(name .. "-Light")) then return name end
-    M.reload("theme") -- the mode may have changed since the last read
-    return name .. (M.load("theme").mode == "light" and "-Light" or "-Dark")
+    for _, pair in ipairs(M.cursor_pairs) do
+        local dark, light, suffix = pair[1], pair[2], pair[3]
+        if suffix == "" or name:sub(-#suffix) == suffix then
+            local base = name:sub(1, #name - #suffix)
+            if exists(base .. dark) and exists(base .. light) then
+                M.reload("theme") -- the mode may have changed since the last read
+                return base .. (M.load("theme").mode == "light" and light or dark)
+            end
+        end
+    end
+    return name
 end
 
 -- Merged settings of a domain (cached until reload). Never nil.
