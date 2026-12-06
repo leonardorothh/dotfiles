@@ -73,7 +73,7 @@ Singleton {
     readonly property string displayName: profile.name || _realName || userName
     property string _realName: ""
     // An empty avatar falls back to ~/.face (the freedesktop convention),
-    // then to "" (the Avatar component shows an icon).
+    // then to "" (the Avatar component shows the Atol mark).
     readonly property string avatarPath: profile.avatar || (_hasFace ? faceFile.path : "")
     property bool _hasFace: false
 

@@ -20,6 +20,8 @@ OUT = ROOT / "assets" / "logo"
 COLOR = "#ff8a5b"
 LIGHT_BG_COLOR = "#b8431a"  # for light backgrounds, where the coral washes out
 ICON_BACKGROUND = "#1a1614"
+# The shell tints its icons itself (SvgIcon), so its copy of the mark is white.
+SHELL_ICONS = ROOT / "quickshell" / ".config" / "quickshell" / "assets" / "icons"
 WEIGHT = 500  # Space Grotesk Medium
 
 LETTER = "M210 60H302L450 456H356L256 184L156 456H62Z"
@@ -119,12 +121,12 @@ def path_data(path):
     return pen.getCommands()
 
 
-def write_svg(name, paths, viewbox, extra="", color=COLOR):
-    """Write OUT/name: `extra` markup first, then the paths in currentColor."""
-    OUT.mkdir(parents=True, exist_ok=True)
+def write_svg(name, paths, viewbox, extra="", color=COLOR, out=OUT):
+    """Write out/name: `extra` markup first, then the paths in currentColor."""
+    out.mkdir(parents=True, exist_ok=True)
     body = "".join(f'<path fill="currentColor" d="{d}"/>' for d in paths)
     width, height = viewbox.split()[2:]
-    (OUT / name).write_text(
+    (out / name).write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="{viewbox}" '
         f'color="{color}">{extra}{body}</svg>\n'
     )
@@ -227,6 +229,8 @@ def build(font_path):
     write_svg("atol-symbol.svg", default, "0 0 512 512")
     write_svg("atol-symbol-light.svg", default, "0 0 512 512", color=LIGHT_BG_COLOR)
     write_svg("atol-symbol-small.svg", [path_data(symbol(small=True))], SMALL_VIEWBOX)
+    # Default avatar in the shell (components/Avatar.qml).
+    write_svg("atol.svg", default, "0 0 512 512", color="#ffffff", out=SHELL_ICONS)
     icon()
     lockup(font_path)
 
