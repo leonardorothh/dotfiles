@@ -235,10 +235,13 @@ Column {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
+                            // choose() empties `places`, which destroys this
+                            // delegate: touch the field before it.
                             onClicked: {
-                                Weather.choose(place.modelData);
+                                const chosen = place.modelData;
                                 cityField.text = "";
                                 cityField.unfocus();
+                                Weather.choose(chosen);
                             }
                         }
                     }

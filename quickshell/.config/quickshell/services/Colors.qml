@@ -105,6 +105,9 @@ Singleton {
     FileView {
         id: generatedFile
         path: root.generatedPath
+        // Missing on a first start, before matugen runs: the base theme
+        // covers it, and _report() warns if both files fail.
+        printErrors: false
         watchChanges: true
         // Matugen rewrites the file on every wallpaper change.
         onFileChanged: reload()
