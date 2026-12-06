@@ -89,19 +89,26 @@ B.bind("mouse.resize", "Resize window", "Mouse", mod .. " + mouse:273", hl.dsp.w
     { action = "Resize window", editable = false })
 
 -- Others
+-- Volume and brightness steps (percent) from the settings store (input.json).
+local settings = require("lib.settings")
+local function step(key)
+    local v = tonumber(settings.get("input." .. key)) or 5
+    return tostring(math.max(1, math.min(50, math.floor(v))))
+end
+local volume, brightness = step("volumeStep"), step("brightnessStep")
 local media = { locked = true, repeating = true }
 B.bind("media.volume_up", "Volume up", "Media", "XF86AudioRaiseVolume",
-    exec("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), media, fixed)
+    exec("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. volume .. "%+"), media, fixed)
 B.bind("media.volume_down", "Volume down", "Media", "XF86AudioLowerVolume",
-    exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), media, fixed)
+    exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. volume .. "%-"), media, fixed)
 B.bind("media.mute", "Mute", "Media", "XF86AudioMute",
     exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), media, fixed)
 B.bind("media.mic_mute", "Mute microphone", "Media", "XF86AudioMicMute",
     exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), media, fixed)
 B.bind("brightness.up", "Brightness up", "Media", "XF86MonBrightnessUp",
-    exec("~/.config/quickshell/scripts/brightness-step.sh +5"), media, fixed)
+    exec("~/.config/quickshell/scripts/brightness-step.sh +" .. brightness), media, fixed)
 B.bind("brightness.down", "Brightness down", "Media", "XF86MonBrightnessDown",
-    exec("~/.config/quickshell/scripts/brightness-step.sh -5"), media, fixed)
+    exec("~/.config/quickshell/scripts/brightness-step.sh -" .. brightness), media, fixed)
 B.bind("media.next", "Next track", "Media", "XF86AudioNext", exec("playerctl next"), { locked = true }, fixed)
 B.bind("media.pause", "Play / pause", "Media", "XF86AudioPause", exec("playerctl play-pause"), { locked = true }, fixed)
 B.bind("media.play", "Play / pause", "Media", "XF86AudioPlay", exec("playerctl play-pause"), { locked = true }, fixed)

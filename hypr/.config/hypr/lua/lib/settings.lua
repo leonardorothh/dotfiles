@@ -179,6 +179,14 @@ M.registry = {
     -- Keys of the hyprland domain that are not Hyprland options: taken out
     -- of the tree before it goes to hl.config.
     hyprland = {
+        -- Curves, then leaves, then the multiplier: each step uses the ones
+        -- before it (theme/animations.lua).
+        { "animations.curves", "table", function(v)
+            require("theme.animations").set_curves(v)
+        end },
+        { "animations.leaves", "table", function(v)
+            require("theme.animations").set_leaves(v)
+        end },
         -- Animation speed multiplier (2 = twice as fast).
         { "animations.speed", "number", function(v)
             require("theme.animations").apply(v)

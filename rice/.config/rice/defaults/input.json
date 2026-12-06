@@ -1,6 +1,9 @@
 {
     "layouts": [
-        { "layout": "br", "variant": "" }
+        {
+            "layout": "us",
+            "variant": ""
+        }
     ],
     "switchKeys": "",
     "capsLock": "normal",
@@ -25,7 +28,7 @@
         "middleButtonEmulation": false,
         "swipeWorkspaces": true
     },
-    "devices": [
-        { "name": "epic-mouse-v1", "sensitivity": -0.5 }
-    ]
+    "devices": [],
+    "volumeStep": 5,
+    "brightnessStep": 5
 }
