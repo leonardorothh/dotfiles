@@ -10,56 +10,125 @@ local function exec(cmd) return hl.dsp.exec_cmd(cmd) end
 local function run(cmd) return { action = cmd } end
 local fixed = { editable = false }
 
+-- A bind that runs `qs ipc call <call>`.
+local function ipc(id, name, category, keys, call, opts)
+    local cmd = "qs ipc call " .. call
+    B.bind(id, name, category, keys, exec(cmd), opts, run(cmd))
+end
+
 -- Apps
 B.bind("app.terminal", "Open terminal", "Apps", mod .. " + T", exec(vars.terminal), nil, run(vars.terminal))
 B.bind("app.files", "Open file manager", "Apps", mod .. " + E", exec(vars.fileManager), nil, run(vars.fileManager))
-B.bind("shell.launcher", "Launcher", "Shell", mod .. " + R", exec(vars.menu), nil, run(vars.menu))
 B.bind("app.browser", "Open browser", "Apps", mod .. " + B", exec(vars.browser), nil, run(vars.browser))
+B.bind("shell.launcher", "Launcher", "Shell", mod .. " + R", exec(vars.menu), nil, run(vars.menu))
+ipc("app.calculator", "Calculator", "Apps", "XF86Calculator", "launcher open calculator")
+
+-- Shell
 B.bind("shell.lock", "Lock screen", "Shell", mod .. " + L", exec(vars.lock), nil, run(vars.lock))
-B.bind("shell.settings", "Settings", "Shell", mod .. " + I", exec("qs ipc call settings toggle"), nil,
-    run("qs ipc call settings toggle"))
+ipc("shell.settings", "Settings", "Shell", mod .. " + I", "settings toggle")
+ipc("shell.keybinds", "Keyboard shortcuts", "Shell", mod .. " + K", "settings open input")
+ipc("shell.dashboard", "Dashboard", "Shell", mod .. " + D", "island toggle")
 -- Projection popup (Mirror / Extend / External only / Laptop only).
-B.bind("shell.displays", "Display mode", "Shell", mod .. " + P", exec("qs ipc call displays popup"), nil,
-    run("qs ipc call displays popup"))
--- Undo a display change waiting for Keep (resolution, scale, rotation...)
--- without the mouse; also works while the session is locked.
-B.bind("shell.displays_revert", "Revert display change", "Shell", mod .. " + Escape",
-    exec("qs ipc call displays revert"), { locked = true }, run("qs ipc call displays revert"))
-
+ipc("shell.displays", "Display mode", "Shell", mod .. " + P", "displays popup")
 -- Wallpaper and theme carousel in the island.
-B.bind("shell.wallpaper_switcher", "Wallpaper switcher", "Shell", mod .. " + W",
-    exec("qs ipc call switcher toggle wallpaper"), nil, run("qs ipc call switcher toggle wallpaper"))
-B.bind("shell.theme_switcher", "Theme switcher", "Shell", mod .. " + SHIFT + W",
-    exec("qs ipc call switcher toggle theme"), nil, run("qs ipc call switcher toggle theme"))
+ipc("shell.wallpaper_switcher", "Wallpaper switcher", "Shell", mod .. " + W", "switcher toggle wallpaper")
+ipc("shell.theme_switcher", "Theme switcher", "Shell", mod .. " + SHIFT + W", "switcher toggle theme")
+-- Launcher tabs.
+ipc("shell.clipboard", "Clipboard history", "Shell", mod .. " + SHIFT + V", "launcher open clipboard")
+ipc("shell.emoji", "Emoji picker", "Shell", mod .. " + period", "launcher open emoji")
+-- Quick toggles.
+ipc("shell.dnd", "Toggle do not disturb", "Shell", mod .. " + N", "notifs dnd")
+ipc("shell.gamemode", "Toggle game mode", "Shell", mod .. " + SHIFT + G", "gamemode toggle")
+ipc("shell.caffeine", "Toggle caffeine", "Shell", mod .. " + SHIFT + C", "caffeine toggle")
+-- Notifications.
+-- "equal" is the key printed with + (= alone, + with Shift).
+ipc("notifications.clear", "Clear all notifications", "Shell", mod .. " + equal", "notifs clear")
+-- Keyboard layout: the island shows the new one.
+ipc("keyboard.nextLayout", "Next keyboard layout", "Shell", mod .. " + space", "input nextLayout")
+-- The first press asks for a second one within a few seconds.
+ipc("session.exit", "Exit Hyprland", "Shell", mod .. " + Escape", "session exit")
 
--- Screenshot and recording (the shell's capture tool).
-local function capture(call) return exec("qs ipc call capture " .. call), nil, run("qs ipc call capture " .. call) end
-B.bind("screenshot.region", "Screenshot region", "Screenshot", "Print", capture("open shot region"))
-B.bind("screenshot.edit", "Screenshot region and edit", "Screenshot", "SHIFT + Print", capture("edit"))
-B.bind("screenshot.window", "Screenshot window", "Screenshot", "SUPER + Print", capture("open shot window"))
-B.bind("screenshot.screen", "Screenshot screen", "Screenshot", "CTRL + Print", capture("screen"))
-B.bind("capture.record", "Record screen / stop recording", "Screenshot", mod .. " + SHIFT + R", capture("record"))
+-- Screenshot and recording (the shell's capture tool). The overlay picks
+-- region, window or screen (1/2/3) and shot or recording (Tab).
+ipc("screenshot.region", "Screenshot", "Screenshot", "Print", "capture open shot region")
+ipc("capture.record", "Record screen / stop recording", "Screenshot", mod .. " + SHIFT + R", "capture record")
+B.bind("tool.color_picker", "Pick a color", "Screenshot", mod .. " + Print", exec("hyprpicker -a"), nil,
+    run("hyprpicker -a"))
+
+-- Screen zoom around the cursor.
+B.bind("zoom.in", "Zoom in", "Shell", mod .. " + CTRL + Z", function()
+    local zoom = tonumber(hl.get_config("cursor.zoom_factor")) or 1
+    hl.config({ cursor = { zoom_factor = zoom + 1 } })
+end, { repeating = true }, run("Zoom in"))
+B.bind("zoom.reset", "Reset zoom", "Shell", mod .. " + CTRL + ALT + Z", function()
+    hl.config({ cursor = { zoom_factor = 1 } })
+end, nil, run("Reset zoom"))
 
 -- Window manager
-B.bind("window.close", "Close window", "Windows", mod .. " + C", hl.dsp.window.close(), nil, run("Close window"))
+B.bind("window.close", "Close window", "Windows", mod .. " + Q", hl.dsp.window.close(), nil, run("Close window"))
+B.bind("window.close_all", "Close all windows", "Windows", mod .. " + SHIFT + Delete", function()
+    for _, w in ipairs(hl.get_windows() or {}) do
+        hl.dispatch(hl.dsp.window.close({ window = "address:" .. w.address }))
+    end
+end, nil, run("Close all windows"))
 B.bind("window.float", "Toggle floating", "Windows", mod .. " + V", hl.dsp.window.float({ action = "toggle" }), nil,
     run("Toggle floating"))
-B.bind("window.pseudo", "Toggle pseudotile", "Windows", mod .. " + SHIFT + P", hl.dsp.window.pseudo(), nil,
-    run("Toggle pseudotile"))
+B.bind("window.fullscreen", "Toggle fullscreen", "Windows", mod .. " + F", hl.dsp.window.fullscreen(), nil,
+    run("Toggle fullscreen"))
 B.bind("window.split", "Toggle split", "Windows", mod .. " + J", hl.dsp.layout("togglesplit"), nil,
     run("Toggle split direction"))
-B.bind("session.exit", "Exit Hyprland", "Windows", mod .. " + SHIFT + M",
-    exec("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), nil,
-    run("Exit Hyprland"))
 
--- Keyboard layout: the island shows the new one.
-B.bind("keyboard.nextLayout", "Next keyboard layout", "Windows", mod .. " + M",
-    exec("qs ipc call input nextLayout"), nil, run("qs ipc call input nextLayout"))
+-- ALT+Tab / ALT+SHIFT+Tab: next / previous window across every workspace
+-- (ordered by workspace, then by age), raised on top. Hyprland's own
+-- cycle_next stays inside the current workspace.
+local function cycle_windows(step)
+    return function()
+        local list = {}
+        for _, w in ipairs(hl.get_windows() or {}) do
+            if w.workspace and w.workspace.id > 0 then list[#list + 1] = w end
+        end
+        if #list < 2 then return end
+        table.sort(list, function(a, b)
+            if a.workspace.id ~= b.workspace.id then return a.workspace.id < b.workspace.id end
+            return tostring(a.stable_id) < tostring(b.stable_id)
+        end)
+        local active, at = hl.get_active_window(), 0
+        for i, w in ipairs(list) do
+            if active and w.address == active.address then at = i end
+        end
+        if at == 0 then at = step > 0 and #list or 1 end
+        local target = list[(at - 1 + step) % #list + 1]
+        hl.dispatch(hl.dsp.focus({ window = "address:" .. target.address }))
+        hl.dispatch(hl.dsp.window.bring_to_top())
+    end
+end
+B.bind("window.cycle_next", "Next window", "Windows", "ALT + Tab", cycle_windows(1), nil, run("Focus next window"))
+B.bind("window.cycle_prev", "Previous window", "Windows", "ALT + SHIFT + Tab", cycle_windows(-1), nil,
+    run("Focus previous window"))
 
--- Focus
+-- Focus, move and resize the focused window (resize step in pixels), and
+-- send the window or the workspace to the monitor in that direction.
+local resize = { left = { -40, 0 }, right = { 40, 0 }, up = { 0, -40 }, down = { 0, 40 } }
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
+    local d = dir:sub(1, 1)
     B.bind("focus." .. dir, "Focus " .. dir, "Focus", mod .. " + " .. dir, hl.dsp.focus({ direction = dir }), nil,
         run("Move focus " .. dir))
+    B.bind("window.move." .. dir, "Move window " .. dir, "Windows", mod .. " + SHIFT + " .. dir,
+        hl.dsp.window.move({ direction = dir }), nil, run("Move window " .. dir))
+    B.bind("window.resize." .. dir, "Resize window " .. dir, "Windows", mod .. " + CTRL + " .. dir,
+        hl.dsp.window.resize({ x = resize[dir][1], y = resize[dir][2], relative = true }), { repeating = true },
+        run("Resize window " .. dir))
+    -- A move toward no monitor would show an error on screen.
+    B.bind("window.monitor." .. dir, "Move window to " .. dir .. " monitor", "Monitors",
+        mod .. " + SHIFT + CTRL + " .. dir, function()
+            local target = hl.get_monitor(d)
+            if target then hl.dispatch(hl.dsp.window.move({ monitor = target.name })) end
+        end, nil, run("Move window to the monitor " .. dir))
+    B.bind("workspace.monitor." .. dir, "Move workspace to " .. dir .. " monitor", "Monitors",
+        mod .. " + SHIFT + ALT + " .. dir, function()
+            local target = hl.get_monitor(d)
+            if target then hl.dispatch(hl.dsp.workspace.move({ monitor = target.name })) end
+        end, nil, run("Move workspace to the monitor " .. dir))
 end
 
 -- Workspaces
@@ -88,8 +157,9 @@ B.bind("mouse.drag", "Drag window", "Mouse", mod .. " + mouse:272", hl.dsp.windo
 B.bind("mouse.resize", "Resize window", "Mouse", mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true },
     { action = "Resize window", editable = false })
 
--- Others
--- Volume and brightness steps (percent) from the settings store (input.json).
+-- Media
+-- Volume and brightness steps (percent) from the settings store (input.json);
+-- ALT gives 1% steps, SHIFT+brightness jumps to the maximum or minimum.
 local settings = require("lib.settings")
 local function step(key)
     local v = tonumber(settings.get("input." .. key)) or 5
@@ -97,18 +167,45 @@ local function step(key)
 end
 local volume, brightness = step("volumeStep"), step("brightnessStep")
 local media = { locked = true, repeating = true }
+local brightnessStep = "~/.config/quickshell/scripts/brightness-step.sh "
+local kbd = "~/.config/quickshell/scripts/kbd-backlight.sh "
 B.bind("media.volume_up", "Volume up", "Media", "XF86AudioRaiseVolume",
     exec("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. volume .. "%+"), media, fixed)
 B.bind("media.volume_down", "Volume down", "Media", "XF86AudioLowerVolume",
     exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. volume .. "%-"), media, fixed)
+B.bind("media.volume_up_fine", "Volume up 1%", "Media", "ALT + XF86AudioRaiseVolume",
+    exec("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 1%+"), media, fixed)
+B.bind("media.volume_down_fine", "Volume down 1%", "Media", "ALT + XF86AudioLowerVolume",
+    exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-"), media, fixed)
 B.bind("media.mute", "Mute", "Media", "XF86AudioMute",
     exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), media, fixed)
+B.bind("media.next_output", "Switch audio output", "Media", "SHIFT + XF86AudioMute",
+    exec("qs ipc call audio nextOutput"), { locked = true }, fixed)
 B.bind("media.mic_mute", "Mute microphone", "Media", "XF86AudioMicMute",
     exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), media, fixed)
 B.bind("brightness.up", "Brightness up", "Media", "XF86MonBrightnessUp",
-    exec("~/.config/quickshell/scripts/brightness-step.sh +" .. brightness), media, fixed)
+    exec(brightnessStep .. "+" .. brightness), media, fixed)
 B.bind("brightness.down", "Brightness down", "Media", "XF86MonBrightnessDown",
-    exec("~/.config/quickshell/scripts/brightness-step.sh -" .. brightness), media, fixed)
+    exec(brightnessStep .. "-" .. brightness), media, fixed)
+B.bind("brightness.up_fine", "Brightness up 1%", "Media", "ALT + XF86MonBrightnessUp",
+    exec(brightnessStep .. "+1"), media, fixed)
+B.bind("brightness.down_fine", "Brightness down 1%", "Media", "ALT + XF86MonBrightnessDown",
+    exec(brightnessStep .. "-1"), media, fixed)
+B.bind("brightness.max", "Brightness maximum", "Media", "SHIFT + XF86MonBrightnessUp",
+    exec(brightnessStep .. "+100"), { locked = true }, fixed)
+B.bind("brightness.min", "Brightness minimum", "Media", "SHIFT + XF86MonBrightnessDown",
+    exec(brightnessStep .. "-100"), { locked = true }, fixed)
+B.bind("keyboard.light_up", "Keyboard light up", "Media", "XF86KbdBrightnessUp", exec(kbd .. "up"), media, fixed)
+B.bind("keyboard.light_down", "Keyboard light down", "Media", "XF86KbdBrightnessDown", exec(kbd .. "down"), media,
+    fixed)
+B.bind("keyboard.light_cycle", "Keyboard light cycle", "Media", "XF86KbdLightOnOff", exec(kbd .. "cycle"),
+    { locked = true }, fixed)
+B.bind("touchpad.toggle", "Toggle touchpad", "Media", "XF86TouchpadToggle", exec("qs ipc call input touchpad toggle"),
+    { locked = true }, fixed)
+B.bind("touchpad.on", "Touchpad on", "Media", "XF86TouchpadOn", exec("qs ipc call input touchpad on"),
+    { locked = true }, fixed)
+B.bind("touchpad.off", "Touchpad off", "Media", "XF86TouchpadOff", exec("qs ipc call input touchpad off"),
+    { locked = true }, fixed)
 B.bind("media.next", "Next track", "Media", "XF86AudioNext", exec("playerctl next"), { locked = true }, fixed)
 B.bind("media.pause", "Play / pause", "Media", "XF86AudioPause", exec("playerctl play-pause"), { locked = true }, fixed)
 B.bind("media.play", "Play / pause", "Media", "XF86AudioPlay", exec("playerctl play-pause"), { locked = true }, fixed)

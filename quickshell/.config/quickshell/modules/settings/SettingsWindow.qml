@@ -168,7 +168,7 @@ Scope {
                 }
             }
 
-            // Closed by the compositor (SUPER+C, close button).
+            // Closed by the compositor (SUPER+Q, close button).
             onVisibleChanged: if (!visible)
                 ShellState.settingsOpen = false
 

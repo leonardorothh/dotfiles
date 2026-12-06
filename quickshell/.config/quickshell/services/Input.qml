@@ -31,6 +31,10 @@ Singleton {
     property var catalog: []
     property var layoutsAvailable: []   // [{layout, variant, description}]
     property bool hasTouchpad: false
+    property var touchpadNames: []
+    // Turned off by the touchpad keys (XF86TouchpadToggle/On/Off). Not
+    // saved: a new session starts with the touchpad on.
+    property bool touchpadOff: false
 
     // ---- Draft ----
     property var draftInput: ({})
@@ -739,10 +743,23 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    root.hasTouchpad = (JSON.parse(text).mice ?? []).some(m => /touchpad/i.test(m.name));
+                    root.touchpadNames = (JSON.parse(text).mice ?? []).map(m => m.name).filter(n => /touchpad/i.test(n));
+                    root.hasTouchpad = root.touchpadNames.length > 0;
                 } catch (e) {}
             }
         }
+    }
+
+    // on: true, false, or undefined to toggle.
+    function setTouchpad(on) {
+        if (touchpadNames.length === 0)
+            return;
+        touchpadOff = on === undefined ? !touchpadOff : !on;
+        // JSON string literals are valid Lua strings for these ASCII names.
+        const lua = touchpadNames.map(n => "hl.device({ name = " + JSON.stringify(n) + ", enabled = " + !touchpadOff + " })").join("; ");
+        Quickshell.execDetached(["hyprctl", "eval", lua]);
+        // mouse-off / mouse
+        OsdMessage.show(touchpadOff ? "\u{f037e}" : "\u{f037d}", touchpadOff ? "Touchpad off" : "Touchpad on");
     }
 
     function _appliedSaved() {
@@ -795,6 +812,10 @@ Singleton {
         }
         function nextLayout(): void {
             root.nextLayout();
+        }
+        // touchpad on | off | toggle
+        function touchpad(state: string): void {
+            root.setTouchpad(state === "on" ? true : (state === "off" ? false : undefined));
         }
         function revert(): void {
             root.revert();

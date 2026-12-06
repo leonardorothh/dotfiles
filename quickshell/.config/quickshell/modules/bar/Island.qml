@@ -301,6 +301,13 @@ Item {
         }
     }
     Connections {
+        target: OsdMessage
+        function onShown() {
+            root.osdKind = "message";
+            root.showEvent("osd", Config.island.osdTimeout);
+        }
+    }
+    Connections {
         target: DdcBrightness
         function onChanged() {
             root.osdKind = "ddc";

@@ -70,6 +70,24 @@ Singleton {
         Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.exit()" : "exit");
     }
 
+    // SUPER+Escape: the first press arms, a second one within
+    // `exitConfirmMs` exits Hyprland (hyprshutdown closes the apps first when
+    // it is installed).
+    readonly property int exitConfirmMs: 3000
+    function requestExit() {
+        if (exitArm.running) {
+            exitArm.stop();
+            _run(["sh", "-c", "command -v hyprshutdown >/dev/null 2>&1 && exec hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"]);
+            return;
+        }
+        exitArm.restart();
+        OsdMessage.show("\u{f0343}", "Press again to exit");
+    }
+    Timer {
+        id: exitArm
+        interval: root.exitConfirmMs
+    }
+
     // Screen power (DPMS) on every monitor.
     function screensOff() {
         Hyprland.dispatch(Hyprland.usingLua ? 'hl.dsp.dpms({ action = "off" })' : "dpms off");
@@ -101,6 +119,15 @@ Singleton {
 
     Process {
         id: runner
+    }
+
+    // qs ipc call session exit (SUPER+Escape, asks for a second press)
+    IpcHandler {
+        target: "session"
+
+        function exit(): void {
+            root.requestExit();
+        }
     }
 
     // qs ipc call lock lock | isLocked
