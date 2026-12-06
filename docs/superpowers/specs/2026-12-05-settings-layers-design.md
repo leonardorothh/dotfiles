@@ -68,6 +68,10 @@ code wins.
 
 Install script, package list, "Default apps" page.
 
+Decided here for the install script (task 3.7): the default machine name is `atol`. Only the
+install script sets it: it asks for the name with `atol` filled in. The shell never changes the
+hostname by itself; the user changes it in Settings > User (`user-profile.sh host`).
+
 ## Batches
 
 Each batch ends working on this machine, with tests, and is committed on its own.
