@@ -9,7 +9,7 @@ import qs.config
 //
 // A theme is a folder with one file per variant:
 //   ~/.config/rice/themes/<name>/<variant>.json
-// e.g. catppuccin/mocha.json, catppuccin/latte.json, default/dark.json.
+// e.g. catppuccin/mocha.json, catppuccin/latte.json, atol/dark.json.
 // Each file says its own `mode` (dark | light) and its `pair` (the variant
 // toggleMode jumps to), and defines surfaces, text and semantic colors (plus
 // fallback accents). The real accents always come from the wallpaper:
@@ -25,7 +25,7 @@ Singleton {
 
     readonly property string directory: Quickshell.env("HOME") + "/.config/rice/themes"
 
-    readonly property string name: Settings.theme.name || "default"
+    readonly property string name: Settings.theme.name || "atol"
     readonly property string variant: Settings.theme.variant || "dark"
     readonly property string mode: Settings.theme.mode === "light" ? "light" : "dark"
     readonly property bool dark: mode === "dark"
@@ -65,7 +65,8 @@ Singleton {
     function matugenCommand(wallpaper) {
         const file = _target ? _target.path : path;
         const m = _target ? _target.mode : mode;
-        if (Look.accentFromWallpaper)
+        // Without a wallpaper (first start) only the theme accents exist.
+        if (Look.accentFromWallpaper && wallpaper)
             return ["matugen", "image", wallpaper, "--source-color-index", String(Config.wallpaper.sourceColorIndex), "--mode", m, "--import-json", file];
         const run = Quickshell.env("XDG_RUNTIME_DIR") || "/tmp";
         return ["sh", "-c", 'set -e; theme=$1 run=$2 mode=$3\n' + 'jq \'{colors: (.accents | with_entries(.value = {default: {color: .value}, dark: {color: .value}, light: {color: .value}}))}\' "$theme" > "$run/rice-theme-accents.json"\n' + 'cp "${XDG_CONFIG_HOME:-$HOME/.config}/matugen/config.toml" "$run/rice-matugen-json.toml"\n' + 'matugen -c "$run/rice-matugen-json.toml" json "$run/rice-theme-accents.json" --mode "$mode" --import-json "$theme"', "sh", file, run, m];

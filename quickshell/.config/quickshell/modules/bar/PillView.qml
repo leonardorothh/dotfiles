@@ -19,7 +19,8 @@ Row {
             focus: Focus.active,
             recording: Capture.recording,
             playing: Media.isPlaying && Visualizer.available,
-            hasBattery: Power.hasBattery
+            hasBattery: Power.hasBattery,
+            hasWeather: Weather.configured
         })
     readonly property var segments: Logic.segments(BarSettings, state)
 

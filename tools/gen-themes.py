@@ -1,6 +1,6 @@
 """Generate rice theme files from kitty-themes confs + a few upstream palettes.
 
-Source of truth for every theme except `default` (hand-made, not generated).
+Source of truth for every theme except `atol` (hand-made, not generated).
 ANSI colors come from the terminal ports (kitty-themes, or upstream palettes).
 Background, foreground, surfaces, border, shadow and muted text come from each
 theme's official UI palette in tools/theme-ui-tones.json (made by

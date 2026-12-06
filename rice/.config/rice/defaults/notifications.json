@@ -1,0 +1,27 @@
+{
+    "chargerAlerts": true,
+    "batteryLow": 20,
+    "batteryCritical": 5,
+    "idleWarningSeconds": 30,
+    "enabled": true,
+    "animations": true,
+    "hideInGames": true,
+    "gameClasses": [],
+    "showOverFullscreen": false,
+    "trackPopups": true,
+    "dnd": false,
+    "dndUntil": 0,
+    "scheduleEnabled": false,
+    "scheduleStart": "22:00",
+    "scheduleEnd": "07:00",
+    "scheduleDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+    ],
+    "apps": {}
+}

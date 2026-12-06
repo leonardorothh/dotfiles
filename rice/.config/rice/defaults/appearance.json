@@ -1,0 +1,19 @@
+{
+    "accentFromWallpaper": true,
+    "opacity": 0.8,
+    "blur": 5,
+    "shadows": true,
+    "radius": 10,
+    "fontText": "Inter",
+    "fontDisplay": "Inter Display",
+    "fontSize": 13,
+    "fontWeight": "medium",
+    "iconTheme": "Papirus",
+    "folderColorDark": "grey",
+    "folderColorLight": "orange",
+    "cursorTheme": "Atol",
+    "cursorSize": 24,
+    "animations": true,
+    "animationSpeed": 1.0,
+    "scale": 1.0
+}

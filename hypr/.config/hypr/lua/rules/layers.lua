@@ -1,9 +1,6 @@
 -- ~/.config/hypr/lua/rules/layers.lua
-hl.config({
-    layers = {
-        allow_new_top_layers_over_existing_fullscreen = true,
-    },
-})
+-- layers.allow_new_top_layers_over_existing_fullscreen comes from the settings
+-- store (~/.config/rice/defaults/hyprland.json).
 
 hl.layer_rule({
   name = "slurp-noanim",

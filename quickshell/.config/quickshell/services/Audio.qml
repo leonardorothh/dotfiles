@@ -52,6 +52,14 @@ Singleton {
     function setDefaultSink(node) {
         Pipewire.preferredDefaultAudioSink = node;
     }
+    // SHIFT+Mute: the next output device; the island names it.
+    function nextSink() {
+        if (sinks.length === 0)
+            return;
+        const next = sinks[(sinks.indexOf(sink) + 1) % sinks.length];
+        setDefaultSink(next);
+        OsdMessage.show("\u{f04c3}", sinks.length < 2 ? "Only one output" : displayName(next));
+    }
     function setDefaultSource(node) {
         Pipewire.preferredDefaultAudioSource = node;
     }
@@ -103,8 +111,12 @@ Singleton {
         objects: [root.sink, root.source].concat(root.sinks, root.sources, root.playbackStreams)
     }
 
+    // qs ipc call audio nextOutput | info
     IpcHandler {
         target: "audio"
+        function nextOutput(): void {
+            root.nextSink();
+        }
         function info(): string {
             const row = n => ({
                     name: root.displayName(n),

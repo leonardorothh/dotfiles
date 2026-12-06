@@ -16,32 +16,35 @@ Singleton {
     id: root
 
     // Keys of Settings.appearance mirrored by the draft.
-    readonly property var keys: ["accentFromWallpaper", "opacity", "blur", "shadows", "radius", "fontText", "fontDisplay", "fontSize", "fontWeight", "iconTheme", "folderColor", "cursorTheme", "cursorSize", "animations", "animationSpeed", "scale"]
+    readonly property var keys: ["accentFromWallpaper", "opacity", "blur", "shadows", "radius", "fontText", "fontDisplay", "fontSize", "fontWeight", "iconTheme", "folderColorDark", "folderColorLight", "cursorTheme", "cursorSize", "animations", "animationSpeed", "scale"]
 
-    // Draft (defaults match Settings until it loads).
-    property bool accentFromWallpaper: true
-    property real opacity: 0.72
-    property int blur: 6
-    property bool shadows: true
-    property int radius: 10
-    property string fontText: "SF Pro Text"
-    property string fontDisplay: "SF Pro Display"
-    property int fontSize: 13
-    property string fontWeight: "medium"
-    property string iconTheme: "Papirus"
-    property string folderColor: ""
-    property string cursorTheme: "Adwaita"
-    property int cursorSize: 24
-    property bool animations: true
-    property real animationSpeed: 1.0
-    property real scale: 1.0
+    // Draft, filled from Settings.appearance once created (revert()).
+    property bool accentFromWallpaper
+    property real opacity
+    property int blur
+    property bool shadows
+    property int radius
+    property string fontText
+    property string fontDisplay
+    property int fontSize
+    property string fontWeight
+    property string iconTheme
+    property string folderColorDark
+    property string folderColorLight
+    property string cursorTheme
+    property int cursorSize
+    property bool animations
+    property real animationSpeed
+    property real scale
 
     readonly property bool dirty: keys.some(k => !_same(root[k], Settings.appearance[k]))
 
-    // Installed choices (scanned once; rescan() after installing).
+    // Installed choices (scanned at start and when Settings > Appearance
+    // opens).
     property var fonts: []        // font family names
     property var iconThemes: []   // families ("Papirus", "breeze", ...)
     property var cursorThemes: []
+    property var _cursorDirs: [] // every cursor theme directory name
     property var _iconDirs: []    // every icon theme directory name
 
     function _same(a, b) {
@@ -57,8 +60,6 @@ Singleton {
     }
 
     function save() {
-        if (folderColor && folderColor !== Settings.appearance.folderColor)
-            applyFolderColor(folderColor);
         for (const k of keys)
             if (!_same(root[k], Settings.appearance[k]))
                 Settings.appearance[k] = root[k];
@@ -69,40 +70,54 @@ Singleton {
             root[k] = Settings.appearance[k];
     }
 
-    // Defaults of the schema (Settings.qml), for "Reset to defaults".
+    // Defaults file (~/.config/rice/defaults/appearance.json), for
+    // "Reset to defaults".
     function resetDefaults() {
-        const d = {
-            accentFromWallpaper: true,
-            opacity: 0.72,
-            blur: 6,
-            shadows: true,
-            radius: 10,
-            fontText: "SF Pro Text",
-            fontDisplay: "SF Pro Display",
-            fontSize: 13,
-            fontWeight: "medium",
-            iconTheme: "Papirus",
-            folderColor: "",
-            cursorTheme: "Adwaita",
-            cursorSize: 24,
-            animations: true,
-            animationSpeed: 1.0,
-            scale: 1.0
-        };
+        const d = Settings.appearance.defaults;
         for (const k of keys)
-            root[k] = d[k];
+            if (d[k] !== undefined)
+                root[k] = d[k];
     }
 
-    // Icon theme directory for a mode: "<family>-Dark" when it exists.
+    // Icon theme directory for a mode: Papirus uses the per-mode folder
+    // color themes (Papirus-Atol-Dark/-Light, scripts/papirus-folders-user.sh)
+    // once built; any other family "<family>-Dark" when it exists.
     function iconThemeFor(mode) {
-        const variant = iconTheme + (mode === "light" ? "-Light" : "-Dark");
+        const suffix = mode === "light" ? "-Light" : "-Dark";
+        if (iconTheme === "Papirus" && _folderThemesReady)
+            return "Papirus-Atol" + suffix;
+        const variant = iconTheme + suffix;
         return _iconDirs.includes(variant) ? variant : iconTheme;
     }
+
+    // Cursor families that follow the mode: [dark suffix, light suffix,
+    // suffix of the family name]. Same list in lua/lib/settings.lua.
+    // "Atol" = Atol-Dark/-Light, "Bibata-Modern" = Bibata-Modern-Classic/-Ice,
+    // "Bibata-Modern-Right" = Bibata-Modern-Classic-Right/-Ice-Right.
+    readonly property var _cursorPairs: [["-Dark", "-Light", ""], ["-Classic", "-Ice", ""], ["-Classic-Right", "-Ice-Right", "-Right"]]
+
+    // [dark, light] themes of a family name, or null.
+    function _cursorFamily(name) {
+        for (const [dark, light, suffix] of _cursorPairs) {
+            if (suffix && !name.endsWith(suffix))
+                continue;
+            const base = name.slice(0, name.length - suffix.length);
+            if (_cursorDirs.includes(base + dark) && _cursorDirs.includes(base + light))
+                return [base + dark, base + light];
+        }
+        return null;
+    }
+
+    // Cursor theme directory for a mode: a family follows the mode.
+    function cursorThemeFor(mode) {
+        const f = _cursorFamily(cursorTheme);
+        return f ? f[mode === "light" ? 1 : 0] : cursorTheme;
+    }
+    readonly property string activeCursorTheme: cursorThemeFor(Theme.mode)
 
     function rescan() {
         fontScan.running = true;
         themeScan.running = true;
-        folderScan.running = true;
     }
 
     // Saved values changed (load, save, hand edit): take them when the draft
@@ -139,7 +154,10 @@ Singleton {
         function onIconThemeChanged() {
             root._sync();
         }
-        function onFolderColorChanged() {
+        function onFolderColorDarkChanged() {
+            root._sync();
+        }
+        function onFolderColorLightChanged() {
             root._sync();
         }
         function onCursorThemeChanged() {
@@ -223,7 +241,7 @@ Singleton {
     }
 
     // Cursor: Hyprland now, GTK/gsettings for apps (scripts/apply-cursor.sh).
-    readonly property string _cursorState: cursorTheme + "/" + cursorSize
+    readonly property string _cursorState: activeCursorTheme + "/" + cursorSize
     on_CursorStateChanged: cursorTimer.restart()
 
     Timer {
@@ -234,7 +252,7 @@ Singleton {
                 restart();
                 return;
             }
-            cursorProc.command = [Quickshell.shellDir + "/scripts/apply-cursor.sh", root.cursorTheme, String(root.cursorSize)];
+            cursorProc.command = [Quickshell.shellDir + "/scripts/apply-cursor.sh", root.activeCursorTheme, String(root.cursorSize)];
             cursorProc.running = true;
         }
     }
@@ -328,63 +346,51 @@ Singleton {
         }
     }
 
-    // ---- Papirus folder colors (papirus-folders) ----
-    // Applied on Save only: it rewrites /usr/share/icons/Papirus as root
-    // (pkexec; the shell's polkit agent asks for the password).
+    // ---- Papirus folder colors, one per mode ----
+    // scripts/papirus-folders-user.sh builds Papirus-Atol-Dark and
+    // Papirus-Atol-Light in ~/.local/share/icons (links to Papirus' colored
+    // folders, no root); iconThemeFor() picks them for Papirus. Rebuilt live
+    // from the draft, like the other appearance previews.
 
-    // Folder color the Papirus theme has now (from its folder.svg link).
-    property string systemFolderColor: ""
-    property bool folderToolInstalled: false
-    property bool folderApplying: false
     // Colors with a folder icon in Papirus.
     readonly property var folderColors: ["adwaita", "black", "blue", "bluegrey", "breeze", "brown", "carmine", "cyan", "darkcyan", "deeporange", "green", "grey", "indigo", "magenta", "nordic", "orange", "palebrown", "paleorange", "pink", "red", "teal", "violet", "white", "yaru", "yellow"]
     readonly property string papirusDir: "/usr/share/icons/Papirus"
+    property bool _folderThemesReady: false
 
     function folderIcon(color) {
         return "file://" + papirusDir + "/48x48/places/folder-" + color + ".svg";
     }
 
-    function applyFolderColor(color) {
-        if (!folderToolInstalled) {
-            console.warn("Look: papirus-folders is not installed");
-            return;
+    readonly property string _folderState: folderColorDark && folderColorLight ? folderColorDark + "/" + folderColorLight : ""
+    on_FolderStateChanged: if (_folderState)
+        folderTimer.restart()
+
+    Timer {
+        id: folderTimer
+        interval: 300
+        onTriggered: {
+            if (folderProc.running) {
+                restart();
+                return;
+            }
+            folderProc.command = [Quickshell.shellDir + "/scripts/papirus-folders-user.sh", root.folderColorDark, root.folderColorLight];
+            folderProc.running = true;
         }
-        folderProc.color = color;
-        folderProc.command = ["pkexec", "papirus-folders", "-C", color, "--theme", "Papirus"];
-        folderApplying = true;
-        folderProc.running = true;
     }
 
     Process {
         id: folderProc
-        property string color: ""
         stderr: StdioCollector {
             id: folderErr
         }
         onExited: code => {
-            root.folderApplying = false;
-            folderScan.running = true;
             if (code !== 0) {
-                // Cancelled or failed: the saved choice follows the system.
-                console.warn("Look: papirus-folders exited with", code, "-", folderErr.text.trim());
-                Settings.appearance.folderColor = "";
-                root.folderColor = "";
-            } else {
-                // Apps pick up the new folders after an icon cache refresh.
-                Theme.applyAppMode();
+                console.warn("Look: papirus-folders-user exited with", code, "-", folderErr.text.trim());
+                return;
             }
-        }
-    }
-
-    Process {
-        id: folderScan
-        command: ["sh", "-c", 'command -v papirus-folders >/dev/null && echo tool; readlink "$1/48x48/places/folder.svg"', "sh", root.papirusDir]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.folderToolInstalled = text.includes("tool");
-                const m = text.match(/folder-([a-z]+)\.svg/);
-                root.systemFolderColor = m ? m[1] : "";
-            }
+            root._folderThemesReady = true;
+            // Apps pick up the folders with the icon theme of the mode.
+            Theme.applyAppMode();
         }
     }
 
@@ -418,11 +424,27 @@ Singleton {
                 }
                 root._iconDirs = dirs;
                 // Families: "Papirus-Dark" folds into "Papirus" when it exists.
+                // Not a choice: Papirus-Atol-* (the folder color themes) and
+                // AdwaitaLegacy (Adwaita's fallback for old icon names).
                 root.iconThemes = dirs.filter(n => {
                     const m = n.match(/^(.*)-(Dark|Light|dark|light)$/);
-                    return !(m && dirs.includes(m[1]));
+                    return !(m && dirs.includes(m[1])) && !n.startsWith("Papirus-Atol") && n !== "AdwaitaLegacy";
                 });
-                root.cursorThemes = cursors;
+                root._cursorDirs = cursors;
+                // A family's two themes show once, by the family name
+                // ("Atol", "Bibata-Modern").
+                const family = n => {
+                    for (const [dark, light, suffix] of root._cursorPairs)
+                        for (const end of [dark, light])
+                            if (n.endsWith(end)) {
+                                const base = n.slice(0, n.length - end.length);
+                                if (cursors.includes(base + dark) && cursors.includes(base + light))
+                                    return base + suffix;
+                            }
+                    return "";
+                };
+                const names = cursors.map(n => family(n) || n);
+                root.cursorThemes = names.filter((n, i) => names.indexOf(n) === i);
             }
         }
     }

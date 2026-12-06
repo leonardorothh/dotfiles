@@ -238,6 +238,7 @@ Singleton {
                 dndUntil: s.dndUntil,
                 scheduleEnabled: s.scheduleEnabled,
                 gaming: root.gaming,
+                count: root.count,
                 activeClass: ToplevelManager.activeToplevel?.appId ?? "",
                 apps: s.apps
             });

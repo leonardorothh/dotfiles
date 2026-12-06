@@ -3,20 +3,40 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.config
 
 // Warm screen filter through hyprsunset. The shell owns the hyprsunset
 // process: enabling starts it, disabling stops it (hyprsunset restores the
-// normal gamma when it exits).
+// normal gamma when it exits). The temperature is a user setting
+// (Settings.displays.nightLightKelvin); a change while on goes to the
+// running hyprsunset through its IPC (`hyprctl hyprsunset temperature`).
 Singleton {
     id: root
 
     property bool enabled: false
     property bool available: false
+    readonly property int kelvin: Settings.displays.nightLightKelvin
 
     function toggle() {
         if (available)
             enabled = !enabled;
+    }
+
+    // Show a temperature without saving it (slider drag in Settings).
+    function preview(k) {
+        if (sunset.running) {
+            ipc.command = ["hyprctl", "hyprsunset", "temperature", String(Math.round(k))];
+            ipc.running = true;
+        }
+    }
+
+    onKelvinChanged: preview(kelvin)
+
+    Process {
+        id: ipc
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim() !== "ok")
+                console.warn("NightLight: hyprctl hyprsunset:", text.trim())
+        }
     }
 
     // Is hyprsunset installed?
@@ -30,7 +50,7 @@ Singleton {
         id: sunset
         running: root.enabled && root.available
         // setpriv: ends with the shell, even when it is killed.
-        command: ["setpriv", "--pdeathsig", "TERM", "--", "hyprsunset", "-t", String(Config.nightLight.temperature)]
+        command: ["setpriv", "--pdeathsig", "TERM", "--", "hyprsunset", "-t", String(root.kelvin)]
         onExited: exitCode => {
             // Exited on its own (crash, another instance): reflect it.
             if (root.enabled && exitCode !== 0) {

@@ -113,6 +113,7 @@ Item {
                 font.pixelSize: Appearance.font.size.small
             }
             Row {
+                visible: Weather.configured
                 topPadding: Appearance.spacing.xs
                 spacing: Appearance.spacing.xs
 

@@ -22,6 +22,10 @@ Rectangle {
         input.forceActiveFocus();
     }
 
+    function unfocus() {
+        input.focus = false;
+    }
+
     implicitWidth: 220
     implicitHeight: 30
     radius: height / 2

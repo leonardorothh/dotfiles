@@ -2,5 +2,6 @@
   "profiles": {},
   "active": "",
   "popupOnUnknown": true,
+  "nightLightKelvin": 4000,
   "brightness": {}
 }

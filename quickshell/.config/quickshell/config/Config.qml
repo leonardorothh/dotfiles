@@ -48,14 +48,19 @@ Singleton {
         readonly property int pollMs: 250
     }
 
-    // Night light (hyprsunset) color temperature in Kelvin.
+    // Night light (hyprsunset): range of the temperature slider in Kelvin.
+    // The chosen value is a user setting (`Settings.displays.nightLightKelvin`).
     readonly property QtObject nightLight: QtObject {
-        readonly property int temperature: 4000
+        readonly property int minKelvin: 2500
+        readonly property int maxKelvin: 6000
+        readonly property int stepKelvin: 250
     }
 
     // Wallpapers (Wallpaper service and Settings > Wallpaper).
     readonly property QtObject wallpaper: QtObject {
         readonly property string directory: Quickshell.env("HOME") + "/Pictures/Wallpapers"
+        // Wallpapers shipped with the rice package (tools/gen-wallpaper.py).
+        readonly property string shippedDirectory: Quickshell.env("HOME") + "/.config/rice/wallpapers"
         // matugen needs an explicit index without a terminal; 0 is the most
         // dominant source color.
         readonly property int sourceColorIndex: 0

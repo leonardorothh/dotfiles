@@ -1,0 +1,16 @@
+{
+    "notch": true,
+    "showWeather": false,
+    "showDate": false,
+    "showTime": true,
+    "clock24h": false,
+    "showBattery": false,
+    "topGap": 6,
+    "height": 30,
+    "padding": 14,
+    "customOpacity": true,
+    "opacity": 1.0,
+    "pillWorkspaces": false,
+    "workspaceMin": 5,
+    "visualizer": true
+}

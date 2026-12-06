@@ -61,7 +61,7 @@ Item {
                 width: toggles.tileWidth
                 icon: NightLight.enabled ? "\u{f1a4c}" : "\u{f1a4d}" // lightbulb-night
                 title: "Night Light"
-                status: !NightLight.available ? "Install hyprsunset" : (NightLight.enabled ? Config.nightLight.temperature + " K" : "Off")
+                status: !NightLight.available ? "Install hyprsunset" : (NightLight.enabled ? Settings.displays.nightLightKelvin + " K" : "Off")
                 checked: NightLight.enabled
                 available: NightLight.available
                 onToggled: NightLight.toggle()

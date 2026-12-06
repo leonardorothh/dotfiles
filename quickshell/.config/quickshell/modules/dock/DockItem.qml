@@ -45,12 +45,13 @@ Item {
             fallback: "\u{f08c6}" // application
         }
 
-        Icon {
+        // The apps button shows the Atol mark.
+        SvgIcon {
             visible: root.item === null
             anchors.centerIn: parent
-            icon: "\u{f003b}" // apps
+            name: "atol"
             color: Colors.primary
-            font.pixelSize: Math.round(root.maxSize * 0.8)
+            size: Math.round(root.maxSize * 0.8)
         }
     }
 

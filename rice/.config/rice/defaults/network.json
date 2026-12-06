@@ -1,0 +1,16 @@
+{
+    "proxy": {
+        "mode": "none",
+        "http": "",
+        "https": "",
+        "socks": "",
+        "ignore": [
+            "localhost",
+            "127.0.0.0/8",
+            "::1"
+        ],
+        "pacUrl": ""
+    },
+    "speedHistory": [],
+    "firewallExceptions": []
+}

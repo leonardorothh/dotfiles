@@ -162,7 +162,7 @@ Singleton {
         function set(key: string, value: string): string {
             if (!DockSettings.keys.includes(key))
                 return "unknown key " + key + " (" + DockSettings.keys.join(", ") + ")";
-            DockSettings.set(key, Logic.parse(key, value));
+            DockSettings.set(key, Logic.parse(key, value, Settings.dock.defaults));
             return String(DockSettings[key]);
         }
         function save(): void {

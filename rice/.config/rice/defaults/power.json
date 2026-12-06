@@ -1,0 +1,8 @@
+{
+    "lidBattery": "suspend",
+    "lidAc": "suspend",
+    "powerButton": "suspend",
+    "autoBrightness": false,
+    "dimMinutes": 4,
+    "dimPercent": 20
+}

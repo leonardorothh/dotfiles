@@ -3,18 +3,22 @@ import qs.components
 import qs.config
 import qs.services
 
-// Temporary event: volume, brightness or keyboard layout changed.
+// Temporary event: volume, brightness or keyboard layout changed, or a
+// short message (OsdMessage).
 Item {
     id: root
 
     // "volume" | "brightness" | "ddc" (external screen, DdcBrightness) |
-    // "layout" (keyboard, Input.nextLayout)
+    // "layout" (keyboard, Input.nextLayout) | "message" (OsdMessage.show)
     property string kind: "volume"
 
     readonly property real value: kind === "volume" ? (Audio.muted ? 0 : Audio.volume) : (kind === "ddc" ? DdcBrightness.osdLevel : Brightness.level)
-    readonly property bool isLayout: kind === "layout"
+    readonly property bool isMessage: kind === "message"
+    readonly property bool isText: kind === "layout" || isMessage
     readonly property string glyph: {
-        if (isLayout)
+        if (isMessage)
+            return OsdMessage.glyph;
+        if (kind === "layout")
             return "\u{f030c}"; // keyboard
         if (kind !== "volume")
             return value < 0.34 ? "\u{f00de}" : (value < 0.67 ? "\u{f00df}" : "\u{f00e0}");
@@ -37,7 +41,7 @@ Item {
     }
 
     StyledText {
-        visible: root.isLayout
+        visible: root.isText
         anchors.left: icon.right
         anchors.leftMargin: Appearance.spacing.md
         anchors.right: parent.right
@@ -45,12 +49,12 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
-        text: Input.layoutAlone ? "Only one layout" : Input.layoutName
+        text: root.isMessage ? OsdMessage.text : (Input.layoutAlone ? "Only one layout" : Input.layoutName)
         font.pixelSize: Appearance.font.size.small
     }
 
     ProgressLine {
-        visible: !root.isLayout
+        visible: !root.isText
         anchors.left: icon.right
         anchors.leftMargin: Appearance.spacing.md
         anchors.right: label.left
@@ -63,7 +67,7 @@ Item {
 
     StyledText {
         id: label
-        visible: !root.isLayout
+        visible: !root.isText
         anchors.right: parent.right
         anchors.rightMargin: Appearance.spacing.lg
         anchors.verticalCenter: parent.verticalCenter

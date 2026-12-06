@@ -13,7 +13,7 @@ Column {
 
     spacing: Appearance.spacing.xl
 
-    readonly property var minuteOptions: [0, 1, 2, 3, 5, 10, 15, 30, 60]
+    readonly property var minuteOptions: [0, 1, 2, 3, 4, 5, 10, 15, 30, 60]
     readonly property var actions: [
         {
             value: "none",

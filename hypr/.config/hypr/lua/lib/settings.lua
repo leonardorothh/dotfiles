@@ -63,7 +63,7 @@ end
 
 -- Domains that must have a defaults file: their absence means the rice
 -- package is not stowed.
-M.with_defaults = { hyprland = true, input = true, displays = true }
+M.with_defaults = { hyprland = true, input = true, displays = true, appearance = true, network = true, shortcuts = true }
 
 -- Kind of a JSON value for type checks: "object", "list" or the Lua type.
 local function kind(v)
@@ -87,6 +87,44 @@ local function sanitize(domain, user, defaults, prefix)
             end
         end
     end
+end
+
+-- Cursor families that follow the theme's mode: { dark suffix, light
+-- suffix, suffix of the family name }. Same list in services/Look.qml.
+--   Atol-Dark / Atol-Light                      -> Atol
+--   Bibata-Modern-Classic / Bibata-Modern-Ice   -> Bibata-Modern
+--   Bibata-Modern-Classic-Right / ...-Ice-Right -> Bibata-Modern-Right
+M.cursor_pairs = {
+    { "-Dark", "-Light", "" },
+    { "-Classic", "-Ice", "" },
+    { "-Classic-Right", "-Ice-Right", "-Right" },
+}
+
+-- The theme to use for a cursor setting: a family resolves to its dark or
+-- light theme by the theme's mode; any other name is used as is.
+function M.cursor_for_mode(name)
+    local home = os.getenv("HOME") or ""
+    local function exists(theme)
+        for _, base in ipairs({ home .. "/.local/share/icons", home .. "/.icons", "/usr/share/icons" }) do
+            local f = io.open(base .. "/" .. theme .. "/index.theme", "r")
+            if f then
+                f:close()
+                return true
+            end
+        end
+        return false
+    end
+    for _, pair in ipairs(M.cursor_pairs) do
+        local dark, light, suffix = pair[1], pair[2], pair[3]
+        if suffix == "" or name:sub(-#suffix) == suffix then
+            local base = name:sub(1, #name - #suffix)
+            if exists(base .. dark) and exists(base .. light) then
+                M.reload("theme") -- the mode may have changed since the last read
+                return base .. (M.load("theme").mode == "light" and light or dark)
+            end
+        end
+    end
+    return name
 end
 
 -- Merged settings of a domain (cached until reload). Never nil.
@@ -179,6 +217,14 @@ M.registry = {
     -- Keys of the hyprland domain that are not Hyprland options: taken out
     -- of the tree before it goes to hl.config.
     hyprland = {
+        -- Curves, then leaves, then the multiplier: each step uses the ones
+        -- before it (theme/animations.lua).
+        { "animations.curves", "table", function(v)
+            require("theme.animations").set_curves(v)
+        end },
+        { "animations.leaves", "table", function(v)
+            require("theme.animations").set_leaves(v)
+        end },
         -- Animation speed multiplier (2 = twice as fast).
         { "animations.speed", "number", function(v)
             require("theme.animations").apply(v)
@@ -194,6 +240,7 @@ M.registry = {
         -- HYPRCURSOR for Hyprland itself).
         { "cursorTheme", "string", function(v, _, all)
             if v == "" then return end
+            v = M.cursor_for_mode(v)
             local size = tostring(math.floor(tonumber(all.cursorSize) or 24))
             hl.env("XCURSOR_THEME", v)
             hl.env("XCURSOR_SIZE", size)

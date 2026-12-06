@@ -3,8 +3,8 @@ import QtQuick.Effects
 import qs.config
 import qs.services
 
-// Round user picture from `Settings.avatarPath`, or a person icon when the
-// image is missing.
+// Round user picture from `Settings.avatarPath`, or the Atol mark in the
+// theme's accent when there is no picture (the default avatar).
 Item {
     id: root
 
@@ -17,15 +17,16 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: width / 2
-        color: Colors.alpha(Colors.foreground, 0.18)
+        color: Colors.surfaceContainer
         border.width: 1
         border.color: Colors.alpha(Colors.foreground, 0.25)
         visible: picture.status !== Image.Ready
 
-        Icon {
+        SvgIcon {
             anchors.centerIn: parent
-            icon: "\u{f0004}" // account
-            font.pixelSize: root.size * 0.5
+            name: "atol"
+            color: Colors.primary
+            size: root.size * 0.62
         }
     }
 

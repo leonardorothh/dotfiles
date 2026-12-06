@@ -1,0 +1,44 @@
+{
+  "name": "Atol Light",
+  "family": "Atol",
+  "variant": "Light",
+  "mode": "light",
+  "pair": "dark",
+  "source": "Atol Shell palette: coral, lagoon, sand",
+  "surfaces": {
+    "background": "#FBF7F4",
+    "surface": "#F3EDE9",
+    "surface_container": "#EBE4DF",
+    "surface_bright": "#E2DAD4",
+    "border_inactive": "#CFC5BF",
+    "shadow": "#3A2E2A"
+  },
+  "text": {
+    "foreground": "#1F1A18",
+    "foreground_muted": "#665B56",
+    "on_accent": "#FFFFFF"
+  },
+  "accents": {
+    "primary": "#B8431A",
+    "secondary": "#0D6B60",
+    "tertiary": "#7A580B"
+  },
+  "semantic_ansi": {
+    "black": "#1F1A18",
+    "red": "#B3261E",
+    "green": "#276E3D",
+    "yellow": "#7A580B",
+    "blue": "#2F63A8",
+    "magenta": "#A83E78",
+    "cyan": "#0D6B60",
+    "white": "#D6CEC9",
+    "bright_black": "#756A65",
+    "bright_red": "#C9473F",
+    "bright_green": "#3F9A5A",
+    "bright_yellow": "#A87D14",
+    "bright_blue": "#4A7CC2",
+    "bright_magenta": "#C25A93",
+    "bright_cyan": "#1F9486",
+    "bright_white": "#FFFFFF"
+  }
+}

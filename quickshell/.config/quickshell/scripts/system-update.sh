@@ -91,6 +91,8 @@ fi
 
 # Before the last notification, which may stay unanswered for hours.
 release_lock
+# Pending settings migrations (a dotfiles pull may have brought some).
+sh "$dir/run-migrations.sh" >>"$log" 2>&1 9>&-
 qs ipc call updates check
 
 if [ -n "$failed" ]; then

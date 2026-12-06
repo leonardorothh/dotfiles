@@ -112,6 +112,46 @@ Singleton {
     }
 
     property bool _rerenderPending: false
+
+    // The matugen outputs are not versioned: on a fresh install none exists,
+    // so render once when the shell starts and any of them is missing.
+    property bool _queried: false
+    readonly property bool _readyToCheck: _queried && Settings.loaded
+    on_ReadyToCheckChanged: if (_readyToCheck) {
+        if (!current && Settings.wallpaper.defaultImage)
+            seeder.running = true;
+        else
+            outputsCheck.running = true;
+    }
+
+    // Fresh install (awww shows no image yet): copy the shipped wallpapers
+    // into the gallery, keeping files already there, then apply the default
+    // one for the theme's mode. Applying renders the theme files too.
+    Process {
+        id: seeder
+        command: ["sh", "-c", 'mkdir -p "$2" && cp -n -- "$1"/*.jpg "$2"/', "sh", Config.wallpaper.shippedDirectory, Config.wallpaper.directory]
+        onExited: code => {
+            if (code !== 0)
+                console.warn("Wallpaper: copying the shipped wallpapers exited with", code);
+            root.makeThumbnails();
+            const name = Settings.wallpaper.defaultImage + "-" + Theme.mode + ".jpg";
+            const copied = Config.wallpaper.directory + "/" + name;
+            root.apply(code === 0 ? copied : Config.wallpaper.shippedDirectory + "/" + name);
+        }
+    }
+
+    Process {
+        id: outputsCheck
+        command: ["sh", "-c", 'sed -n \'s|^output_path = "~/\\(.*\\)"$|\\1|p\' "$HOME/.config/matugen/config.toml" | while read -r f; do [ -s "$HOME/$f" ] || exit 1; done']
+        onExited: code => {
+            if (code === 0 || root.busy)
+                return;
+            console.info("Wallpaper: generated theme files missing, rendering");
+            root.applying = root.current || Theme.path;
+            root._path = root.current;
+            root._runMatugen(root.current);
+        }
+    }
     property string _path: ""
     property bool _colors: false
 
@@ -268,6 +308,7 @@ Singleton {
                 const img = root._imageOf(root.colorSource);
                 if (img)
                     root.current = img;
+                root._queried = true;
             }
         }
     }

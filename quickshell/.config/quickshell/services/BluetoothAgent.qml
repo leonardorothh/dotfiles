@@ -33,7 +33,7 @@ Singleton {
 
     // Where the request shows: a dialog in the settings window while that
     // window has the focus, else the island (`bluetooth` mode).
-    readonly property bool settingsFocused: ShellState.settingsOpen && (Hyprland.activeToplevel?.title ?? "") === "Rice Settings"
+    readonly property bool settingsFocused: ShellState.settingsOpen && (Hyprland.activeToplevel?.title ?? "") === "Atol Settings"
     readonly property bool showInSettings: request !== null && settingsFocused
     readonly property bool showInIsland: request !== null && !settingsFocused
     property string busName: ""
