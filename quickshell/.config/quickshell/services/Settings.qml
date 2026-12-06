@@ -249,9 +249,10 @@ Singleton {
         // Icon theme family; "<name>-Dark" / "<name>-Light" are used
         // per mode when they exist (Papirus -> Papirus-Dark).
         property string iconTheme
-        // Papirus folder color (papirus-folders -C). Empty: not
-        // managed, keep whatever the system has.
-        property string folderColor
+        // Papirus folder color in dark and in light mode (a Papirus color
+        // name: grey, orange, ...; see Look.folderColors).
+        property string folderColorDark
+        property string folderColorLight
         property string cursorTheme
         property int cursorSize
         property bool animations

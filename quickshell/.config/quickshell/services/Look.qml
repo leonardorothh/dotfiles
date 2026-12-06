@@ -16,7 +16,7 @@ Singleton {
     id: root
 
     // Keys of Settings.appearance mirrored by the draft.
-    readonly property var keys: ["accentFromWallpaper", "opacity", "blur", "shadows", "radius", "fontText", "fontDisplay", "fontSize", "fontWeight", "iconTheme", "folderColor", "cursorTheme", "cursorSize", "animations", "animationSpeed", "scale"]
+    readonly property var keys: ["accentFromWallpaper", "opacity", "blur", "shadows", "radius", "fontText", "fontDisplay", "fontSize", "fontWeight", "iconTheme", "folderColorDark", "folderColorLight", "cursorTheme", "cursorSize", "animations", "animationSpeed", "scale"]
 
     // Draft, filled from Settings.appearance once created (revert()).
     property bool accentFromWallpaper
@@ -29,7 +29,8 @@ Singleton {
     property int fontSize
     property string fontWeight
     property string iconTheme
-    property string folderColor
+    property string folderColorDark
+    property string folderColorLight
     property string cursorTheme
     property int cursorSize
     property bool animations
@@ -59,8 +60,6 @@ Singleton {
     }
 
     function save() {
-        if (folderColor && folderColor !== Settings.appearance.folderColor)
-            applyFolderColor(folderColor);
         for (const k of keys)
             if (!_same(root[k], Settings.appearance[k]))
                 Settings.appearance[k] = root[k];
@@ -80,9 +79,14 @@ Singleton {
                 root[k] = d[k];
     }
 
-    // Icon theme directory for a mode: "<family>-Dark" when it exists.
+    // Icon theme directory for a mode: Papirus uses the per-mode folder
+    // color themes (Papirus-Atol-Dark/-Light, scripts/papirus-folders-user.sh)
+    // once built; any other family "<family>-Dark" when it exists.
     function iconThemeFor(mode) {
-        const variant = iconTheme + (mode === "light" ? "-Light" : "-Dark");
+        const suffix = mode === "light" ? "-Light" : "-Dark";
+        if (iconTheme === "Papirus" && _folderThemesReady)
+            return "Papirus-Atol" + suffix;
+        const variant = iconTheme + suffix;
         return _iconDirs.includes(variant) ? variant : iconTheme;
     }
 
@@ -114,7 +118,6 @@ Singleton {
     function rescan() {
         fontScan.running = true;
         themeScan.running = true;
-        folderScan.running = true;
     }
 
     // Saved values changed (load, save, hand edit): take them when the draft
@@ -151,7 +154,10 @@ Singleton {
         function onIconThemeChanged() {
             root._sync();
         }
-        function onFolderColorChanged() {
+        function onFolderColorDarkChanged() {
+            root._sync();
+        }
+        function onFolderColorLightChanged() {
             root._sync();
         }
         function onCursorThemeChanged() {
@@ -340,63 +346,51 @@ Singleton {
         }
     }
 
-    // ---- Papirus folder colors (papirus-folders) ----
-    // Applied on Save only: it rewrites /usr/share/icons/Papirus as root
-    // (pkexec; the shell's polkit agent asks for the password).
+    // ---- Papirus folder colors, one per mode ----
+    // scripts/papirus-folders-user.sh builds Papirus-Atol-Dark and
+    // Papirus-Atol-Light in ~/.local/share/icons (links to Papirus' colored
+    // folders, no root); iconThemeFor() picks them for Papirus. Rebuilt live
+    // from the draft, like the other appearance previews.
 
-    // Folder color the Papirus theme has now (from its folder.svg link).
-    property string systemFolderColor: ""
-    property bool folderToolInstalled: false
-    property bool folderApplying: false
     // Colors with a folder icon in Papirus.
     readonly property var folderColors: ["adwaita", "black", "blue", "bluegrey", "breeze", "brown", "carmine", "cyan", "darkcyan", "deeporange", "green", "grey", "indigo", "magenta", "nordic", "orange", "palebrown", "paleorange", "pink", "red", "teal", "violet", "white", "yaru", "yellow"]
     readonly property string papirusDir: "/usr/share/icons/Papirus"
+    property bool _folderThemesReady: false
 
     function folderIcon(color) {
         return "file://" + papirusDir + "/48x48/places/folder-" + color + ".svg";
     }
 
-    function applyFolderColor(color) {
-        if (!folderToolInstalled) {
-            console.warn("Look: papirus-folders is not installed");
-            return;
+    readonly property string _folderState: folderColorDark && folderColorLight ? folderColorDark + "/" + folderColorLight : ""
+    on_FolderStateChanged: if (_folderState)
+        folderTimer.restart()
+
+    Timer {
+        id: folderTimer
+        interval: 300
+        onTriggered: {
+            if (folderProc.running) {
+                restart();
+                return;
+            }
+            folderProc.command = [Quickshell.shellDir + "/scripts/papirus-folders-user.sh", root.folderColorDark, root.folderColorLight];
+            folderProc.running = true;
         }
-        folderProc.color = color;
-        folderProc.command = ["pkexec", "papirus-folders", "-C", color, "--theme", "Papirus"];
-        folderApplying = true;
-        folderProc.running = true;
     }
 
     Process {
         id: folderProc
-        property string color: ""
         stderr: StdioCollector {
             id: folderErr
         }
         onExited: code => {
-            root.folderApplying = false;
-            folderScan.running = true;
             if (code !== 0) {
-                // Cancelled or failed: the saved choice follows the system.
-                console.warn("Look: papirus-folders exited with", code, "-", folderErr.text.trim());
-                Settings.appearance.folderColor = "";
-                root.folderColor = "";
-            } else {
-                // Apps pick up the new folders after an icon cache refresh.
-                Theme.applyAppMode();
+                console.warn("Look: papirus-folders-user exited with", code, "-", folderErr.text.trim());
+                return;
             }
-        }
-    }
-
-    Process {
-        id: folderScan
-        command: ["sh", "-c", 'command -v papirus-folders >/dev/null && echo tool; readlink "$1/48x48/places/folder.svg"', "sh", root.papirusDir]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.folderToolInstalled = text.includes("tool");
-                const m = text.match(/folder-([a-z]+)\.svg/);
-                root.systemFolderColor = m ? m[1] : "";
-            }
+            root._folderThemesReady = true;
+            // Apps pick up the folders with the icon theme of the mode.
+            Theme.applyAppMode();
         }
     }
 
@@ -430,9 +424,11 @@ Singleton {
                 }
                 root._iconDirs = dirs;
                 // Families: "Papirus-Dark" folds into "Papirus" when it exists.
+                // Not a choice: Papirus-Atol-* (the folder color themes) and
+                // AdwaitaLegacy (Adwaita's fallback for old icon names).
                 root.iconThemes = dirs.filter(n => {
                     const m = n.match(/^(.*)-(Dark|Light|dark|light)$/);
-                    return !(m && dirs.includes(m[1]));
+                    return !(m && dirs.includes(m[1])) && !n.startsWith("Papirus-Atol") && n !== "AdwaitaLegacy";
                 });
                 root._cursorDirs = cursors;
                 // A family's two themes show once, by the family name

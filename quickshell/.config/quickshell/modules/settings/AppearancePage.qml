@@ -312,45 +312,58 @@ Column {
                 onSelected: v => Look.set("iconTheme", v)
             }
         }
-        SettingRow {
-            id: folderRow
-            readonly property string shown: Look.folderColor || Look.systemFolderColor
-            visible: Look.iconTheme === "Papirus"
-            enabled: Look.folderToolInstalled && !Look.folderApplying
-            label: "Folder color"
-            description: !Look.folderToolInstalled ? "Install papirus-folders (AUR) to change it" : (Look.folderApplying ? "Applying..." : "Applied on Save (asks for your password)")
-            valueText: shown
-            below: Flow {
-                width: parent.width
-                spacing: Appearance.spacing.xs
+        Repeater {
+            // Papirus folder color per mode (no password: user themes).
+            model: [
+                {
+                    key: "folderColorDark",
+                    label: "Folder color, dark mode"
+                },
+                {
+                    key: "folderColorLight",
+                    label: "Folder color, light mode"
+                }
+            ]
 
-                Repeater {
-                    model: Look.folderColors
+            SettingRow {
+                id: folderRow
+                required property var modelData
+                readonly property string shown: Look[modelData.key]
+                visible: Look.iconTheme === "Papirus"
+                label: modelData.label
+                valueText: shown
+                below: Flow {
+                    width: parent.width
+                    spacing: Appearance.spacing.xs
 
-                    Rectangle {
-                        required property string modelData
-                        readonly property bool isSel: modelData === folderRow.shown
-                        width: 36
-                        height: 36
-                        radius: Appearance.rounding.small
-                        color: isSel ? Colors.alpha(Colors.primary, 0.22) : (swatchArea.containsMouse ? Colors.alpha(Colors.foreground, 0.08) : "transparent")
-                        border.width: isSel ? 2 : 0
-                        border.color: Colors.primary
+                    Repeater {
+                        model: Look.folderColors
 
-                        Image {
-                            anchors.centerIn: parent
-                            width: 26
-                            height: 26
-                            sourceSize: Qt.size(52, 52)
-                            source: Look.folderIcon(parent.modelData)
-                            asynchronous: true
-                        }
-                        MouseArea {
-                            id: swatchArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: Look.set("folderColor", parent.modelData)
+                        Rectangle {
+                            required property string modelData
+                            readonly property bool isSel: modelData === folderRow.shown
+                            width: 36
+                            height: 36
+                            radius: Appearance.rounding.small
+                            color: isSel ? Colors.alpha(Colors.primary, 0.22) : (swatchArea.containsMouse ? Colors.alpha(Colors.foreground, 0.08) : "transparent")
+                            border.width: isSel ? 2 : 0
+                            border.color: Colors.primary
+
+                            Image {
+                                anchors.centerIn: parent
+                                width: 26
+                                height: 26
+                                sourceSize: Qt.size(52, 52)
+                                source: Look.folderIcon(parent.modelData)
+                                asynchronous: true
+                            }
+                            MouseArea {
+                                id: swatchArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Look.set(folderRow.modelData.key, parent.modelData)
+                            }
                         }
                     }
                 }
