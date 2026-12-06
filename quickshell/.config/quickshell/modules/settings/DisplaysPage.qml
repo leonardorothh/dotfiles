@@ -79,6 +79,36 @@ Column {
 
     SettingsCard {
         width: parent.width
+        title: "Night Light"
+
+        SettingRow {
+            label: "Night light"
+            description: NightLight.available ? "Warmer colors for the evening" : "Install hyprsunset to use it"
+            control: Toggle {
+                enabled: NightLight.available
+                checked: NightLight.enabled
+                onToggled: NightLight.toggle()
+            }
+        }
+        SettingRow {
+            label: "Color temperature"
+            description: "Lower is warmer"
+            valueText: kelvinSlider.shown + " K"
+            below: StepSlider {
+                id: kelvinSlider
+                width: parent.width
+                from: Config.nightLight.minKelvin
+                to: Config.nightLight.maxKelvin
+                stepSize: Config.nightLight.stepKelvin
+                value: Settings.displays.nightLightKelvin
+                onMoved: v => NightLight.preview(v)
+                onCommitted: v => Settings.displays.nightLightKelvin = Math.round(v)
+            }
+        }
+    }
+
+    SettingsCard {
+        width: parent.width
         title: "Profiles"
 
         SettingRow {

@@ -446,6 +446,8 @@ Singleton {
         property string active
         // Open the projection popup for a set of screens never seen.
         property bool popupOnUnknown
+        // Night light (hyprsunset) color temperature in Kelvin.
+        property int nightLightKelvin
         // { <identity>: 0..100 }: DDC brightness of external screens.
         property var brightness
     }

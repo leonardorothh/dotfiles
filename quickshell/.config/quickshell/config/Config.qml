@@ -48,9 +48,12 @@ Singleton {
         readonly property int pollMs: 250
     }
 
-    // Night light (hyprsunset) color temperature in Kelvin.
+    // Night light (hyprsunset): range of the temperature slider in Kelvin.
+    // The chosen value is a user setting (`Settings.displays.nightLightKelvin`).
     readonly property QtObject nightLight: QtObject {
-        readonly property int temperature: 4000
+        readonly property int minKelvin: 2500
+        readonly property int maxKelvin: 6000
+        readonly property int stepKelvin: 250
     }
 
     // Wallpapers (Wallpaper service and Settings > Wallpaper).
