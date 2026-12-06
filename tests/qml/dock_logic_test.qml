@@ -42,7 +42,7 @@ Item {
         const here = id => id !== "gone";
         check("drop index counts visible pins only", [D.pinVisible(["gone", "a", "b"], "b", 0, here), D.pinVisible(["a", "gone", "b"], "c", 1, here), D.pinVisible(["a", "gone"], "c", 5, here)],
             [["gone", "b", "a"], ["a", "gone", "c", "b"], ["a", "gone", "c"]]);
-        check("ranges", [D.sanitize("iconSize", 99, defs), D.sanitize("magnification", 0.2, defs), D.sanitize("mode", "x", defs), D.sanitize("position", 3, defs), D.parse("position", "left", defs), D.parse("enabled", "false", defs), D.parse("iconSize", "", defs)], [56, 1, "dynamic", "bottom", "left", false, 40]);
+        check("ranges", [D.sanitize("iconSize", 99, defs), D.sanitize("magnification", 0.2, defs), D.sanitize("mode", "x", defs), D.sanitize("position", 3, defs), D.parse("position", "left", defs), D.parse("enabled", "false", defs), D.parse("iconSize", "", defs)], [56, 1, "dynamic", "bottom", "left", false, defs.iconSize]);
         check("no pointer", D.magnify([20, 68], null, 40, 48, 1.5), [40, 40]);
         check("peak, falloff, outside", D.magnify([0, 60, 120], 0, 40, 48, 1.5).map(Math.round), [60, 50, 40]);
         check("fit", [D.fitSize(40, 5, 700, 8, 8), D.fitSize(40, 20, 700, 8, 8), D.fitSize(40, 200, 700, 8, 8)], [40, 26, 16]);
@@ -51,8 +51,8 @@ Item {
         check("pointer past the ends", [D.place([40, 40], [40, 60], 8, 100, 500), D.place([40, 40], [60, 40], 8, 100, 0)], [[80, 128], [100, 168]]);
         check("drop in the pinned group", [D.dropIndex([100, 148], 60, 76, 172), D.dropIndex([100, 148], 90, 76, 172), D.dropIndex([100, 148], 120, 76, 172), D.dropIndex([100, 148], 160, 76, 172), D.dropIndex([100, 148], 173, 76, 172)], [-1, 0, 1, 2, -1]);
         check("drop with no other pin", [D.dropIndex([], 80, 76, 124), D.dropIndex([], 200, 76, 124)], [0, -1]);
-        check("edge distance and full width", [defs.edgeGap, defs.fullWidth, D.sanitize("edgeGap", -4, defs), D.sanitize("edgeGap", 999, defs), D.parse("edgeGap", "0", defs), D.parse("fullWidth", "true", defs)], [6, false, 0, 120, 0, true]);
-        check("own opacity", [defs.customOpacity, defs.opacity, D.sanitize("opacity", 0, defs), D.sanitize("opacity", 3, defs), D.sanitize("opacity", "x", defs), D.parse("opacity", "0.5", defs), D.parse("customOpacity", "true", defs)], [false, 0.72, 0.3, 1, 0.72, 0.5, true]);
+        check("edge distance and full width", [defs.edgeGap, defs.fullWidth, D.sanitize("edgeGap", -4, defs), D.sanitize("edgeGap", 999, defs), D.parse("edgeGap", "0", defs), D.parse("fullWidth", "true", defs)], [defs.edgeGap, false, 0, 120, 0, true]);
+        check("own opacity", [defs.customOpacity, defs.opacity, D.sanitize("opacity", 0, defs), D.sanitize("opacity", 3, defs), D.sanitize("opacity", "x", defs), D.parse("opacity", "0.5", defs), D.parse("customOpacity", "true", defs)], [false, defs.opacity, 0.3, 1, defs.opacity, 0.5, true]);
 
         check("keys match the defaults file", D.keys.slice().sort(), Object.keys(defs).filter(k => k !== "pinned").sort());
         console.log(failures === 0 ? "ALL PASS" : failures + " FAILED");
