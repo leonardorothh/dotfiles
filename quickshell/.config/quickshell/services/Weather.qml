@@ -4,12 +4,17 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "WeatherLogic.js" as Logic
 
 // Current weather from Open-Meteo, refreshed periodically.
 // Exposes the raw values plus the icon glyph and temperature band used by
 // the bar (icon shape and color follow the temperature).
 Singleton {
     id: root
+
+    // No city chosen yet (the product default): nothing is fetched and the
+    // temperature stays hidden.
+    readonly property bool configured: Settings.weather.city !== ""
 
     property bool ready: false
     property real temperature: 0
@@ -20,7 +25,7 @@ Singleton {
     readonly property string band: temperature < Config.weather.coldBelow ? "cold" : (temperature > Config.weather.hotAbove ? "hot" : "mild")
 
     readonly property string temperatureText: ready ? Math.round(temperature) + "°C" : "--°C"
-    readonly property string description: ready ? _describe(code) : "Loading"
+    readonly property string description: !configured ? "No city set" : (ready ? _describe(code) : "Loading")
 
     // Material Design glyphs from the Nerd Font.
     readonly property string icon: {
@@ -84,7 +89,7 @@ Singleton {
     }
 
     function refresh() {
-        if (!fetcher.running)
+        if (configured && !fetcher.running)
             fetcher.running = true;
     }
 
@@ -125,5 +130,61 @@ Singleton {
         id: retry
         interval: Config.weather.retrySeconds * 1000
         onTriggered: root.refresh()
+    }
+
+    // City search for Settings (Open-Meteo geocoding). `places` holds the
+    // last answer; choose() stores one as the location.
+    property var places: []
+    property bool searching: false
+    property string searchError: ""
+
+    function search(query) {
+        const url = Logic.searchUrl(query);
+        places = [];
+        searchError = "";
+        if (url === "")
+            return;
+        searcher.running = false;
+        searcher.command = ["curl", "-sf", "--max-time", "10", url];
+        searching = true;
+        searcher.running = true;
+    }
+
+    function choose(place) {
+        Settings.weather.city = place.city;
+        Settings.weather.latitude = place.latitude;
+        Settings.weather.longitude = place.longitude;
+        Settings.weather.timezone = place.timezone;
+        places = [];
+    }
+
+    function clearLocation() {
+        Settings.weather.city = "";
+        Settings.weather.latitude = 0;
+        Settings.weather.longitude = 0;
+        Settings.weather.timezone = "auto";
+        ready = false;
+    }
+
+    Process {
+        id: searcher
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.searching = false;
+                try {
+                    root.places = Logic.parsePlaces(text);
+                    if (root.places.length === 0)
+                        root.searchError = "No city found";
+                } catch (e) {
+                    root.searchError = "Search failed";
+                }
+            }
+        }
+        onExited: exitCode => {
+            if (exitCode !== 0) {
+                root.searching = false;
+                root.searchError = "Search failed, check the connection";
+            }
+        }
     }
 }

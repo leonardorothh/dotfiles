@@ -53,7 +53,7 @@ Item {
             B.separated(["equalizer", "focus", "clock"], "focus"), B.separated(["focus", "clock"], "clock"), B.separated(["equalizer", "workspaces"], "workspaces")],
             [false, false, true, true, true]);
         check("clamp", [B.sanitize("topGap", 99, defs), B.sanitize("height", 2, defs), B.sanitize("padding", 12.6, defs), B.sanitize("opacity", 0, defs), B.sanitize("workspaceMin", 50, defs)], [16, 24, 13, 0.3, 10]);
-        check("wrong type", [B.sanitize("height", "tall", defs), B.sanitize("notch", "yes", defs), B.sanitize("opacity", null, defs), B.sanitize("topGap", NaN, defs)], [30, false, 0.72, 6]);
+        check("wrong type", [B.sanitize("height", "tall", defs), B.sanitize("notch", "yes", defs), B.sanitize("opacity", null, defs), B.sanitize("topGap", NaN, defs)], [30, defs.notch, defs.opacity, 6]);
         check("parse ipc", [B.parse("notch", "true", defs), B.parse("notch", "false", defs), B.parse("height", "36", defs), B.parse("height", "abc", defs), B.parse("height", "", defs)], [true, false, 36, 30, 30]);
         check("12h", B.timeFormats(false), { time: "hh:mm AP", ampm: "AP" });
         check("24h", B.timeFormats(true), { time: "HH:mm", ampm: "" });
@@ -61,6 +61,10 @@ Item {
         check("short 12h", [B.shortTime(at(17, 7), false), B.shortTime(at(0, 5), false), B.shortTime(at(12, 0), false)], ["5:07", "12:05", "12:00"]);
         check("short 24h", [B.shortTime(at(17, 7), true), B.shortTime(at(0, 5), true)], ["17:07", "00:05"]);
         check("seconds", [B.seconds(new Date(2026, 11, 5, 1, 2, 7)), B.seconds(new Date(2026, 11, 5, 1, 2, 45))], ["07", "45"]);
+        const noCity = { focus: false, playing: false, hasBattery: false, hasWeather: false };
+        check("weather without a city is hidden", B.segments(with_({ showWeather: true, showDate: true }), noCity), ["date", "clock"]);
+        check("only weather without a city keeps the time", B.segments(with_(only({ showWeather: true })), noCity), ["clock"]);
+        check("weather with a city shows", B.segments(with_({ showWeather: true }), Object.assign({}, noCity, { hasWeather: true })), ["weather", "clock"]);
         check("visualizer on by default", defs.visualizer, true);
         check("visualizer off hides the equalizer", B.segments(with_({ visualizer: false }), { focus: false, playing: true, hasBattery: false }), ["clock"]);
         check("visualizer is not content", B.canSet(with_(allOff), "visualizer", false, false), true);

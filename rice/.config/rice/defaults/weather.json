@@ -1,6 +1,6 @@
 {
-    "city": "Chapecó",
-    "latitude": -27.09639,
-    "longitude": -52.61833,
-    "timezone": "America/Sao_Paulo"
+    "city": "",
+    "latitude": 0,
+    "longitude": 0,
+    "timezone": "auto"
 }

@@ -45,10 +45,11 @@ function parse(key, text, defaults) {
 // The options that put something in the resting pill. At least one stays on.
 const contentKeys = ["pillWorkspaces", "showWeather", "showDate", "showTime", "showBattery"];
 
-// The content options in effect. Battery needs a battery; when nothing is
-// left (hand edited file), the time is.
-function enabledContent(opts, hasBattery) {
-    const on = contentKeys.filter(k => opts[k] && (k !== "showBattery" || hasBattery));
+// The content options in effect. Battery needs a battery and the temperature
+// a city (`hasWeather`, true when left out); when nothing is left (hand
+// edited file, or only the temperature with no city), the time is.
+function enabledContent(opts, hasBattery, hasWeather) {
+    const on = contentKeys.filter(k => opts[k] && (k !== "showBattery" || hasBattery) && (k !== "showWeather" || hasWeather !== false));
     return on.length > 0 ? on : ["showTime"];
 }
 
@@ -62,7 +63,7 @@ function canSet(opts, key, value, hasBattery) {
 // Groups of the pill, in order. The ones that come and go (recording,
 // equalizer, focus timer) stay leftmost, whatever else is on.
 function segments(opts, state) {
-    const on = enabledContent(opts, state.hasBattery);
+    const on = enabledContent(opts, state.hasBattery, state.hasWeather);
     return [
         ["recording", state.recording === true],
         ["equalizer", state.playing && opts.visualizer],

@@ -135,6 +135,7 @@ Column {
 
         ContentRow {
             label: "Temperature"
+            hint: Weather.configured ? "" : "Choose a city under Weather"
             key: "showWeather"
         }
         ContentRow {
@@ -162,6 +163,87 @@ Column {
             label: "Audio visualizer"
             description: "Equalizer in the bar while music plays"
             key: "visualizer"
+        }
+    }
+
+    // Weather location, saved at once (it is not part of the bar draft).
+    SettingsCard {
+        width: parent.width
+        title: "Weather"
+
+        SettingRow {
+            id: cityRow
+            label: "City"
+            description: Weather.configured ? Settings.weather.city + (Weather.ready ? " · " + Weather.temperatureText + " " + Weather.description : "") : "Not set, the temperature stays hidden"
+            control: Row {
+                spacing: Appearance.spacing.sm
+
+                TextField {
+                    id: cityField
+                    width: 200
+                    placeholder: "Search a city"
+                    onAccepted: Weather.search(text)
+                    onCanceled: {
+                        text = "";
+                        Weather.places = [];
+                    }
+                }
+                PillButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Weather.searching ? "Searching" : "Search"
+                    enabled: !Weather.searching && cityField.text.trim().length >= 2
+                    onClicked: Weather.search(cityField.text)
+                }
+                PillButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: Weather.configured
+                    text: "Clear"
+                    onClicked: Weather.clearLocation()
+                }
+            }
+            below: Column {
+                width: parent.width
+                spacing: 2
+
+                StyledText {
+                    visible: Weather.searchError !== ""
+                    text: Weather.searchError
+                    color: Colors.red
+                    font.pixelSize: Appearance.font.size.small
+                }
+
+                Repeater {
+                    model: Weather.places
+
+                    Rectangle {
+                        id: place
+                        required property var modelData
+                        width: parent.width
+                        height: 30
+                        radius: height / 2
+                        color: hover.containsMouse ? Colors.alpha(Colors.foreground, 0.08) : "transparent"
+
+                        StyledText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: Appearance.spacing.md
+                            width: parent.width - 2 * x
+                            elide: Text.ElideRight
+                            text: place.modelData.label
+                        }
+                        MouseArea {
+                            id: hover
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                Weather.choose(place.modelData);
+                                cityField.text = "";
+                                cityField.unfocus();
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
