@@ -289,6 +289,29 @@ S.test("cursor size defaults to 24, empty theme sets nothing", function()
     end)
 end)
 
+S.test("cursor family follows the theme mode", function()
+    local function icons(home)
+        for _, v in ipairs({ "Atol-Dark", "Atol-Light" }) do
+            local dir = home .. "/.local/share/icons/" .. v
+            os.execute("mkdir -p " .. dir)
+            assert(io.open(dir .. "/index.theme", "w")):close()
+        end
+    end
+    with_home({ theme = '{"mode":"dark"}' }, { appearance = '{"cursorTheme":"Atol"}', theme = '{"mode":"light"}' }, function(home)
+        icons(home)
+        local env = record_env()
+        require("lib.settings").apply("appearance")
+        S.eq(env.XCURSOR_THEME, "Atol-Light")
+        S.eq(env.HYPRCURSOR_THEME, "Atol-Light")
+    end)
+    with_home({ theme = '{"mode":"dark"}' }, { appearance = '{"cursorTheme":"Atol"}' }, function(home)
+        icons(home)
+        local env = record_env()
+        require("lib.settings").apply("appearance")
+        S.eq(env.XCURSOR_THEME, "Atol-Dark")
+    end)
+end)
+
 S.test("proxy manual sets both cases", function()
     with_home({}, { network = '{"proxy":{"mode":"manual","http":"h:1","https":"","socks":"s:2","ignore":["localhost","::1"]}}' }, function()
         local env = record_env()

@@ -89,6 +89,25 @@ local function sanitize(domain, user, defaults, prefix)
     end
 end
 
+-- A cursor family with "<family>-Dark" and "<family>-Light" themes (Atol)
+-- follows the theme's mode; any other name is used as is.
+function M.cursor_for_mode(name)
+    local home = os.getenv("HOME") or ""
+    local function exists(theme)
+        for _, base in ipairs({ home .. "/.local/share/icons", home .. "/.icons", "/usr/share/icons" }) do
+            local f = io.open(base .. "/" .. theme .. "/index.theme", "r")
+            if f then
+                f:close()
+                return true
+            end
+        end
+        return false
+    end
+    if not (exists(name .. "-Dark") and exists(name .. "-Light")) then return name end
+    M.reload("theme") -- the mode may have changed since the last read
+    return name .. (M.load("theme").mode == "light" and "-Light" or "-Dark")
+end
+
 -- Merged settings of a domain (cached until reload). Never nil.
 function M.load(domain)
     if cache[domain] then return cache[domain] end
@@ -202,6 +221,7 @@ M.registry = {
         -- HYPRCURSOR for Hyprland itself).
         { "cursorTheme", "string", function(v, _, all)
             if v == "" then return end
+            v = M.cursor_for_mode(v)
             local size = tostring(math.floor(tonumber(all.cursorSize) or 24))
             hl.env("XCURSOR_THEME", v)
             hl.env("XCURSOR_SIZE", size)

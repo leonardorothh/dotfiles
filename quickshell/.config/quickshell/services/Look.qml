@@ -42,6 +42,7 @@ Singleton {
     property var fonts: []        // font family names
     property var iconThemes: []   // families ("Papirus", "breeze", ...)
     property var cursorThemes: []
+    property var _cursorDirs: [] // every cursor theme directory name
     property var _iconDirs: []    // every icon theme directory name
 
     function _same(a, b) {
@@ -83,6 +84,16 @@ Singleton {
         const variant = iconTheme + (mode === "light" ? "-Light" : "-Dark");
         return _iconDirs.includes(variant) ? variant : iconTheme;
     }
+
+    // Cursor theme directory for a mode: a family with "-Dark" and "-Light"
+    // themes (Atol) follows the mode; same rule as lua/lib/settings.lua.
+    function cursorThemeFor(mode) {
+        const dark = cursorTheme + "-Dark", light = cursorTheme + "-Light";
+        if (!(_cursorDirs.includes(dark) && _cursorDirs.includes(light)))
+            return cursorTheme;
+        return mode === "light" ? light : dark;
+    }
+    readonly property string activeCursorTheme: cursorThemeFor(Theme.mode)
 
     function rescan() {
         fontScan.running = true;
@@ -208,7 +219,7 @@ Singleton {
     }
 
     // Cursor: Hyprland now, GTK/gsettings for apps (scripts/apply-cursor.sh).
-    readonly property string _cursorState: cursorTheme + "/" + cursorSize
+    readonly property string _cursorState: activeCursorTheme + "/" + cursorSize
     on_CursorStateChanged: cursorTimer.restart()
 
     Timer {
@@ -219,7 +230,7 @@ Singleton {
                 restart();
                 return;
             }
-            cursorProc.command = [Quickshell.shellDir + "/scripts/apply-cursor.sh", root.cursorTheme, String(root.cursorSize)];
+            cursorProc.command = [Quickshell.shellDir + "/scripts/apply-cursor.sh", root.activeCursorTheme, String(root.cursorSize)];
             cursorProc.running = true;
         }
     }
@@ -407,7 +418,14 @@ Singleton {
                     const m = n.match(/^(.*)-(Dark|Light|dark|light)$/);
                     return !(m && dirs.includes(m[1]));
                 });
-                root.cursorThemes = cursors;
+                root._cursorDirs = cursors;
+                // Families: "Atol-Dark" + "Atol-Light" show as "Atol".
+                const family = n => {
+                    const m = n.match(/^(.*)-(Dark|Light)$/);
+                    return m && cursors.includes(m[1] + "-Dark") && cursors.includes(m[1] + "-Light") ? m[1] : "";
+                };
+                const names = cursors.map(n => family(n) || n);
+                root.cursorThemes = names.filter((n, i) => names.indexOf(n) === i);
             }
         }
     }
