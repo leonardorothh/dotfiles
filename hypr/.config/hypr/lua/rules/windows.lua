@@ -29,19 +29,49 @@ hl.window_rule({
     float = true,
 })
 
--- Quickshell settings window: floating, centered, sized like
--- Appearance.settings (900x600) in the shell config.
+-- Quickshell settings window: floating and centered. Its size comes from
+-- Appearance.settings in the shell config (the window asks for it).
 hl.window_rule({
-    name   = "rice-settings",
-    match  = { title = "^Rice Settings$" },
+    name   = "atol-settings",
+    match  = { title = "^Atol Settings$" },
     float  = true,
-    size   = "900 600",
     center = true,
 })
 
--- VS Code windowrule
+-- Picture-in-Picture video (Firefox, Chromium-based browsers): floats, stays
+-- on every workspace, keeps its aspect ratio, top right corner.
 hl.window_rule({
-    name    = "vscode-opacity",
-    match   = { class = "^(com\\.microsoft\\.VSCode|code)$" },
-    opacity = "0.96",
+    name              = "pip",
+    match             = { title = "^(Picture.?in.?[Pp]icture)$" },
+    float             = true,
+    pin               = true,
+    keep_aspect_ratio = true,
+    border_size       = 0,
+    move              = "(monitor_w-window_w-40) (monitor_h*0.04)",
+})
+
+-- Dialogs float and center instead of splitting the tile. The GTK portal
+-- only ever shows dialogs (file pickers, screen share, permissions); the
+-- titles catch the native GTK file choosers apps open themselves. Titles are
+-- exact so a browser tab never matches.
+hl.window_rule({
+    name   = "portal-dialogs",
+    match  = { class = "^xdg-desktop-portal-gtk$" },
+    float  = true,
+    center = true,
+})
+
+hl.window_rule({
+    name   = "file-dialogs",
+    match  = { title = "^(Open File|Open Files|Open Folder|Select Folder|Select File|Save File|Save As|Save|Save Image|File Upload|Enter name of file to save to…)$" },
+    float  = true,
+    center = true,
+})
+
+-- Small utility apps float and center at the size they ask for.
+hl.window_rule({
+    name   = "utility-apps",
+    match  = { class = "^(org\\.pulseaudio\\.pavucontrol|pavucontrol|\\.?blueman-manager(-wrapped)?|nm-connection-editor|org\\.gnome\\.Calculator|qalculate-gtk|org\\.gnome\\.NautilusPreviewer)$" },
+    float  = true,
+    center = true,
 })

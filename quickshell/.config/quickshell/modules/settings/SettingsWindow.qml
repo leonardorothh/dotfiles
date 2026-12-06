@@ -5,9 +5,10 @@ import qs.components
 import qs.config
 import qs.services
 
-// Settings center: a real floating window (title "Rice Settings"; the
-// Hyprland window rule `rice-settings` floats, sizes and centers it, and
-// blurs behind the translucent fill). Loaded only while open.
+// Settings center: a real floating window (title "Atol Settings"; the
+// Hyprland window rule `atol-settings` floats and centers it at the size
+// from Appearance.settings, and blurs behind the translucent fill). Loaded
+// only while open.
 //
 // qs ipc call settings toggle | open <section> | close   (SUPER+I toggles)
 Scope {
@@ -154,7 +155,7 @@ Scope {
         FloatingWindow {
             id: window
 
-            title: "Rice Settings"
+            title: "Atol Settings"
             implicitWidth: Appearance.settings.width
             implicitHeight: Appearance.settings.height
             minimumSize: Qt.size(720, 480)

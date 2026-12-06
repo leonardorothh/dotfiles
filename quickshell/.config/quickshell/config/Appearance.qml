@@ -206,8 +206,8 @@ Singleton {
         readonly property int identifySize: root.s(72)
     }
 
-    // Settings window (a floating window, sized by the Hyprland window rule
-    // `rice-settings` too: keep both in sync).
+    // Settings window (a floating window; the Hyprland window rule
+    // `atol-settings` floats and centers it at this size).
     readonly property QtObject settings: QtObject {
         readonly property int width: 900
         readonly property int height: 600
