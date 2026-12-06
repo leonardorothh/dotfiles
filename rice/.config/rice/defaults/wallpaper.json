@@ -8,5 +8,6 @@
     "transitionType": "grow",
     "transitionDuration": 1.0,
     "transitionFps": 60,
-    "perOutput": "{}"
+    "perOutput": "{}",
+    "defaultImage": "atol-logo"
 }

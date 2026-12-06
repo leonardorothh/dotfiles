@@ -117,8 +117,28 @@ Singleton {
     // so render once when the shell starts and any of them is missing.
     property bool _queried: false
     readonly property bool _readyToCheck: _queried && Settings.loaded
-    on_ReadyToCheckChanged: if (_readyToCheck)
-        outputsCheck.running = true
+    on_ReadyToCheckChanged: if (_readyToCheck) {
+        if (!current && Settings.wallpaper.defaultImage)
+            seeder.running = true;
+        else
+            outputsCheck.running = true;
+    }
+
+    // Fresh install (awww shows no image yet): copy the shipped wallpapers
+    // into the gallery, keeping files already there, then apply the default
+    // one for the theme's mode. Applying renders the theme files too.
+    Process {
+        id: seeder
+        command: ["sh", "-c", 'mkdir -p "$2" && cp -n -- "$1"/*.jpg "$2"/', "sh", Config.wallpaper.shippedDirectory, Config.wallpaper.directory]
+        onExited: code => {
+            if (code !== 0)
+                console.warn("Wallpaper: copying the shipped wallpapers exited with", code);
+            root.makeThumbnails();
+            const name = Settings.wallpaper.defaultImage + "-" + Theme.mode + ".jpg";
+            const copied = Config.wallpaper.directory + "/" + name;
+            root.apply(code === 0 ? copied : Config.wallpaper.shippedDirectory + "/" + name);
+        }
+    }
 
     Process {
         id: outputsCheck

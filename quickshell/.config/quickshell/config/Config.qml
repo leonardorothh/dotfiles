@@ -56,6 +56,8 @@ Singleton {
     // Wallpapers (Wallpaper service and Settings > Wallpaper).
     readonly property QtObject wallpaper: QtObject {
         readonly property string directory: Quickshell.env("HOME") + "/Pictures/Wallpapers"
+        // Wallpapers shipped with the rice package (tools/gen-wallpaper.py).
+        readonly property string shippedDirectory: Quickshell.env("HOME") + "/.config/rice/wallpapers"
         // matugen needs an explicit index without a terminal; 0 is the most
         // dominant source color.
         readonly property int sourceColorIndex: 0

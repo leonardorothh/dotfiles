@@ -389,6 +389,9 @@ Singleton {
         property int transitionFps
         // JSON text of {output: path}, used when mirror is off.
         property string perOutput
+        // Shipped wallpaper shown on a fresh install, before the user picks
+        // one: <name>-<mode>.jpg in ~/.config/rice/wallpapers ("" = none).
+        property string defaultImage
     }
 
     SettingsDomain {
