@@ -97,7 +97,7 @@ Item {
             anchors.leftMargin: Appearance.spacing.md
             anchors.rightMargin: Appearance.spacing.md
             horizontalAlignment: Text.AlignHCenter
-            text: root.item ? DockApps.name(root.item) : "All applications"
+            text: root.item ? DockApps.name(root.item) : I18n.tr("All applications")
             font.pixelSize: Appearance.font.size.small
         }
     }

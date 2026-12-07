@@ -66,7 +66,7 @@ Singleton {
         return entry(item)?.icon || _appId(item);
     }
     function name(item) {
-        return entry(item)?.name || _appId(item) || "Window";
+        return entry(item)?.name || _appId(item) || I18n.tr("Window");
     }
     function focused(item) {
         return item ? item.windows.includes(ToplevelManager.activeToplevel) : false;

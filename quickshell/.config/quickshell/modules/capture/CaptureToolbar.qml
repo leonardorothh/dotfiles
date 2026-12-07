@@ -55,12 +55,12 @@ Rectangle {
             spacing: Appearance.spacing.md
 
             Segmented {
-                options: [{ value: "shot", label: "Screenshot" }, { value: "record", label: "Record" }]
+                options: [{ value: "shot", label: I18n.tr("Screenshot") }, { value: "record", label: I18n.tr("Record") }]
                 current: Capture.job
                 onSelected: value => Capture.job = value
             }
             Segmented {
-                options: [{ value: "region", label: "Region" }, { value: "window", label: "Window" }, { value: "screen", label: "Screen" }]
+                options: [{ value: "region", label: I18n.tr("Region") }, { value: "window", label: I18n.tr("Window") }, { value: "screen", label: I18n.tr("Screen") }]
                 current: Capture.mode
                 onSelected: value => Capture.mode = value
             }
@@ -74,12 +74,12 @@ Rectangle {
             Sound {
                 key: "systemSound"
                 icon: "\u{f057e}" // volume-high
-                label: "System sound"
+                label: I18n.tr("System sound")
             }
             Sound {
                 key: "microphone"
                 icon: "\u{f036c}" // microphone
-                label: "Microphone"
+                label: I18n.tr("Microphone")
             }
         }
 
@@ -90,10 +90,10 @@ Rectangle {
 
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Quality"
+                text: I18n.tr("Quality")
             }
             Segmented {
-                options: [{ value: "normal", label: "Normal" }, { value: "high", label: "High" }, { value: "max", label: "Max" }]
+                options: [{ value: "normal", label: I18n.tr("Normal") }, { value: "high", label: I18n.tr("High") }, { value: "max", label: I18n.tr("Max") }]
                 current: Logic.quality(Capture.value("quality"))
                 onSelected: value => Capture.set("quality", value)
             }

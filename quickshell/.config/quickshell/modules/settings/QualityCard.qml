@@ -11,7 +11,7 @@ SettingsCard {
 
     property bool active: true
 
-    title: "Connection quality"
+    title: I18n.tr("Connection quality")
     visible: NetQuality.ifname !== ""
 
     Binding {
@@ -40,7 +40,7 @@ SettingsCard {
     }
 
     function loss(stats) {
-        return stats.loss === null ? "Measuring…" : stats.loss + " % lost";
+        return stats.loss === null ? I18n.tr("Measuring…") : I18n.tr("%1 % lost").arg(stats.loss);
     }
 
     component LatencyRow: SettingRow {
@@ -49,7 +49,7 @@ SettingsCard {
         property var stats: ({ ms: null, loss: null })
         property string target: ""
 
-        description: row.target === "" ? "No gateway" : row.target + " · " + root.loss(row.stats)
+        description: row.target === "" ? I18n.tr("No gateway") : row.target + " · " + root.loss(row.stats)
         iconColor: root.tint(row.stats.ms)
         control: StyledText {
             text: root.latency(row.stats.ms)
@@ -62,19 +62,19 @@ SettingsCard {
 
     LatencyRow {
         icon: "\u{f0469}" // router-wireless
-        label: "Router"
+        label: I18n.tr("Router")
         target: NetQuality.gateway
         stats: NetQuality.router
     }
     LatencyRow {
         icon: "\u{f059f}" // web
-        label: "Internet"
+        label: I18n.tr("Internet")
         target: NetQuality.internetHost
         stats: NetQuality.internet
     }
     SettingRow {
         icon: "\u{f04e1}" // swap-vertical
-        label: "Traffic"
+        label: I18n.tr("Traffic")
         description: NetQuality.ifname
         control: StyledText {
             text: "↓ " + Logic.formatRate(NetQuality.down) + "   ↑ " + Logic.formatRate(NetQuality.up)

@@ -16,7 +16,7 @@ Singleton {
     property string uuid: ""
     property string selected: "" // locked band, "" = automatic
     property var scan: ({ current: "", available: [] })
-    readonly property var choices: Logic.choices(scan, selected)
+    readonly property var choices: Logic.choices(scan, selected, I18n.tr)
     property var locks: ({}) // uuid -> band, of saved profiles
     property bool busy: false
     property string lastError: ""
@@ -69,7 +69,7 @@ Singleton {
         Network.run(["nmcli", "connection", "modify", "uuid", uuid, "802-11-wireless.band", ""], ok => {
             if (!ok) {
                 root.errorUuid = uuid;
-                root.lastError = Logic.errorText(1);
+                root.lastError = Logic.errorText(1, I18n.tr);
                 return;
             }
             if (root.errorUuid === uuid)
@@ -83,7 +83,7 @@ Singleton {
     Process {
         id: change
         onExited: code => {
-            root.lastError = Logic.errorText(code);
+            root.lastError = Logic.errorText(code, I18n.tr);
             root.busy = false;
         }
     }

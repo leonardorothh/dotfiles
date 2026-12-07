@@ -54,7 +54,7 @@ Item {
 
         StyledText {
             anchors.centerIn: parent
-            text: root.shown.toLocaleString(Config.locale, "MMMM yyyy")
+            text: root.shown.toLocaleString(I18n.locale, I18n.tr("MMMM yyyy"))
             color: root.offset === 0 ? Colors.foreground : Colors.primary
             font.weight: Appearance.font.weight.semibold
 

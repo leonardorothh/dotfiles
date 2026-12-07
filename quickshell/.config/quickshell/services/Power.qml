@@ -53,15 +53,19 @@ Singleton {
         return h > 0 ? h + "h " + m + "m" : m + "m";
     }
 
+    // Time to full / to empty as text, "" when unknown.
+    readonly property string timeToFullText: _duration(battery?.timeToFull)
+    readonly property string timeToEmptyText: _duration(battery?.timeToEmpty)
+
     readonly property string batteryStatus: {
         if (full)
-            return "Full";
+            return I18n.tr("Full");
         if (charging) {
             const t = _duration(battery?.timeToFull);
-            return t ? "Full in " + t : "Charging";
+            return t ? I18n.tr("Full in %1").arg(t) : I18n.tr("Charging");
         }
         const t = _duration(battery?.timeToEmpty);
-        return t ? t + " left" : "On battery";
+        return t ? I18n.tr("%1 left").arg(t) : I18n.tr("On battery");
     }
 
     // Profiles in display order. `available` hides Performance on machines
@@ -69,17 +73,17 @@ Singleton {
     readonly property var profiles: [
         {
             value: PowerProfile.PowerSaver,
-            label: "Saver",
+            label: I18n.tr("Saver"),
             icon: "\u{f032a}" // leaf
         },
         {
             value: PowerProfile.Balanced,
-            label: "Balanced",
+            label: I18n.tr("Balanced"),
             icon: "\u{f05d1}" // scale-balance
         },
         {
             value: PowerProfile.Performance,
-            label: "Performance",
+            label: I18n.tr("Performance"),
             icon: "\u{f04c5}" // speedometer
         }
     ].filter(p => p.value !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)

@@ -20,23 +20,23 @@ Rectangle {
         const out = [];
         if (DockApps.entry(target)) {
             out.push(target.pinned ? {
-                label: "Unpin",
+                label: I18n.tr("Unpin"),
                 icon: "\u{f0404}", // pin-off
                 run: () => DockApps.unpin(target.id)
             } : {
-                label: "Pin to dock",
+                label: I18n.tr("Pin to dock"),
                 icon: "\u{f0403}", // pin
                 run: () => DockApps.pin(target.id)
             });
             out.push({
-                label: "New window",
+                label: I18n.tr("New window"),
                 icon: "\u{f0415}", // plus
                 run: () => DockApps.launchNew(target)
             });
         }
         if (target.windows.length > 0)
             out.push({
-                label: target.windows.length > 1 ? "Close all windows" : "Close",
+                label: target.windows.length > 1 ? I18n.tr("Close all windows") : I18n.tr("Close"),
                 icon: "\u{f0156}", // close
                 run: () => DockApps.closeAll(target)
             });

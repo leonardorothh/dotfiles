@@ -22,7 +22,7 @@ Column {
         const l = Qt.locale(name.replace(/\.UTF-8$/, ""));
         return name.replace(/\.UTF-8$/, "") + " · " + l.nativeLanguageName + " (" + l.nativeCountryName + ")";
     }
-    readonly property string sameLabel: "Same as language"
+    readonly property string sameLabel: I18n.tr("Same as language")
     readonly property var regionNames: DateTime.supported
     readonly property var regionLabels: [sameLabel].concat(regionNames.map(regionLabel))
     readonly property string regionCurrent: DateTime.region === "" ? sameLabel : regionLabel(DateTime.region)
@@ -32,15 +32,15 @@ Column {
     readonly property string sample: Time.now.toLocaleDateString(sampleLocale, Locale.ShortFormat) + "   " + Number(1234567.89).toLocaleString(sampleLocale, "f", 2) + "   " + Number(1234.5).toLocaleCurrencyString(sampleLocale)
 
     function shortDateLabel(fmt) {
-        return Time.now.toLocaleString(Config.locale, fmt);
+        return Time.now.toLocaleString(I18n.locale, fmt);
     }
 
     SettingsCard {
         width: parent.width
-        title: "Time zone"
+        title: I18n.tr("Time zone")
 
         SettingRow {
-            label: "Time zone"
+            label: I18n.tr("Time zone")
             description: DateTime.offset !== "" ? DateTime.offset : ""
             control: Dropdown {
                 width: 240
@@ -56,11 +56,11 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Date and time"
+        title: I18n.tr("Date and time")
 
         SettingRow {
-            label: "Set time automatically"
-            description: !DateTime.ntpAvailable ? "No time service on this system" : (DateTime.ntp ? (DateTime.synced ? "Synchronized" : "Not synchronized yet") : "Off: set the time by hand")
+            label: I18n.tr("Set time automatically")
+            description: !DateTime.ntpAvailable ? I18n.tr("No time service on this system") : (DateTime.ntp ? (DateTime.synced ? I18n.tr("Synchronized") : I18n.tr("Not synchronized yet")) : I18n.tr("Off: set the time by hand"))
             enabled: DateTime.ntpAvailable && !DateTime.busy
             control: Toggle {
                 checked: DateTime.ntp
@@ -78,8 +78,8 @@ Column {
             }
             // A hidden row takes no space.
             height: visible ? implicitHeight : 0
-            label: "Set by hand"
-            description: "Date as 2026-12-06, time as 23:08 or 23:08:30"
+            label: I18n.tr("Set by hand")
+            description: I18n.tr("Date as 2026-12-06, time as 23:08 or 23:08:30")
             enabled: !DateTime.busy
             control: Row {
                 spacing: Appearance.spacing.sm
@@ -98,7 +98,7 @@ Column {
                 }
                 PillButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Set"
+                    text: I18n.tr("Set")
                     enabled: Logic.dateTimeText(dateField.text, timeField.text) !== ""
                     onClicked: {
                         dateField.unfocus();
@@ -113,26 +113,26 @@ Column {
             height: visible ? implicitHeight : 0
             icon: "\u{f0026}" // alert
             iconColor: Colors.red
-            label: "Could not change it"
+            label: I18n.tr("Could not change it")
             description: DateTime.lastError
         }
     }
 
     SettingsCard {
         width: parent.width
-        title: "Clock"
+        title: I18n.tr("Clock")
 
         SettingRow {
-            label: "24-hour clock"
-            description: "Bar, control center and lock screen"
+            label: I18n.tr("24-hour clock")
+            description: I18n.tr("Bar, control center and lock screen")
             control: Toggle {
                 checked: Settings.datetime.clock24h
                 onToggled: Settings.datetime.clock24h = !checked
             }
         }
         SettingRow {
-            label: "Date in the bar"
-            description: "Shown when Date is on under Bar & Dock"
+            label: I18n.tr("Date in the bar")
+            description: I18n.tr("Shown when Date is on under Bar & Dock")
             control: Dropdown {
                 width: 140
                 searchable: false
@@ -145,11 +145,11 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Regional formats"
+        title: I18n.tr("Regional formats")
 
         SettingRow {
-            label: "Region"
-            description: "Dates, numbers, currency and units in other apps"
+            label: I18n.tr("Region")
+            description: I18n.tr("Dates, numbers, currency and units in other apps")
             enabled: !DateTime.busy
             control: Dropdown {
                 width: 280
@@ -161,12 +161,12 @@ Column {
             }
         }
         SettingRow {
-            label: "Example"
+            label: I18n.tr("Example")
             description: root.sample
         }
         SettingRow {
-            label: DateTime.busy ? "Generating the region…" : "Takes effect after the next login"
-            description: DateTime.busy ? "Needs your password once for a new region" : "Apps opened later read the new formats"
+            label: DateTime.busy ? I18n.tr("Generating the region…") : I18n.tr("Takes effect after the next login")
+            description: DateTime.busy ? I18n.tr("Needs your password once for a new region") : I18n.tr("Apps opened later read the new formats")
         }
     }
 }

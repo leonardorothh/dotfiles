@@ -12,7 +12,7 @@ SettingsCard {
     property var page
     property bool onTop: false
 
-    title: "Ethernet"
+    title: I18n.tr("Ethernet")
     visible: Network.wiredDevices.length > 0 && onTop === Network.wiredUp
 
     Repeater {
@@ -33,8 +33,8 @@ SettingsCard {
             label: dev?.name || dev?.ifname || ""
             description: {
                 if (!dev?.hasLink)
-                    return "Cable unplugged";
-                const parts = [dev.connected ? "Connected" : "Not connected"];
+                    return I18n.tr("Cable unplugged");
+                const parts = [dev.connected ? I18n.tr("Connected") : I18n.tr("Not connected")];
                 if (dev.address)
                     parts.push(dev.address);
                 if (dev.speed > 0)

@@ -29,67 +29,67 @@ Column {
 
     readonly property var shellActions: [
         {
-            label: "Open launcher",
+            label: I18n.tr("Open launcher"),
             target: "launcher",
             fn: "toggle",
             args: []
         },
         {
-            label: "Open clipboard",
+            label: I18n.tr("Open clipboard"),
             target: "launcher",
             fn: "open",
             args: ["clipboard"]
         },
         {
-            label: "Open emoji picker",
+            label: I18n.tr("Open emoji picker"),
             target: "launcher",
             fn: "open",
             args: ["emoji"]
         },
         {
-            label: "Open settings",
+            label: I18n.tr("Open settings"),
             target: "settings",
             fn: "toggle",
             args: []
         },
         {
-            label: "Lock screen",
+            label: I18n.tr("Lock screen"),
             target: "lock",
             fn: "lock",
             args: []
         },
         {
-            label: "Control center",
+            label: I18n.tr("Control center"),
             target: "island",
             fn: "open",
             args: ["general"]
         },
         {
-            label: "Notifications",
+            label: I18n.tr("Notifications"),
             target: "island",
             fn: "open",
             args: ["overview"]
         },
         {
-            label: "Wallpapers",
+            label: I18n.tr("Wallpapers"),
             target: "island",
             fn: "open",
             args: ["wallpaper"]
         },
         {
-            label: "Clear notifications",
+            label: I18n.tr("Clear notifications"),
             target: "notifs",
             fn: "clear",
             args: []
         },
         {
-            label: "Toggle Do Not Disturb",
+            label: I18n.tr("Toggle Do Not Disturb"),
             target: "notifs",
             fn: "dnd",
             args: []
         },
         {
-            label: "Random wallpaper",
+            label: I18n.tr("Random wallpaper"),
             target: "wallpaper",
             fn: "random",
             args: []
@@ -97,27 +97,27 @@ Column {
     ]
     readonly property var windowActions: [
         {
-            label: "Close window",
+            label: I18n.tr("Close window"),
             action: "close"
         },
         {
-            label: "Toggle floating",
+            label: I18n.tr("Toggle floating"),
             action: "float"
         },
         {
-            label: "Toggle fullscreen",
+            label: I18n.tr("Toggle fullscreen"),
             action: "fullscreen"
         },
         {
-            label: "Toggle pseudotile",
+            label: I18n.tr("Toggle pseudotile"),
             action: "pseudo"
         },
         {
-            label: "Go to workspace",
+            label: I18n.tr("Go to workspace"),
             action: "workspace"
         },
         {
-            label: "Move window to workspace",
+            label: I18n.tr("Move window to workspace"),
             action: "movetoworkspace"
         }
     ]
@@ -248,7 +248,7 @@ Column {
     TextField {
         visible: root.isCustom
         width: parent.width
-        placeholder: "Name"
+        placeholder: I18n.tr("Name")
         text: root.name
         onTextChanged: root.name = text
     }
@@ -295,7 +295,7 @@ Column {
             anchors.left: parent.left
             anchors.leftMargin: Appearance.spacing.md
             anchors.verticalCenter: parent.verticalCenter
-            text: root.recording ? "Press the new shortcut… (Esc cancels)" : "No keys"
+            text: root.recording ? I18n.tr("Press the new shortcut… (Esc cancels)") : I18n.tr("No keys")
             color: Colors.foregroundMuted
         }
         KeyChips {
@@ -309,7 +309,7 @@ Column {
             anchors.right: parent.right
             anchors.rightMargin: Appearance.spacing.xs + 2
             anchors.verticalCenter: parent.verticalCenter
-            text: root.recording ? "Cancel" : "Record"
+            text: root.recording ? I18n.tr("Cancel") : I18n.tr("Record")
             icon: root.recording ? "" : "\u{f044a}" // record-rec
             onClicked: root.recording ? root.stopRecording() : root.startRecording()
         }
@@ -326,15 +326,15 @@ Column {
             options: [
                 {
                     value: "exec",
-                    label: "App or command"
+                    label: I18n.tr("App or command")
                 },
                 {
                     value: "shell",
-                    label: "Shell action"
+                    label: I18n.tr("Shell action")
                 },
                 {
                     value: "window",
-                    label: "Window action"
+                    label: I18n.tr("Window action")
                 }
             ]
             current: root.actionType
@@ -349,7 +349,7 @@ Column {
 
             TextField {
                 width: parent.width - appPick.width - parent.spacing
-                placeholder: "Command, e.g. kitty -e btop"
+                placeholder: I18n.tr("Command, e.g. kitty -e btop")
                 text: root.command
                 onTextChanged: root.command = text
             }
@@ -357,14 +357,14 @@ Column {
                 id: appPick
                 width: 180
                 searchable: true
-                current: "Pick an app"
+                current: I18n.tr("Pick an app")
                 model: Apps.entries.map(e => e.name)
                 onSelected: v => {
                     const e = Apps.entries.find(x => x.name === v);
                     if (e)
                         root.command = e.execString.replace(/%[a-zA-Z]/g, "").trim();
                     if (root.name.trim() === "")
-                        root.name = "Open " + v;
+                        root.name = I18n.tr("Open %1").arg(v);
                 }
             }
         }
@@ -429,7 +429,7 @@ Column {
             }
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Used by " + (root.conflict?.name ?? "") + (root.conflict?.fixed ? " (fixed, pick other keys)" : " · Replace turns it off")
+                text: root.conflict?.fixed ? I18n.tr("Used by %1 (fixed, pick other keys)").arg(root.conflict?.name ?? "") : I18n.tr("Used by %1 · Replace turns it off").arg(root.conflict?.name ?? "")
             }
         }
     }
@@ -440,7 +440,7 @@ Column {
         spacing: Appearance.spacing.sm
 
         PillButton {
-            text: "Cancel"
+            text: I18n.tr("Cancel")
             onClicked: {
                 root.stopRecording();
                 root.done();
@@ -448,13 +448,13 @@ Column {
         }
         PillButton {
             visible: root.conflict !== null && !root.conflict.fixed
-            text: "Replace"
+            text: I18n.tr("Replace")
             enabled: root.canApply
             onClicked: root.apply(true)
         }
         PillButton {
             visible: root.conflict === null
-            text: root.isNew ? "Add" : "Apply"
+            text: root.isNew ? I18n.tr("Add") : I18n.tr("Apply")
             icon: "\u{f012c}" // check
             highlighted: true
             enabled: root.canApply

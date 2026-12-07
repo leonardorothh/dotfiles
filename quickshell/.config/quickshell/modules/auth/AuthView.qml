@@ -114,7 +114,7 @@ Item {
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Details"
+                        text: I18n.tr("Details")
                         color: Colors.foregroundMuted
                         font.pixelSize: Appearance.font.size.small
                     }
@@ -248,7 +248,7 @@ Item {
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: input.text.length === 0
-                    text: Auth.busy ? "Checking…" : Auth.prompt
+                    text: Auth.busy ? I18n.tr("Checking…") : Auth.prompt
                     color: Colors.foregroundMuted
                     font.pixelSize: Appearance.font.size.normal
                     font.weight: Appearance.font.weight.regular
@@ -285,11 +285,11 @@ Item {
             spacing: Appearance.spacing.sm
 
             PillButton {
-                text: "Cancel"
+                text: I18n.tr("Cancel")
                 onClicked: Auth.cancel()
             }
             PillButton {
-                text: "Authenticate"
+                text: I18n.tr("Authenticate")
                 highlighted: true
                 enabled: !Auth.busy && input.text.length > 0
                 onClicked: Auth.submit(input.text)

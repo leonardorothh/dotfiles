@@ -36,7 +36,7 @@ Scope {
             return;
         error = "";
         if (!pam.start())
-            fail("Could not start authentication");
+            fail(I18n.tr("Could not start authentication"));
     }
 
     function fail(message) {
@@ -77,11 +77,11 @@ Scope {
                 return;
             }
             // Keep a faillock message if PAM sent one.
-            const msg = root.error || (result === PamResult.MaxTries ? "Too many attempts" : "Wrong password");
+            const msg = root.error || (result === PamResult.MaxTries ? I18n.tr("Too many attempts") : I18n.tr("Wrong password"));
             root.fail(msg);
         }
 
-        onError: err => root.fail("Authentication error: " + PamError.toString(err))
+        onError: err => root.fail(I18n.tr("Authentication error: %1").arg(PamError.toString(err)))
     }
 
     // Let the surfaces fade out before the lock goes away.

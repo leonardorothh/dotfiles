@@ -100,7 +100,7 @@ Item {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
-                    text: box.modelData.port + (box.modelData.id === Displays.primary ? " · Primary" : "")
+                    text: box.modelData.port + (box.modelData.id === Displays.primary ? " · " + I18n.tr("Primary") : "")
                     color: Colors.foregroundMuted
                     font.pixelSize: Appearance.font.size.small
                 }
@@ -109,7 +109,7 @@ Item {
                     visible: box.modelData.mirrors.length > 0
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
-                    text: "Mirrored on " + box.modelData.mirrors.join(", ")
+                    text: I18n.tr("Mirrored on %1").arg(box.modelData.mirrors.join(", "))
                     color: Colors.primary
                     font.pixelSize: Appearance.font.size.small
                 }

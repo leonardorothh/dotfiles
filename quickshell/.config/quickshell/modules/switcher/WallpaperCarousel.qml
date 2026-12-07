@@ -16,9 +16,9 @@ Item {
     readonly property string selectedPath: count > 0 ? (Wallpaper.model.get(selected, "filePath") ?? "") : ""
     readonly property string caption: {
         if (Wallpaper.busy)
-            return "Applying…";
+            return I18n.tr("Applying…");
         const name = selectedPath.split("/").pop().replace(/\.[^.]+$/, "");
-        return selectedPath !== "" && selectedPath === Wallpaper.current ? name + " (current)" : name;
+        return selectedPath !== "" && selectedPath === Wallpaper.current ? I18n.tr("%1 (current)").arg(name) : name;
     }
 
     signal done
@@ -119,7 +119,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         wrapMode: Text.WrapAnywhere
-        text: "No images in " + Config.wallpaper.directory
+        text: I18n.tr("No images in %1").arg(Config.wallpaper.directory)
         color: Colors.foregroundMuted
     }
 }

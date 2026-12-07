@@ -70,7 +70,7 @@ Singleton {
 
     readonly property bool hasPlayer: active !== null
     readonly property bool isPlaying: active ? _playing(active) : false
-    readonly property string title: active?.trackTitle || "Nothing playing"
+    readonly property string title: active?.trackTitle || I18n.tr("Nothing playing")
     readonly property string artist: active?.trackArtist || (active?.identity ?? "")
     readonly property string artUrl: active?.trackArtUrl ?? ""
     readonly property string album: active?.trackAlbum ?? ""

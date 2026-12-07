@@ -1,5 +1,8 @@
 .pragma library
 
+// Optional `tr` argument: the shell passes I18n.tr so messages come back translated.
+const _id = s => s;
+
 // Pure rules of global DNS (services/Dns.qml, scripts/global-dns.sh).
 
 const presets = {
@@ -71,22 +74,22 @@ function scriptArgs(mode, serversText, name) {
     return servers && validName(tls) ? ["set", tls || "-"].concat(servers) : null;
 }
 
-function errorText(code) {
+function errorText(code, tr = _id) {
     switch (code) {
     case 0:
         return "";
     case 3:
-        return "Names stopped resolving: the previous setup is back";
+        return tr("Names stopped resolving: the previous setup is back");
     case 4:
-        return "No network connection: nothing was changed";
+        return tr("No network connection: nothing was changed");
     case 5:
-        return "The change failed and names still do not resolve";
+        return tr("The change failed and names still do not resolve");
     case 6:
-        return "Another DNS change is still running";
+        return tr("Another DNS change is still running");
     case 126:
-        return "Cancelled";
+        return tr("Cancelled");
     case 127:
-        return "Not authorized";
+        return tr("Not authorized");
     }
-    return "The change failed";
+    return tr("The change failed");
 }

@@ -25,7 +25,7 @@ Column {
     property bool domainTouched: false
 
     readonly property var phase2Options: eap === "peap" ? ["MSCHAPv2", "GTC"] : ["MSCHAPv2", "PAP"]
-    readonly property var caOptions: ["System certificates + domain", "Don't validate", "Certificate file"]
+    readonly property var caOptions: [I18n.tr("System certificates + domain"), I18n.tr("Don't validate"), I18n.tr("Certificate file")]
     readonly property var caValues: ["system", "none", "file"]
 
     readonly property var opts: ({
@@ -75,16 +75,16 @@ Column {
     }
 
     FormRow {
-        label: "Method"
+        label: I18n.tr("Method")
         Segmented {
             options: [
                 {
                     value: "peap",
-                    label: "PEAP"
+                    label: I18n.tr("PEAP")
                 },
                 {
                     value: "ttls",
-                    label: "TTLS"
+                    label: I18n.tr("TTLS")
                 }
             ]
             current: root.eap
@@ -95,7 +95,7 @@ Column {
         }
     }
     FormRow {
-        label: "Inner authentication"
+        label: I18n.tr("Inner authentication")
         Dropdown {
             width: 160
             model: root.phase2Options
@@ -104,18 +104,18 @@ Column {
         }
     }
     FormRow {
-        label: "Username"
+        label: I18n.tr("Username")
         TextField {
             id: identity
             width: 260
-            placeholder: "Username or e-mail"
+            placeholder: I18n.tr("Username or e-mail")
             onTextChanged: root.syncDomain()
             onAccepted: pass.focusField()
             onCanceled: root.canceled()
         }
     }
     FormRow {
-        label: "Password"
+        label: I18n.tr("Password")
         TextField {
             id: pass
             width: 260
@@ -125,17 +125,17 @@ Column {
         }
     }
     FormRow {
-        label: "Anonymous identity"
+        label: I18n.tr("Anonymous identity")
         TextField {
             id: anon
             width: 260
-            placeholder: "Optional"
+            placeholder: I18n.tr("Optional")
             onAccepted: root.submit()
             onCanceled: root.canceled()
         }
     }
     FormRow {
-        label: "Certificate"
+        label: I18n.tr("Certificate")
         Dropdown {
             width: 260
             model: root.caOptions
@@ -145,7 +145,7 @@ Column {
     }
     FormRow {
         visible: root.ca === "system"
-        label: "Server domain"
+        label: I18n.tr("Server domain")
         TextField {
             id: domain
             width: 260
@@ -158,7 +158,7 @@ Column {
     }
     FormRow {
         visible: root.ca === "file"
-        label: "CA certificate"
+        label: I18n.tr("CA certificate")
         Row {
             spacing: Appearance.spacing.sm
             TextField {
@@ -170,7 +170,7 @@ Column {
             }
             PillButton {
                 visible: root.picker !== ""
-                text: "Browse"
+                text: I18n.tr("Browse")
                 onClicked: root.browse()
             }
         }
@@ -179,7 +179,7 @@ Column {
         visible: root.ca === "none"
         width: parent.width
         wrapMode: Text.WordWrap
-        text: "Without validation, a fake network with the same name can capture your password."
+        text: I18n.tr("Without validation, a fake network with the same name can capture your password.")
         color: Colors.yellow
         font.pixelSize: Appearance.font.size.small
     }
@@ -187,11 +187,11 @@ Column {
     Row {
         spacing: Appearance.spacing.sm
         PillButton {
-            text: "Cancel"
+            text: I18n.tr("Cancel")
             onClicked: root.canceled()
         }
         PillButton {
-            text: "Connect"
+            text: I18n.tr("Connect")
             highlighted: true
             enabled: root.problem === ""
             onClicked: root.submit()

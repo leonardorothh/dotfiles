@@ -80,7 +80,7 @@ Singleton {
         // Called by the keybind, so it says what changed in the island.
         function toggle(): string {
             root.toggle();
-            OsdMessage.show(root.enabled ? "\u{f0297}" : "\u{f0eb7}", root.enabled ? "Game mode on" : "Game mode off"); // gamepad-variant / -outline
+            OsdMessage.show(root.enabled ? "\u{f0297}" : "\u{f0eb7}", root.enabled ? I18n.tr("Game mode on") : I18n.tr("Game mode off")); // gamepad-variant / -outline
             return state();
         }
         function state(): string {

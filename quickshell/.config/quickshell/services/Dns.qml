@@ -78,7 +78,7 @@ Singleton {
             id: err
         }
         onExited: code => {
-            root.lastError = Logic.errorText(code);
+            root.lastError = Logic.errorText(code, I18n.tr);
             if (code !== 0)
                 console.warn("Dns: global-dns.sh exited with", code, "-", err.text.trim());
             root.busy = false;

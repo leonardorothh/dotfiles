@@ -25,7 +25,7 @@ Singleton {
     }
 
     function format(fmt) {
-        return _instant().toLocaleString(Config.locale, fmt);
+        return _instant().toLocaleString(I18n.locale, fmt);
     }
 
     // 12 or 24 hours, as set in Settings > Date & Time, for the whole shell.
@@ -35,7 +35,7 @@ Singleton {
     readonly property string ampm: _formats.ampm ? format(_formats.ampm) : ""
     // The bar pill's date, in the preset chosen under Settings > Date & Time.
     readonly property string dateShort: format(DT.validShortDate(Settings.datetime.shortDate))  // Tue 24
-    readonly property string dateLong: format("dddd, MMMM d")  // Tuesday, November 24
+    readonly property string dateLong: format(I18n.tr("dddd, MMMM d"))  // Tuesday, November 24
 
     SystemClock {
         id: clock

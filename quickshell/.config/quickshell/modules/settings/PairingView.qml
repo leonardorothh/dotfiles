@@ -17,7 +17,7 @@ Item {
 
     readonly property var request: BluetoothAgent.request
     readonly property string type: request?.type ?? ""
-    readonly property string device: request?.deviceName || "the device"
+    readonly property string device: request?.deviceName || I18n.tr("the device")
     readonly property bool needsInput: type === "pin" || type === "passkey"
     readonly property bool displayOnly: type === "displayPasskey" || type === "displayPin"
     readonly property bool authorizing: type === "authorize" || type === "authorizeService"
@@ -27,28 +27,28 @@ Item {
 
     // Common Bluetooth service UUIDs (16-bit part), for authorize prompts.
     readonly property var services: ({
-            "1101": "Serial port",
-            "1105": "File transfer (OPP)",
-            "1106": "File transfer (FTP)",
-            "1108": "Headset",
-            "110a": "Audio source",
-            "110b": "Audio sink",
-            "110c": "Remote control",
-            "110e": "Remote control",
-            "1112": "Headset",
-            "1115": "Network (PANU)",
-            "1116": "Network (NAP)",
-            "111e": "Hands-free",
-            "111f": "Hands-free gateway",
-            "112f": "Phone book",
-            "1132": "Messages",
-            "1124": "Input device",
-            "1812": "Input device"
+            "1101": I18n.tr("Serial port"),
+            "1105": I18n.tr("File transfer (OPP)"),
+            "1106": I18n.tr("File transfer (FTP)"),
+            "1108": I18n.tr("Headset"),
+            "110a": I18n.tr("Audio source"),
+            "110b": I18n.tr("Audio sink"),
+            "110c": I18n.tr("Remote control"),
+            "110e": I18n.tr("Remote control"),
+            "1112": I18n.tr("Headset"),
+            "1115": I18n.tr("Network (PANU)"),
+            "1116": I18n.tr("Network (NAP)"),
+            "111e": I18n.tr("Hands-free"),
+            "111f": I18n.tr("Hands-free gateway"),
+            "112f": I18n.tr("Phone book"),
+            "1132": I18n.tr("Messages"),
+            "1124": I18n.tr("Input device"),
+            "1812": I18n.tr("Input device")
         })
 
     function serviceName(uuid) {
         const short = (uuid || "").toLowerCase().substring(4, 8);
-        return services[short] ?? (uuid || "a service");
+        return services[short] ?? (uuid || I18n.tr("a service"));
     }
 
     function code() {
@@ -62,18 +62,18 @@ Item {
     function title() {
         switch (type) {
         case "confirm":
-            return "Confirm that " + device + " shows this code";
+            return I18n.tr("Confirm that %1 shows this code").arg(device);
         case "pin":
-            return "Enter the PIN for " + device;
+            return I18n.tr("Enter the PIN for %1").arg(device);
         case "passkey":
-            return "Enter the passkey for " + device;
+            return I18n.tr("Enter the passkey for %1").arg(device);
         case "displayPasskey":
         case "displayPin":
-            return "Type " + code() + " on " + device + ", then press Enter";
+            return I18n.tr("Type %1 on %2, then press Enter").arg(code()).arg(device);
         case "authorize":
-            return "Allow " + device + " to pair?";
+            return I18n.tr("Allow %1 to pair?").arg(device);
         case "authorizeService":
-            return "Allow " + device + " to use " + serviceName(request?.uuid) + "?";
+            return I18n.tr("Allow %1 to use %2?").arg(device).arg(serviceName(request?.uuid));
         }
         return "";
     }
@@ -170,7 +170,7 @@ Item {
 
                 StyledText {
                     width: parent.width
-                    text: root.authorizing ? "Bluetooth access" : "Bluetooth pairing"
+                    text: root.authorizing ? I18n.tr("Bluetooth access") : I18n.tr("Bluetooth pairing")
                     font.pixelSize: Appearance.font.size.large
                     font.weight: Appearance.font.weight.semibold
                 }
@@ -270,12 +270,12 @@ Item {
             spacing: Appearance.spacing.sm
 
             PillButton {
-                text: root.authorizing ? "Deny" : "Cancel"
+                text: root.authorizing ? I18n.tr("Deny") : I18n.tr("Cancel")
                 onClicked: BluetoothAgent.reject()
             }
             PillButton {
                 visible: !root.displayOnly
-                text: root.authorizing ? "Allow" : "Pair"
+                text: root.authorizing ? I18n.tr("Allow") : I18n.tr("Pair")
                 highlighted: true
                 enabled: root.canAccept()
                 onClicked: root.acceptNow()

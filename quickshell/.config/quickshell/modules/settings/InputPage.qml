@@ -34,7 +34,7 @@ Column {
         },
         {
             value: "off",
-            label: "Nothing"
+            label: I18n.tr("Nothing")
         }
     ]
     readonly property var switchOptions: [
@@ -56,7 +56,7 @@ Column {
         },
         {
             value: "",
-            label: "None"
+            label: I18n.tr("None")
         }
     ]
 
@@ -68,7 +68,7 @@ Column {
     component DefaultButton: PillButton {
         property string key: ""
         visible: Input.isSet(key)
-        text: "Default"
+        text: I18n.tr("Default")
         onClicked: Input.resetKey(key)
     }
 
@@ -115,11 +115,11 @@ Column {
     // --- Keyboard ---
     SettingsCard {
         width: parent.width
-        title: "Keyboard"
+        title: I18n.tr("Keyboard")
 
         SettingRow {
-            label: "Layouts"
-            description: root.layouts.length > 1 ? "The highlighted one is in use; SUPER+M switches" : "Add another to switch between them"
+            label: I18n.tr("Layouts")
+            description: root.layouts.length > 1 ? I18n.tr("The highlighted one is in use; SUPER+M switches") : I18n.tr("Add another to switch between them")
             control: Row {
                 spacing: Appearance.spacing.sm
                 DefaultButton {
@@ -130,7 +130,7 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 200
                     searchable: true
-                    current: "Add layout"
+                    current: I18n.tr("Add layout")
                     model: Input.layoutsAvailable.map(l => l.description)
                     onSelected: v => {
                         const l = Input.layoutsAvailable.find(x => x.description === v);
@@ -182,16 +182,16 @@ Column {
         }
         SettingRow {
             visible: root.layouts.length > 1
-            label: "Switch layouts with"
+            label: I18n.tr("Switch layouts with")
             control: Dropdown {
                 width: 160
                 model: root.switchOptions.map(o => o.label)
-                current: root.switchOptions.find(o => o.value === (Input.value("switchKeys") ?? ""))?.label ?? "None"
+                current: root.switchOptions.find(o => o.value === (Input.value("switchKeys") ?? ""))?.label ?? I18n.tr("None")
                 onSelected: v => Input.set("switchKeys", root.switchOptions.find(o => o.label === v).value)
             }
         }
         SettingRow {
-            label: "Caps Lock key acts as"
+            label: I18n.tr("Caps Lock key acts as")
             control: Row {
                 spacing: Appearance.spacing.sm
                 DefaultButton {
@@ -208,8 +208,8 @@ Column {
             }
         }
         SliderRow {
-            label: "Repeat delay"
-            description: "Time before a held key repeats"
+            label: I18n.tr("Repeat delay")
+            description: I18n.tr("Time before a held key repeats")
             key: "repeatDelay"
             from: 150
             to: 1000
@@ -217,7 +217,7 @@ Column {
             unit: " ms"
         }
         SliderRow {
-            label: "Repeat rate"
+            label: I18n.tr("Repeat rate")
             key: "repeatRate"
             from: 10
             to: 60
@@ -225,14 +225,14 @@ Column {
             unit: " / s"
         }
         ToggleRow {
-            label: "Num Lock on at start"
+            label: I18n.tr("Num Lock on at start")
             key: "numlock"
         }
         SettingRow {
-            label: "Try it"
+            label: I18n.tr("Try it")
             below: TextField {
                 width: parent.width
-                placeholder: "Hold a key here to feel the repeat"
+                placeholder: I18n.tr("Hold a key here to feel the repeat")
             }
         }
     }
@@ -240,10 +240,10 @@ Column {
     // --- Pointer ---
     SettingsCard {
         width: parent.width
-        title: "Mouse & pointer"
+        title: I18n.tr("Mouse & pointer")
 
         SliderRow {
-            label: "Pointer speed"
+            label: I18n.tr("Pointer speed")
             key: "sensitivity"
             from: -1
             to: 1
@@ -251,8 +251,8 @@ Column {
             decimals: 1
         }
         SettingRow {
-            label: "Acceleration"
-            description: "Flat moves the pointer exactly as far as the mouse"
+            label: I18n.tr("Acceleration")
+            description: I18n.tr("Flat moves the pointer exactly as far as the mouse")
             control: Row {
                 spacing: Appearance.spacing.sm
                 DefaultButton {
@@ -264,11 +264,11 @@ Column {
                     options: [
                         {
                             value: "adaptive",
-                            label: "Adaptive"
+                            label: I18n.tr("Adaptive")
                         },
                         {
                             value: "flat",
-                            label: "Flat"
+                            label: I18n.tr("Flat")
                         }
                     ]
                     current: Input.value("accelProfile") ?? "adaptive"
@@ -277,7 +277,7 @@ Column {
             }
         }
         SliderRow {
-            label: "Scroll speed"
+            label: I18n.tr("Scroll speed")
             key: "scrollFactor"
             from: 0.2
             to: 3
@@ -286,18 +286,18 @@ Column {
             unit: "×"
         }
         ToggleRow {
-            label: "Natural scrolling"
-            description: "Content follows the wheel, like on a phone"
+            label: I18n.tr("Natural scrolling")
+            description: I18n.tr("Content follows the wheel, like on a phone")
             key: "naturalScroll"
         }
         ToggleRow {
-            label: "Left-handed"
-            description: "Swap the left and right buttons"
+            label: I18n.tr("Left-handed")
+            description: I18n.tr("Swap the left and right buttons")
             key: "leftHanded"
         }
         ToggleRow {
-            label: "Focus follows mouse"
-            description: "Windows take the focus when the pointer enters them"
+            label: I18n.tr("Focus follows mouse")
+            description: I18n.tr("Windows take the focus when the pointer enters them")
             key: "followMouse"
         }
     }
@@ -306,22 +306,22 @@ Column {
     SettingsCard {
         visible: Input.hasTouchpad
         width: parent.width
-        title: "Touchpad"
+        title: I18n.tr("Touchpad")
 
         ToggleRow {
-            label: "Natural scrolling"
+            label: I18n.tr("Natural scrolling")
             key: "touchpad.naturalScroll"
         }
         ToggleRow {
-            label: "Tap to click"
+            label: I18n.tr("Tap to click")
             key: "touchpad.tapToClick"
         }
         ToggleRow {
-            label: "Disable while typing"
+            label: I18n.tr("Disable while typing")
             key: "touchpad.disableWhileTyping"
         }
         SettingRow {
-            label: "Right click"
+            label: I18n.tr("Right click")
             description: root.clickDescription
             control: Row {
                 spacing: Appearance.spacing.sm
@@ -334,11 +334,11 @@ Column {
                     options: [
                         {
                             value: "areas",
-                            label: "Corner"
+                            label: I18n.tr("Corner")
                         },
                         {
                             value: "fingers",
-                            label: "Two fingers"
+                            label: I18n.tr("Two fingers")
                         }
                     ]
                     current: Input.value("touchpad.clickMethod") ?? "areas"
@@ -347,12 +347,12 @@ Column {
             }
         }
         ToggleRow {
-            label: "Swipe with three fingers to change workspace"
-            description: "Applies on save (reloads Hyprland)"
+            label: I18n.tr("Swipe with three fingers to change workspace")
+            description: I18n.tr("Applies on save (reloads Hyprland)")
             key: "touchpad.swipeWorkspaces"
         }
     }
-    readonly property string clickDescription: (Input.value("touchpad.clickMethod") ?? "areas") === "fingers" ? "Click with two fingers for a right click" : "Click the bottom-right corner for a right click"
+    readonly property string clickDescription: (Input.value("touchpad.clickMethod") ?? "areas") === "fingers" ? I18n.tr("Click with two fingers for a right click") : I18n.tr("Click the bottom-right corner for a right click")
 
     // --- Shortcuts ---
     readonly property var filtered: {
@@ -385,17 +385,17 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Shortcuts"
+        title: I18n.tr("Shortcuts")
 
         // While a new shortcut is being added the search field hides (its
         // filter is cleared), so its field is not mistaken for the name.
         SettingRow {
             readonly property bool adding: root.editing === "+"
-            label: adding ? "New shortcut" : "Search"
-            description: adding ? "Keys, name and action" : Input.shortcuts.length + " shortcuts"
+            label: adding ? I18n.tr("New shortcut") : I18n.tr("Search")
+            description: adding ? I18n.tr("Keys, name and action") : I18n.tr("%1 shortcuts").arg(Input.shortcuts.length)
             control: PillButton {
                 visible: root.editing !== "+"
-                text: "Add shortcut"
+                text: I18n.tr("Add shortcut")
                 icon: "\u{f0415}" // plus
                 onClicked: {
                     search.text = "";
@@ -409,7 +409,7 @@ Column {
                     id: search
                     visible: root.editing !== "+"
                     width: parent.width
-                    placeholder: "Search shortcuts by name, key or command"
+                    placeholder: I18n.tr("Search shortcuts by name, key or command")
                     onTextChanged: root.query = text
                 }
                 Loader {
@@ -436,7 +436,7 @@ Column {
             id: group
             required property string modelData
             width: root.width
-            title: modelData
+            title: I18n.tr(modelData) // i18n-dynamic: names from binds.lua, see scripts/i18n-extract.sh
 
             Repeater {
                 model: ScriptModel {
@@ -448,8 +448,8 @@ Column {
                     id: srow
                     required property var modelData
                     readonly property var s: modelData
-                    label: s.name
-                    description: (s.disabled ? "Off · " : "") + (s.conflict ? "Conflict · " : "") + s.action
+                    label: I18n.tr(s.name) // i18n-dynamic: custom shortcuts are the user's own text
+                    description: (s.disabled ? I18n.tr("Off") + " · " : "") + (s.conflict ? I18n.tr("Conflict") + " · " : "") + s.action
                     icon: s.conflict ? "\u{f0026}" : ""
                     iconColor: Colors.yellow
 
@@ -464,7 +464,7 @@ Column {
                         PillButton {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: srow.s.changed
-                            text: "Reset"
+                            text: I18n.tr("Reset")
                             onClicked: root.turnOn(srow.s)
                         }
                         Toggle {

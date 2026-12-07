@@ -10,7 +10,7 @@ Item {
     id: root
 
     property string query: ""
-    readonly property string placeholder: "Search clipboard..."
+    readonly property string placeholder: I18n.tr("Search clipboard...")
     property bool confirmWipe: false
 
     signal done
@@ -70,7 +70,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             implicitHeight: 26
             icon: "\u{f0a7a}" // trash-can-outline
-            text: root.confirmWipe ? "Confirm" : "Clear all"
+            text: root.confirmWipe ? I18n.tr("Confirm") : I18n.tr("Clear all")
             highlighted: root.confirmWipe
             accent: Colors.red
             enabled: Clipboard.entries.length > 0
@@ -103,7 +103,7 @@ Item {
             required property int index
 
             leadingWidth: modelData.image ? 72 : Appearance.launcher.iconSize
-            title: modelData.image ? "Image" : modelData.text.replace(/\s+/g, " ").trim()
+            title: modelData.image ? I18n.tr("Image") : modelData.text.replace(/\s+/g, " ").trim()
             subtitle: modelData.image ? modelData.kind.toUpperCase() + "  ·  " + modelData.width + "×" + modelData.height : ""
             onClicked: {
                 list.currentIndex = index;
@@ -161,7 +161,7 @@ Item {
     StyledText {
         anchors.centerIn: list
         visible: list.count === 0
-        text: Clipboard.entries.length === 0 ? "Clipboard history is empty" : "Nothing matches “" + root.query + "”"
+        text: Clipboard.entries.length === 0 ? I18n.tr("Clipboard history is empty") : I18n.tr("Nothing matches “%1”").arg(root.query)
         color: Colors.foregroundMuted
     }
 }

@@ -29,7 +29,7 @@ Singleton {
         // Called by the keybind, so it says what changed in the island.
         function toggle(): string {
             root.toggle();
-            OsdMessage.show(root.enabled ? "\u{f0176}" : "\u{f0faa}", root.enabled ? "Caffeine on" : "Caffeine off"); // coffee / coffee-off
+            OsdMessage.show(root.enabled ? "\u{f0176}" : "\u{f0faa}", root.enabled ? I18n.tr("Caffeine on") : I18n.tr("Caffeine off")); // coffee / coffee-off
             return state();
         }
         function state(): string {

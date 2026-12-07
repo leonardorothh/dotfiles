@@ -49,7 +49,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
-        text: root.isMessage ? OsdMessage.text : (Input.layoutAlone ? "Only one layout" : Input.layoutName)
+        text: root.isMessage ? OsdMessage.text : (Input.layoutAlone ? I18n.tr("Only one layout") : Input.layoutName)
         font.pixelSize: Appearance.font.size.small
     }
 

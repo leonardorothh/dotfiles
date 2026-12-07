@@ -18,15 +18,15 @@ Column {
     readonly property var modes: [
         {
             value: "allow",
-            label: "Allow"
+            label: I18n.tr("Allow")
         },
         {
             value: "history",
-            label: "History only"
+            label: I18n.tr("History only")
         },
         {
             value: "block",
-            label: "Block"
+            label: I18n.tr("Block")
         }
     ]
 
@@ -81,7 +81,7 @@ Column {
         property string unit: ""
 
         function labelFor(v) {
-            return v === 0 ? "Off" : v + " " + unit;
+            return v === 0 ? I18n.tr("Off") : v + " " + unit;
         }
 
         control: Dropdown {
@@ -105,20 +105,20 @@ Column {
     // --- General ---
     SettingsCard {
         width: parent.width
-        title: "General"
+        title: I18n.tr("General")
 
         SwitchRow {
-            label: "Show notification popups"
-            description: "Off: notifications only go to the history"
+            label: I18n.tr("Show notification popups")
+            description: I18n.tr("Off: notifications only go to the history")
             settingsKey: "enabled"
         }
         SwitchRow {
-            label: "Popup when the track changes"
-            description: "Hidden by Do Not Disturb and, if set below, during games"
+            label: I18n.tr("Popup when the track changes")
+            description: I18n.tr("Hidden by Do Not Disturb and, if set below, during games")
             settingsKey: "trackPopups"
         }
         SwitchRow {
-            label: "Notification animations"
+            label: I18n.tr("Notification animations")
             settingsKey: "animations"
         }
     }
@@ -126,19 +126,19 @@ Column {
     // --- Do Not Disturb ---
     SettingsCard {
         width: parent.width
-        title: "Do Not Disturb"
+        title: I18n.tr("Do Not Disturb")
 
         SettingRow {
-            label: "Do Not Disturb"
-            description: "Critical notifications and priority apps still pop up"
+            label: I18n.tr("Do Not Disturb")
+            description: I18n.tr("Critical notifications and priority apps still pop up")
             control: Toggle {
                 checked: Notifs.dnd
                 onToggled: Notifs.toggleDnd()
             }
         }
         SettingRow {
-            label: "Schedule"
-            description: root.store.scheduleEnabled ? "A manual change holds until the next start or end" : "Turn Do Not Disturb on at set times"
+            label: I18n.tr("Schedule")
+            description: root.store.scheduleEnabled ? I18n.tr("A manual change holds until the next start or end") : I18n.tr("Turn Do Not Disturb on at set times")
             control: Toggle {
                 checked: root.store.scheduleEnabled
                 onToggled: Notifs.setSchedule("enabled", !checked)
@@ -146,7 +146,7 @@ Column {
         }
         SettingRow {
             visible: root.store.scheduleEnabled
-            label: "From"
+            label: I18n.tr("From")
             control: TimeField {
                 key: "start"
                 saved: root.store.scheduleStart
@@ -154,8 +154,8 @@ Column {
         }
         SettingRow {
             visible: root.store.scheduleEnabled
-            label: "To"
-            description: Policy.parseTime(root.store.scheduleEnd) < Policy.parseTime(root.store.scheduleStart) ? "Ends on the next day" : ""
+            label: I18n.tr("To")
+            description: Policy.parseTime(root.store.scheduleEnd) < Policy.parseTime(root.store.scheduleStart) ? I18n.tr("Ends on the next day") : ""
             control: TimeField {
                 key: "end"
                 saved: root.store.scheduleEnd
@@ -163,7 +163,7 @@ Column {
         }
         SettingRow {
             visible: root.store.scheduleEnabled
-            label: "Days"
+            label: I18n.tr("Days")
             control: Row {
                 spacing: Appearance.spacing.xs
 
@@ -186,29 +186,29 @@ Column {
     // --- Games and fullscreen ---
     SettingsCard {
         width: parent.width
-        title: "Games and fullscreen"
+        title: I18n.tr("Games and fullscreen")
 
         SwitchRow {
-            label: "Hide popups during games"
-            description: "Steam games and the window classes below"
+            label: I18n.tr("Hide popups during games")
+            description: I18n.tr("Steam games and the window classes below")
             settingsKey: "hideInGames"
         }
         SettingRow {
-            label: "Other games"
-            description: "Add a game by its window class"
+            label: I18n.tr("Other games")
+            description: I18n.tr("Add a game by its window class")
             control: Row {
                 spacing: Appearance.spacing.sm
 
                 TextField {
                     id: classField
                     implicitWidth: 200
-                    placeholder: "Window class"
+                    placeholder: I18n.tr("Window class")
                     onAccepted: if (root.addGameClass(text))
                         text = ""
                 }
                 PillButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Add"
+                    text: I18n.tr("Add")
                     enabled: classField.text.trim() !== ""
                     onClicked: if (root.addGameClass(classField.text))
                         classField.text = ""
@@ -220,7 +220,7 @@ Column {
 
                 StyledText {
                     width: parent.width
-                    text: "With the game open, run this and copy its class:"
+                    text: I18n.tr("With the game open, run this and copy its class:")
                     color: Colors.foregroundMuted
                     font.pixelSize: Appearance.font.size.small
                 }
@@ -253,8 +253,8 @@ Column {
             }
         }
         SwitchRow {
-            label: "Show popups over fullscreen windows"
-            description: "Critical notifications and priority apps always do"
+            label: I18n.tr("Show popups over fullscreen windows")
+            description: I18n.tr("Critical notifications and priority apps always do")
             settingsKey: "showOverFullscreen"
         }
     }
@@ -262,12 +262,12 @@ Column {
     // --- Apps ---
     SettingsCard {
         width: parent.width
-        title: "Apps"
+        title: I18n.tr("Apps")
 
         SettingRow {
             visible: root.appNames.length === 0
-            label: "No apps yet"
-            description: "Apps appear here after their first notification"
+            label: I18n.tr("No apps yet")
+            description: I18n.tr("Apps appear here after their first notification")
         }
         Repeater {
             model: root.appNames
@@ -296,7 +296,7 @@ Column {
                     }
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Priority"
+                        text: I18n.tr("Priority")
                         color: Colors.foregroundMuted
                         font.pixelSize: Appearance.font.size.small
                     }
@@ -321,30 +321,30 @@ Column {
     // --- System alerts ---
     SettingsCard {
         width: parent.width
-        title: "System alerts"
+        title: I18n.tr("System alerts")
 
         SwitchRow {
             visible: Power.hasBattery
-            label: "Charger plugged or unplugged"
+            label: I18n.tr("Charger plugged or unplugged")
             settingsKey: "chargerAlerts"
         }
         ChoiceRow {
             visible: Power.hasBattery
-            label: "Low battery at"
+            label: I18n.tr("Low battery at")
             settingsKey: "batteryLow"
             choices: [0, 10, 15, 20, 25, 30]
             unit: "%"
         }
         ChoiceRow {
             visible: Power.hasBattery
-            label: "Critical battery at"
+            label: I18n.tr("Critical battery at")
             settingsKey: "batteryCritical"
             choices: [0, 3, 5, 8, 10]
             unit: "%"
         }
         ChoiceRow {
-            label: "Warn before lock and screen off"
-            description: "System alerts ignore the settings above"
+            label: I18n.tr("Warn before lock and screen off")
+            description: I18n.tr("System alerts ignore the settings above")
             settingsKey: "idleWarningSeconds"
             choices: [0, 15, 30, 60]
             unit: "s"

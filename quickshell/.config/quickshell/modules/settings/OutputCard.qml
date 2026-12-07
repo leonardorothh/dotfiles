@@ -47,8 +47,8 @@ SettingsCard {
     title: Displays.label(identity) + (info ? "  ·  " + info.name : "")
 
     SettingRow {
-        label: "Use this display"
-        description: root.lastOn ? "The only display on, it cannot be turned off" : ""
+        label: I18n.tr("Use this display")
+        description: root.lastOn ? I18n.tr("The only display on, it cannot be turned off") : ""
         control: Toggle {
             checked: root.on
             enabled: !root.lastOn
@@ -59,8 +59,8 @@ SettingsCard {
     }
     SettingRow {
         visible: root.on && root.entry.mirror === ""
-        label: "Primary display"
-        description: "Workspace 1, notifications and display prompts"
+        label: I18n.tr("Primary display")
+        description: I18n.tr("Workspace 1, notifications and display prompts")
         control: Toggle {
             checked: Displays.primary === root.identity
             enabled: !checked
@@ -69,20 +69,20 @@ SettingsCard {
     }
     SettingRow {
         visible: root.on && root.sources.length > 0
-        label: "Mirror"
-        description: "Show the same image as another display"
+        label: I18n.tr("Mirror")
+        description: I18n.tr("Show the same image as another display")
         control: Dropdown {
             width: 200
-            model: ["Off"].concat(root.sources.map(id => Displays.label(id)))
-            current: root.entry?.mirror ? Displays.label(root.entry.mirror) : "Off"
+            model: [I18n.tr("Off")].concat(root.sources.map(id => Displays.label(id)))
+            current: root.entry?.mirror ? Displays.label(root.entry.mirror) : I18n.tr("Off")
             onSelected: v => root.set({
-                    mirror: v === "Off" ? "" : (root.sources.find(id => Displays.label(id) === v) ?? "")
+                    mirror: v === I18n.tr("Off") ? "" : (root.sources.find(id => Displays.label(id) === v) ?? "")
                 })
         }
     }
     SettingRow {
         visible: root.on && root.modes.length > 0
-        label: "Resolution"
+        label: I18n.tr("Resolution")
         control: Dropdown {
             width: 160
             model: root.modes.map(root.sizeLabel)
@@ -101,7 +101,7 @@ SettingsCard {
     }
     SettingRow {
         visible: root.on && root.rates.length > 1
-        label: "Refresh rate"
+        label: I18n.tr("Refresh rate")
         control: Dropdown {
             width: 160
             model: root.rates.map(r => r + " Hz")
@@ -113,8 +113,8 @@ SettingsCard {
     }
     SettingRow {
         visible: root.on && (root.entry?.mirror ?? "") === ""
-        label: "Scale"
-        description: "Bigger text and controls"
+        label: I18n.tr("Scale")
+        description: I18n.tr("Bigger text and controls")
         control: Segmented {
             options: L.validScales(root.size.w, root.size.h).map(s => ({
                         value: String(s),
@@ -128,7 +128,7 @@ SettingsCard {
     }
     SettingRow {
         visible: root.on && (root.entry?.mirror ?? "") === ""
-        label: "Rotation"
+        label: I18n.tr("Rotation")
         control: Segmented {
             options: [0, 1, 2, 3].map(t => ({
                         value: String(t),
@@ -142,8 +142,8 @@ SettingsCard {
     }
     SettingRow {
         visible: root.on && (root.entry?.mirror ?? "") === ""
-        label: "Flipped"
-        description: "Mirror the picture horizontally"
+        label: I18n.tr("Flipped")
+        description: I18n.tr("Mirror the picture horizontally")
         control: Toggle {
             checked: (root.entry?.transform ?? 0) >= 4
             onToggled: root.set({
@@ -155,8 +155,8 @@ SettingsCard {
         id: brightRow
         readonly property real level: Displays.brightnessOf(root.identity)
         visible: root.on && Displays.canSetBrightness(root.identity)
-        label: "Brightness"
-        valueText: level >= 0 ? Math.round(slider.shown) + " %" : "Reading..."
+        label: I18n.tr("Brightness")
+        valueText: level >= 0 ? Math.round(slider.shown) + " %" : I18n.tr("Reading...")
         below: StepSlider {
             id: slider
             width: parent.width
@@ -169,8 +169,8 @@ SettingsCard {
     }
     SettingRow {
         visible: root.on && (root.info?.hardwareDetails?.vrrCapable ?? false)
-        label: "Variable refresh rate"
-        description: "Smoother games and video (VRR / FreeSync)"
+        label: I18n.tr("Variable refresh rate")
+        description: I18n.tr("Smoother games and video (VRR / FreeSync)")
         control: Toggle {
             checked: root.entry?.vrr ?? false
             onToggled: root.set({
@@ -180,8 +180,8 @@ SettingsCard {
     }
     SettingRow {
         visible: root.on && (root.info?.hardwareDetails?.hdr ?? false)
-        label: "HDR"
-        description: "High dynamic range, 10-bit color"
+        label: I18n.tr("HDR")
+        description: I18n.tr("High dynamic range, 10-bit color")
         control: Toggle {
             checked: root.entry?.hdr ?? false
             onToggled: root.set({

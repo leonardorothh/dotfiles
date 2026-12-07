@@ -20,7 +20,7 @@ Singleton {
     property real lockedUntil: 0
     readonly property bool locked: lockedUntil > _now
     // "Too many failed attempts. Try again in 9:41" ("" when not locked).
-    readonly property string message: locked ? "Too many failed attempts. Try again in " + _remaining() : ""
+    readonly property string message: locked ? I18n.tr("Too many failed attempts. Try again in %1").arg(_remaining()) : ""
 
     property real _now: Date.now()
 

@@ -52,7 +52,7 @@ Column {
     // --- Overview ---
     SettingsCard {
         width: parent.width
-        title: "Overview"
+        title: I18n.tr("Overview")
 
         SettingRow {
             icon: P.distroIcon(SystemInfo.osId, SystemInfo.osIdLike)
@@ -60,35 +60,35 @@ Column {
             description: SystemInfo.host
         }
         SettingRow {
-            label: "Kernel"
+            label: I18n.tr("Kernel")
             valueText: SystemInfo.kernel
         }
         SettingRow {
-            label: "Uptime"
+            label: I18n.tr("Uptime")
             valueText: SystemInfo.bootTime ? P.formatUptime(SystemInfo.uptime) : ""
         }
         SettingRow {
-            label: "Processor"
+            label: I18n.tr("Processor")
             valueText: SystemInfo.cpuName ? SystemInfo.cpuName + " · " + SystemInfo.cpuCores + "C/" + SystemInfo.cpuThreads + "T · " + SystemInfo.cpuMaxGhz.toFixed(1) + " GHz" : ""
         }
         Repeater {
             model: SystemInfo.gpus
             SettingRow {
                 required property string modelData
-                label: "Graphics"
+                label: I18n.tr("Graphics")
                 valueText: modelData
             }
         }
         SettingRow {
-            label: "Memory"
+            label: I18n.tr("Memory")
             valueText: SystemInfo.memTotal > 0 ? P.formatBytes(SystemInfo.memTotal, true) : ""
         }
         SettingRow {
-            label: "Quickshell"
+            label: I18n.tr("Quickshell")
             valueText: SystemInfo.qsVersion
         }
         SettingRow {
-            label: "Hyprland"
+            label: I18n.tr("Hyprland")
             valueText: SystemInfo.hyprVersion
         }
     }
@@ -96,26 +96,26 @@ Column {
     // --- Updates ---
     SettingsCard {
         width: parent.width
-        title: "Updates"
+        title: I18n.tr("Updates")
 
         SettingRow {
-            label: Updates.updating ? "Updating…" : Updates.checking ? "Checking…" : ({
-                    "pending": "Updates available",
-                    "none": "System is up to date",
-                    "failed": "Could not check"
-                })[Updates.state] ?? "Updates"
-            description: Updates.updating || Updates.checking || !Updates.detail ? "" : (Updates.state === "failed" ? "Failed: " : "") + Updates.detail
+            label: Updates.updating ? I18n.tr("Updating…") : Updates.checking ? I18n.tr("Checking…") : ({
+                    "pending": I18n.tr("Updates available"),
+                    "none": I18n.tr("System is up to date"),
+                    "failed": I18n.tr("Could not check")
+                })[Updates.state] ?? I18n.tr("Updates")
+            description: Updates.updating || Updates.checking || !Updates.detail ? "" : (Updates.state === "failed" ? I18n.tr("Failed: %1").arg(Updates.detail) : Updates.detail)
             control: Row {
                 spacing: Appearance.spacing.sm
                 PillButton {
                     icon: "\u{f0450}" // reload
-                    text: "Check"
+                    text: I18n.tr("Check")
                     enabled: !Updates.checking && !Updates.updating
                     onClicked: Updates.check()
                 }
                 PillButton {
                     icon: "\u{f01da}" // download
-                    text: "Update"
+                    text: I18n.tr("Update")
                     highlighted: enabled
                     enabled: Updates.state === "pending" && !Updates.checking && !Updates.updating
                     onClicked: Updates.update()
@@ -127,10 +127,10 @@ Column {
     // --- Live ---
     SettingsCard {
         width: parent.width
-        title: "Live"
+        title: I18n.tr("Live")
 
         SettingRow {
-            label: "Processor"
+            label: I18n.tr("Processor")
             description: SystemInfo.temps.cpu !== null ? root.temp(SystemInfo.temps.cpu) : ""
             control: LiveValue {
                 text: Math.round(SystemInfo.cpuUsage) + " %"
@@ -143,8 +143,8 @@ Column {
             }
         }
         SettingRow {
-            label: "Memory"
-            description: SystemInfo.memTotal > 0 ? Math.round(SystemInfo.memUsed / SystemInfo.memTotal * 100) + " % used" : ""
+            label: I18n.tr("Memory")
+            description: SystemInfo.memTotal > 0 ? I18n.tr("%1 % used").arg(Math.round(SystemInfo.memUsed / SystemInfo.memTotal * 100)) : ""
             control: LiveValue {
                 text: P.formatBytes(SystemInfo.memUsed, true) + " / " + P.formatBytes(SystemInfo.memTotal, true)
                 chart: UsageBar {
@@ -155,7 +155,7 @@ Column {
             }
         }
         SettingRow {
-            label: "Network"
+            label: I18n.tr("Network")
             description: "↓ " + P.formatRate(SystemInfo.rxRate) + "   ↑ " + P.formatRate(SystemInfo.txRate)
             control: LiveValue {
                 text: ""
@@ -172,13 +172,13 @@ Column {
         SettingRow {
             visible: SystemInfo.temps.gpu !== null
             height: visible ? implicitHeight : 0
-            label: "Graphics temperature"
+            label: I18n.tr("Graphics temperature")
             valueText: SystemInfo.temps.gpu !== null ? root.temp(SystemInfo.temps.gpu) : ""
         }
         SettingRow {
             visible: SystemInfo.temps.nvme !== null
             height: visible ? implicitHeight : 0
-            label: "Storage temperature"
+            label: I18n.tr("Storage temperature")
             valueText: SystemInfo.temps.nvme !== null ? root.temp(SystemInfo.temps.nvme) : ""
         }
     }
@@ -186,7 +186,7 @@ Column {
     // --- Storage ---
     SettingsCard {
         width: parent.width
-        title: "Storage"
+        title: I18n.tr("Storage")
 
         Repeater {
             model: SystemInfo.disks
@@ -210,23 +210,23 @@ Column {
     SettingsCard {
         id: shellCard
         width: parent.width
-        title: "Shell"
+        title: I18n.tr("Shell")
 
         property bool confirmRestart: false
 
         SettingRow {
-            label: "Restart Quickshell"
-            description: shellCard.confirmRestart ? "This window closes and the bar reloads" : "Restarts the whole shell process"
+            label: I18n.tr("Restart Quickshell")
+            description: shellCard.confirmRestart ? I18n.tr("This window closes and the bar reloads") : I18n.tr("Restarts the whole shell process")
             control: Row {
                 spacing: Appearance.spacing.sm
                 PillButton {
                     visible: shellCard.confirmRestart
-                    text: "Cancel"
+                    text: I18n.tr("Cancel")
                     onClicked: shellCard.confirmRestart = false
                 }
                 PillButton {
                     icon: "\u{f0453}" // restart
-                    text: shellCard.confirmRestart ? "Restart now" : "Restart"
+                    text: shellCard.confirmRestart ? I18n.tr("Restart now") : I18n.tr("Restart")
                     highlighted: shellCard.confirmRestart
                     onClicked: {
                         if (!shellCard.confirmRestart) {
@@ -240,11 +240,11 @@ Column {
             }
         }
         SettingRow {
-            label: "Reload compositor"
-            description: reload.result || "Re-reads the Hyprland config"
+            label: I18n.tr("Reload compositor")
+            description: reload.result || I18n.tr("Re-reads the Hyprland config")
             control: PillButton {
                 icon: "\u{f0450}" // reload
-                text: reload.running ? "Reloading" : "Reload"
+                text: reload.running ? I18n.tr("Reloading") : I18n.tr("Reload")
                 enabled: !reload.running
                 onClicked: reload.start()
             }
@@ -277,7 +277,7 @@ Column {
                 } catch (e) {
                     errs = [];
                 }
-                reload.result = errs.length ? "Error: " + errs[0].split("\n")[0] : "Reloaded";
+                reload.result = errs.length ? I18n.tr("Error: %1").arg(errs[0].split("\n")[0]) : I18n.tr("Reloaded");
                 clearResult.restart();
             }
         }

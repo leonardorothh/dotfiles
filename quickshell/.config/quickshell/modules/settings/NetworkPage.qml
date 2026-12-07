@@ -144,9 +144,9 @@ Column {
         width: parent.width
 
         SettingRow {
-            label: "Wi-Fi"
+            label: I18n.tr("Wi-Fi")
             // A band change in progress owns the connection.
-            description: !Network.wifiAvailable ? "Blocked by a hardware switch or key: unblock it on the computer" : (Network.wifiEnabled ? "" : "Off")
+            description: !Network.wifiAvailable ? I18n.tr("Blocked by a hardware switch or key: unblock it on the computer") : (Network.wifiEnabled ? "" : I18n.tr("Off"))
             descriptionColor: Network.wifiAvailable ? Colors.foregroundMuted : Colors.red
             enabled: Network.wifiAvailable && !WifiBand.busy
             control: Toggle {
@@ -162,11 +162,11 @@ Column {
             icon: Network.signalIcon(Network.signal)
             iconColor: Colors.primary
             label: Network.ssid
-            description: "Connected · " + Network.securityLabel(Network.activeWifi) + " · " + Math.round(Network.signal * 100) + " %"
+            description: I18n.tr("Connected · %1 · %2 %").arg(Network.securityLabel(Network.activeWifi)).arg(Math.round(Network.signal * 100))
             control: Row {
                 spacing: Appearance.spacing.sm
                 PillButton {
-                    text: "Disconnect"
+                    text: I18n.tr("Disconnect")
                     enabled: !WifiBand.busy
                     onClicked: Network.disconnectWifi()
                 }
@@ -229,20 +229,20 @@ Column {
             visible: Network.portal
             icon: "\u{f059f}" // web
             iconColor: Colors.yellow
-            label: "Sign-in required"
-            description: "This network wants you to log in through a web page"
+            label: I18n.tr("Sign-in required")
+            description: I18n.tr("This network wants you to log in through a web page")
             control: PillButton {
-                text: "Open"
+                text: I18n.tr("Open")
                 highlighted: true
                 onClicked: Network.openPortal()
             }
         }
         SettingRow {
-            label: "Wi-Fi not working?"
-            description: Network.restarting ? "Restarting…" : (Network.restartError || "Unblocks the radio and turns it off and on")
+            label: I18n.tr("Wi-Fi not working?")
+            description: Network.restarting ? I18n.tr("Restarting…") : (Network.restartError || I18n.tr("Unblocks the radio and turns it off and on"))
             descriptionColor: Network.restartError !== "" && !Network.restarting ? Colors.red : Colors.foregroundMuted
             control: PillButton {
-                text: "Restart Wi-Fi"
+                text: I18n.tr("Restart Wi-Fi")
                 enabled: !Network.restarting && !WifiBand.busy
                 onClicked: Network.restartWifi()
             }
@@ -252,16 +252,16 @@ Column {
             visible: Network.pendingRevert !== null && root.expanded !== "details:" + Network.pendingRevert.uuid && root.expanded !== "current:" + Network.pendingRevert.uuid
             icon: "\u{f0450}" // restore
             iconColor: Colors.yellow
-            label: "IP settings changed"
-            description: "They revert automatically unless you keep them"
+            label: I18n.tr("IP settings changed")
+            description: I18n.tr("They revert automatically unless you keep them")
             control: Row {
                 spacing: Appearance.spacing.sm
                 PillButton {
-                    text: "Revert"
+                    text: I18n.tr("Revert")
                     onClicked: Network.revertIpv4()
                 }
                 PillButton {
-                    text: "Keep"
+                    text: I18n.tr("Keep")
                     highlighted: true
                     onClicked: Network.keepIpv4()
                 }
@@ -280,7 +280,7 @@ Column {
         enabled: !WifiBand.busy
         opacity: enabled ? 1 : 0.45
         visible: Network.wifiEnabled
-        title: "Available networks" + (root.scanning ? "  ·  scanning…" : "")
+        title: I18n.tr("Available networks") + (root.scanning ? "  ·  " + I18n.tr("scanning…") : "")
 
         Repeater {
             // Matched by name: a new scan result keeps the delegates (and
@@ -306,10 +306,10 @@ Column {
                 description: {
                     const parts = [];
                     if (connecting)
-                        return "Connecting…";
-                    parts.push(kind === "unsupported" ? "Unsupported security (" + Network.securityLabel(net) + ")" : Network.securityLabel(net));
+                        return I18n.tr("Connecting…");
+                    parts.push(kind === "unsupported" ? I18n.tr("Unsupported security (%1)").arg(Network.securityLabel(net)) : Network.securityLabel(net));
                     if (known)
-                        parts.push("Saved");
+                        parts.push(I18n.tr("Saved"));
                     return parts.join(" · ");
                 }
                 control: Row {
@@ -322,7 +322,7 @@ Column {
                     }
                     PillButton {
                         visible: netRow.kind !== "unsupported"
-                        text: "Connect"
+                        text: I18n.tr("Connect")
                         enabled: !netRow.connecting && Network.busy === ""
                         onClicked: Network.connectNetwork(netRow.ssid, netRow.net)
                     }
@@ -349,18 +349,18 @@ Column {
                             id: pw
                             width: 240
                             password: true
-                            placeholder: "Password"
+                            placeholder: I18n.tr("Password")
                             valid: text.length >= 8
                             onAccepted: if (valid)
                                 Network.connectWithPassword(netRow.ssid, text)
                             onCanceled: root.expanded = ""
                         }
                         PillButton {
-                            text: "Cancel"
+                            text: I18n.tr("Cancel")
                             onClicked: root.expanded = ""
                         }
                         PillButton {
-                            text: "Connect"
+                            text: I18n.tr("Connect")
                             highlighted: true
                             enabled: pw.valid && !netRow.connecting
                             onClicked: Network.connectWithPassword(netRow.ssid, pw.text)
@@ -382,17 +382,17 @@ Column {
         }
 
         SettingRow {
-            label: root.listed.total === 0 ? (root.scanning ? "Looking for networks" : "No networks found") : root.listed.rows.length + " of " + root.listed.total + " networks"
-            description: root.listed.total === 0 ? "Networks in range appear here" : "Strongest first"
+            label: root.listed.total === 0 ? (root.scanning ? I18n.tr("Looking for networks") : I18n.tr("No networks found")) : I18n.tr("%1 of %2 networks").arg(root.listed.rows.length).arg(root.listed.total)
+            description: root.listed.total === 0 ? I18n.tr("Networks in range appear here") : I18n.tr("Strongest first")
             control: Row {
                 spacing: Appearance.spacing.sm
                 PillButton {
                     visible: root.listed.total > 10
-                    text: root.showAll ? "Show fewer" : "Show all"
+                    text: root.showAll ? I18n.tr("Show fewer") : I18n.tr("Show all")
                     onClicked: root.showAll = !root.showAll
                 }
                 PillButton {
-                    text: root.scanning ? "Scanning…" : "Rescan"
+                    text: root.scanning ? I18n.tr("Scanning…") : I18n.tr("Rescan")
                     enabled: !root.scanning
                     onClicked: root.rescan()
                 }
@@ -403,8 +403,8 @@ Column {
         SettingRow {
             id: hiddenRow
             icon: "\u{f0415}" // plus
-            label: "Join other network…"
-            description: "A network that does not broadcast its name"
+            label: I18n.tr("Join other network…")
+            description: I18n.tr("A network that does not broadcast its name")
             property string security: "psk"
             control: IconButton {
                 icon: root.expanded === "hidden" ? "\u{f0143}" : "\u{f0140}" // chevron-up / chevron-down
@@ -421,21 +421,21 @@ Column {
                     TextField {
                         id: hiddenSsid
                         width: 200
-                        placeholder: "Network name"
+                        placeholder: I18n.tr("Network name")
                     }
                     Segmented {
                         options: [
                             {
                                 value: "open",
-                                label: "Open"
+                                label: I18n.tr("Open")
                             },
                             {
                                 value: "psk",
-                                label: "Password"
+                                label: I18n.tr("Password")
                             },
                             {
                                 value: "enterprise",
-                                label: "Enterprise"
+                                label: I18n.tr("Enterprise")
                             }
                         ]
                         current: hiddenRow.security
@@ -450,11 +450,11 @@ Column {
                         visible: hiddenRow.security === "psk"
                         width: 200
                         password: true
-                        placeholder: "Password"
+                        placeholder: I18n.tr("Password")
                         valid: text.length >= 8
                     }
                     PillButton {
-                        text: "Join"
+                        text: I18n.tr("Join")
                         highlighted: true
                         enabled: hiddenSsid.text !== "" && (hiddenRow.security === "open" || hiddenPw.valid) && Network.busy === ""
                         onClicked: Network.connectHidden(hiddenSsid.text, hiddenRow.security, hiddenPw.text, {})
@@ -483,7 +483,7 @@ Column {
     // --- Saved networks ---
     SettingsCard {
         width: parent.width
-        title: "Saved networks"
+        title: I18n.tr("Saved networks")
         visible: Network.saved.length > 0
         enabled: !WifiBand.busy
         opacity: enabled ? 1 : 0.45
@@ -511,20 +511,20 @@ Column {
                 descriptionColor: error !== "" && !prof.active ? Colors.red : Colors.foregroundMuted
                 description: {
                     if (Network.busy === prof.ssid && !prof.active)
-                        return "Connecting…";
+                        return I18n.tr("Connecting…");
                     if (error !== "" && !prof.active)
                         return error;
                     const parts = [];
                     if (prof.active)
-                        parts.push("Connected");
+                        parts.push(I18n.tr("Connected"));
                     else if (prof.lastUsed > 0)
-                        parts.push("Last used " + Qt.formatDate(new Date(prof.lastUsed * 1000), "d MMM yyyy"));
+                        parts.push(I18n.tr("Last used %1").arg(new Date(prof.lastUsed * 1000).toLocaleDateString(I18n.locale, "d MMM yyyy")));
                     else
-                        parts.push("Never used");
+                        parts.push(I18n.tr("Never used"));
                     if (prof.enterprise)
-                        parts.push("Enterprise");
+                        parts.push(I18n.tr("Enterprise"));
                     if (prof.hidden)
-                        parts.push("Hidden");
+                        parts.push(I18n.tr("Hidden"));
                     if (prof.ssid !== prof.name)
                         parts.push(prof.ssid);
                     return parts.join(" · ");
@@ -533,13 +533,13 @@ Column {
                     spacing: Appearance.spacing.sm
                     PillButton {
                         visible: !savedRow.prof.active
-                        text: "Connect"
+                        text: I18n.tr("Connect")
                         enabled: Network.busy === "" && Network.wifiEnabled
                         onClicked: Network.connectSaved(savedRow.prof.uuid, savedRow.prof.ssid, savedRow.prof.enterprise)
                     }
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Auto-connect"
+                        text: I18n.tr("Auto-connect")
                         color: Colors.foregroundMuted
                         font.pixelSize: Appearance.font.size.small
                     }
@@ -550,7 +550,7 @@ Column {
                     }
                     PillButton {
                         visible: !savedRow.prof.active && WifiBand.locks[savedRow.prof.uuid] !== undefined
-                        text: "Unlock " + BandLogic.label(WifiBand.locks[savedRow.prof.uuid] ?? "")
+                        text: I18n.tr("Unlock %1").arg(BandLogic.label(WifiBand.locks[savedRow.prof.uuid] ?? ""))
                         onClicked: WifiBand.unlock(savedRow.prof.uuid)
                     }
                     IconButton {
@@ -563,7 +563,7 @@ Column {
                         onClicked: root.toggle(savedRow.detailsKey)
                     }
                     PillButton {
-                        text: "Forget"
+                        text: I18n.tr("Forget")
                         accent: Colors.red
                         onClicked: root.toggle(savedRow.forgetKey)
                     }
@@ -580,14 +580,14 @@ Column {
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
                             rightPadding: Appearance.spacing.sm
-                            text: "Forget " + savedRow.prof.name + "? The password is deleted."
+                            text: I18n.tr("Forget %1? The password is deleted.").arg(savedRow.prof.name)
                         }
                         PillButton {
-                            text: "Cancel"
+                            text: I18n.tr("Cancel")
                             onClicked: root.expanded = ""
                         }
                         PillButton {
-                            text: "Forget"
+                            text: I18n.tr("Forget")
                             highlighted: true
                             accent: Colors.red
                             onClicked: {

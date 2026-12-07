@@ -28,18 +28,18 @@ Row {
             right: "→",
             up: "↑",
             down: "↓",
-            mouse_down: "Scroll down",
-            mouse_up: "Scroll up",
-            "mouse:272": "Left click",
-            "mouse:273": "Right click",
-            "mouse:274": "Middle click"
+            mouse_down: I18n.tr("Scroll down"),
+            mouse_up: I18n.tr("Scroll up"),
+            "mouse:272": I18n.tr("Left click"),
+            "mouse:273": I18n.tr("Right click"),
+            "mouse:274": I18n.tr("Middle click")
         })
 
     function label(part) {
         if (_labels[part])
             return _labels[part];
         if (part.startsWith("code:"))
-            return "Key " + part.slice(5);
+            return I18n.tr("Key %1").arg(part.slice(5));
         if (part.startsWith("XF86"))
             return part.slice(4).replace(/([a-z])([A-Z])/g, "$1 $2");
         if (part.startsWith("switch:"))

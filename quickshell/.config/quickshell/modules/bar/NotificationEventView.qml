@@ -33,7 +33,7 @@ Item {
         }
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.showSummary ? (root.notification?.summary || "Notification received") : "Notification received"
+            text: root.showSummary ? (root.notification?.summary || I18n.tr("Notification received")) : I18n.tr("Notification received")
             color: root.critical ? Colors.red : Colors.foreground
             font.weight: Appearance.font.weight.semibold
         }

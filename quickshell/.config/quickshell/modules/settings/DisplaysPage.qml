@@ -28,11 +28,11 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Arrangement"
+        title: I18n.tr("Arrangement")
 
         SettingRow {
             visible: root.identities.length > 1
-            label: "Display"
+            label: I18n.tr("Display")
             control: Segmented {
                 options: Displays.outputs.map(o => ({
                             value: Displays.ids[o.name],
@@ -50,19 +50,19 @@ Column {
             }
         }
         SettingRow {
-            label: "Identify displays"
-            description: "Show each display's name on it"
+            label: I18n.tr("Identify displays")
+            description: I18n.tr("Show each display's name on it")
             control: PillButton {
-                text: "Identify"
+                text: I18n.tr("Identify")
                 onClicked: Displays.identify()
             }
         }
         SettingRow {
             visible: Displays.hasExternal
-            label: "Display mode"
-            description: "Mirror, extend, external only or laptop only (Super+P)"
+            label: I18n.tr("Display mode")
+            description: I18n.tr("Mirror, extend, external only or laptop only (Super+P)")
             control: PillButton {
-                text: "Choose"
+                text: I18n.tr("Choose")
                 onClicked: Displays.openPopup()
             }
         }
@@ -79,11 +79,11 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Night Light"
+        title: I18n.tr("Night Light")
 
         SettingRow {
-            label: "Night light"
-            description: NightLight.available ? "Warmer colors for the evening" : "Install hyprsunset to use it"
+            label: I18n.tr("Night light")
+            description: NightLight.available ? I18n.tr("Warmer colors for the evening") : I18n.tr("Install hyprsunset to use it")
             control: Toggle {
                 enabled: NightLight.available
                 checked: NightLight.enabled
@@ -91,8 +91,8 @@ Column {
             }
         }
         SettingRow {
-            label: "Color temperature"
-            description: "Lower is warmer"
+            label: I18n.tr("Color temperature")
+            description: I18n.tr("Lower is warmer")
             valueText: kelvinSlider.shown + " K"
             below: StepSlider {
                 id: kelvinSlider
@@ -109,11 +109,11 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Profiles"
+        title: I18n.tr("Profiles")
 
         SettingRow {
-            label: "Ask when a new display is connected"
-            description: "Opens the display mode popup for a setup never seen"
+            label: I18n.tr("Ask when a new display is connected")
+            description: I18n.tr("Opens the display mode popup for a setup never seen")
             control: Toggle {
                 checked: Settings.displays.popupOnUnknown
                 onToggled: Settings.displays.popupOnUnknown = !checked
@@ -126,9 +126,9 @@ Column {
                 id: profileRow
                 required property string modelData
                 label: root.setLabel(modelData)
-                description: modelData === Displays.key ? "Connected now" : "Last used " + new Date(Settings.displays.profiles[modelData]?.lastUsed ?? 0).toLocaleDateString(Qt.locale(), Locale.ShortFormat)
+                description: modelData === Displays.key ? I18n.tr("Connected now") : I18n.tr("Last used %1").arg(new Date(Settings.displays.profiles[modelData]?.lastUsed ?? 0).toLocaleDateString(Qt.locale(), Locale.ShortFormat))
                 control: PillButton {
-                    text: "Forget"
+                    text: I18n.tr("Forget")
                     onClicked: Displays.forget(profileRow.modelData)
                 }
             }

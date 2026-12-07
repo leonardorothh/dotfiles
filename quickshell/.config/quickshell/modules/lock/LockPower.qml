@@ -40,7 +40,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         rightPadding: Appearance.spacing.xs
         visible: root.armed !== ""
-        text: "Click again to " + (root.armed === "reboot" ? "restart" : "shut down")
+        text: root.armed === "reboot" ? I18n.tr("Click again to restart") : I18n.tr("Click again to shut down")
         font.pixelSize: Appearance.font.size.small
         color: Colors.red
     }

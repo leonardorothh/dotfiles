@@ -72,13 +72,13 @@ Item {
 
                 StyledText {
                     width: parent.width
-                    text: "Keep these display settings?"
+                    text: I18n.tr("Keep these display settings?")
                     font.pixelSize: Appearance.font.size.large
                     font.weight: Appearance.font.weight.semibold
                 }
                 StyledText {
                     width: parent.width
-                    text: "Reverting in " + Displays.secondsLeft + " s"
+                    text: I18n.tr("Reverting in %1 s").arg(Displays.secondsLeft)
                     color: Colors.foregroundMuted
                     font.pixelSize: Appearance.font.size.small + 1
                 }
@@ -95,11 +95,11 @@ Item {
             spacing: Appearance.spacing.sm
 
             PillButton {
-                text: "Revert"
+                text: I18n.tr("Revert")
                 onClicked: Displays.revert()
             }
             PillButton {
-                text: "Keep"
+                text: I18n.tr("Keep")
                 highlighted: true
                 onClicked: Displays.keep()
             }

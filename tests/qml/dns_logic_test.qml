@@ -37,7 +37,7 @@ Item {
         check("args auto", L.scriptArgs("auto", "", ""), ["auto"]);
         check("args bad", L.scriptArgs("custom", "nope", ""), null);
 
-        check("errors", [0, 6, 3, 4, 5, 126, 127, 1].map(L.errorText), ["", "Another DNS change is still running", "Names stopped resolving: the previous setup is back", "No network connection: nothing was changed", "The change failed and names still do not resolve", "Cancelled", "Not authorized", "The change failed"]);
+        check("errors", [0, 6, 3, 4, 5, 126, 127, 1].map(c => L.errorText(c)), ["", "Another DNS change is still running", "Names stopped resolving: the previous setup is back", "No network connection: nothing was changed", "The change failed and names still do not resolve", "Cancelled", "Not authorized", "The change failed"]);
 
         console.log(failures === 0 ? "ALL PASS" : failures + " FAILED");
         Qt.exit(failures === 0 ? 0 : 1);

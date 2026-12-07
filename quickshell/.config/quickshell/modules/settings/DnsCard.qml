@@ -9,7 +9,7 @@ import "../../services/DnsLogic.js" as Logic
 SettingsCard {
     id: root
 
-    title: "DNS"
+    title: I18n.tr("DNS")
 
     property string mode: "auto"
     property string servers: ""
@@ -38,33 +38,33 @@ SettingsCard {
     SettingRow {
         icon: "\u{f048d}" // server-network
         iconColor: Dns.current.mode === "auto" ? Colors.foreground : Colors.primary
-        label: "DNS for every network"
+        label: I18n.tr("DNS for every network")
         description: {
             if (root.mode === "auto")
-                return "Each network's own servers";
-            return "Encrypted when the server allows it. Replaces the DNS set on single connections; a sign-in portal may need Automatic.";
+                return I18n.tr("Each network's own servers");
+            return I18n.tr("Encrypted when the server allows it. Replaces the DNS set on single connections; a sign-in portal may need Automatic.");
         }
         below: Segmented {
             options: [
                 {
                     value: "auto",
-                    label: "Automatic"
+                    label: I18n.tr("Automatic")
                 },
                 {
                     value: "cloudflare",
-                    label: "Cloudflare"
+                    label: I18n.tr("Cloudflare")
                 },
                 {
                     value: "google",
-                    label: "Google"
+                    label: I18n.tr("Google")
                 },
                 {
                     value: "quad9",
-                    label: "Quad9"
+                    label: I18n.tr("Quad9")
                 },
                 {
                     value: "custom",
-                    label: "Custom"
+                    label: I18n.tr("Custom")
                 }
             ]
             current: root.mode
@@ -74,8 +74,8 @@ SettingsCard {
 
     SettingRow {
         visible: root.mode === "custom"
-        label: "Servers"
-        description: "One or two addresses"
+        label: I18n.tr("Servers")
+        description: I18n.tr("One or two addresses")
         control: TextField {
             id: serverField
             width: 260
@@ -86,8 +86,8 @@ SettingsCard {
     }
     SettingRow {
         visible: root.mode === "custom"
-        label: "TLS server name"
-        description: "Optional. Opportunistic encryption does not verify the certificate"
+        label: I18n.tr("TLS server name")
+        description: I18n.tr("Optional. Opportunistic encryption does not verify the certificate")
         control: TextField {
             id: nameField
             width: 260
@@ -99,17 +99,17 @@ SettingsCard {
 
     SettingRow {
         visible: root.dirty || Dns.busy
-        label: Dns.busy ? "Applying…" : "Unsaved change"
-        description: Dns.setup ? "Asks for your password" : "The first change switches the system to systemd-resolved: the connection drops for a few seconds."
+        label: Dns.busy ? I18n.tr("Applying…") : I18n.tr("Unsaved change")
+        description: Dns.setup ? I18n.tr("Asks for your password") : I18n.tr("The first change switches the system to systemd-resolved: the connection drops for a few seconds.")
         control: Row {
             spacing: Appearance.spacing.sm
             PillButton {
-                text: "Revert"
+                text: I18n.tr("Revert")
                 enabled: !Dns.busy
                 onClicked: root.load()
             }
             PillButton {
-                text: "Apply"
+                text: I18n.tr("Apply")
                 highlighted: true
                 enabled: root.dirty && root.valid && !Dns.busy
                 onClicked: Dns.apply(root.mode, root.servers, root.name)
@@ -119,10 +119,10 @@ SettingsCard {
 
     SettingRow {
         visible: Dns.setup && !root.dirty && !Dns.busy
-        label: "Original setup"
-        description: "Undo the switch to systemd-resolved"
+        label: I18n.tr("Original setup")
+        description: I18n.tr("Undo the switch to systemd-resolved")
         control: PillButton {
-            text: "Restore original setup"
+            text: I18n.tr("Restore original setup")
             onClicked: Dns.restore()
         }
     }
@@ -131,7 +131,7 @@ SettingsCard {
         visible: Dns.lastError !== ""
         icon: "\u{f0026}" // alert
         iconColor: Colors.red
-        label: "DNS change failed"
+        label: I18n.tr("DNS change failed")
         description: Dns.lastError
     }
 }

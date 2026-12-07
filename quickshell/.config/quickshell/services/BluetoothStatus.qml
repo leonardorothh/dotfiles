@@ -23,12 +23,12 @@ Singleton {
     readonly property string icon: !enabled ? "\u{f00b2}" : (connected.length > 0 ? "\u{f00b1}" : "\u{f00af}")
     readonly property string status: {
         if (!available)
-            return "No adapter";
+            return I18n.tr("No adapter");
         if (!enabled)
-            return "Off";
+            return I18n.tr("Off");
         if (connected.length > 1)
             return deviceName + " +" + (connected.length - 1);
-        return deviceName || "On";
+        return deviceName || I18n.tr("On");
     }
 
     // Paired devices: connected first, then by name.
@@ -66,18 +66,18 @@ Singleton {
         if (!d)
             return "";
         if (d.blocked)
-            return "Blocked";
+            return I18n.tr("Blocked");
         if (d.pairing)
-            return "Pairing...";
+            return I18n.tr("Pairing...");
         switch (d.state) {
         case BluetoothDeviceState.Connected:
-            return "Connected";
+            return I18n.tr("Connected");
         case BluetoothDeviceState.Connecting:
-            return "Connecting...";
+            return I18n.tr("Connecting...");
         case BluetoothDeviceState.Disconnecting:
-            return "Disconnecting...";
+            return I18n.tr("Disconnecting...");
         }
-        return "Not connected";
+        return I18n.tr("Not connected");
     }
 
     // Nerd Font glyph from the BlueZ icon name (freedesktop names).
@@ -261,7 +261,7 @@ Singleton {
                 d.trusted = true;
                 root.connectDevice(d);
             } else {
-                root._fail(d, BluetoothAgent.lastError || "Pairing failed");
+                root._fail(d, BluetoothAgent.lastError || I18n.tr("Pairing failed"));
             }
             root._pairing = null;
         }
@@ -277,7 +277,7 @@ Singleton {
             if (d.state === BluetoothDeviceState.Connected) {
                 root._connecting = null;
             } else if (d.state === BluetoothDeviceState.Disconnected) {
-                root._fail(d, "Could not connect");
+                root._fail(d, I18n.tr("Could not connect"));
                 root._connecting = null;
             }
         }

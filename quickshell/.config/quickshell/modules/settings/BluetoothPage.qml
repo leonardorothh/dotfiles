@@ -78,8 +78,8 @@ Column {
         width: parent.width
 
         SettingRow {
-            label: "Bluetooth"
-            description: !BluetoothStatus.available ? "No Bluetooth adapter found" : (BluetoothStatus.enabled ? "Visible to other devices while this page is open" : "Off")
+            label: I18n.tr("Bluetooth")
+            description: !BluetoothStatus.available ? I18n.tr("No Bluetooth adapter found") : (BluetoothStatus.enabled ? I18n.tr("Visible to other devices while this page is open") : I18n.tr("Off"))
             enabled: BluetoothStatus.available
             control: Toggle {
                 checked: BluetoothStatus.enabled
@@ -90,7 +90,7 @@ Column {
             id: nameRow
             property bool editing: false
             visible: BluetoothStatus.available
-            label: "Computer name"
+            label: I18n.tr("Computer name")
             description: editing ? "" : (BluetoothStatus.adapter?.name ?? "")
             control: Row {
                 spacing: Appearance.spacing.sm
@@ -105,7 +105,7 @@ Column {
                     onCanceled: nameRow.editing = false
                 }
                 PillButton {
-                    text: nameRow.editing ? "Done" : "Rename"
+                    text: nameRow.editing ? I18n.tr("Done") : I18n.tr("Rename")
                     onClicked: {
                         if (nameRow.editing) {
                             adapterName.committed(adapterName.text);
@@ -122,7 +122,7 @@ Column {
     // --- Paired devices ---
     SettingsCard {
         width: parent.width
-        title: "My devices"
+        title: I18n.tr("My devices")
         visible: BluetoothStatus.available
         opacity: BluetoothStatus.enabled ? 1 : 0.5
 
@@ -145,7 +145,7 @@ Column {
                 control: Row {
                     spacing: Appearance.spacing.sm
                     PillButton {
-                        text: devRow.dev.connected ? "Disconnect" : "Connect"
+                        text: devRow.dev.connected ? I18n.tr("Disconnect") : I18n.tr("Connect")
                         enabled: BluetoothStatus.enabled && !devRow.dev.blocked && devRow.dev.state !== BluetoothDeviceState.Connecting && devRow.dev.state !== BluetoothDeviceState.Disconnecting
                         onClicked: devRow.dev.connected ? BluetoothStatus.disconnectDevice(devRow.dev) : BluetoothStatus.connectDevice(devRow.dev)
                     }
@@ -187,7 +187,7 @@ Column {
                             onCanceled: devRow.renaming = false
                         }
                         PillButton {
-                            text: devRow.renaming ? "Done" : "Rename"
+                            text: devRow.renaming ? I18n.tr("Done") : I18n.tr("Rename")
                             onClicked: {
                                 if (devRow.renaming) {
                                     devName.committed(devName.text);
@@ -199,19 +199,19 @@ Column {
                         }
                         PillButton {
                             visible: !devRow.renaming
-                            text: "Trusted"
+                            text: I18n.tr("Trusted")
                             icon: devRow.dev.trusted ? "\u{f012c}" : "" // check
                             highlighted: devRow.dev.trusted
                             onClicked: BluetoothStatus.setTrusted(devRow.dev, !devRow.dev.trusted)
                         }
                         PillButton {
                             visible: !devRow.renaming
-                            text: devRow.dev.blocked ? "Unblock" : "Block"
+                            text: devRow.dev.blocked ? I18n.tr("Unblock") : I18n.tr("Block")
                             onClicked: BluetoothStatus.setBlocked(devRow.dev, !devRow.dev.blocked)
                         }
                         PillButton {
                             visible: !devRow.renaming
-                            text: "Remove"
+                            text: I18n.tr("Remove")
                             accent: Colors.red
                             onClicked: root.confirmRemove = devRow.dev.address
                         }
@@ -224,14 +224,14 @@ Column {
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
                             rightPadding: Appearance.spacing.sm
-                            text: "Remove " + BluetoothStatus.displayName(devRow.dev) + "? It will need to pair again."
+                            text: I18n.tr("Remove %1? It will need to pair again.").arg(BluetoothStatus.displayName(devRow.dev))
                         }
                         PillButton {
-                            text: "Cancel"
+                            text: I18n.tr("Cancel")
                             onClicked: root.confirmRemove = ""
                         }
                         PillButton {
-                            text: "Remove"
+                            text: I18n.tr("Remove")
                             highlighted: true
                             accent: Colors.red
                             onClicked: {
@@ -246,15 +246,15 @@ Column {
         }
         SettingRow {
             visible: BluetoothStatus.paired.length === 0
-            label: "No paired devices"
-            description: "Devices you pair appear here"
+            label: I18n.tr("No paired devices")
+            description: I18n.tr("Devices you pair appear here")
         }
     }
 
     // --- Devices found by the scan ---
     SettingsCard {
         width: parent.width
-        title: "Other devices" + (BluetoothStatus.adapter?.discovering ? "  ·  searching…" : "")
+        title: I18n.tr("Other devices") + (BluetoothStatus.adapter?.discovering ? "  ·  " + I18n.tr("searching…") : "")
         visible: BluetoothStatus.enabled
 
         Repeater {
@@ -268,9 +268,9 @@ Column {
 
                 icon: BluetoothStatus.deviceIcon(dev)
                 label: BluetoothStatus.displayName(dev)
-                description: dev.pairing ? "Pairing..." : (hasError ? BluetoothStatus.lastError : "")
+                description: dev.pairing ? I18n.tr("Pairing...") : (hasError ? BluetoothStatus.lastError : "")
                 control: PillButton {
-                    text: otherRow.dev.pairing ? "Cancel" : "Pair"
+                    text: otherRow.dev.pairing ? I18n.tr("Cancel") : I18n.tr("Pair")
                     highlighted: !otherRow.dev.pairing
                     onClicked: otherRow.dev.pairing ? BluetoothStatus.cancelPair(otherRow.dev) : BluetoothStatus.pair(otherRow.dev)
                 }
@@ -278,8 +278,8 @@ Column {
         }
         SettingRow {
             visible: BluetoothStatus.others.length === 0
-            label: "Looking for devices"
-            description: "Put the device in pairing mode to see it here"
+            label: I18n.tr("Looking for devices")
+            description: I18n.tr("Put the device in pairing mode to see it here")
         }
     }
 }

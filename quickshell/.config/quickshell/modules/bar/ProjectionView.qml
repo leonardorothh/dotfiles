@@ -17,25 +17,25 @@ Item {
     readonly property var tiles: [
         {
             name: "mirror",
-            label: "Mirror",
+            label: I18n.tr("Mirror"),
             icon: "\u{f179f}",
             needsPanel: true
         },
         {
             name: "extend",
-            label: "Extend",
+            label: I18n.tr("Extend"),
             icon: "\u{f037a}",
             needsPanel: false
         },
         {
             name: "external",
-            label: "External only",
+            label: I18n.tr("External only"),
             icon: "\u{f0379}",
             needsPanel: false
         },
         {
             name: "internal",
-            label: "Laptop only",
+            label: I18n.tr("Laptop only"),
             icon: "\u{f0322}",
             needsPanel: true
         }
@@ -83,7 +83,7 @@ Item {
 
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "Display mode"
+            text: I18n.tr("Display mode")
             font.pixelSize: Appearance.font.size.large
             font.weight: Appearance.font.weight.semibold
         }

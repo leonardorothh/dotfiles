@@ -43,7 +43,7 @@ Singleton {
         ssid: ssid,
         wiredRoute: wiredRoute,
         vpn: vpnActive
-    })
+    }, I18n.tr)
     readonly property string tileTitle: tileInfo.title
 
     // An active VPN shows the lock variant of the signal glyph (or the VPN
@@ -92,7 +92,7 @@ Singleton {
         id: restart
         command: ["sh", Quickshell.shellDir + "/scripts/wifi-restart.sh"]
         onExited: code => {
-            root.restartError = code === 0 ? "" : (code === 3 ? "Blocked by a hardware switch or key: unblock it on the computer" : "Wi-Fi did not come back on");
+            root.restartError = code === 0 ? "" : (code === 3 ? I18n.tr("Blocked by a hardware switch or key: unblock it on the computer") : I18n.tr("Wi-Fi did not come back on"));
             root.restarting = false;
             root.restarted();
         }
@@ -160,9 +160,9 @@ Singleton {
     function securityLabel(n) {
         switch (n?.security) {
         case WifiSecurityType.Open:
-            return "Open";
+            return I18n.tr("Open");
         case WifiSecurityType.Owe:
-            return "Enhanced Open";
+            return I18n.tr("Enhanced Open");
         case WifiSecurityType.Sae:
             return "WPA3";
         case WifiSecurityType.Wpa2Psk:
@@ -172,14 +172,14 @@ Singleton {
         case WifiSecurityType.WpaEap:
         case WifiSecurityType.Wpa2Eap:
         case WifiSecurityType.Wpa3SuiteB192:
-            return "Enterprise";
+            return I18n.tr("Enterprise");
         case WifiSecurityType.StaticWep:
         case WifiSecurityType.DynamicWep:
             return "WEP";
         case WifiSecurityType.Leap:
             return "LEAP";
         default:
-            return "Unknown";
+            return I18n.tr("Unknown");
         }
     }
 
@@ -528,7 +528,7 @@ Singleton {
         id: busyTimeout
         interval: 50000
         onTriggered: if (root.busy) {
-            root.lastError = { text: "Connection timed out", ssid: root.busy };
+            root.lastError = { text: I18n.tr("Connection timed out"), ssid: root.busy };
             root.busy = "";
         }
     }
@@ -544,16 +544,16 @@ Singleton {
         const e = stderrText ?? "";
         let text;
         if (/Secrets were required|802-1X supplicant|no secrets|NoSecrets/i.test(e)) {
-            text = "Wrong password";
+            text = I18n.tr("Wrong password");
             if (enterprise)
                 needsEnterprise = ssidName;
             else
                 needsPassword = ssidName;
         } else if (/No network with SSID/i.test(e)) {
-            text = "Network not found";
+            text = I18n.tr("Network not found");
         } else {
             const m = e.match(/Error:\s*(.*)/);
-            text = m ? m[1].trim() : (e.trim().split("\n")[0] || "Connection failed");
+            text = m ? m[1].trim() : (e.trim().split("\n")[0] || I18n.tr("Connection failed"));
         }
         lastError = { text: text, ssid: ssidName };
     }
@@ -585,7 +585,7 @@ Singleton {
             needsPassword = "";
             needsEnterprise = ssidName;
         } else {
-            lastError = { text: "Unsupported security", ssid: ssidName };
+            lastError = { text: I18n.tr("Unsupported security"), ssid: ssidName };
         }
     }
 
@@ -620,7 +620,7 @@ Singleton {
                 hidden: true
             }));
         if (security === "psk" && psk.length < 8) {
-            lastError = { text: "The password needs at least 8 characters", ssid: ssidName };
+            lastError = { text: I18n.tr("The password needs at least 8 characters"), ssid: ssidName };
             return false;
         }
         _start(ssidName);
@@ -654,17 +654,17 @@ Singleton {
     // caFile, hidden}. Returns false (and sets lastError) when invalid.
     function enterpriseError(o) {
         if (!o.identity?.trim())
-            return "Enter your username";
+            return I18n.tr("Enter your username");
         if (!o.password)
-            return "Enter your password";
+            return I18n.tr("Enter your password");
         if (o.ca === "system" && !o.domain?.trim())
-            return "Enter the server domain";
+            return I18n.tr("Enter the server domain");
         if (o.ca === "file" && !o.caFile?.trim())
-            return "Choose a certificate file";
+            return I18n.tr("Choose a certificate file");
         if (o.phase2 === "gtc" && o.eap !== "peap")
-            return "GTC needs PEAP";
+            return I18n.tr("GTC needs PEAP");
         if (o.phase2 === "pap" && o.eap !== "ttls")
-            return "PAP needs TTLS";
+            return I18n.tr("PAP needs TTLS");
         return "";
     }
 
@@ -741,19 +741,19 @@ Singleton {
     function ipv4Error(cfg) {
         if (cfg.method === "manual") {
             if (!validIpv4(cfg.address))
-                return "Invalid IP address";
+                return I18n.tr("Invalid IP address");
             if (!(cfg.prefix >= 0 && cfg.prefix <= 32))
-                return "Prefix must be 0 to 32";
+                return I18n.tr("Prefix must be 0 to 32");
             if (cfg.gateway && !validIpv4(cfg.gateway))
-                return "Invalid gateway";
+                return I18n.tr("Invalid gateway");
             if (cfg.gateway && !inSubnet(cfg.gateway, cfg.address, cfg.prefix))
-                return "The gateway is outside the network";
+                return I18n.tr("The gateway is outside the network");
         }
         for (const d of cfg.dns ?? []) {
             if (validIpv6(d))
-                return "IPv6 DNS servers are not supported here: " + d;
+                return I18n.tr("IPv6 DNS servers are not supported here: %1").arg(d);
             if (!validIpv4(d))
-                return "Invalid DNS server: " + d;
+                return I18n.tr("Invalid DNS server: %1").arg(d);
         }
         return "";
     }
@@ -786,7 +786,7 @@ Singleton {
         };
         const apply = armed => nm(["connection", "modify", "uuid", uuid].concat(_ipv4Fields(cfg)), (ok, o, e) => {
                 if (!ok) {
-                    ipv4Message = (e.match(/Error:\s*(.*)/)?.[1] ?? "Could not apply").trim();
+                    ipv4Message = (e.match(/Error:\s*(.*)/)?.[1] ?? I18n.tr("Could not apply")).trim();
                     if (armed)
                         disarm();
                     return;
@@ -804,7 +804,7 @@ Singleton {
         run(["nmcli", "-t", "-f", keys.join(","), "connection", "show", "uuid", uuid], (ok, text) => {
             const c = ok ? (parseShow(text)[0] ?? {}) : {};
             if (!ok || !c["ipv4.method"]) {
-                ipv4Message = "Could not read the current settings; nothing changed";
+                ipv4Message = I18n.tr("Could not read the current settings; nothing changed");
                 return;
             }
             const old = [];
@@ -816,7 +816,7 @@ Singleton {
             const arm = ["systemd-run", "--user", "--quiet", "--unit=" + unit, "--on-active=20s", "--timer-property=AccuracySec=1s", Quickshell.shellDir + "/scripts/net-revert.sh", uuid].concat(old);
             run(["sh", "-c", script, "sh", unit], () => run(arm, armed => {
                 if (!armed) {
-                    ipv4Message = "Could not arm the automatic revert; nothing changed";
+                    ipv4Message = I18n.tr("Could not arm the automatic revert; nothing changed");
                     return;
                 }
                 pendingRevert = {
@@ -878,7 +878,7 @@ Singleton {
     property var vpnError: ({ uuid: "", text: "" })
     property bool openvpnAvailable: false
 
-    readonly property string openvpnHint: "Install networkmanager-openvpn: sudo pacman -S networkmanager-openvpn"
+    readonly property string openvpnHint: I18n.tr("Install networkmanager-openvpn: sudo pacman -S networkmanager-openvpn")
 
     FileView {
         path: "/usr/lib/NetworkManager/VPN/nm-openvpn-service.name"
@@ -938,7 +938,7 @@ Singleton {
             return;
         const e = stderrText ?? "";
         const m = e.match(/Error:\s*(.*)/);
-        vpnError = { uuid: uuid, text: m ? m[1].trim() : (e.trim().split("\n")[0] || "VPN action failed") };
+        vpnError = { uuid: uuid, text: m ? m[1].trim() : (e.trim().split("\n")[0] || I18n.tr("VPN action failed")) };
     }
 
     function vpnUp(uuid) {
@@ -976,17 +976,17 @@ Singleton {
         const type = vpnFileType(path);
         _vpnStart("import");
         if (!type) {
-            _vpnFinish("import", false, "Error: Unsupported file: choose a .conf (WireGuard) or .ovpn (OpenVPN)");
+            _vpnFinish("import", false, I18n.tr("Unsupported file: choose a .conf (WireGuard) or .ovpn (OpenVPN)"));
             return;
         }
         if (type === "openvpn" && !openvpnAvailable) {
-            _vpnFinish("import", false, "Error: " + openvpnHint);
+            _vpnFinish("import", false, openvpnHint);
             return;
         }
         nm(["connection", "import", "type", type, "file", path], (ok, out, e) => {
             const m = out.match(/\(([0-9a-f-]{36})\)/);
             if (!ok || !m) {
-                _vpnFinish("import", false, (e || "Error: Import failed").replace(/failed to import '[^']*': /, ""));
+                _vpnFinish("import", false, (e || I18n.tr("Import failed")).replace(/failed to import '[^']*': /, ""));
                 return;
             }
             const uuid = m[1];
@@ -998,7 +998,7 @@ Singleton {
             nm(args, (ok2, o2, e2) => {
                 // Its error text may contain the password: never show it.
                 if (!ok2 && username)
-                    e2 = "Error: Could not store the VPN login";
+                    e2 = I18n.tr("Could not store the VPN login");
                 // NetworkManager activates an imported profile at once (it
                 // autoconnected before the modify): a VPN comes up only
                 // when the user asks, so take it down again.

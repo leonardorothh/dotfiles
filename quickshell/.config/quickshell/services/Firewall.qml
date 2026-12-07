@@ -59,7 +59,7 @@ Singleton {
 
     // Rules the screen has no row for.
     readonly property int otherRules: L.otherCount(rules, exceptions)
-    readonly property string policyText: L.policyText(policy)
+    readonly property string policyText: L.policyText(policy, I18n.tr)
 
     function noteOf(id) {
         const e = find(id);
@@ -149,7 +149,7 @@ Singleton {
             lan: "",
             tailscale: ""
         })
-    readonly property string addressLines: L.addressLines(addresses)
+    readonly property string addressLines: L.addressLines(addresses, I18n.tr)
 
     function refreshAddresses() {
         addressReader.running = true;
@@ -265,7 +265,7 @@ Singleton {
             } else {
                 const lines = err.text.trim().split("\n");
                 // pkexec: 126 the prompt was dismissed, 127 not authorized.
-                root.lastError = code === 126 ? "Cancelled" : (code === 127 ? "Not authorized" : (lines[lines.length - 1] || "ufw failed"));
+                root.lastError = code === 126 ? I18n.tr("Cancelled") : (code === 127 ? I18n.tr("Not authorized") : (lines[lines.length - 1] || I18n.tr("ufw failed")));
                 console.warn("Firewall: command exited with", code, "-", err.text.trim());
             }
             root._finish();
@@ -307,7 +307,7 @@ Singleton {
                 root._root(root._deleteScript, [root.ufwDir].concat(root._deleteArgs([id])));
             else {
                 if ((on && state === "conflict") || (!on && state !== "off"))
-                    root.lastError = "The rules changed outside this screen";
+                    root.lastError = I18n.tr("The rules changed outside this screen");
                 root._finish();
             }
         });
@@ -345,7 +345,7 @@ Singleton {
     }
 
     function _imported(text) {
-        const result = L.parseProfiles(text);
+        const result = L.parseProfiles(text, I18n.tr);
         if (result.error) {
             lastError = result.error;
             _finish();
@@ -378,10 +378,10 @@ Singleton {
                 root._imported(content.text);
             } else {
                 root.lastError = ({
-                        2: "File not found",
-                        3: "Not a regular file",
-                        4: "The file is larger than 64 KiB"
-                    })[code] ?? "The file cannot be read";
+                        2: I18n.tr("File not found"),
+                        3: I18n.tr("Not a regular file"),
+                        4: I18n.tr("The file is larger than 64 KiB")
+                    })[code] ?? I18n.tr("The file cannot be read");
                 root._finish();
             }
         }

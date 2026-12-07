@@ -43,7 +43,7 @@ Item {
             ToggleTile {
                 width: toggles.tileWidth
                 icon: BluetoothStatus.icon
-                title: "Bluetooth"
+                title: I18n.tr("Bluetooth")
                 status: BluetoothStatus.status
                 checked: BluetoothStatus.enabled
                 available: BluetoothStatus.available
@@ -52,16 +52,16 @@ Item {
             ToggleTile {
                 width: toggles.tileWidth
                 icon: Notifs.dnd ? "\u{f00a0}" : "\u{f009a}" // bell-sleep / bell
-                title: "Do Not Disturb"
-                status: Notifs.dnd ? "On" : "Off"
+                title: I18n.tr("Do Not Disturb")
+                status: Notifs.dnd ? I18n.tr("On") : I18n.tr("Off")
                 checked: Notifs.dnd
                 onToggled: Notifs.toggleDnd()
             }
             ToggleTile {
                 width: toggles.tileWidth
                 icon: NightLight.enabled ? "\u{f1a4c}" : "\u{f1a4d}" // lightbulb-night
-                title: "Night Light"
-                status: !NightLight.available ? "Install hyprsunset" : (NightLight.enabled ? Settings.displays.nightLightKelvin + " K" : "Off")
+                title: I18n.tr("Night Light")
+                status: !NightLight.available ? I18n.tr("Install hyprsunset") : (NightLight.enabled ? Settings.displays.nightLightKelvin + " K" : I18n.tr("Off"))
                 checked: NightLight.enabled
                 available: NightLight.available
                 onToggled: NightLight.toggle()
@@ -69,16 +69,16 @@ Item {
             ToggleTile {
                 width: toggles.tileWidth
                 icon: "\u{f0297}" // gamepad-variant
-                title: "Game Mode"
-                status: GameMode.enabled ? "Effects off" : "Off"
+                title: I18n.tr("Game Mode")
+                status: GameMode.enabled ? I18n.tr("Effects off") : I18n.tr("Off")
                 checked: GameMode.enabled
                 onToggled: GameMode.toggle()
             }
             ToggleTile {
                 width: toggles.tileWidth
                 icon: "\u{f0176}" // coffee
-                title: "Caffeine"
-                status: Caffeine.enabled ? "Staying awake" : "Off"
+                title: I18n.tr("Caffeine")
+                status: Caffeine.enabled ? I18n.tr("Staying awake") : I18n.tr("Off")
                 checked: Caffeine.enabled
                 onToggled: Caffeine.toggle()
             }
