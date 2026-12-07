@@ -5,6 +5,7 @@ import qs.services
 // Single-line text field in the settings style. `password` hides the text
 // and adds an eye button to show it; `valid: false` draws a red border once
 // something is typed. Enter emits accepted(), Esc emits canceled().
+// `tabStop` puts it in the Tab order.
 Rectangle {
     id: root
 
@@ -13,6 +14,7 @@ Rectangle {
     property bool password: false
     property bool valid: true
     property alias inputFocus: input.activeFocus
+    property bool tabStop: false
     property bool _shown: false
 
     signal accepted
@@ -33,8 +35,15 @@ Rectangle {
     border.width: 1
     border.color: !valid && input.text !== "" ? Colors.red : input.activeFocus ? Colors.alpha(Colors.primary, 0.7) : Colors.alpha(Colors.foreground, 0.12)
 
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.IBeamCursor
+        onPressed: input.forceActiveFocus()
+    }
+
     TextInput {
         id: input
+        activeFocusOnTab: root.tabStop
         anchors.fill: parent
         anchors.leftMargin: Appearance.spacing.md
         anchors.rightMargin: root.password ? eye.width + Appearance.spacing.sm : Appearance.spacing.md

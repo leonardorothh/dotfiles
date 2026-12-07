@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.config
 import qs.services
 
@@ -9,6 +10,7 @@ Rectangle {
 
     property var options: []
     property string current: ""
+    property bool tabStop: false
 
     signal selected(string value)
 
@@ -18,6 +20,30 @@ Rectangle {
     implicitHeight: 28
     radius: height / 2
     color: Colors.alpha(Colors.foreground, 0.08)
+    activeFocusOnTab: tabStop
+
+    // Left/Right pick the neighbour, Space moves on and wraps around.
+    Keys.onPressed: event => {
+        if (!tabStop || options.length === 0)
+            return;
+        let next = -1;
+        if (event.key === Qt.Key_Left)
+            next = Math.max(0, index - 1);
+        else if (event.key === Qt.Key_Right)
+            next = Math.min(options.length - 1, index + 1);
+        else if (event.key === Qt.Key_Space)
+            next = (index + 1) % options.length;
+        else
+            return;
+        event.accepted = true;
+        if (next !== index)
+            selected(options[next].value);
+    }
+
+    FocusRing {
+        id: ring
+        radius: height / 2
+    }
 
     Rectangle {
         readonly property Item target: rep.count > 0 && root.index >= 0 ? rep.itemAt(root.index) : null
@@ -74,7 +100,11 @@ Rectangle {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.selected(parent.modelData.value)
+                    onClicked: {
+                        if (root.tabStop)
+                            ring.byMouse();
+                        root.selected(parent.modelData.value);
+                    }
                 }
             }
         }

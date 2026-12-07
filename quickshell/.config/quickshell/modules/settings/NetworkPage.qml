@@ -24,7 +24,34 @@ Column {
     property bool scanning: false
     property bool showAll: false
     property var found: [] // [{name, signalStrength, security}]
-    readonly property var listed: Logic.listedNetworks(found, Network.ssid, showAll, 10)
+    readonly property var listed: Logic.listedNetworks(found, listSsid, showAll, 10)
+
+    // While a form is open or a connection is running, nothing may move: no
+    // scan, the same rows, and the cards above the list keep their height.
+    readonly property bool engaged: /^(pw|eap):|^hidden$/.test(expanded) || Network.busy !== ""
+    property bool holding: false
+    property string listSsid: "" // left out of the list
+    property real heldHeight: 0
+
+    // Released later: a failed attempt reopens its form right after.
+    onEngagedChanged: engaged ? holding = true : Qt.callLater(release)
+    function release() {
+        if (!engaged)
+            holding = false;
+    }
+    function syncListSsid() {
+        if (!holding)
+            listSsid = Network.ssid;
+    }
+    onHoldingChanged: {
+        if (holding) {
+            heldHeight = above.implicitHeight;
+            scanTime.stop();
+            scanning = false;
+        } else {
+            syncListSsid();
+        }
+    }
 
     function takeResult() {
         found = Network.networks.map(n => ({
@@ -34,6 +61,8 @@ Column {
                 }));
     }
     function rescan() {
+        if (holding)
+            return;
         takeResult();
         scanning = true;
         scanTime.restart();
@@ -48,17 +77,18 @@ Column {
         }
     }
     onScanningChanged: Network.scan(scanning, root)
-    Component.onCompleted: if (wanted)
-        rescan()
+    Component.onCompleted: {
+        syncListSsid();
+        if (wanted)
+            rescan();
+    }
     Component.onDestruction: Network.scan(false, root)
 
     Timer {
         id: scanTime
         interval: 8000
         onTriggered: {
-            // Not while a form is open: its row would move.
-            if (!/^(pw|eap):|^hidden$/.test(root.expanded))
-                root.takeResult();
+            root.takeResult();
             root.scanning = false;
         }
     }
@@ -102,6 +132,7 @@ Column {
         }
         // Close the form of the network that just connected.
         function onSsidChanged() {
+            root.syncListSsid();
             if (Network.ssid && (root.expanded === "pw:" + Network.ssid || root.expanded === "eap:" + Network.ssid || root.expanded === "hidden"))
                 root.expanded = "";
         }
@@ -133,145 +164,152 @@ Column {
     // On screen: secrets are read and probes run only then.
     readonly property bool shown: visible && ShellState.settingsOpen
 
-    EthernetCard {
+    Column {
+        id: above
         width: parent.width
-        page: root
-        onTop: true
-    }
+        height: root.holding ? Math.max(implicitHeight, root.heldHeight) : implicitHeight
+        spacing: root.spacing
 
-    // --- Wi-Fi ---
-    SettingsCard {
-        width: parent.width
-
-        SettingRow {
-            label: I18n.tr("Wi-Fi")
-            // A band change in progress owns the connection.
-            description: !Network.wifiAvailable ? I18n.tr("Blocked by a hardware switch or key: unblock it on the computer") : (Network.wifiEnabled ? "" : I18n.tr("Off"))
-            descriptionColor: Network.wifiAvailable ? Colors.foregroundMuted : Colors.red
-            enabled: Network.wifiAvailable && !WifiBand.busy
-            control: Toggle {
-                checked: Network.wifiEnabled
-                onToggled: Network.toggleWifi()
-            }
+        EthernetCard {
+            width: parent.width
+            page: root
+            onTop: true
         }
-        SettingRow {
-            id: currentRow
-            visible: Network.activeWifi !== null
-            readonly property string key: "current:" + (root.currentSaved?.uuid ?? "")
-            readonly property string qrKey: "qr:current:" + (root.currentSaved?.uuid ?? "")
-            icon: Network.signalIcon(Network.signal)
-            iconColor: Colors.primary
-            label: Network.ssid
-            description: I18n.tr("Connected · %1 · %2 %").arg(Network.securityLabel(Network.activeWifi)).arg(Math.round(Network.signal * 100))
-            control: Row {
-                spacing: Appearance.spacing.sm
-                PillButton {
-                    text: I18n.tr("Disconnect")
-                    enabled: !WifiBand.busy
-                    onClicked: Network.disconnectWifi()
-                }
-                IconButton {
-                    visible: root.currentSaved !== null && !root.currentSaved.enterprise
-                    icon: root.expanded === currentRow.qrKey ? "\u{f0143}" : "\u{f0432}" // chevron-up / qrcode
-                    onClicked: root.toggle(currentRow.qrKey)
-                }
-                IconButton {
-                    icon: root.expanded === currentRow.key ? "\u{f0143}" : "\u{f02fd}" // chevron-up / information-outline
-                    enabled: root.currentSaved !== null
-                    onClicked: root.toggle(currentRow.key)
+
+        // --- Wi-Fi ---
+        SettingsCard {
+            width: parent.width
+
+            SettingRow {
+                label: I18n.tr("Wi-Fi")
+                // A band change in progress owns the connection.
+                description: !Network.wifiAvailable ? I18n.tr("Blocked by a hardware switch or key: unblock it on the computer") : (Network.wifiEnabled ? "" : I18n.tr("Off"))
+                descriptionColor: Network.wifiAvailable ? Colors.foregroundMuted : Colors.red
+                enabled: Network.wifiAvailable && !WifiBand.busy
+                control: Toggle {
+                    checked: Network.wifiEnabled
+                    onToggled: Network.toggleWifi()
                 }
             }
-            below: Column {
-                width: parent.width
-                height: visible ? implicitHeight : 0
-                // Not by height: inside a hidden Column the selector measures 0.
-                visible: currentDetails.active || currentQr.active || (bandLoader.item?.offered ?? false)
-                spacing: Appearance.spacing.sm
-
-                Loader {
-                    id: bandLoader
-                    width: parent.width
-                    // A sized Loader sizes its item: read the implicit height.
-                    height: item?.offered ? item.implicitHeight : 0
-                    active: root.shown && root.currentSaved !== null
-                    sourceComponent: BandSelector {
-                        uuid: root.currentSaved?.uuid ?? ""
-                        ssid: Network.ssid
+            SettingRow {
+                id: currentRow
+                visible: Network.activeWifi !== null
+                readonly property string key: "current:" + (root.currentSaved?.uuid ?? "")
+                readonly property string qrKey: "qr:current:" + (root.currentSaved?.uuid ?? "")
+                icon: Network.signalIcon(Network.signal)
+                iconColor: Colors.primary
+                label: Network.ssid
+                description: I18n.tr("Connected · %1 · %2 %").arg(Network.securityLabel(Network.activeWifi)).arg(Math.round(Network.signal * 100))
+                control: Row {
+                    spacing: Appearance.spacing.sm
+                    PillButton {
+                        text: I18n.tr("Disconnect")
+                        enabled: !WifiBand.busy
+                        onClicked: Network.disconnectWifi()
+                    }
+                    IconButton {
+                        visible: root.currentSaved !== null && !root.currentSaved.enterprise
+                        icon: root.expanded === currentRow.qrKey ? "\u{f0143}" : "\u{f0432}" // chevron-up / qrcode
+                        onClicked: root.toggle(currentRow.qrKey)
+                    }
+                    IconButton {
+                        icon: root.expanded === currentRow.key ? "\u{f0143}" : "\u{f02fd}" // chevron-up / information-outline
+                        enabled: root.currentSaved !== null
+                        onClicked: root.toggle(currentRow.key)
                     }
                 }
+                below: Column {
+                    width: parent.width
+                    height: visible ? implicitHeight : 0
+                    // Not by height: inside a hidden Column the selector measures 0.
+                    visible: currentDetails.active || currentQr.active || (bandLoader.item?.offered ?? false)
+                    spacing: Appearance.spacing.sm
 
-                Loader {
-                    id: currentDetails
-                    width: parent.width
-                    // An inactive Loader keeps its last size: collapse it.
-                    height: item ? item.implicitHeight : 0
-                    active: root.expanded === currentRow.key && root.currentSaved !== null
-                    visible: active
-                    enabled: !WifiBand.busy
-                    sourceComponent: ConnectionDetails {
-                        uuid: root.currentSaved?.uuid ?? ""
-                        active: true
+                    Loader {
+                        id: bandLoader
+                        width: parent.width
+                        // A sized Loader sizes its item: read the implicit height.
+                        height: item?.offered ? item.implicitHeight : 0
+                        active: root.shown && root.currentSaved !== null
+                        sourceComponent: BandSelector {
+                            uuid: root.currentSaved?.uuid ?? ""
+                            ssid: Network.ssid
+                        }
+                    }
+
+                    Loader {
+                        id: currentDetails
+                        width: parent.width
+                        // An inactive Loader keeps its last size: collapse it.
+                        height: item ? item.implicitHeight : 0
+                        active: root.expanded === currentRow.key && root.currentSaved !== null
+                        visible: active
+                        enabled: !WifiBand.busy
+                        sourceComponent: ConnectionDetails {
+                            uuid: root.currentSaved?.uuid ?? ""
+                            active: true
+                        }
+                    }
+                    Loader {
+                        id: currentQr
+                        width: parent.width
+                        height: item ? item.implicitHeight : 0
+                        active: root.shown && root.expanded === currentRow.qrKey && root.currentSaved !== null
+                        visible: active
+                        sourceComponent: WifiQr {
+                            uuid: root.currentSaved?.uuid ?? ""
+                        }
                     }
                 }
-                Loader {
-                    id: currentQr
-                    width: parent.width
-                    height: item ? item.implicitHeight : 0
-                    active: root.shown && root.expanded === currentRow.qrKey && root.currentSaved !== null
-                    visible: active
-                    sourceComponent: WifiQr {
-                        uuid: root.currentSaved?.uuid ?? ""
-                    }
-                }
             }
-        }
-        SettingRow {
-            visible: Network.portal
-            icon: "\u{f059f}" // web
-            iconColor: Colors.yellow
-            label: I18n.tr("Sign-in required")
-            description: I18n.tr("This network wants you to log in through a web page")
-            control: PillButton {
-                text: I18n.tr("Open")
-                highlighted: true
-                onClicked: Network.openPortal()
-            }
-        }
-        SettingRow {
-            label: I18n.tr("Wi-Fi not working?")
-            description: Network.restarting ? I18n.tr("Restarting…") : (Network.restartError || I18n.tr("Unblocks the radio and turns it off and on"))
-            descriptionColor: Network.restartError !== "" && !Network.restarting ? Colors.red : Colors.foregroundMuted
-            control: PillButton {
-                text: I18n.tr("Restart Wi-Fi")
-                enabled: !Network.restarting && !WifiBand.busy
-                onClicked: Network.restartWifi()
-            }
-        }
-        // Revert armed on a profile whose details are closed: keep it visible.
-        SettingRow {
-            visible: Network.pendingRevert !== null && root.expanded !== "details:" + Network.pendingRevert.uuid && root.expanded !== "current:" + Network.pendingRevert.uuid
-            icon: "\u{f0450}" // restore
-            iconColor: Colors.yellow
-            label: I18n.tr("IP settings changed")
-            description: I18n.tr("They revert automatically unless you keep them")
-            control: Row {
-                spacing: Appearance.spacing.sm
-                PillButton {
-                    text: I18n.tr("Revert")
-                    onClicked: Network.revertIpv4()
-                }
-                PillButton {
-                    text: I18n.tr("Keep")
+            SettingRow {
+                visible: Network.portal
+                icon: "\u{f059f}" // web
+                iconColor: Colors.yellow
+                label: I18n.tr("Sign-in required")
+                description: I18n.tr("This network wants you to log in through a web page")
+                control: PillButton {
+                    text: I18n.tr("Open")
                     highlighted: true
-                    onClicked: Network.keepIpv4()
+                    onClicked: Network.openPortal()
+                }
+            }
+            SettingRow {
+                label: I18n.tr("Wi-Fi not working?")
+                description: Network.restarting ? I18n.tr("Restarting…") : (Network.restartError || I18n.tr("Unblocks the radio and turns it off and on"))
+                descriptionColor: Network.restartError !== "" && !Network.restarting ? Colors.red : Colors.foregroundMuted
+                control: PillButton {
+                    text: I18n.tr("Restart Wi-Fi")
+                    enabled: !Network.restarting && !WifiBand.busy
+                    onClicked: Network.restartWifi()
+                }
+            }
+            // Revert armed on a profile whose details are closed: keep it visible.
+            SettingRow {
+                visible: Network.pendingRevert !== null && root.expanded !== "details:" + Network.pendingRevert.uuid && root.expanded !== "current:" + Network.pendingRevert.uuid
+                icon: "\u{f0450}" // restore
+                iconColor: Colors.yellow
+                label: I18n.tr("IP settings changed")
+                description: I18n.tr("They revert automatically unless you keep them")
+                control: Row {
+                    spacing: Appearance.spacing.sm
+                    PillButton {
+                        text: I18n.tr("Revert")
+                        onClicked: Network.revertIpv4()
+                    }
+                    PillButton {
+                        text: I18n.tr("Keep")
+                        highlighted: true
+                        onClicked: Network.keepIpv4()
+                    }
                 }
             }
         }
-    }
 
-    QualityCard {
-        width: parent.width
-        active: root.shown
+        QualityCard {
+            width: parent.width
+            active: root.shown
+        }
     }
 
     // --- Available networks ---
@@ -393,7 +431,7 @@ Column {
                 }
                 PillButton {
                     text: root.scanning ? I18n.tr("Scanning…") : I18n.tr("Rescan")
-                    enabled: !root.scanning
+                    enabled: !root.scanning && !root.holding
                     onClicked: root.rescan()
                 }
             }

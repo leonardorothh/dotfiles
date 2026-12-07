@@ -229,6 +229,12 @@ Singleton {
 
     readonly property bool portal: Networking.connectivity === NetworkConnectivity.Portal
 
+    // Open Wi-Fi without internet: let the network's own DNS answer until the
+    // sign-in is done (scripts/portal-dns.sh).
+    readonly property bool signInPending: activeWifi !== null && securityKind(activeWifi) === "open" && (portal || Networking.connectivity === NetworkConnectivity.Limited)
+    onSignInPendingChanged: if (signInPending && wifiIfname)
+        Quickshell.execDetached(["sh", Quickshell.shellDir + "/scripts/portal-dns.sh", wifiIfname])
+
     function openPortal() {
         Quickshell.execDetached(["sh", Quickshell.shellDir + "/scripts/captive-portal.sh"]);
     }
@@ -651,7 +657,7 @@ Singleton {
 
     // opts: {eap: "peap"|"ttls", phase2: "mschapv2"|"pap"|"gtc", identity,
     // anonymousIdentity, password, ca: "system"|"none"|"file", domain,
-    // caFile, hidden}. Returns false (and sets lastError) when invalid.
+    // caFile, oldTls, hidden}. Returns false (and sets lastError) when invalid.
     function enterpriseError(o) {
         if (!o.identity?.trim())
             return I18n.tr("Enter your username");
@@ -675,6 +681,8 @@ Singleton {
             return false;
         }
         const fields = ["wifi-sec.key-mgmt", "wpa-eap", "802-1x.eap", o.eap, "802-1x.phase2-auth", o.phase2, "802-1x.identity", o.identity.trim(), "802-1x.anonymous-identity", (o.anonymousIdentity ?? "").trim(), "802-1x.password", o.password, "802-1x.password-flags", "0"];
+        // Empty resets the flags, so turning the option off restores the default.
+        fields.push("802-1x.phase1-auth-flags", o.oldTls ? "tls-1-0-enable,tls-1-1-enable" : "");
         if (o.ca === "system")
             fields.push("802-1x.ca-cert", "/etc/ssl/certs/ca-certificates.crt", "802-1x.domain-suffix-match", o.domain.trim());
         else if (o.ca === "file")

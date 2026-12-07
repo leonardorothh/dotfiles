@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import qs.components
 import qs.config
 import qs.services
 
@@ -14,11 +15,32 @@ Item {
     property bool previewFont: false
     property bool searchable: model.length > 8
     property int popupHeight: 280
+    property bool tabStop: false
 
     signal selected(string value)
 
     implicitWidth: 200
     implicitHeight: 28
+    activeFocusOnTab: tabStop
+
+    Keys.onPressed: event => {
+        if (tabStop && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Down].includes(event.key)) {
+            popup.open();
+            event.accepted = true;
+        }
+    }
+
+    function pick(value) {
+        selected(value);
+        popup.close();
+        if (tabStop)
+            forceActiveFocus();
+    }
+
+    FocusRing {
+        id: ring
+        radius: Appearance.rounding.normal * 0.8 + 3
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -47,7 +69,11 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: popup.opened ? popup.close() : popup.open()
+            onClicked: {
+                if (root.tabStop)
+                    ring.byMouse();
+                popup.opened ? popup.close() : popup.open();
+            }
         }
     }
 
@@ -64,7 +90,10 @@ Item {
             filter.text = "";
             if (root.searchable)
                 filter.forceActiveFocus();
-            list.positionViewAtIndex(Math.max(0, list.model.indexOf(root.current)), ListView.Center);
+            else if (root.tabStop)
+                list.forceActiveFocus();
+            list.currentIndex = Math.max(0, list.model.indexOf(root.current));
+            list.positionViewAtIndex(list.currentIndex, ListView.Center);
         }
 
         background: Rectangle {
@@ -94,10 +123,8 @@ Item {
                     font.family: Appearance.font.text
                     font.pixelSize: Appearance.font.size.normal
                     clip: true
-                    Keys.onReturnPressed: if (list.count > 0) {
-                        root.selected(list.model[0]);
-                        popup.close();
-                    }
+                    Keys.onReturnPressed: if (list.count > 0)
+                        root.pick(list.model[0])
 
                     StyledText {
                         anchors.fill: parent
@@ -114,6 +141,18 @@ Item {
                 height: popup.height - popup.padding * 2 - (root.searchable ? 34 : 0)
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
+                // Keyboard: arrows move, Enter or Space picks, Esc or Tab leaves.
+                Keys.onPressed: event => {
+                    if ([Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
+                        root.pick(model[currentIndex]);
+                    } else if ([Qt.Key_Escape, Qt.Key_Tab, Qt.Key_Backtab].includes(event.key)) {
+                        popup.close();
+                        root.forceActiveFocus();
+                    } else {
+                        return;
+                    }
+                    event.accepted = true;
+                }
                 model: {
                     const q = filter.text.trim().toLowerCase();
                     return q ? root.model.filter(m => m.toLowerCase().includes(q)) : root.model;
@@ -125,7 +164,7 @@ Item {
                     width: list.width
                     height: 28
                     radius: Appearance.rounding.small
-                    color: modelData === root.current ? Colors.alpha(Colors.primary, 0.22) : (rowArea.containsMouse ? Colors.alpha(Colors.foreground, 0.08) : "transparent")
+                    color: modelData === root.current ? Colors.alpha(Colors.primary, 0.22) : (rowArea.containsMouse || (list.activeFocus && ListView.isCurrentItem) ? Colors.alpha(Colors.foreground, 0.08) : "transparent")
 
                     StyledText {
                         anchors.left: parent.left
@@ -141,10 +180,7 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.selected(row.modelData);
-                            popup.close();
-                        }
+                        onClicked: root.pick(row.modelData)
                     }
                 }
             }

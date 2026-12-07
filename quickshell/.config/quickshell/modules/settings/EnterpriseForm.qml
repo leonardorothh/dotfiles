@@ -8,8 +8,9 @@ import qs.services
 // WPA-Enterprise (eduroam) form, shown under a network row or in "Join
 // other network". Builds the options for Network.connectEnterprise():
 // PEAP/TTLS, inner authentication, username, optional anonymous identity,
-// password and how to check the server certificate. Connect stays disabled
-// until Network.enterpriseError() has nothing to say.
+// password, how to check the server certificate and whether to allow TLS
+// 1.0/1.1 for old servers. Connect stays disabled until
+// Network.enterpriseError() has nothing to say.
 Column {
     id: root
 
@@ -19,10 +20,14 @@ Column {
 
     spacing: Appearance.spacing.sm
 
+    // Esc from a button or switch closes the form, not the whole window.
+    Keys.onEscapePressed: canceled()
+
     property string eap: "peap"
     property string phase2: "mschapv2"
     property string ca: "system"
     property bool domainTouched: false
+    property bool oldTls: false
 
     readonly property var phase2Options: eap === "peap" ? ["MSCHAPv2", "GTC"] : ["MSCHAPv2", "PAP"]
     readonly property var caOptions: [I18n.tr("System certificates + domain"), I18n.tr("Don't validate"), I18n.tr("Certificate file")]
@@ -37,6 +42,7 @@ Column {
             ca: ca,
             domain: domain.text,
             caFile: caFile.text,
+            oldTls: oldTls,
             hidden: hidden
         })
     readonly property string problem: Network.enterpriseError(opts)
@@ -77,6 +83,7 @@ Column {
     FormRow {
         label: I18n.tr("Method")
         Segmented {
+            tabStop: true
             options: [
                 {
                     value: "peap",
@@ -97,6 +104,7 @@ Column {
     FormRow {
         label: I18n.tr("Inner authentication")
         Dropdown {
+            tabStop: true
             width: 160
             model: root.phase2Options
             current: root.phase2Options.find(o => o.toLowerCase() === root.phase2) ?? "MSCHAPv2"
@@ -106,6 +114,7 @@ Column {
     FormRow {
         label: I18n.tr("Username")
         TextField {
+            tabStop: true
             id: identity
             width: 260
             placeholder: I18n.tr("Username or e-mail")
@@ -117,6 +126,7 @@ Column {
     FormRow {
         label: I18n.tr("Password")
         TextField {
+            tabStop: true
             id: pass
             width: 260
             password: true
@@ -127,6 +137,7 @@ Column {
     FormRow {
         label: I18n.tr("Anonymous identity")
         TextField {
+            tabStop: true
             id: anon
             width: 260
             placeholder: I18n.tr("Optional")
@@ -137,6 +148,7 @@ Column {
     FormRow {
         label: I18n.tr("Certificate")
         Dropdown {
+            tabStop: true
             width: 260
             model: root.caOptions
             current: root.caOptions[root.caValues.indexOf(root.ca)]
@@ -147,6 +159,7 @@ Column {
         visible: root.ca === "system"
         label: I18n.tr("Server domain")
         TextField {
+            tabStop: true
             id: domain
             width: 260
             placeholder: "e.g. university.edu"
@@ -162,6 +175,7 @@ Column {
         Row {
             spacing: Appearance.spacing.sm
             TextField {
+                tabStop: true
                 id: caFile
                 width: 200
                 placeholder: "/path/to/ca.pem"
@@ -169,6 +183,7 @@ Column {
                 onCanceled: root.canceled()
             }
             PillButton {
+                tabStop: true
                 visible: root.picker !== ""
                 text: I18n.tr("Browse")
                 onClicked: root.browse()
@@ -183,14 +198,33 @@ Column {
         color: Colors.yellow
         font.pixelSize: Appearance.font.size.small
     }
+    FormRow {
+        label: I18n.tr("Allow old TLS")
+        Toggle {
+            tabStop: true
+            anchors.verticalCenter: parent.verticalCenter
+            checked: root.oldTls
+            onToggled: root.oldTls = !root.oldTls
+        }
+    }
+    StyledText {
+        visible: root.oldTls
+        width: parent.width
+        wrapMode: Text.WordWrap
+        text: I18n.tr("TLS 1.0 and 1.1 are weak. Turn this on only if this network does not connect without it.")
+        color: Colors.yellow
+        font.pixelSize: Appearance.font.size.small
+    }
 
     Row {
         spacing: Appearance.spacing.sm
         PillButton {
+            tabStop: true
             text: I18n.tr("Cancel")
             onClicked: root.canceled()
         }
         PillButton {
+            tabStop: true
             text: I18n.tr("Connect")
             highlighted: true
             enabled: root.problem === ""

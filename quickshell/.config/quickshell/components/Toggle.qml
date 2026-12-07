@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.config
 import qs.services
 
@@ -8,12 +9,26 @@ Item {
 
     property bool checked: false
     property bool enabled: true
+    property bool tabStop: false
 
     signal toggled
 
     implicitWidth: 40
     implicitHeight: 22
     opacity: enabled ? 1 : 0.4
+    activeFocusOnTab: tabStop && enabled
+
+    Keys.onPressed: event => {
+        if (tabStop && enabled && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
+            toggled();
+            event.accepted = true;
+        }
+    }
+
+    FocusRing {
+        id: ring
+        radius: height / 2
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -48,6 +63,10 @@ Item {
         anchors.fill: parent
         enabled: root.enabled
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.toggled()
+        onClicked: {
+            if (root.tabStop)
+                ring.byMouse();
+            root.toggled();
+        }
     }
 }

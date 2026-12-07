@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.config
 import qs.services
 
@@ -11,6 +12,7 @@ Rectangle {
     property string text: ""
     property bool highlighted: false
     property bool enabled: true
+    property bool tabStop: false
     property color accent: Colors.primary
 
     signal clicked
@@ -20,6 +22,19 @@ Rectangle {
     radius: height / 2
     color: highlighted ? accent : Colors.surfaceContainer
     opacity: enabled ? 1 : 0.4
+    activeFocusOnTab: tabStop && enabled
+
+    Keys.onPressed: event => {
+        if (tabStop && enabled && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
+            event.accepted = true;
+            clicked();
+        }
+    }
+
+    FocusRing {
+        id: ring
+        radius: height / 2
+    }
 
     readonly property color _fg: highlighted ? Colors.onAccent : Colors.foreground
 
@@ -70,6 +85,10 @@ Rectangle {
         enabled: root.enabled
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onClicked: {
+            if (root.tabStop)
+                ring.byMouse();
+            root.clicked();
+        }
     }
 }
