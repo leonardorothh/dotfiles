@@ -224,11 +224,15 @@ Singleton {
     // `qs ipc call notifs clear`, `... dnd`, `... info`
     IpcHandler {
         target: "notifs"
+        // clear and dnd are the keybinds: both say what happened in the island.
         function clear(): void {
+            const n = root.count;
             root.clearAll();
+            OsdMessage.show("\u{f039f}", n === 0 ? "No notifications" : (n === 1 ? "1 notification cleared" : n + " notifications cleared")); // notification-clear-all
         }
         function dnd(): void {
             root.toggleDnd();
+            OsdMessage.show(root.dnd ? "\u{f00a0}" : "\u{f009a}", root.dnd ? "Do not disturb on" : "Do not disturb off"); // bell-sleep / bell
         }
         function info(): string {
             const s = Settings.notifications;

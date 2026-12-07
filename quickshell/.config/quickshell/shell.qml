@@ -49,5 +49,7 @@ ShellRoot {
         Updates.checking;
         // Screenshot and recording IPC.
         Capture.active;
+        // Night light IPC (SUPER+SHIFT+N) and the hyprsunset check.
+        NightLight.available;
     }
 }

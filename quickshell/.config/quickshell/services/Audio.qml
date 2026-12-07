@@ -111,11 +111,23 @@ Singleton {
         objects: [root.sink, root.source].concat(root.sinks, root.sources, root.playbackStreams)
     }
 
-    // qs ipc call audio nextOutput | info
+    // qs ipc call audio nextOutput | micMute | info
     IpcHandler {
         target: "audio"
         function nextOutput(): void {
             root.nextSink();
+        }
+        // The mic mute key: toggles the default input and says so in the island.
+        function micMute(): string {
+            if (!root.source?.audio) {
+                OsdMessage.show("\u{f036d}", "No microphone");
+                return "none";
+            }
+            // Read before the toggle: PipeWire may report the new state late.
+            const muted = !root.source.audio.muted;
+            root.toggleMicMute();
+            OsdMessage.show(muted ? "\u{f036d}" : "\u{f036c}", muted ? "Microphone muted" : "Microphone on"); // microphone-off / microphone
+            return muted ? "muted" : "on";
         }
         function info(): string {
             const row = n => ({

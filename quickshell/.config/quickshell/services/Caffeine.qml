@@ -8,7 +8,7 @@ import Quickshell.Io
 // Idle.qml) are paused. hypridle still locks on lid close and before a
 // manual suspend. Kept across config reloads, off in a new shell.
 //
-// qs ipc call caffeine toggle | state
+// qs ipc call caffeine toggle | state (toggle shows an island message)
 Singleton {
     id: root
 
@@ -26,8 +26,10 @@ Singleton {
 
     IpcHandler {
         target: "caffeine"
+        // Called by the keybind, so it says what changed in the island.
         function toggle(): string {
             root.toggle();
+            OsdMessage.show(root.enabled ? "\u{f0176}" : "\u{f0faa}", root.enabled ? "Caffeine on" : "Caffeine off"); // coffee / coffee-off
             return state();
         }
         function state(): string {
