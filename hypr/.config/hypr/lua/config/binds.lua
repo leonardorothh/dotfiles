@@ -181,8 +181,9 @@ B.bind("media.mute", "Mute", "Media", "XF86AudioMute",
     exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), media, fixed)
 B.bind("media.next_output", "Switch audio output", "Media", "SHIFT + XF86AudioMute",
     exec("qs ipc call audio nextOutput"), { locked = true }, fixed)
+-- Through the shell so the island says muted or on; wpctl if the shell is down.
 B.bind("media.mic_mute", "Mute microphone", "Media", "XF86AudioMicMute",
-    exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), media, fixed)
+    exec("qs ipc call audio micMute || wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), media, fixed)
 B.bind("brightness.up", "Brightness up", "Media", "XF86MonBrightnessUp",
     exec(brightnessStep .. "+" .. brightness), media, fixed)
 B.bind("brightness.down", "Brightness down", "Media", "XF86MonBrightnessDown",

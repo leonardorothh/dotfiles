@@ -14,7 +14,7 @@ import Quickshell.Io
 // file in $XDG_RUNTIME_DIR keeps the effects off across Hyprland reloads
 // (hypr lua/lib/gamemode.lua).
 //
-// qs ipc call gamemode toggle | state
+// qs ipc call gamemode toggle | state (toggle shows an island message)
 Singleton {
     id: root
 
@@ -77,8 +77,10 @@ Singleton {
 
     IpcHandler {
         target: "gamemode"
+        // Called by the keybind, so it says what changed in the island.
         function toggle(): string {
             root.toggle();
+            OsdMessage.show(root.enabled ? "\u{f0297}" : "\u{f0eb7}", root.enabled ? "Game mode on" : "Game mode off"); // gamepad-variant / -outline
             return state();
         }
         function state(): string {
