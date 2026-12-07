@@ -56,6 +56,7 @@ Singleton {
             if (root.enabled && exitCode !== 0) {
                 console.warn("NightLight: hyprsunset exited with", exitCode);
                 root.enabled = false;
+                OsdMessage.show("\u{f1a4d}", "Night light failed"); // lightbulb-night-outline
             }
         }
     }

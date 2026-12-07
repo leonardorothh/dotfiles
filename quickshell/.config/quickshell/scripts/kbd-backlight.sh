@@ -7,14 +7,14 @@ max=$(brightnessctl -d "$dev" max)
 cur=$(brightnessctl -d "$dev" get)
 # Few levels (usually 0-3): one level per press; otherwise 10%.
 if [ "$max" -le 10 ]; then step=1; else step=$((max / 10)); fi
+# The target level is computed here, not read back: some drivers apply it late.
 case "$1" in
-    up) brightnessctl -q -d "$dev" set "+$step" ;;
-    down) brightnessctl -q -d "$dev" set "$step-" ;;
-    cycle)
-        next=$((cur + step))
-        [ "$next" -gt "$max" ] && next=0
-        brightnessctl -q -d "$dev" set "$next" ;;
+    up) next=$((cur + step)); [ "$next" -gt "$max" ] && next=$max ;;
+    down) next=$((cur - step)); [ "$next" -lt 0 ] && next=0 ;;
+    cycle) next=$((cur + step)); [ "$next" -gt "$max" ] && next=0 ;;
     *) echo "usage: $0 up|down|cycle" >&2; exit 2 ;;
 esac
+brightnessctl -q -d "$dev" set "$next" || exit
 # Show the new level in the island; silent if the shell is not running.
-qs ipc call osd keyboardLight "$(brightnessctl -d "$dev" get)" "$max" >/dev/null 2>&1 || true
+qs ipc call osd keyboardLight "$next" "$max" >/dev/null 2>&1
+exit 0

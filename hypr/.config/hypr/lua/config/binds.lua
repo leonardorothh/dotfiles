@@ -186,9 +186,12 @@ B.bind("media.mute", "Mute", "Media", "XF86AudioMute",
     exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), media, fixed)
 B.bind("media.next_output", "Switch audio output", "Media", "SHIFT + XF86AudioMute",
     exec("qs ipc call audio nextOutput"), { locked = true }, fixed)
--- Through the shell so the island says muted or on; wpctl if the shell is down.
+-- Through the shell so the island says muted or on. qs exits 0 even when the
+-- target is missing, so the answer decides: anything else means the shell is
+-- down and wpctl does it. No key repeat: holding the key would flip it back.
 B.bind("media.mic_mute", "Mute microphone", "Media", "XF86AudioMicMute",
-    exec("qs ipc call audio micMute || wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), media, fixed)
+    exec('case "$(qs ipc call audio micMute 2>/dev/null)" in muted|on|none) ;; '
+        .. "*) wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;; esac"), { locked = true }, fixed)
 B.bind("brightness.up", "Brightness up", "Media", "XF86MonBrightnessUp",
     exec(brightnessStep .. "+" .. brightness), media, fixed)
 B.bind("brightness.down", "Brightness down", "Media", "XF86MonBrightnessDown",
