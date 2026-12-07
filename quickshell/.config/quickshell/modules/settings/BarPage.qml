@@ -146,11 +146,6 @@ Column {
             label: "Time"
             key: "showTime"
         }
-        SwitchRow {
-            label: "24-hour clock"
-            description: "Bar, control center and lock screen"
-            key: "clock24h"
-        }
         ContentRow {
             visible: Power.hasBattery
             // A hidden row takes no space.

@@ -24,7 +24,6 @@ Singleton {
     property bool showWeather
     property bool showDate
     property bool showTime
-    property bool clock24h
     property bool showBattery
     property int topGap
     property int height

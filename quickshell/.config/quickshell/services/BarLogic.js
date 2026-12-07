@@ -5,7 +5,7 @@
 
 // The draft's keys. Their defaults (and so their types) are in
 // ~/.config/rice/defaults/bar.json: the functions below take that object.
-const keys = ["notch", "showWeather", "showDate", "showTime", "clock24h", "showBattery", "topGap", "height", "padding", "customOpacity", "opacity", "pillWorkspaces", "workspaceMin", "visualizer"];
+const keys = ["notch", "showWeather", "showDate", "showTime", "showBattery", "topGap", "height", "padding", "customOpacity", "opacity", "pillWorkspaces", "workspaceMin", "visualizer"];
 
 // Numeric keys: [min, max, whole number].
 const ranges = {
