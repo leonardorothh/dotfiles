@@ -15,10 +15,25 @@ Item {
     // The LockScreen scope: password, busy, error, submit(), ...
     required property var lock
 
-    // Fade in when locking, out after a successful unlock.
+    // Fade in when locking, out after a successful unlock. The fade waits
+    // for the wallpaper: until it decodes (up to a second when it is not
+    // cached, e.g. after a suspend) the surface is black, and the dark
+    // island vanished into it, leaving only the name and the picture.
     opacity: shown && !lock.unlocking ? 1 : 0
     property bool shown: false
-    Component.onCompleted: shown = true
+    // The image starts as Null and only then turns Loading: wait for an end.
+    readonly property bool backgroundReady: wallpaper.source == "" || wallpaper.status === Image.Ready || wallpaper.status === Image.Error
+    onBackgroundReadyChanged: if (backgroundReady)
+        shown = true
+    Component.onCompleted: if (backgroundReady)
+        shown = true
+
+    // Never wait on a slow or stuck image for long.
+    Timer {
+        interval: Appearance.lock.backgroundWaitMs
+        running: !root.shown
+        onTriggered: root.shown = true
+    }
 
     Behavior on opacity {
         NumberAnimation {

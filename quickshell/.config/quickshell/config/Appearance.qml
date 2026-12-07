@@ -180,6 +180,7 @@ Singleton {
         readonly property real dim: 0.28          // black overlay on the wallpaper
         readonly property real lightCard: 0.82    // card and button fill in light themes
         readonly property int hideFieldMs: 15000  // an empty field closes the password card
+        readonly property int backgroundWaitMs: 1500  // longest the fade-in waits for the wallpaper
         readonly property int shakeDistance: root.s(10)
     }
 
