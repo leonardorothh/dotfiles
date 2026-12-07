@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import qs.components
 import qs.config
 import qs.services
@@ -7,11 +8,15 @@ import "../../services/BarLogic.js" as Logic
 
 // Resting state. By default the time only (plus, leftmost, an audio
 // equalizer while music plays and the focus timer while one runs); weather,
-// date, battery and workspace dots are options of Settings > Bar & Dock.
-Row {
+// date, battery and workspace dots are options of Settings > Bar & Dock,
+// which also sets their order. A grid with one row, so each group can take
+// its column from the list.
+GridLayout {
     id: root
 
-    spacing: Appearance.spacing.sm
+    rows: 1
+    rowSpacing: 0
+    columnSpacing: Appearance.spacing.sm
 
     readonly property color focusColor: Focus.phase === "break" || Focus.phase === "longBreak" ? Colors.green : Colors.primary
 
@@ -32,7 +37,9 @@ Row {
         required property string name
         default property alias content: holder.data
 
-        anchors.verticalCenter: parent.verticalCenter
+        Layout.row: 0
+        Layout.column: Math.max(0, root.segments.indexOf(name))
+        Layout.alignment: Qt.AlignVCenter
         visible: root.segments.includes(name)
         spacing: Appearance.spacing.sm
 

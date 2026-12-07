@@ -114,6 +114,14 @@ Scope {
             aliases: ["usuario", "perfil", "foto", "nome", "conta"]
         },
         {
+            id: "datetime",
+            name: "Date & Time",
+            icon: "\u{f0150}", // clock-outline
+            ready: true,
+            keywords: ["Time zone", "Set time automatically", "NTP", "24-hour clock", "Date in the bar", "Region", "Regional formats", "Currency", "Number format", "Locale"],
+            aliases: ["data", "hora", "fuso horario", "relogio", "regiao", "moeda", "formato"]
+        },
+        {
             id: "system",
             name: "System",
             icon: "\u{f02fd}", // information-outline
@@ -296,6 +304,7 @@ Scope {
                                 windows: windowsPage,
                                 bar: barPage,
                                 user: userPage,
+                                datetime: datetimePage,
                                 system: systemPage
                             })[ShellState.settingsSection] ?? soonPage
                         opacity: status === Loader.Ready ? 1 : 0
@@ -400,6 +409,12 @@ Scope {
                     Component {
                         id: userPage
                         UserPage {
+                            width: page.width
+                        }
+                    }
+                    Component {
+                        id: datetimePage
+                        DateTimePage {
                             width: page.width
                         }
                     }

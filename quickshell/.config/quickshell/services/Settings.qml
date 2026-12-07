@@ -42,6 +42,7 @@ Singleton {
     readonly property alias bar: barFile
     readonly property alias dock: dockFile
     readonly property alias displays: displaysFile
+    readonly property alias datetime: datetimeFile
 
     // Keyboard, pointer and touchpad (Settings > Keyboard & Mouse), sparse:
     // only keys the user changed; a missing key keeps
@@ -79,7 +80,7 @@ Singleton {
 
     // True once every domain file has been read (or created with the
     // defaults).
-    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && notificationsFile.done && barFile.done && dockFile.done && displaysFile.done && _inputDone && hyprlandFile.done && captureFile.done
+    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && notificationsFile.done && barFile.done && dockFile.done && displaysFile.done && datetimeFile.done && _inputDone && hyprlandFile.done && captureFile.done
 
     // Set once the migration ran and the folder exists: the files only
     // start loading then, so they never race the split.
@@ -183,6 +184,17 @@ Singleton {
         property string name
         // Absolute path to an image. Empty: ~/.face, then an icon.
         property string avatar
+    }
+
+    SettingsDomain {
+        id: datetimeFile
+        domain: "datetime"
+        dir: root._dir
+        // Settings > Date & Time. The time zone, NTP and region are system
+        // state (services/DateTime.qml), not stored here.
+        property bool clock24h
+        // Qt format of the date in the bar pill (DateTimeLogic.shortDates).
+        property string shortDate
     }
 
     SettingsDomain {
@@ -290,7 +302,6 @@ Singleton {
         property bool showWeather
         property bool showDate
         property bool showTime
-        property bool clock24h
         // Laptops only.
         property bool showBattery
         // Space above the floating island, pill height and side padding.
@@ -304,6 +315,8 @@ Singleton {
         property int workspaceMin
         // Equalizer in the bar while music plays (runs cava).
         property bool visualizer
+        // Pill groups, left to right.
+        property var order
     }
 
     SettingsDomain {
