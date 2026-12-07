@@ -33,12 +33,16 @@ Singleton {
     property bool pillWorkspaces
     property int workspaceMin
     property bool visualizer
+    // Pill groups, left to right (BarLogic.orderItems).
+    property var order
 
     function _saved(key) {
         return Logic.sanitize(key, Settings.bar[key], Settings.bar.defaults);
     }
     function _same(a, b) {
-        return typeof a === "number" ? Math.abs(a - b) < 0.001 : a === b;
+        if (typeof a === "number")
+            return Math.abs(a - b) < 0.001;
+        return typeof a === "object" ? JSON.stringify(a) === JSON.stringify(b) : a === b;
     }
 
     readonly property bool dirty: keys.some(k => !_same(root[k], _saved(k)))
@@ -57,7 +61,7 @@ Singleton {
         // Snapshot first: each write runs the change handler below.
         const draft = keys.map(k => [k, root[k]]);
         for (const [k, v] of draft)
-            if (Settings.bar[k] !== v)
+            if (!_same(Settings.bar[k], v))
                 Settings.bar[k] = v;
     }
     function revert() {

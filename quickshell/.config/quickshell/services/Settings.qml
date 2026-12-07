@@ -315,6 +315,8 @@ Singleton {
         property int workspaceMin
         // Equalizer in the bar while music plays (runs cava).
         property bool visualizer
+        // Pill groups, left to right.
+        property var order
     }
 
     SettingsDomain {

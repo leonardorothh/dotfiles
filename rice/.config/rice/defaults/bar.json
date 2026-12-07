@@ -11,5 +11,6 @@
     "opacity": 1.0,
     "pillWorkspaces": false,
     "workspaceMin": 5,
-    "visualizer": true
+    "visualizer": true,
+    "order": ["workspaces", "weather", "date", "clock", "battery"]
 }

@@ -161,6 +161,51 @@ Column {
         }
     }
 
+    // Left-to-right order of the pill groups. Groups that are off keep their
+    // place, dimmed, so turning one on puts it where the user left it. The
+    // recording indicator, equalizer and focus timer always stay leftmost.
+    SettingsCard {
+        width: parent.width
+        title: "Order"
+
+        Repeater {
+            model: Logic.cleanOrder(BarSettings.order)
+
+            SettingRow {
+                id: orderRow
+                required property string modelData
+                required property int index
+                readonly property var info: ({
+                        workspaces: { label: "Workspaces", key: "pillWorkspaces" },
+                        weather: { label: "Temperature", key: "showWeather" },
+                        date: { label: "Date", key: "showDate" },
+                        clock: { label: "Time", key: "showTime" },
+                        battery: { label: "Battery", key: "showBattery" }
+                    })[modelData]
+
+                label: info.label
+                visible: modelData !== "battery" || Power.hasBattery
+                // A hidden row takes no space.
+                height: visible ? implicitHeight : 0
+                opacity: BarSettings[info.key] ? 1 : 0.5
+                control: Row {
+                    spacing: Appearance.spacing.xs
+
+                    IconButton {
+                        icon: "\u{f0143}" // chevron-up
+                        enabled: orderRow.index > 0
+                        onClicked: BarSettings.set("order", Logic.moveItem(BarSettings.order, orderRow.index, -1))
+                    }
+                    IconButton {
+                        icon: "\u{f0140}" // chevron-down
+                        enabled: orderRow.index < BarSettings.order.length - 1
+                        onClicked: BarSettings.set("order", Logic.moveItem(BarSettings.order, orderRow.index, 1))
+                    }
+                }
+            }
+        }
+    }
+
     // Weather location, saved at once (it is not part of the bar draft).
     SettingsCard {
         width: parent.width
