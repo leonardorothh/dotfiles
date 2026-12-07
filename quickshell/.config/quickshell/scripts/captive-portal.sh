@@ -3,6 +3,7 @@
 # floating window, and closes that window once NetworkManager reports full
 # connectivity. Only the window opened here is ever closed.
 # Test hooks: PORTAL_INTERVAL, PORTAL_TIMEOUT (seconds).
+. "${0%/*}/i18n.sh"
 
 # Plain HTTP on purpose: the portal redirects it to its login page.
 url=http://ping.archlinux.org/nm-check.txt
@@ -42,9 +43,9 @@ cleanup() {
     [ -n "$paused" ] || return 0
     paused=
     if exit_node true; then
-        say "Tailscale" "The exit node is on again."
+        say "Tailscale" "$(_t "The exit node is on again.")"
     else
-        say -u critical "Tailscale" "The exit node could not be turned back on."
+        say -u critical "Tailscale" "$(_t "The exit node could not be turned back on.")"
     fi
 }
 trap cleanup EXIT
@@ -55,9 +56,9 @@ if command -v tailscale >/dev/null 2>&1 &&
     tailscale status --json 2>/dev/null | jq -e '.ExitNodeStatus != null' >/dev/null 2>&1; then
     if exit_node false; then
         paused=1
-        say "Tailscale" "Exit node paused until you are signed in."
+        say "Tailscale" "$(_t "Exit node paused until you are signed in.")"
     else
-        say -u critical "Tailscale is using an exit node" "The sign-in page may not load. To let the shell pause it: sudo tailscale set --operator=$(id -un)"
+        say -u critical "$(_t "Tailscale is using an exit node")" "$(_t "The sign-in page may not load. To let the shell pause it: sudo tailscale set --operator=%1" "$(id -un)")"
     fi
 fi
 
@@ -123,7 +124,7 @@ while :; do
     # nmcli translates its answer.
     if [ "$(LC_ALL=C nmcli networking connectivity check 2>/dev/null)" = full ]; then
         [ -n "$address" ] && dispatch "hl.dsp.window.close({ window = \"address:$address\" })"
-        notify-send -a Network "Signed in" "The internet connection works now." 9>&-
+        notify-send -a Network "$(_t "Signed in")" "$(_t "The internet connection works now.")" 9>&-
         exit 0
     fi
     if [ -n "$address" ]; then

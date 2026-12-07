@@ -6,6 +6,8 @@ shell_dir=$repo/quickshell/.config/quickshell
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/config/services" "$tmp/config/components" "$tmp/config/config" "$tmp/bin"
+# Every service reads I18n: an English passthrough stands in unless a test copies the real one.
+printf 'pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton {\n    readonly property string language: "en"\n    readonly property string locale: "en_US"\n    function tr(text) { return text; }\n}\n' > "$tmp/config/services/I18n.qml"
 
 service() {
     cp "$shell_dir/services/$1" "$tmp/config/services/"

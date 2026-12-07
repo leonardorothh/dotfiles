@@ -5,8 +5,8 @@ import qs.components
 import qs.config
 import qs.services
 
-// Settings > User: profile photo, real name, login name (read-only) and
-// computer name. Everything applies at once through services/User.qml.
+// Settings > User: profile photo, real name, login name (read-only),
+// computer name and the interface language. Everything applies at once through services/User.qml.
 Column {
     id: root
 
@@ -37,7 +37,7 @@ Column {
 
     function choose() {
         if (picker === "zenity")
-            chooser.command = ["zenity", "--file-selection", "--title=Choose a profile photo", "--file-filter=Images | *.png *.jpg *.jpeg *.webp"];
+            chooser.command = ["zenity", "--file-selection", "--title=" + I18n.tr("Choose a profile photo"), "--file-filter=Images | *.png *.jpg *.jpeg *.webp"];
         else if (picker === "kdialog")
             chooser.command = ["kdialog", "--getopenfilename", Quickshell.env("HOME"), "image/png image/jpeg image/webp"];
         else
@@ -76,7 +76,7 @@ Column {
         PillButton {
             id: apply
             anchors.verticalCenter: parent.verticalCenter
-            text: "Apply"
+            text: I18n.tr("Apply")
             enabled: !User.busy && field.text.trim() !== editor.value
             onClicked: editor.submit()
         }
@@ -84,7 +84,7 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Profile"
+        title: I18n.tr("Profile")
 
         Item {
             width: parent.width
@@ -112,14 +112,14 @@ Column {
 
                     PillButton {
                         visible: root.picker !== ""
-                        text: "Change photo"
+                        text: I18n.tr("Change photo")
                         icon: "\u{f02e9}" // image
                         enabled: !User.busy && !chooser.running
                         onClicked: root.choose()
                     }
                     PillButton {
                         visible: Settings.avatarPath !== ""
-                        text: "Remove"
+                        text: I18n.tr("Remove")
                         enabled: !User.busy
                         onClicked: User.removeAvatar()
                     }
@@ -128,8 +128,8 @@ Column {
         }
         SettingRow {
             visible: root.picker === ""
-            label: "Photo file"
-            description: "Full path of an image (install zenity for a file picker)"
+            label: I18n.tr("Photo file")
+            description: I18n.tr("Full path of an image (install zenity for a file picker)")
             control: Editor {
                 placeholder: "/path/to/photo.jpg"
                 onApplied: text => User.setAvatar(text.trim())
@@ -139,29 +139,46 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Account"
+        title: I18n.tr("Account")
 
         SettingRow {
-            label: "Real name"
-            description: "Shown on the lockscreen and the dashboard"
+            label: I18n.tr("Real name")
+            description: I18n.tr("Shown on the lockscreen and the dashboard")
             control: Editor {
                 value: Settings.displayName === Settings.userName ? "" : Settings.displayName
-                placeholder: "Your name"
+                placeholder: I18n.tr("Your name")
                 onApplied: text => User.setName(text)
             }
         }
         SettingRow {
-            label: "Username"
-            description: "Cannot be changed while you are logged in"
+            label: I18n.tr("Username")
+            description: I18n.tr("Cannot be changed while you are logged in")
             valueText: Settings.userName
         }
         SettingRow {
-            label: "Computer name"
-            description: "Asks for your password"
+            label: I18n.tr("Computer name")
+            description: I18n.tr("Asks for your password")
             control: Editor {
                 value: User.hostName
                 placeholder: "hostname"
                 onApplied: text => User.setHost(text)
+            }
+        }
+    }
+
+    SettingsCard {
+        width: parent.width
+        title: I18n.tr("Language")
+
+        SettingRow {
+            label: I18n.tr("Interface language")
+            description: I18n.tr("Applies to the whole shell at once")
+            control: Dropdown {
+                width: 160
+                searchable: false
+                model: I18n.languages.map(l => l.name)
+                current: I18n.languages.find(l => l.code === I18n.language).name
+                onSelected: value => I18n.setLanguage(I18n.languages.find(l => l.name === value).code)
             }
         }
     }

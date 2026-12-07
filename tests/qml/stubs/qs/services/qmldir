@@ -1,3 +1,4 @@
 module qs.services
 singleton Colors 1.0 Colors.qml
 singleton DockApps 1.0 DockApps.qml
+singleton I18n 1.0 I18n.qml
