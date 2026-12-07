@@ -59,4 +59,22 @@ Singleton {
             }
         }
     }
+
+    // qs ipc call nightlight toggle | state. toggle is the keybind, so it
+    // says what changed in the island.
+    IpcHandler {
+        target: "nightlight"
+        function toggle(): string {
+            if (!root.available) {
+                OsdMessage.show("\u{f1a4d}", "Install hyprsunset");
+                return "unavailable";
+            }
+            root.toggle();
+            OsdMessage.show(root.enabled ? "\u{f1a4c}" : "\u{f1a4d}", root.enabled ? "Night light on" : "Night light off"); // lightbulb-night / -outline
+            return state();
+        }
+        function state(): string {
+            return root.available ? (root.enabled ? "on" : "off") : "unavailable";
+        }
+    }
 }

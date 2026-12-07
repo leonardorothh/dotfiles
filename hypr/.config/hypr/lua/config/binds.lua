@@ -40,6 +40,7 @@ ipc("shell.emoji", "Emoji picker", "Shell", mod .. " + period", "launcher open e
 ipc("shell.dnd", "Toggle do not disturb", "Shell", mod .. " + N", "notifs dnd")
 ipc("shell.gamemode", "Toggle game mode", "Shell", mod .. " + SHIFT + G", "gamemode toggle")
 ipc("shell.caffeine", "Toggle caffeine", "Shell", mod .. " + SHIFT + C", "caffeine toggle")
+ipc("shell.nightlight", "Toggle night light", "Shell", mod .. " + SHIFT + N", "nightlight toggle")
 -- Notifications.
 -- "equal" is the key printed with + (= alone, + with Shift).
 ipc("notifications.clear", "Clear all notifications", "Shell", mod .. " + equal", "notifs clear")
@@ -144,6 +145,10 @@ for i = 1, 10 do
 end
 
 -- Scratchpad and Mouse
+-- Back to the workspace you came from (press again to return).
+B.bind("workspace.previous", "Previous workspace", "Workspaces", mod .. " + Tab",
+    hl.dsp.focus({ workspace = "previous" }), nil, run("Go to the previous workspace"))
+
 B.bind("scratchpad.toggle", "Toggle scratchpad", "Workspaces", mod .. " + S",
     hl.dsp.workspace.toggle_special("magic"), nil, run("Toggle special workspace"))
 B.bind("scratchpad.move", "Move window to scratchpad", "Workspaces", mod .. " + SHIFT + S",
@@ -207,6 +212,13 @@ B.bind("touchpad.on", "Touchpad on", "Media", "XF86TouchpadOn", exec("qs ipc cal
     { locked = true }, fixed)
 B.bind("touchpad.off", "Touchpad off", "Media", "XF86TouchpadOff", exec("qs ipc call input touchpad off"),
     { locked = true }, fixed)
+-- The same without media keys.
+B.bind("media.next_alt", "Next track (keyboard)", "Media", mod .. " + ALT + right", exec("playerctl next"),
+    { locked = true }, run("playerctl next"))
+B.bind("media.prev_alt", "Previous track (keyboard)", "Media", mod .. " + ALT + left", exec("playerctl previous"),
+    { locked = true }, run("playerctl previous"))
+B.bind("media.play_alt", "Play / pause (keyboard)", "Media", mod .. " + ALT + space", exec("playerctl play-pause"),
+    { locked = true }, run("playerctl play-pause"))
 B.bind("media.next", "Next track", "Media", "XF86AudioNext", exec("playerctl next"), { locked = true }, fixed)
 B.bind("media.pause", "Play / pause", "Media", "XF86AudioPause", exec("playerctl play-pause"), { locked = true }, fixed)
 B.bind("media.play", "Play / pause", "Media", "XF86AudioPlay", exec("playerctl play-pause"), { locked = true }, fixed)
