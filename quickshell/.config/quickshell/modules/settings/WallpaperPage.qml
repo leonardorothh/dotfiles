@@ -15,6 +15,34 @@ Column {
 
     readonly property var transitions: ["none", "simple", "fade", "left", "right", "top", "bottom", "wipe", "wave", "grow", "center", "any", "outer", "random"]
     readonly property var gravities: ["center", "top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right"]
+    // Display names of the values above (the values are what gets saved).
+    readonly property var transitionNames: ({
+            none: I18n.tr("None"),
+            simple: I18n.tr("Simple"),
+            fade: I18n.tr("Fade"),
+            left: I18n.tr("Left"),
+            right: I18n.tr("Right"),
+            top: I18n.tr("Top"),
+            bottom: I18n.tr("Bottom"),
+            wipe: I18n.tr("Wipe"),
+            wave: I18n.tr("Wave"),
+            grow: I18n.tr("Grow"),
+            center: I18n.tr("Center"),
+            any: I18n.tr("Any"),
+            outer: I18n.tr("Outer"),
+            random: I18n.tr("Random")
+        })
+    readonly property var gravityNames: ({
+            "center": I18n.tr("Center"),
+            "top": I18n.tr("Top"),
+            "bottom": I18n.tr("Bottom"),
+            "left": I18n.tr("Left"),
+            "right": I18n.tr("Right"),
+            "top-left": I18n.tr("Top left"),
+            "top-right": I18n.tr("Top right"),
+            "bottom-left": I18n.tr("Bottom left"),
+            "bottom-right": I18n.tr("Bottom right")
+        })
     readonly property var filters: ["Nearest", "Bilinear", "CatmullRom", "Mitchell", "Lanczos3"]
     readonly property var swatches: ["000000", "ffffff", "808080", Colors.background.toString().replace("#", "").slice(-6)]
 
@@ -56,7 +84,7 @@ Column {
 
     function addImages() {
         if (root.picker === "zenity")
-            chooser.command = ["zenity", "--file-selection", "--multiple", "--separator=\n", "--title=Add wallpapers", "--file-filter=Images | *.png *.jpg *.jpeg *.webp"];
+            chooser.command = ["zenity", "--file-selection", "--multiple", "--separator=\n", "--title=" + I18n.tr("Add wallpapers"), "--file-filter=Images | *.png *.jpg *.jpeg *.webp"];
         else if (root.picker === "kdialog")
             chooser.command = ["kdialog", "--getopenfilename", Config.wallpaper.directory, "image/png image/jpeg image/webp"];
         else
@@ -68,10 +96,10 @@ Column {
     SettingsCard {
         visible: root.multi
         width: parent.width
-        title: "Monitors"
+        title: I18n.tr("Monitors")
 
         SettingRow {
-            label: "Same wallpaper on all monitors"
+            label: I18n.tr("Same wallpaper on all monitors")
             control: Toggle {
                 checked: Settings.wallpaper.mirror
                 onToggled: Settings.wallpaper.mirror = !checked
@@ -79,8 +107,8 @@ Column {
         }
         SettingRow {
             visible: !Settings.wallpaper.mirror
-            label: "Monitor"
-            description: "The gallery below changes this monitor"
+            label: I18n.tr("Monitor")
+            description: I18n.tr("The gallery below changes this monitor")
             control: Dropdown {
                 width: 160
                 model: root.outputNames
@@ -89,8 +117,8 @@ Column {
             }
         }
         SettingRow {
-            label: "Colors from"
-            description: "This monitor's wallpaper drives the theme accents"
+            label: I18n.tr("Colors from")
+            description: I18n.tr("This monitor's wallpaper drives the theme accents")
             control: Dropdown {
                 width: 160
                 model: root.outputNames
@@ -132,20 +160,20 @@ Column {
 
             PillButton {
                 icon: "\u{f0453}" // shuffle
-                text: "Random"
+                text: I18n.tr("Random")
                 enabled: !Wallpaper.busy
                 onClicked: Wallpaper.random()
             }
             PillButton {
                 icon: "\u{f0415}" // plus
-                text: "Add images"
+                text: I18n.tr("Add images")
                 enabled: root.picker !== ""
                 onClicked: root.addImages()
             }
             StyledText {
                 visible: root.picker === ""
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Install zenity, or drop files into " + Config.wallpaper.directory
+                text: I18n.tr("Install zenity, or drop files into %1").arg(Config.wallpaper.directory)
                 color: Colors.foregroundMuted
                 font.pixelSize: Appearance.font.size.small
             }
@@ -155,28 +183,28 @@ Column {
     // --- Fit ---
     SettingsCard {
         width: parent.width
-        title: "Fit"
+        title: I18n.tr("Fit")
 
         SettingRow {
-            label: "Image fit"
-            description: "How the image fills the screen"
+            label: I18n.tr("Image fit")
+            description: I18n.tr("How the image fills the screen")
             control: Segmented {
                 options: [
                     {
                         value: "crop",
-                        label: "Fill"
+                        label: I18n.tr("Fill")
                     },
                     {
                         value: "fit",
-                        label: "Fit"
+                        label: I18n.tr("Fit")
                     },
                     {
                         value: "stretch",
-                        label: "Stretch"
+                        label: I18n.tr("Stretch")
                     },
                     {
                         value: "no",
-                        label: "Center"
+                        label: I18n.tr("Center")
                     }
                 ]
                 current: Settings.wallpaper.resize
@@ -185,19 +213,19 @@ Column {
         }
         SettingRow {
             visible: Settings.wallpaper.resize === "crop"
-            label: "Crop anchor"
-            description: "Which part of the image stays visible"
+            label: I18n.tr("Crop anchor")
+            description: I18n.tr("Which part of the image stays visible")
             control: Dropdown {
                 width: 160
-                model: root.gravities
-                current: Settings.wallpaper.cropGravity
-                onSelected: v => root.setFit("cropGravity", v)
+                model: root.gravities.map(g => root.gravityNames[g])
+                current: root.gravityNames[Settings.wallpaper.cropGravity] ?? Settings.wallpaper.cropGravity
+                onSelected: v => root.setFit("cropGravity", root.gravities[model.indexOf(v)])
             }
         }
         SettingRow {
             visible: Settings.wallpaper.resize === "fit" || Settings.wallpaper.resize === "no"
-            label: "Background color"
-            description: "Behind images that do not fill the screen"
+            label: I18n.tr("Background color")
+            description: I18n.tr("Behind images that do not fill the screen")
             control: Row {
                 spacing: Appearance.spacing.sm
 
@@ -223,8 +251,8 @@ Column {
             }
         }
         SettingRow {
-            label: "Scaling filter"
-            description: "Lanczos3 is the sharpest, Nearest the fastest"
+            label: I18n.tr("Scaling filter")
+            description: I18n.tr("Lanczos3 is the sharpest, Nearest the fastest")
             control: Dropdown {
                 width: 160
                 model: root.filters
@@ -237,20 +265,20 @@ Column {
     // --- Transition ---
     SettingsCard {
         width: parent.width
-        title: "Transition"
+        title: I18n.tr("Transition")
 
         SettingRow {
-            label: "Type"
+            label: I18n.tr("Type")
             control: Dropdown {
                 width: 160
-                model: root.transitions
-                current: Settings.wallpaper.transitionType
-                onSelected: v => Settings.wallpaper.transitionType = v
+                model: root.transitions.map(t => root.transitionNames[t])
+                current: root.transitionNames[Settings.wallpaper.transitionType] ?? Settings.wallpaper.transitionType
+                onSelected: v => Settings.wallpaper.transitionType = root.transitions[model.indexOf(v)]
             }
         }
         SettingRow {
-            label: "Duration"
-            description: "Not used by none and simple"
+            label: I18n.tr("Duration")
+            description: I18n.tr("Not used by None and Simple")
             valueText: durationSlider.shown.toFixed(1) + " s"
             enabled: Settings.wallpaper.transitionType !== "none"
             below: StepSlider {
@@ -264,8 +292,8 @@ Column {
             }
         }
         SettingRow {
-            label: "Frame rate"
-            description: "No point going above the monitor's refresh rate"
+            label: I18n.tr("Frame rate")
+            description: I18n.tr("No point going above the monitor's refresh rate")
             control: Segmented {
                 options: [
                     {
@@ -286,10 +314,10 @@ Column {
             }
         }
         SettingRow {
-            label: "Try it"
-            description: "Replays the current wallpaper with this transition"
+            label: I18n.tr("Try it")
+            description: I18n.tr("Replays the current wallpaper with this transition")
             control: PillButton {
-                text: "Test"
+                text: I18n.tr("Test")
                 enabled: !Wallpaper.busy && Wallpaper.current !== ""
                 onClicked: Wallpaper.preview(Wallpaper.current)
             }
@@ -299,7 +327,7 @@ Column {
     // --- Gallery ---
     SettingsCard {
         width: parent.width
-        title: "Wallpapers"
+        title: I18n.tr("Wallpapers")
 
         Item {
             width: parent.width

@@ -759,7 +759,7 @@ Singleton {
         const lua = touchpadNames.map(n => "hl.device({ name = " + JSON.stringify(n) + ", enabled = " + !touchpadOff + " })").join("; ");
         Quickshell.execDetached(["hyprctl", "eval", lua]);
         // mouse-off / mouse
-        OsdMessage.show(touchpadOff ? "\u{f037e}" : "\u{f037d}", touchpadOff ? "Touchpad off" : "Touchpad on");
+        OsdMessage.show(touchpadOff ? "\u{f037e}" : "\u{f037d}", touchpadOff ? I18n.tr("Touchpad off") : I18n.tr("Touchpad on"));
     }
 
     function _appliedSaved() {

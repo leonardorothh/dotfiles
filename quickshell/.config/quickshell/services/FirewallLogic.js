@@ -1,5 +1,8 @@
 .pragma library
 
+// Optional `tr` argument: the shell passes I18n.tr so messages come back translated.
+const _id = s => s;
+
 // Parsing and rule logic for services/Firewall.qml. A spec is
 // {proto: "tcp"|"udp", ports: "22" | "80,443" | "6000:6007"}; an exception is
 // {id, name, title, description, specs}.
@@ -71,10 +74,10 @@ function _freeId(id, taken) {
 }
 
 // ufw application profile format. One invalid block rejects the whole text.
-function parseProfiles(text) {
+function parseProfiles(text, tr = _id) {
     const fail = error => ({ error: error, profiles: [] });
     if (text.length > MAX_PROFILE_CHARS)
-        return fail("The file is too large");
+        return fail(tr("The file is too large"));
     const blocks = [];
     for (const raw of text.split("\n")) {
         const line = raw.trim();
@@ -87,11 +90,11 @@ function parseProfiles(text) {
         }
         const pair = line.match(/^([A-Za-z]+)\s*=\s*(.*)$/);
         if (!pair || blocks.length === 0)
-            return fail("Not a ufw application profile: " + line.slice(0, 40));
+            return fail(tr("Not a ufw application profile: %1").replace("%1", line.slice(0, 40)));
         blocks[blocks.length - 1].keys[pair[1].toLowerCase()] = pair[2].trim();
     }
     if (blocks.length === 0)
-        return fail("No profiles in the file");
+        return fail(tr("No profiles in the file"));
     const profiles = [], seen = {}, taken = {};
     for (const block of blocks) {
         const slug = _slug(block.name);
@@ -270,9 +273,9 @@ function otherCount(rules, exceptions) {
     return Object.keys(rules.mine).filter(id => !ids.includes(id)).reduce((n, id) => n + rules.mine[id].length, rules.other);
 }
 
-function policyText(policy) {
-    const word = value => value === "ACCEPT" ? "allowed" : "blocked";
-    return "Incoming connections " + word(policy.input) + ", outgoing " + word(policy.output);
+function policyText(policy, tr = _id) {
+    const word = value => value === "ACCEPT" ? tr("allowed") : tr("blocked");
+    return tr("Incoming connections %1, outgoing %2").replace("%1", word(policy.input)).replace("%2", word(policy.output));
 }
 
 // Imported exceptions replace the stored one with the same id, in place.
@@ -347,6 +350,7 @@ function addresses(addrJson, routeJson) {
     };
 }
 
-function addressLines(found) {
-    return "Local network: " + (found.lan || "not connected") + "\nTailscale: " + (found.tailscale || "not connected");
+function addressLines(found, tr = _id) {
+    const none = tr("not connected");
+    return tr("Local network: %1").replace("%1", found.lan || none) + "\n" + tr("Tailscale: %1").replace("%1", found.tailscale || none);
 }

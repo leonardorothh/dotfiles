@@ -56,7 +56,7 @@ Singleton {
             if (root.enabled && exitCode !== 0) {
                 console.warn("NightLight: hyprsunset exited with", exitCode);
                 root.enabled = false;
-                OsdMessage.show("\u{f1a4d}", "Night light failed"); // lightbulb-night-outline
+                OsdMessage.show("\u{f1a4d}", I18n.tr("Night light failed")); // lightbulb-night-outline
             }
         }
     }
@@ -67,11 +67,11 @@ Singleton {
         target: "nightlight"
         function toggle(): string {
             if (!root.available) {
-                OsdMessage.show("\u{f1a4d}", "Install hyprsunset");
+                OsdMessage.show("\u{f1a4d}", I18n.tr("Install hyprsunset"));
                 return "unavailable";
             }
             root.toggle();
-            OsdMessage.show(root.enabled ? "\u{f1a4c}" : "\u{f1a4d}", root.enabled ? "Night light on" : "Night light off"); // lightbulb-night / -outline
+            OsdMessage.show(root.enabled ? "\u{f1a4c}" : "\u{f1a4d}", root.enabled ? I18n.tr("Night light on") : I18n.tr("Night light off")); // lightbulb-night / -outline
             return state();
         }
         function state(): string {

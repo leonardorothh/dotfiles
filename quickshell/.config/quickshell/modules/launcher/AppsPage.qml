@@ -9,7 +9,7 @@ Item {
     id: root
 
     property string query: ""
-    readonly property string placeholder: "Search apps..."
+    readonly property string placeholder: I18n.tr("Search apps...")
 
     signal done
 
@@ -62,7 +62,7 @@ Item {
     StyledText {
         anchors.centerIn: parent
         visible: list.count === 0
-        text: "No apps match “" + root.query + "”"
+        text: I18n.tr("No apps match “%1”").arg(root.query)
         color: Colors.foregroundMuted
     }
 }

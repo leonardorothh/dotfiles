@@ -33,11 +33,11 @@ Column {
         }
         onExited: exitCode => {
             if (exitCode !== 0) {
-                root.error = "The saved network could not be read";
+                root.error = I18n.tr("The saved network could not be read");
                 return;
             }
             const net = Logic.parseShare(readerOut.text);
-            const result = Logic.wifiPayload(net);
+            const result = Logic.wifiPayload(net, I18n.tr);
             if (result.error) {
                 root.error = result.error;
                 return;
@@ -63,7 +63,7 @@ Column {
         onExited: exitCode => {
             root.code = exitCode === 0 ? Logic.qrRuns(encoderOut.text) : null;
             if (!root.code)
-                root.error = "The QR code could not be created";
+                root.error = I18n.tr("The QR code could not be created");
         }
         // A missing qrencode never emits `exited`.
         onRunningChanged: if (!running)
@@ -77,7 +77,7 @@ Column {
         visible: text !== ""
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
-        text: root.error || (root.code ? "" : "Reading…")
+        text: root.error || (root.code ? "" : I18n.tr("Reading…"))
         color: root.error ? Colors.red : Colors.foregroundMuted
         font.pixelSize: Appearance.font.size.small
         wrapMode: Text.Wrap
@@ -131,7 +131,7 @@ Column {
             text: root.revealed ? (root.net?.password ?? "") : "••••••••"
         }
         PillButton {
-            text: root.revealed ? "Hide" : "Show"
+            text: root.revealed ? I18n.tr("Hide") : I18n.tr("Show")
             onClicked: root.revealed = !root.revealed
         }
     }

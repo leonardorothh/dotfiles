@@ -21,7 +21,7 @@ cat > "$tmp/bin/satty" <<'S'
 echo "$*" >> "$LOG_DIR/satty"
 S
 chmod +x "$tmp/bin/"*
-export PATH="$tmp/bin:$PATH" LOG_DIR="$tmp" ANSWER=""
+export PATH="$tmp/bin:$PATH" LOG_DIR="$tmp" ANSWER="" XDG_CONFIG_HOME="$tmp/config" LANG=C LC_ALL=C
 failures=0
 check() {
     if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1: got '$2' want '$3'"; failures=1; fi

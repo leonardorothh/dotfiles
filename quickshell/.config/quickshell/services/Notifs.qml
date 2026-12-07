@@ -228,11 +228,11 @@ Singleton {
         function clear(): void {
             const n = root.count;
             root.clearAll();
-            OsdMessage.show("\u{f039f}", n === 0 ? "No notifications" : (n === 1 ? "1 notification cleared" : n + " notifications cleared")); // notification-clear-all
+            OsdMessage.show("\u{f039f}", n === 0 ? I18n.tr("No notifications") : (n === 1 ? I18n.tr("1 notification cleared") : I18n.tr("%1 notifications cleared").arg(n))); // notification-clear-all
         }
         function dnd(): void {
             root.toggleDnd();
-            OsdMessage.show(root.dnd ? "\u{f00a0}" : "\u{f009a}", root.dnd ? "Do not disturb on" : "Do not disturb off"); // bell-sleep / bell
+            OsdMessage.show(root.dnd ? "\u{f00a0}" : "\u{f009a}", root.dnd ? I18n.tr("Do not disturb on") : I18n.tr("Do not disturb off")); // bell-sleep / bell
         }
         function info(): string {
             const s = Settings.notifications;

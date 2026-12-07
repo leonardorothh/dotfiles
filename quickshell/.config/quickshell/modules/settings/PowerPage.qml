@@ -17,28 +17,28 @@ Column {
     readonly property var actions: [
         {
             value: "none",
-            label: "Do nothing"
+            label: I18n.tr("Do nothing")
         },
         {
             value: "lock",
-            label: "Lock"
+            label: I18n.tr("Lock")
         },
         {
             value: "screenoff",
-            label: "Turn off screen"
+            label: I18n.tr("Turn off screen")
         },
         {
             value: "suspend",
-            label: "Suspend"
+            label: I18n.tr("Suspend")
         },
         {
             value: "poweroff",
-            label: "Power off"
+            label: I18n.tr("Power off")
         }
     ]
 
     function minutesLabel(m) {
-        return m === 0 ? "Never" : (m === 1 ? "1 minute" : m + " minutes");
+        return m === 0 ? I18n.tr("Never") : (m === 1 ? I18n.tr("1 minute") : I18n.tr("%1 minutes").arg(m));
     }
     function actionLabel(v) {
         return actions.find(a => a.value === v)?.label ?? v;
@@ -77,7 +77,7 @@ Column {
     SettingsCard {
         visible: Power.hasBattery
         width: parent.width
-        title: "Battery"
+        title: I18n.tr("Battery")
 
         SettingRow {
             label: Math.round(Power.percentage * 100) + " %"
@@ -90,13 +90,13 @@ Column {
         }
         SettingRow {
             visible: Power.health >= 0
-            label: "Health"
-            description: "Capacity compared with a new battery"
+            label: I18n.tr("Health")
+            description: I18n.tr("Capacity compared with a new battery")
             valueText: Math.round(Power.health) + " %"
         }
         SettingRow {
             visible: Power.cycles >= 0
-            label: "Charge cycles"
+            label: I18n.tr("Charge cycles")
             valueText: String(Power.cycles)
         }
     }
@@ -104,11 +104,11 @@ Column {
     // --- Profile ---
     SettingsCard {
         width: parent.width
-        title: "Power profile"
+        title: I18n.tr("Power profile")
 
         SettingRow {
-            label: "Profile"
-            description: "Saver lowers performance to last longer"
+            label: I18n.tr("Profile")
+            description: I18n.tr("Saver lowers performance to last longer")
             control: Segmented {
                 options: Power.profiles.map(p => ({
                             value: String(p.value),
@@ -123,19 +123,19 @@ Column {
     // --- Idle ---
     SettingsCard {
         width: parent.width
-        title: "When idle"
+        title: I18n.tr("When idle")
 
         MinutesRow {
-            label: "Lock screen"
+            label: I18n.tr("Lock screen")
             settingsKey: "lockMinutes"
         }
         MinutesRow {
-            label: "Turn off screen"
+            label: I18n.tr("Turn off screen")
             settingsKey: "screenOffMinutes"
         }
         MinutesRow {
-            label: "Suspend"
-            description: "Idle timers pause while a video plays"
+            label: I18n.tr("Suspend")
+            description: I18n.tr("Idle timers pause while a video plays")
             settingsKey: "suspendMinutes"
         }
     }
@@ -143,18 +143,18 @@ Column {
     // --- Lid and power button ---
     SettingsCard {
         width: parent.width
-        title: "Lid and power button"
+        title: I18n.tr("Lid and power button")
 
         ActionRow {
-            label: "Close the lid on battery"
+            label: I18n.tr("Close the lid on battery")
             settingsKey: "lidBattery"
         }
         ActionRow {
-            label: "Close the lid on AC"
+            label: I18n.tr("Close the lid on AC")
             settingsKey: "lidAc"
         }
         ActionRow {
-            label: "Press the power button"
+            label: I18n.tr("Press the power button")
             settingsKey: "powerButton"
         }
     }
@@ -162,12 +162,12 @@ Column {
     // --- Brightness ---
     SettingsCard {
         width: parent.width
-        title: "Brightness"
+        title: I18n.tr("Brightness")
 
         SettingRow {
             visible: Brightness.hasLightSensor
-            label: "Automatic brightness"
-            description: "Follows the ambient light"
+            label: I18n.tr("Automatic brightness")
+            description: I18n.tr("Follows the ambient light")
             control: Toggle {
                 checked: Settings.power.autoBrightness
                 onToggled: Settings.power.autoBrightness = !checked
@@ -175,8 +175,8 @@ Column {
         }
         SettingRow {
             visible: !Brightness.hasLightSensor
-            label: "Dim before screen off"
-            description: "This computer has no light sensor"
+            label: I18n.tr("Dim before screen off")
+            description: I18n.tr("This computer has no light sensor")
             control: Dropdown {
                 width: 160
                 model: root.minuteOptions.map(root.minutesLabel)
@@ -186,7 +186,7 @@ Column {
         }
         SettingRow {
             visible: !Brightness.hasLightSensor && Settings.power.dimMinutes > 0
-            label: "Dimmed brightness"
+            label: I18n.tr("Dimmed brightness")
             valueText: dimSlider.shown + " %"
             below: StepSlider {
                 id: dimSlider

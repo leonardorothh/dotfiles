@@ -58,7 +58,7 @@ Singleton {
             return;
         const next = sinks[(sinks.indexOf(sink) + 1) % sinks.length];
         setDefaultSink(next);
-        OsdMessage.show("\u{f04c3}", sinks.length < 2 ? "Only one output" : displayName(next));
+        OsdMessage.show("\u{f04c3}", sinks.length < 2 ? I18n.tr("Only one output") : displayName(next));
     }
     function setDefaultSource(node) {
         Pipewire.preferredDefaultAudioSource = node;
@@ -120,13 +120,13 @@ Singleton {
         // The mic mute key: toggles the default input and says so in the island.
         function micMute(): string {
             if (!root.source?.audio) {
-                OsdMessage.show("\u{f036d}", "No microphone");
+                OsdMessage.show("\u{f036d}", I18n.tr("No microphone"));
                 return "none";
             }
             // Read before the toggle: PipeWire may report the new state late.
             const muted = !root.source.audio.muted;
             root.toggleMicMute();
-            OsdMessage.show(muted ? "\u{f036d}" : "\u{f036c}", muted ? "Microphone muted" : "Microphone on"); // microphone-off / microphone
+            OsdMessage.show(muted ? "\u{f036d}" : "\u{f036c}", muted ? I18n.tr("Microphone muted") : I18n.tr("Microphone on")); // microphone-off / microphone
             return muted ? "muted" : "on";
         }
         function info(): string {

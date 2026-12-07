@@ -65,7 +65,7 @@ Singleton {
     function setTime(dateText, timeText) {
         const text = Logic.dateTimeText(dateText, timeText);
         if (text === "") {
-            lastError = "Use a date like 2026-12-06 and a time like 23:08";
+            lastError = I18n.tr("Use a date like 2026-12-06 and a time like 23:08");
             return false;
         }
         _run(["timedatectl", "set-time", text]);
@@ -179,7 +179,7 @@ Singleton {
             root._pendingRegion = "";
             if (code !== 0) {
                 // pkexec: 126 the prompt was dismissed, 127 not authorized.
-                root.lastError = code === 126 ? "Cancelled" : (code === 127 ? "Not authorized" : (err.text.trim().split("\n").pop() || "Could not change the setting"));
+                root.lastError = code === 126 ? I18n.tr("Cancelled") : (code === 127 ? I18n.tr("Not authorized") : (err.text.trim().split("\n").pop() || I18n.tr("Could not change the setting")));
                 if (code !== 126 && code !== 127)
                     console.warn("DateTime:", action.command.join(" "), "exited with", code, "-", err.text.trim());
             } else if (pending !== "") {

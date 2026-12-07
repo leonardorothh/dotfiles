@@ -17,7 +17,7 @@ Item {
         StyledText {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            text: Notifs.count > 0 ? "Notifications  " + Notifs.count : "Notifications"
+            text: Notifs.count > 0 ? I18n.tr("Notifications  %1").arg(Notifs.count) : I18n.tr("Notifications")
             font.weight: Appearance.font.weight.semibold
         }
 
@@ -26,7 +26,7 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             visible: Notifs.count > 0
-            text: "Clear all"
+            text: I18n.tr("Clear all")
             color: clearArea.containsMouse ? Colors.primary : Colors.foregroundMuted
             font.pixelSize: Appearance.font.size.small
 
@@ -55,7 +55,7 @@ Item {
         }
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Notifs.dnd ? "Do Not Disturb is on" : "No notifications"
+            text: Notifs.dnd ? I18n.tr("Do Not Disturb is on") : I18n.tr("No notifications")
             color: Colors.foregroundMuted
             font.pixelSize: Appearance.font.size.small
         }

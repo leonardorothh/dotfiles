@@ -45,9 +45,9 @@ Column {
     StyledText {
         text: {
             if (WifiBand.busy)
-                return "Changing the band…";
+                return I18n.tr("Changing the band…");
             const now = Logic.label(WifiBand.scan.current);
-            return "Wi-Fi band" + (now ? "  ·  on " + now : "");
+            return now ? I18n.tr("Wi-Fi band  ·  on %1").arg(now) : I18n.tr("Wi-Fi band");
         }
         color: Colors.foregroundMuted
         font.pixelSize: Appearance.font.size.small

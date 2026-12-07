@@ -44,26 +44,25 @@ Singleton {
     // Bound live: UPower reports the time to full a few seconds late.
     readonly property string text: {
         const percent = Math.round(Power.percentage * 100) + "%";
-        const status = Power.batteryStatus;
         const left = Math.max(0, Math.ceil((_deadline - _now) / 1000)) + "s";
         switch (kind) {
         case "plug":
             {
-                const head = (Power.charging ? "Charging" : "Plugged in") + " · " + percent;
+                const head = (Power.charging ? I18n.tr("Charging") : I18n.tr("Plugged in")) + " · " + percent;
                 if (Power.full)
-                    return head + " · full";
-                return status.startsWith("Full in") ? head + " · f" + status.slice(1) : head;
+                    return head + " · " + I18n.tr("full");
+                return Power.timeToFullText ? head + " · " + I18n.tr("full in %1").arg(Power.timeToFullText) : head;
             }
         case "unplug":
-            return "Unplugged · " + percent + (status.endsWith(" left") ? " · " + status : "");
+            return I18n.tr("Unplugged") + " · " + percent + (Power.timeToEmptyText ? " · " + I18n.tr("%1 left").arg(Power.timeToEmptyText) : "");
         case "low":
-            return "Low battery · " + percent;
+            return I18n.tr("Low battery") + " · " + percent;
         case "critical":
-            return "Battery critical · " + percent;
+            return I18n.tr("Battery critical") + " · " + percent;
         case "lock":
-            return "Locking in " + left;
+            return I18n.tr("Locking in %1").arg(left);
         case "screen":
-            return "Screen turns off in " + left;
+            return I18n.tr("Screen turns off in %1").arg(left);
         }
         return "";
     }
@@ -152,7 +151,7 @@ Singleton {
         _showEvent(r.alert, critical ? Config.alerts.criticalMs : Config.alerts.lowMs);
         // Into the notification history. The hint keeps Notifs from
         // announcing it a second time.
-        Quickshell.execDetached(["notify-send", "-a", "Battery", "-i", "battery-caution-symbolic", "-u", critical ? "critical" : "normal", "-h", "boolean:x-rice-announced:true", critical ? "Battery critical" : "Low battery", Math.round(Power.percentage * 100) + "% remaining"]);
+        Quickshell.execDetached(["notify-send", "-a", "Battery", "-i", "battery-caution-symbolic", "-u", critical ? "critical" : "normal", "-h", "boolean:x-rice-announced:true", critical ? I18n.tr("Battery critical") : I18n.tr("Low battery"), I18n.tr("%1% remaining").arg(Math.round(Power.percentage * 100))]);
     }
 
     function _checkSource() {

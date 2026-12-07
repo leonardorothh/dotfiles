@@ -1,5 +1,8 @@
 .pragma library
 
+// Optional `tr` argument: the shell passes I18n.tr so messages come back translated.
+const _id = s => s;
+
 // Pure rules of wired networking (services/Network.qml).
 
 // Interface of the default route with the lowest metric among the physical
@@ -17,12 +20,12 @@ function primaryIfname(routes, physical) {
 }
 
 // Title and status line of the control center's network tile.
-function tile(s) {
+function tile(s, tr = _id) {
     let status;
     if (s.wiredRoute)
-        status = "Connected" + (s.wifiEnabled ? "" : " · Wi-Fi off");
+        status = tr("Connected") + (s.wifiEnabled ? "" : " · " + tr("Wi-Fi off"));
     else
-        status = !s.wifiEnabled ? "Off" : (s.ssid || "Not connected");
+        status = !s.wifiEnabled ? tr("Off") : (s.ssid || tr("Not connected"));
     return {
         wired: s.wiredRoute,
         title: s.wiredRoute ? "Ethernet" : "Wi-Fi",

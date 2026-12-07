@@ -19,7 +19,7 @@ Scope {
     readonly property var sections: [
         {
             id: "appearance",
-            name: "Appearance",
+            name: I18n.tr("Appearance"),
             icon: "\u{f03d8}", // palette
             ready: true,
             keywords: ["Theme", "Color palette", "Dark mode", "Light mode", "Theme preview", "Accent from the wallpaper", "Panel opacity", "Transparency", "Blur", "Window shadows", "Corner radius", "Font size", "Body font", "Display font", "Text weight", "Icon theme", "Folder color", "Cursor theme", "Cursor size", "Animations", "Animation speed", "Interface scale"],
@@ -27,7 +27,7 @@ Scope {
         },
         {
             id: "bar",
-            name: "Bar & Dock",
+            name: I18n.tr("Bar & Dock"),
             icon: "\u{f0570}", // view-day
             ready: true,
             keywords: ["Island size", "Margins", "Bar transparency", "Bar modules", "Temperature", "Date", "Clock", "24-hour clock", "Battery in the bar", "Bar height", "Notch", "Dock", "Dock position", "Dock mode", "Dock icon size", "Dock distance from the edge", "Dock full width", "Dock opacity", "Magnification", "Pinned apps", "Workspaces", "Workspace dots"],
@@ -35,7 +35,7 @@ Scope {
         },
         {
             id: "wallpaper",
-            name: "Wallpaper",
+            name: I18n.tr("Wallpaper"),
             icon: "\u{f02e9}", // image
             ready: true,
             keywords: ["Wallpaper per monitor", "Showcase", "Wallpaper transition", "Add wallpapers", "Matugen", "Fit", "Fill color", "Transition duration", "Random wallpaper"],
@@ -43,7 +43,7 @@ Scope {
         },
         {
             id: "network",
-            name: "Network",
+            name: I18n.tr("Network"),
             icon: "\u{f05a9}", // wifi
             ready: true,
             keywords: ["Wi-Fi", "Available networks", "Saved networks", "Signal strength", "Ethernet", "VPN", "Proxy", "IP address", "DNS", "eduroam", "Hidden network", "Enterprise", "Forget network", "Auto-connect", "Gateway", "Captive portal", "WireGuard", "OpenVPN", "Import VPN", "Speed test", "PAC", "Firewall", "Ports", "SSH", "LocalSend", "Spotify Connect", "Tailscale", "Remote access", "SSH server", "sshd"],
@@ -51,7 +51,7 @@ Scope {
         },
         {
             id: "bluetooth",
-            name: "Bluetooth",
+            name: I18n.tr("Bluetooth"),
             icon: "\u{f00af}", // bluetooth
             ready: true,
             keywords: ["Pair device", "Connected devices", "Remove device", "Device battery", "Rename device", "Trusted device", "Block device", "Visible", "PIN", "Computer name"],
@@ -59,7 +59,7 @@ Scope {
         },
         {
             id: "sound",
-            name: "Sound",
+            name: I18n.tr("Sound"),
             icon: "\u{f057e}", // volume-high
             ready: true,
             keywords: ["Volume", "Output device", "Balance", "Mute", "Microphone", "Input volume", "Microphone test", "Input level"],
@@ -67,7 +67,7 @@ Scope {
         },
         {
             id: "displays",
-            name: "Displays",
+            name: I18n.tr("Displays"),
             icon: "\u{f0379}", // monitor
             ready: true,
             keywords: ["Display", "Monitor", "Screen", "Resolution", "Refresh rate", "Scale", "Rotation", "Projector", "Mirror", "Extend", "Primary display", "Main display", "Arrangement", "Identify", "Brightness", "HDR", "VRR", "Display profiles", "Ask when a display is connected"],
@@ -75,7 +75,7 @@ Scope {
         },
         {
             id: "input",
-            name: "Keyboard & Mouse",
+            name: I18n.tr("Keyboard & Mouse"),
             icon: "\u{f030c}", // keyboard
             ready: true,
             keywords: ["Keyboard layout", "Key repeat rate", "Repeat delay", "Modifier keys", "Pointer speed", "Acceleration", "Scroll speed", "Primary button", "Touchpad", "Keyboard shortcuts"],
@@ -83,7 +83,7 @@ Scope {
         },
         {
             id: "windows",
-            name: "Windows",
+            name: I18n.tr("Windows"),
             icon: "\u{f05b2}", // window-restore
             ready: true,
             keywords: ["Gaps", "Window rounding", "Border width", "Window opacity", "Window blur", "Window shadows", "Window animations", "Window rules", "Floating", "Tiling", "Focus behavior"],
@@ -91,7 +91,7 @@ Scope {
         },
         {
             id: "notifications",
-            name: "Notifications",
+            name: I18n.tr("Notifications"),
             icon: "\u{f009a}", // bell
             ready: true,
             keywords: ["Do Not Disturb", "Notification popups", "Track change popup", "Allowed apps", "Notification priority", "Hide during games", "Games", "Fullscreen notifications", "Do Not Disturb schedule", "Low battery alert"],
@@ -99,7 +99,7 @@ Scope {
         },
         {
             id: "power",
-            name: "Power & Battery",
+            name: I18n.tr("Power & Battery"),
             icon: "\u{f0079}", // battery
             ready: true,
             keywords: ["Battery percentage", "Charging", "Time remaining", "Power profile", "Power saver", "Auto brightness", "Automatic suspend", "Screen off", "Lid close", "Power button"],
@@ -107,15 +107,15 @@ Scope {
         },
         {
             id: "user",
-            name: "User",
+            name: I18n.tr("User"),
             icon: "\u{f0004}", // account
             ready: true,
-            keywords: ["Profile photo", "Real name", "Username", "Computer name", "Hostname", "Avatar"],
+            keywords: ["Profile photo", "Real name", "Username", "Computer name", "Hostname", "Avatar", "Language", "Interface language", "Idioma", "Português", "Español", "English"],
             aliases: ["usuario", "perfil", "foto", "nome", "conta"]
         },
         {
             id: "datetime",
-            name: "Date & Time",
+            name: I18n.tr("Date & Time"),
             icon: "\u{f0150}", // clock-outline
             ready: true,
             keywords: ["Time zone", "Set time automatically", "NTP", "24-hour clock", "Date in the bar", "Region", "Regional formats", "Currency", "Number format", "Locale"],
@@ -123,7 +123,7 @@ Scope {
         },
         {
             id: "system",
-            name: "System",
+            name: I18n.tr("System"),
             icon: "\u{f02fd}", // information-outline
             ready: true,
             keywords: ["Kernel", "Quickshell version", "Processor", "Graphics card", "Memory", "Storage", "Uptime", "CPU usage", "Temperature", "Network speed", "Disk usage", "Updates", "Installed packages", "Startup apps", "User services", "Restart Quickshell", "Reload compositor"],
@@ -333,7 +333,7 @@ Scope {
                             }
                             StyledText {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: "Coming soon"
+                                text: I18n.tr("Coming soon")
                                 font.pixelSize: Appearance.font.size.large
                                 font.weight: Appearance.font.weight.semibold
                             }
@@ -341,7 +341,7 @@ Scope {
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
                                 wrapMode: Text.WordWrap
-                                text: (parent.info?.keywords ?? []).join(" · ")
+                                text: (parent.info?.keywords ?? []).map(k => I18n.tr(k)).join(" · ") // i18n-dynamic: keywords
                                 color: Colors.foregroundMuted
                                 font.pixelSize: Appearance.font.size.small
                             }
@@ -475,11 +475,11 @@ Scope {
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
                             rightPadding: Appearance.spacing.sm
-                            text: Input.dirty && Input.needsReload ? "Saving reloads Hyprland" : "Previewing unsaved changes"
+                            text: Input.dirty && Input.needsReload ? I18n.tr("Saving reloads Hyprland") : I18n.tr("Previewing unsaved changes")
                             color: Colors.foregroundMuted
                         }
                         PillButton {
-                            text: "Revert"
+                            text: I18n.tr("Revert")
                             onClicked: {
                                 if (Look.dirty)
                                     Look.revert();
@@ -494,7 +494,7 @@ Scope {
                             }
                         }
                         PillButton {
-                            text: "Save"
+                            text: I18n.tr("Save")
                             icon: "\u{f012c}" // check
                             highlighted: true
                             onClicked: {

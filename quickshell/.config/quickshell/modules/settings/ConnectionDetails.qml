@@ -122,7 +122,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             rightPadding: Appearance.spacing.sm
             property int secs: 0
-            text: "Keep these settings? Reverting in " + secs + " s"
+            text: I18n.tr("Keep these settings? Reverting in %1 s").arg(secs)
             color: Colors.yellow
             Timer {
                 running: root.pending
@@ -133,11 +133,11 @@ Column {
             }
         }
         PillButton {
-            text: "Revert"
+            text: I18n.tr("Revert")
             onClicked: Network.revertIpv4()
         }
         PillButton {
-            text: "Keep"
+            text: I18n.tr("Keep")
             highlighted: true
             onClicked: Network.keepIpv4()
         }
@@ -148,36 +148,36 @@ Column {
         visible: !root.editing
         spacing: 2
         InfoRow {
-            label: "IPv4"
+            label: I18n.tr("IPv4")
             value: root.info?.ipv4.join(", ") ?? ""
         }
         InfoRow {
-            label: "IPv6"
+            label: I18n.tr("IPv6")
             value: (root.info?.ipv6 ?? []).filter(a => !a.startsWith("fe80")).join(", ")
         }
         InfoRow {
-            label: "Gateway"
+            label: I18n.tr("Gateway")
             value: root.info?.gateway ?? ""
         }
         InfoRow {
-            label: "DNS"
+            label: I18n.tr("DNS")
             value: root.info?.dns.join(", ") ?? ""
         }
         InfoRow {
-            label: "MAC"
+            label: I18n.tr("MAC")
             value: root.info?.mac ?? ""
         }
         InfoRow {
-            label: "Frequency"
+            label: I18n.tr("Frequency")
             value: root.info?.frequency ?? ""
         }
         InfoRow {
-            label: "Security"
+            label: I18n.tr("Security")
             value: root.info?.security ?? ""
         }
         InfoRow {
-            label: "IP settings"
-            value: root.info ? (root.info.ipv4Method === "manual" ? "Manual" : "Automatic (DHCP)") + (root.info.manualDns.length ? " · DNS " + root.info.manualDns.join(", ") : "") : ""
+            label: I18n.tr("IP settings")
+            value: root.info ? (root.info.ipv4Method === "manual" ? I18n.tr("Manual") : I18n.tr("Automatic (DHCP)")) + (root.info.manualDns.length ? " · DNS " + root.info.manualDns.join(", ") : "") : ""
         }
     }
 
@@ -187,16 +187,16 @@ Column {
         spacing: Appearance.spacing.sm
 
         FormRow {
-            label: "IPv4"
+            label: I18n.tr("IPv4")
             Segmented {
                 options: [
                     {
                         value: "auto",
-                        label: "Automatic"
+                        label: I18n.tr("Automatic")
                     },
                     {
                         value: "manual",
-                        label: "Manual"
+                        label: I18n.tr("Manual")
                     }
                 ]
                 current: root.method
@@ -205,7 +205,7 @@ Column {
         }
         FormRow {
             visible: root.method === "manual"
-            label: "Address"
+            label: I18n.tr("Address")
             Row {
                 spacing: Appearance.spacing.sm
                 TextField {
@@ -229,7 +229,7 @@ Column {
         }
         FormRow {
             visible: root.method === "manual"
-            label: "Gateway"
+            label: I18n.tr("Gateway")
             TextField {
                 id: gw
                 width: 150
@@ -238,16 +238,16 @@ Column {
             }
         }
         FormRow {
-            label: "DNS"
+            label: I18n.tr("DNS")
             Segmented {
                 options: [
                     {
                         value: "auto",
-                        label: "Automatic"
+                        label: I18n.tr("Automatic")
                     },
                     {
                         value: "custom",
-                        label: "Custom"
+                        label: I18n.tr("Custom")
                     }
                 ]
                 current: root.dnsMode
@@ -256,7 +256,7 @@ Column {
         }
         FormRow {
             visible: root.dnsMode === "custom"
-            label: "Servers"
+            label: I18n.tr("Servers")
             TextField {
                 id: dns
                 width: 260
@@ -266,7 +266,7 @@ Column {
         }
         FormRow {
             visible: root.dnsMode === "custom"
-            label: "Only these"
+            label: I18n.tr("Only these")
             Toggle {
                 id: ignoreAuto
                 onToggled: checked = !checked
@@ -276,7 +276,7 @@ Column {
             visible: root.active
             width: 420
             wrapMode: Text.WordWrap
-            text: "The connection restarts. Changes revert after 20 s unless you keep them."
+            text: I18n.tr("The connection restarts. Changes revert after 20 s unless you keep them.")
             color: Colors.foregroundMuted
             font.pixelSize: Appearance.font.size.small
         }
@@ -293,18 +293,18 @@ Column {
         spacing: Appearance.spacing.sm
         PillButton {
             visible: !root.editing && !root.pending
-            text: "Edit IP settings"
+            text: I18n.tr("Edit IP settings")
             enabled: root.info !== null
             onClicked: root.startEdit()
         }
         PillButton {
             visible: root.editing
-            text: "Cancel"
+            text: I18n.tr("Cancel")
             onClicked: root.editing = false
         }
         PillButton {
             visible: root.editing
-            text: "Apply"
+            text: I18n.tr("Apply")
             highlighted: true
             enabled: root.problem === ""
             onClicked: root.apply()

@@ -11,7 +11,7 @@ import qs.services
 FocusScope {
     id: root
 
-    readonly property var tabs: ["Wallpaper", "Theme"]
+    readonly property var tabs: [I18n.tr("Wallpaper"), I18n.tr("Theme")]
     property int current: 0
     readonly property Item page: current === 1 ? themes : wallpapers
     property bool _opening: false
@@ -136,7 +136,7 @@ FocusScope {
         width: parent.width
         height: Appearance.switcher.hintHeight
         horizontalAlignment: Text.AlignHCenter
-        text: (root.current === 1 ? "← → theme  ·  ↑ ↓ variant" : "← → wallpaper") + "  ·  Tab switch  ·  Enter apply  ·  Esc close"
+        text: root.current === 1 ? I18n.tr("← → theme  ·  ↑ ↓ variant  ·  Tab switch  ·  Enter apply  ·  Esc close") : I18n.tr("← → wallpaper  ·  Tab switch  ·  Enter apply  ·  Esc close")
         color: Colors.foregroundMuted
         font.pixelSize: Appearance.font.size.small
     }

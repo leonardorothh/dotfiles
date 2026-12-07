@@ -123,6 +123,4 @@ Singleton {
         readonly property int retryWindowMs: 600
     }
 
-    // UI text locale (English, 12-hour clock, as the bar brief asks).
-    readonly property var locale: Qt.locale("en_US")
 }

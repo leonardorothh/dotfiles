@@ -63,7 +63,7 @@ Item {
                     }
                     StyledText {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: Focus.paused ? "Paused" : Focus.phaseLabel
+                        text: Focus.paused ? I18n.tr("Paused") : Focus.phaseLabel
                         color: Focus.active && !Focus.paused ? root.phaseColor : Colors.foregroundMuted
                         font.pixelSize: Appearance.font.size.small
                         font.weight: Appearance.font.weight.semibold
@@ -127,7 +127,7 @@ Item {
                         width: 140
                         highlighted: true
                         icon: "\u{f040a}" // play
-                        text: "Start"
+                        text: I18n.tr("Start")
                         onClicked: Focus.start(Focus.minutes)
                     }
                 }
@@ -150,18 +150,18 @@ Item {
                         highlighted: true
                         accent: root.phaseColor
                         icon: Focus.paused ? "\u{f040a}" : "\u{f03e4}" // play / pause
-                        text: Focus.paused ? "Resume" : "Pause"
+                        text: Focus.paused ? I18n.tr("Resume") : I18n.tr("Pause")
                         onClicked: Focus.togglePause()
                     }
                     PillButton {
                         visible: Focus.pomodoro
                         icon: "\u{f04ad}" // skip-next
-                        text: "Skip"
+                        text: I18n.tr("Skip")
                         onClicked: Focus.skip()
                     }
                     PillButton {
                         icon: "\u{f04db}" // stop
-                        text: "Stop"
+                        text: I18n.tr("Stop")
                         onClicked: Focus.stop()
                     }
                 }
@@ -192,7 +192,7 @@ Item {
             PillButton {
                 width: presets.chipWidth
                 icon: "\u{f0176}" // coffee
-                text: "Pomodoro"
+                text: I18n.tr("Pomodoro")
                 highlighted: Focus.pomodoro
                 accent: root.phaseColor
                 onClicked: Focus.startPomodoro()

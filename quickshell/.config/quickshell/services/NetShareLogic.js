@@ -1,5 +1,8 @@
 .pragma library
 
+// Optional `tr` argument: the shell passes I18n.tr so messages come back translated.
+const _id = s => s;
+
 // Pure rules of the Wi-Fi QR code (modules/settings/WifiQr.qml) and of the
 // connection quality card (services/NetQuality.qml).
 
@@ -20,15 +23,15 @@ function parseShare(text) {
 }
 
 // The text a phone camera reads to join a network.
-function wifiPayload(n) {
+function wifiPayload(n, tr = _id) {
     const types = { "wpa-psk": "WPA", "sae": "SAE", "owe": "nopass", "": "nopass" };
     const type = types[n.keyMgmt];
     if (!type)
-        return { error: "This security type cannot be shared" };
+        return { error: tr("This security type cannot be shared") };
     if (!n.ssid)
-        return { error: "The network name could not be read" };
+        return { error: tr("The network name could not be read") };
     if (type !== "nopass" && !n.password)
-        return { error: "The saved password could not be read" };
+        return { error: tr("The saved password could not be read") };
     const esc = s => s.replace(/[\\;,:"]/g, "\\$&");
     const password = type === "nopass" ? "" : "P:" + esc(n.password) + ";";
     return { payload: "WIFI:T:" + type + ";S:" + esc(n.ssid) + ";" + password + "H:" + !!n.hidden + ";;" };

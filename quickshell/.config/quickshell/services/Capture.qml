@@ -149,7 +149,7 @@ Singleton {
 
     function _startRecording(m, rect) {
         if (recording) {
-            _notify("Already recording", "Stop the current recording first.");
+            _notify(I18n.tr("Already recording"), I18n.tr("Stop the current recording first."));
             return;
         }
         const output = _path("recordingDir", "mp4");
@@ -236,10 +236,10 @@ Singleton {
         _grace = 0;
         if (code !== 0) {
             console.warn("Capture: recording failed:", lastLine);
-            _notify("Recording failed", lastLine || "The recorder exited with code " + code + ".");
+            _notify(I18n.tr("Recording failed"), lastLine || I18n.tr("The recorder exited with code %1.").arg(code));
             return;
         }
-        Quickshell.execDetached(["sh", "-c", 'a=$(notify-send -a Capture -A open=Open -A "folder=Show folder" "Recording saved" "${1##*/}"); case $a in open) exec xdg-open "$1" ;; folder) exec xdg-open "${1%/*}" ;; esac', "sh", output]);
+        Quickshell.execDetached(["sh", "-c", 'a=$(notify-send -a Capture -A "open=$2" -A "folder=$3" "$4" "${1##*/}"); case $a in open) exec xdg-open "$1" ;; folder) exec xdg-open "${1%/*}" ;; esac', "sh", output, I18n.tr("Open"), I18n.tr("Show folder"), I18n.tr("Recording saved")]);
     }
 
     Timer {
@@ -276,7 +276,7 @@ Singleton {
                 return;
             }
             if (code === 3) {
-                root._notify("Capture needs a package", "Install:" + freezerOut.text);
+                root._notify(I18n.tr("Capture needs a package"), I18n.tr("Install:") + freezerOut.text);
                 return;
             }
             try {
@@ -288,7 +288,7 @@ Singleton {
                 root.active = true;
             } catch (e) {
                 console.warn("Capture: freeze failed:", e);
-                root._notify("Capture failed", "Could not take a picture of the screen.");
+                root._notify(I18n.tr("Capture failed"), I18n.tr("Could not take a picture of the screen."));
             }
         }
     }

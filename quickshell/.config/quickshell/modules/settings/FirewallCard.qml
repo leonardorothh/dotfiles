@@ -11,7 +11,7 @@ import qs.services
 SettingsCard {
     id: root
 
-    title: "Firewall"
+    title: I18n.tr("Firewall")
 
     readonly property bool shown: visible && ShellState.settingsOpen
     // The terminal may have changed the rules since the last look.
@@ -61,17 +61,17 @@ SettingsCard {
 
     SettingRow {
         visible: Firewall.ready && !Firewall.installed
-        label: "ufw is not installed"
-        description: "Install the ufw package to use the firewall"
+        label: I18n.tr("ufw is not installed")
+        description: I18n.tr("Install the ufw package to use the firewall")
     }
 
     SettingRow {
         visible: Firewall.installed && Firewall.locked
         icon: "\u{f033e}" // lock
-        label: Firewall.known ? "Rules read as administrator" : "The rules need your password"
-        description: "On this system only the administrator may read them"
+        label: Firewall.known ? I18n.tr("Rules read as administrator") : I18n.tr("The rules need your password")
+        description: I18n.tr("On this system only the administrator may read them")
         control: PillButton {
-            text: Firewall.known ? "Refresh" : "Show"
+            text: Firewall.known ? I18n.tr("Refresh") : I18n.tr("Show")
             enabled: !Firewall.busy
             onClicked: Firewall.unlock()
         }
@@ -82,9 +82,9 @@ SettingsCard {
         readonly property bool open: Firewall.policy.input === "ACCEPT"
         icon: "\u{f0498}" // shield
         iconColor: open ? Colors.yellow : (Firewall.enabled ? Colors.primary : Colors.foreground)
-        label: "Firewall"
+        label: I18n.tr("Firewall")
         descriptionColor: open ? Colors.yellow : Colors.foregroundMuted
-        description: open ? "Warning: incoming connections are allowed by default" : (Firewall.enabled ? Firewall.policyText : "Off")
+        description: open ? I18n.tr("Warning: incoming connections are allowed by default") : (Firewall.enabled ? Firewall.policyText : I18n.tr("Off"))
         control: Toggle {
             checked: Firewall.enabled
             enabled: !Firewall.busy
@@ -94,8 +94,8 @@ SettingsCard {
 
     SettingRow {
         visible: Firewall.installed && Firewall.known
-        label: "Allow other devices to connect"
-        description: "Exceptions apply on every network, public ones included."
+        label: I18n.tr("Allow other devices to connect")
+        description: I18n.tr("Exceptions apply on every network, public ones included.")
     }
 
     component ExceptionList: Repeater {
@@ -127,7 +127,7 @@ SettingsCard {
             PillButton {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: row.item.imported
-                text: "Remove"
+                text: I18n.tr("Remove")
                 enabled: !Firewall.busy
                 onClicked: Firewall.remove(row.modelData.id)
             }
@@ -145,8 +145,8 @@ SettingsCard {
     // Right under SSH, the usual thing to reach through it.
     SettingRow {
         readonly property bool connected: Firewall.addresses.tailscale !== ""
-        label: "Tailscale"
-        description: connected ? "Connected. Reaches this computer from anywhere, without passing this firewall." : "Reach this computer from anywhere. Opens a terminal with the commands."
+        label: I18n.tr("Tailscale")
+        description: connected ? I18n.tr("Connected. Reaches this computer from anywhere, without passing this firewall.") : I18n.tr("Reach this computer from anywhere. Opens a terminal with the commands.")
         control: Toggle {
             checked: Firewall.addresses.tailscale !== ""
             onToggled: Firewall.setTailscale(Firewall.addresses.tailscale === "")
@@ -159,11 +159,11 @@ SettingsCard {
 
     SettingRow {
         visible: Firewall.installed && Firewall.known
-        label: "Own exceptions"
-        description: "From a ufw application profile file"
+        label: I18n.tr("Own exceptions")
+        description: I18n.tr("From a ufw application profile file")
         control: PillButton {
             visible: root.picker !== ""
-            text: "Import…"
+            text: I18n.tr("Import…")
             enabled: !Firewall.busy && !chooser.running
             onClicked: root.choose()
         }
@@ -183,7 +183,7 @@ SettingsCard {
                 PillButton {
                     id: apply
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Import"
+                    text: I18n.tr("Import")
                     enabled: !Firewall.busy && path.text.trim() !== ""
                     onClicked: Firewall.importFile(path.text.trim())
                 }
@@ -193,15 +193,15 @@ SettingsCard {
 
     SettingRow {
         visible: Firewall.installed && Firewall.otherRules > 0
-        label: "Other rules: " + Firewall.otherRules
-        description: "Managed from the terminal"
+        label: I18n.tr("Other rules: %1").arg(Firewall.otherRules)
+        description: I18n.tr("Managed from the terminal")
     }
 
     SettingRow {
         visible: Firewall.lastError !== ""
         icon: "\u{f0026}" // alert
         iconColor: Colors.red
-        label: "Firewall change failed"
+        label: I18n.tr("Firewall change failed")
         description: Firewall.lastError
     }
 }

@@ -6,6 +6,7 @@
 #
 # Everything happens in a terminal: sudo asks the password there, and
 # `tailscale up` prints the sign-in link.
+. "${0%/*}/i18n.sh"
 docs=https://tailscale.com/docs/how-to/quickstart
 
 has() { command -v "$1" >/dev/null; }
@@ -16,16 +17,16 @@ step() {
 }
 
 turn_on() {
-    echo "Connecting Tailscale. When a link appears, open it to sign in."
+    _t "Connecting Tailscale. When a link appears, open it to sign in."; echo
     step sudo systemctl enable --now tailscaled &&
         step sudo tailscale up &&
-        printf '\nThis computer on Tailscale:\n' &&
+        printf '\n%s\n' "$(_t "This computer on Tailscale:")" &&
         step tailscale ip -4 &&
-        printf '\nOn the other device: install Tailscale, sign in with the same account\nand use the address above.\n'
+        printf '\n%s\n%s\n' "$(_t "On the other device: install Tailscale, sign in with the same account")" "$(_t "and use the address above.")"
 }
 
 turn_off() {
-    echo "Disconnecting Tailscale."
+    _t "Disconnecting Tailscale."; echo
     step sudo tailscale down &&
         step sudo systemctl disable --now tailscaled
 }
@@ -34,7 +35,7 @@ case $1 in
 up | down)
     terminal="${RICE_TERMINAL:-kitty}"
     if ! has "$terminal"; then
-        notify-send -a Tailscale -h boolean:x-rice-show-summary:true "Could not open the terminal" "$terminal is not installed"
+        notify-send -a Tailscale -h boolean:x-rice-show-summary:true "$(_t "Could not open the terminal")" "$(_t "%1 is not installed" "$terminal")"
         exit 1
     fi
     exec "$terminal" --title Tailscale "$0" --run "$1"
@@ -44,14 +45,14 @@ up | down)
     # Ctrl+C cancels the running command, not this script: the link stays.
     trap : INT
     if ! has tailscale; then
-        printf 'Tailscale is not installed. Install it with:\n\n$ sudo pacman -S tailscale\n\nthen turn the switch on again.\n'
+        printf '%s\n\n$ sudo pacman -S tailscale\n\n%s\n' "$(_t "Tailscale is not installed. Install it with:")" "$(_t "then turn the switch on again.")"
     elif [ "$2" = up ]; then
-        turn_on || printf '\nTailscale did not finish connecting (see the message above).\n'
+        turn_on || printf '\n%s\n' "$(_t "Tailscale did not finish connecting (see the message above).")"
     else
-        turn_off || printf '\nTailscale did not finish disconnecting (see the message above).\n'
+        turn_off || printf '\n%s\n' "$(_t "Tailscale did not finish disconnecting (see the message above).")"
     fi
-    printf '\nDocumentation: %s\n' "$docs"
-    printf '\nPress Enter to close. '
+    printf '\n%s %s\n' "$(_t "Documentation:")" "$docs"
+    printf '\n%s ' "$(_t "Press Enter to close.")"
     read -r _
     exit 0
     ;;

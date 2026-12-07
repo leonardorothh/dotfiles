@@ -43,6 +43,7 @@ Singleton {
     readonly property alias dock: dockFile
     readonly property alias displays: displaysFile
     readonly property alias datetime: datetimeFile
+    readonly property alias language: languageFile
 
     // Keyboard, pointer and touchpad (Settings > Keyboard & Mouse), sparse:
     // only keys the user changed; a missing key keeps
@@ -80,7 +81,7 @@ Singleton {
 
     // True once every domain file has been read (or created with the
     // defaults).
-    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && notificationsFile.done && barFile.done && dockFile.done && displaysFile.done && datetimeFile.done && _inputDone && hyprlandFile.done && captureFile.done
+    readonly property bool loaded: _dir !== "" && profileFile.done && weatherFile.done && idleFile.done && themeFile.done && appearanceFile.done && wallpaperFile.done && powerFile.done && networkFile.done && shortcutsFile.done && notificationsFile.done && barFile.done && dockFile.done && displaysFile.done && datetimeFile.done && languageFile.done && _inputDone && hyprlandFile.done && captureFile.done
 
     // Set once the migration ran and the folder exists: the files only
     // start loading then, so they never race the split.
@@ -184,6 +185,14 @@ Singleton {
         property string name
         // Absolute path to an image. Empty: ~/.face, then an icon.
         property string avatar
+    }
+
+    SettingsDomain {
+        id: languageFile
+        domain: "language"
+        dir: root._dir
+        // Interface language code (I18nLogic.languages). Empty: follow $LANG.
+        property string code
     }
 
     SettingsDomain {

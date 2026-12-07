@@ -37,18 +37,18 @@ Singleton {
     // ignore (array or comma list), pacUrl}.
     function error(cfg) {
         if (!["none", "manual", "auto"].includes(cfg.mode))
-            return "Unknown proxy mode";
+            return I18n.tr("Unknown proxy mode");
         if (cfg.mode === "manual") {
             for (const k of ["http", "https", "socks"])
                 if (cfg[k] && !validHostPort(cfg[k]))
-                    return k.toUpperCase() + " must be host:port";
+                    return I18n.tr("%1 must be host:port").arg(k.toUpperCase());
             if (!cfg.http && !cfg.https && !cfg.socks)
-                return "Enter at least one proxy";
+                return I18n.tr("Enter at least one proxy");
             if (_list(cfg.ignore).some(h => /['"\s\\]/.test(h)))
-                return "Ignored hosts cannot contain spaces, quotes or backslashes";
+                return I18n.tr("Ignored hosts cannot contain spaces, quotes or backslashes");
         }
         if (cfg.mode === "auto" && !validPac(cfg.pacUrl))
-            return "Enter a PAC URL (http, https or file)";
+            return I18n.tr("Enter a PAC URL (http, https or file)");
         return "";
     }
 
@@ -111,7 +111,7 @@ Singleton {
         const p = _pending;
         _pending = null;
         if (code !== 0) {
-            lastError = errText.trim().replace(/^apply-proxy:\s*/, "") || "Could not apply the proxy";
+            lastError = errText.trim().replace(/^apply-proxy:\s*/, "") || I18n.tr("Could not apply the proxy");
             console.warn("Proxy: apply failed -", lastError);
             return;
         }

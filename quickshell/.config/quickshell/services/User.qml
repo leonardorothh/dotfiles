@@ -32,7 +32,7 @@ Singleton {
     function setName(name) {
         const n = name.trim();
         if (!Logic.validName(n)) {
-            error = "The name cannot contain : , or =";
+            error = I18n.tr("The name cannot contain : , or =");
             return;
         }
         _run("name", n);
@@ -41,7 +41,7 @@ Singleton {
     function setHost(host) {
         const h = host.trim();
         if (!Logic.validHost(h)) {
-            error = "Use letters, digits and hyphens (at most 63)";
+            error = I18n.tr("Use letters, digits and hyphens (at most 63)");
             return;
         }
         _run("host", h);
@@ -70,9 +70,9 @@ Singleton {
         } else if (_action === "name") {
             // The shell still shows the name when the system refuses it.
             Settings.profile.name = _value;
-            error = "Saved for the shell only: " + err;
+            error = I18n.tr("Saved for the shell only: %1").arg(err);
         } else {
-            error = err || "The change failed";
+            error = err || I18n.tr("The change failed");
         }
         hostFile.reload();
     }

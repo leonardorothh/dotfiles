@@ -248,7 +248,7 @@ Singleton {
         if (!o)
             return identity;
         if (L.isInternal(o.name))
-            return "Built-in display";
+            return I18n.tr("Built-in display");
         const name = ((o.make || "") + " " + (o.model || "")).trim();
         return name || o.name;
     }

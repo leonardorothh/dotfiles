@@ -25,14 +25,14 @@ Column {
         readonly property bool muted: node?.audio?.muted ?? false
 
         label: Audio.displayName(node)
-        description: isDefault ? "Default" : ""
+        description: isDefault ? I18n.tr("Default") : ""
         valueText: Math.round((slider.pressed ? slider.shown : vol) * 100) + " %"
         control: Row {
             spacing: Appearance.spacing.sm
 
             PillButton {
                 visible: !row.isDefault && !row.isStream
-                text: "Use"
+                text: I18n.tr("Use")
                 onClicked: row.use()
             }
             IconButton {
@@ -58,7 +58,7 @@ Column {
     // --- Output ---
     SettingsCard {
         width: parent.width
-        title: "Output"
+        title: I18n.tr("Output")
 
         Repeater {
             model: Audio.sinks
@@ -72,17 +72,17 @@ Column {
         }
         SettingRow {
             visible: Audio.sinks.length === 0
-            label: "No output device"
-            description: "Connect a speaker or headset"
+            label: I18n.tr("No output device")
+            description: I18n.tr("Connect a speaker or headset")
         }
         SettingRow {
             visible: Audio.sinks.length > 0
             enabled: Audio.canBalance
-            label: "Balance"
-            description: Audio.canBalance ? "Left and right level of the default output" : "The default output is not stereo"
-            valueText: Audio.balance === 0 ? "Center" : (Audio.balance < 0 ? "L " : "R ") + Math.round(Math.abs(Audio.balance) * 100) + " %"
+            label: I18n.tr("Balance")
+            description: Audio.canBalance ? I18n.tr("Left and right level of the default output") : I18n.tr("The default output is not stereo")
+            valueText: Audio.balance === 0 ? I18n.tr("Center") : (Audio.balance < 0 ? I18n.tr("L %1 %") : I18n.tr("R %1 %")).arg(Math.round(Math.abs(Audio.balance) * 100))
             control: PillButton {
-                text: "Center"
+                text: I18n.tr("Center")
                 enabled: Audio.canBalance && Audio.balance !== 0
                 onClicked: Audio.setBalance(0)
             }
@@ -102,7 +102,7 @@ Column {
     // --- Input ---
     SettingsCard {
         width: parent.width
-        title: "Input"
+        title: I18n.tr("Input")
 
         Repeater {
             model: Audio.sources
@@ -116,13 +116,13 @@ Column {
         }
         SettingRow {
             visible: Audio.sources.length === 0
-            label: "No input device"
-            description: "Connect a microphone"
+            label: I18n.tr("No input device")
+            description: I18n.tr("Connect a microphone")
         }
         SettingRow {
             visible: Audio.hasMic
-            label: "Level"
-            description: "Speak to test the default microphone"
+            label: I18n.tr("Level")
+            description: I18n.tr("Speak to test the default microphone")
             below: Item {
                 // Same inset as the slider tracks above.
                 x: 6
@@ -164,7 +164,7 @@ Column {
     // --- Applications ---
     SettingsCard {
         width: parent.width
-        title: "Applications"
+        title: I18n.tr("Applications")
 
         Repeater {
             model: Audio.playbackStreams
@@ -178,8 +178,8 @@ Column {
         }
         SettingRow {
             visible: Audio.playbackStreams.length === 0
-            label: "Nothing is playing"
-            description: "Applications that play sound show up here"
+            label: I18n.tr("Nothing is playing")
+            description: I18n.tr("Applications that play sound show up here")
         }
     }
 }

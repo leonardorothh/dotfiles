@@ -11,6 +11,7 @@
 #   --run-aur   interactive AUR update, inside a terminal
 #
 # One run at a time: the lock is also how the shell knows a run is going on.
+. "${0%/*}/i18n.sh"
 dir=$(dirname "$0")
 lock="${XDG_RUNTIME_DIR:-/tmp}/rice-system-update.lock"
 log="${XDG_CACHE_HOME:-$HOME/.cache}/rice/system-update.log"
@@ -24,7 +25,7 @@ has() { command -v "$1" >/dev/null; }
 open_terminal() {
     terminal="${RICE_TERMINAL:-kitty}"
     if ! has "$terminal"; then
-        notify "Could not open the terminal" "$terminal is not installed"
+        notify "$(_t "Could not open the terminal")" "$(_t "%1 is not installed" "$terminal")"
         exit 1
     fi
     "$terminal" --title "System update" "$0" "$1" 9>&-
@@ -35,7 +36,7 @@ open_terminal() {
 offer_terminal() {
     mode=$1
     shift
-    [ "$(notify --action=open="Open terminal" "$@")" = open ] && open_terminal "$mode"
+    [ "$(notify --action=open="$(_t "Open terminal")" "$@")" = open ] && open_terminal "$mode"
 }
 
 case $1 in
@@ -44,7 +45,7 @@ case $1 in
     # ignoring the signal) is reset for the commands it starts.
     trap : INT
     if ! take_lock; then
-        echo "An update is already running."
+        _t "An update is already running."; echo
     else
         # The shell only watches the lock once it knows about the run.
         qs ipc call updates probe 9>&-
@@ -57,7 +58,7 @@ case $1 in
         fi
     fi
     release_lock
-    printf '\nPress Enter to close. '
+    printf '\n%s ' "$(_t "Press Enter to close.")"
     read -r _
     exit 0
     ;;
@@ -66,7 +67,7 @@ esac
 take_lock || exit 1
 mkdir -p "$(dirname "$log")"
 : >"$log"
-notify "Update started"
+notify "$(_t "Update started")"
 
 failed=
 SUDO_ASKPASS="$dir/askpass.sh" sudo -A pacman -Syu --noconfirm >>"$log" 2>&1 9>&- || failed=1
@@ -96,13 +97,13 @@ sh "$dir/run-migrations.sh" >>"$log" 2>&1 9>&-
 qs ipc call updates check
 
 if [ -n "$failed" ]; then
-    offer_terminal --run -u critical "System update failed" "Details in $log"
+    offer_terminal --run -u critical "$(_t "System update failed")" "$(_t "Details in %1" "$log")"
     exit 1
 elif [ -n "$aur" ]; then
-    offer_terminal --run-aur "System updated, AUR updates pending"
+    offer_terminal --run-aur "$(_t "System updated, AUR updates pending")"
 elif [ -n "$aur_unknown" ]; then
-    offer_terminal --run-aur "System updated, could not check the AUR" "Details in $log"
+    offer_terminal --run-aur "$(_t "System updated, could not check the AUR")" "$(_t "Details in %1" "$log")"
 else
-    notify "System updated"
+    notify "$(_t "System updated")"
 fi
 exit 0

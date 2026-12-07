@@ -26,21 +26,21 @@ Item {
         const match = t => words.every(w => norm(t).includes(w));
         const hits = [];
         for (const s of sections) {
-            const soon = s.ready ? "" : " (soon)";
+            const soon = s.ready ? "" : " (" + I18n.tr("soon") + ")";
             // `aliases` (other words, Portuguese names) find the section itself.
             if (match(s.name) || (s.aliases ?? []).some(match))
                 hits.push({
                     id: s.id,
                     title: s.name,
-                    sub: s.ready ? "" : "Coming soon",
+                    sub: s.ready ? "" : I18n.tr("Coming soon"),
                     icon: s.icon,
                     ready: s.ready
                 });
             for (const k of s.keywords ?? [])
-                if (match(k))
+                if (match(I18n.tr(k)) || match(k)) // i18n-dynamic: keywords
                     hits.push({
                         id: s.id,
-                        title: k,
+                        title: I18n.tr(k), // i18n-dynamic: keywords
                         sub: s.name + soon,
                         icon: s.icon,
                         ready: s.ready
@@ -99,7 +99,7 @@ Item {
             StyledText {
                 anchors.fill: parent
                 visible: search.text === ""
-                text: "Search Settings"
+                text: I18n.tr("Search Settings")
                 color: Colors.foregroundMuted
             }
         }
@@ -208,7 +208,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: Appearance.spacing.lg
             visible: root.query.trim() !== "" && root.results.length === 0
-            text: "No results"
+            text: I18n.tr("No results")
             color: Colors.foregroundMuted
         }
     }

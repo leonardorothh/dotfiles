@@ -94,7 +94,7 @@ Singleton {
         switch (msg.type) {
         case "cancel":
             if (request && request.id !== undefined) {
-                lastError = "Pairing canceled by " + (request.deviceName || "the device");
+                lastError = I18n.tr("Pairing canceled by %1").arg(request.deviceName || I18n.tr("the device"));
                 _clear();
             }
             return;
@@ -153,7 +153,7 @@ Singleton {
         id: timeout
         onTriggered: {
             if (root.request) {
-                root.lastError = "Pairing timed out";
+                root.lastError = I18n.tr("Pairing timed out");
                 root.reject();
             }
         }

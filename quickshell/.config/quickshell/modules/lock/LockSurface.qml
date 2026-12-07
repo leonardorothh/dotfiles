@@ -118,7 +118,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Appearance.lock.bottomMargin
-        text: "Press any key to enter password"
+        text: I18n.tr("Press any key to enter password")
         font.pixelSize: Appearance.font.size.small
         color: Colors.alpha(Colors.overImage, 0.75)
         opacity: root.lock.view.revealed ? 0 : 1

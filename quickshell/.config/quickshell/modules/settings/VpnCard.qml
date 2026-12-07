@@ -14,7 +14,7 @@ SettingsCard {
 
     required property Item page
 
-    title: "VPN"
+    title: I18n.tr("VPN")
 
     // File picker found once (zenity, else kdialog, else a path field).
     property string picker: ""
@@ -74,21 +74,21 @@ SettingsCard {
         if (Network.vpnError.uuid === v.uuid)
             return Network.vpnError.text;
         if (v.state === "activated")
-            return "Connected";
+            return I18n.tr("Connected");
         if (v.state === "activating" || Network.vpnBusy === v.uuid)
-            return "Connecting…";
+            return I18n.tr("Connecting…");
         if (v.state === "deactivating")
-            return "Disconnecting…";
-        return "Not connected";
+            return I18n.tr("Disconnecting…");
+        return I18n.tr("Not connected");
     }
 
     // --- Import ---
     SettingRow {
         icon: "\u{f0415}" // plus
-        label: "Import VPN…"
-        description: Network.openvpnAvailable ? "WireGuard .conf or OpenVPN .ovpn file" : "WireGuard .conf file. " + Network.openvpnHint
+        label: I18n.tr("Import VPN…")
+        description: Network.openvpnAvailable ? I18n.tr("WireGuard .conf or OpenVPN .ovpn file") : I18n.tr("WireGuard .conf file. %1").arg(Network.openvpnHint)
         control: PillButton {
-            text: Network.vpnBusy === "import" ? "Importing…" : "Import…"
+            text: Network.vpnBusy === "import" ? I18n.tr("Importing…") : I18n.tr("Import…")
             enabled: Network.vpnBusy === ""
             onClicked: root.browse()
         }
@@ -104,13 +104,13 @@ SettingsCard {
                 TextField {
                     id: pathField
                     width: 320
-                    placeholder: "Path to a .conf or .ovpn file"
+                    placeholder: I18n.tr("Path to a .conf or .ovpn file")
                     valid: Network.vpnFileType(text) !== ""
                     onAccepted: if (valid)
                         root.importFile(text)
                 }
                 PillButton {
-                    text: "Import"
+                    text: I18n.tr("Import")
                     highlighted: true
                     enabled: pathField.valid && pathField.text !== ""
                     onClicked: root.importFile(pathField.text)
@@ -120,7 +120,7 @@ SettingsCard {
                 visible: root.page.expanded === "vpnlogin"
                 spacing: Appearance.spacing.sm
                 StyledText {
-                    text: "This VPN asks for a login. It is stored by NetworkManager."
+                    text: I18n.tr("This VPN asks for a login. It is stored by NetworkManager.")
                     color: Colors.foregroundMuted
                     font.pixelSize: Appearance.font.size.small
                 }
@@ -129,22 +129,22 @@ SettingsCard {
                     TextField {
                         id: loginUser
                         width: 160
-                        placeholder: "Username"
+                        placeholder: I18n.tr("Username")
                     }
                     TextField {
                         id: loginPw
                         width: 160
                         password: true
-                        placeholder: "Password"
+                        placeholder: I18n.tr("Password")
                         onAccepted: importLogin.clicked()
                     }
                     PillButton {
-                        text: "Cancel"
+                        text: I18n.tr("Cancel")
                         onClicked: root.page.expanded = ""
                     }
                     PillButton {
                         id: importLogin
-                        text: "Import"
+                        text: I18n.tr("Import")
                         highlighted: true
                         enabled: loginUser.text !== "" && loginPw.text !== ""
                         onClicked: {
@@ -194,7 +194,7 @@ SettingsCard {
                     onToggled: vpnRow.on ? Network.vpnDown(vpnRow.vpn.uuid) : Network.vpnUp(vpnRow.vpn.uuid)
                 }
                 PillButton {
-                    text: "Remove"
+                    text: I18n.tr("Remove")
                     accent: Colors.red
                     onClicked: root.page.toggle(vpnRow.removeKey)
                 }
@@ -206,14 +206,14 @@ SettingsCard {
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
                     rightPadding: Appearance.spacing.sm
-                    text: "Remove " + vpnRow.vpn.name + "? Its keys and login are deleted."
+                    text: I18n.tr("Remove %1? Its keys and login are deleted.").arg(vpnRow.vpn.name)
                 }
                 PillButton {
-                    text: "Cancel"
+                    text: I18n.tr("Cancel")
                     onClicked: root.page.expanded = ""
                 }
                 PillButton {
-                    text: "Remove"
+                    text: I18n.tr("Remove")
                     highlighted: true
                     accent: Colors.red
                     onClicked: {
@@ -227,7 +227,7 @@ SettingsCard {
 
     SettingRow {
         visible: Network.vpns.length === 0
-        label: "No VPN profiles"
-        description: "Imported profiles appear here"
+        label: I18n.tr("No VPN profiles")
+        description: I18n.tr("Imported profiles appear here")
     }
 }

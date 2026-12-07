@@ -81,7 +81,7 @@ Singleton {
             return;
         }
         exitArm.restart();
-        OsdMessage.show("\u{f0343}", "Press again to exit");
+        OsdMessage.show("\u{f0343}", I18n.tr("Press again to exit"));
     }
     Timer {
         id: exitArm

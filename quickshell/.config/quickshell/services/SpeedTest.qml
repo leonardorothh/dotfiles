@@ -151,7 +151,7 @@ Singleton {
                 root.phase = "idle";
             } else if (root.running) {
                 // Exited without "done" or "error".
-                root.error = "The speed test stopped unexpectedly";
+                root.error = I18n.tr("The speed test stopped unexpectedly");
                 root.phase = "error";
             }
         }

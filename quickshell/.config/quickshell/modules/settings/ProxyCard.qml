@@ -9,7 +9,7 @@ import qs.services
 SettingsCard {
     id: root
 
-    title: "Proxy"
+    title: I18n.tr("Proxy")
 
     property string mode: "none"
     property string http: ""
@@ -44,21 +44,21 @@ SettingsCard {
     readonly property string problem: Proxy.error(draft)
 
     SettingRow {
-        label: "Proxy"
-        description: "Used by apps that follow the system proxy"
+        label: I18n.tr("Proxy")
+        description: I18n.tr("Used by apps that follow the system proxy")
         control: Segmented {
             options: [
                 {
                     value: "none",
-                    label: "None"
+                    label: I18n.tr("None")
                 },
                 {
                     value: "manual",
-                    label: "Manual"
+                    label: I18n.tr("Manual")
                 },
                 {
                     value: "auto",
-                    label: "Automatic"
+                    label: I18n.tr("Automatic")
                 }
             ]
             current: root.mode
@@ -79,24 +79,24 @@ SettingsCard {
     }
 
     HostRow {
-        label: "HTTP"
+        label: I18n.tr("HTTP")
         value: root.http
         onValueChanged: root.http = value
     }
     HostRow {
-        label: "HTTPS"
+        label: I18n.tr("HTTPS")
         value: root.https
         onValueChanged: root.https = value
     }
     HostRow {
-        label: "SOCKS"
+        label: I18n.tr("SOCKS")
         value: root.socks
         onValueChanged: root.socks = value
     }
     SettingRow {
         visible: root.mode === "manual"
-        label: "Ignored hosts"
-        description: "Comma separated"
+        label: I18n.tr("Ignored hosts")
+        description: I18n.tr("Comma separated")
         control: TextField {
             width: 220
             placeholder: "localhost, 127.0.0.0/8"
@@ -106,8 +106,8 @@ SettingsCard {
     }
     SettingRow {
         visible: root.mode === "auto"
-        label: "Configuration URL"
-        description: "PAC file"
+        label: I18n.tr("Configuration URL")
+        description: I18n.tr("PAC file")
         control: TextField {
             width: 260
             placeholder: "http://example.com/proxy.pac"
@@ -117,17 +117,17 @@ SettingsCard {
         }
     }
     SettingRow {
-        label: root.dirty ? "Unsaved changes" : "Applied"
-        description: "Terminals and apps already open keep the old proxy until restarted."
+        label: root.dirty ? I18n.tr("Unsaved changes") : I18n.tr("Applied")
+        description: I18n.tr("Terminals and apps already open keep the old proxy until restarted.")
         control: Row {
             spacing: Appearance.spacing.sm
             PillButton {
-                text: "Revert"
+                text: I18n.tr("Revert")
                 enabled: root.dirty
                 onClicked: root.load()
             }
             PillButton {
-                text: Proxy.busy ? "Applying…" : "Apply"
+                text: Proxy.busy ? I18n.tr("Applying…") : I18n.tr("Apply")
                 highlighted: true
                 enabled: root.dirty && root.problem === "" && !Proxy.busy
                 onClicked: Proxy.apply(root.draft)

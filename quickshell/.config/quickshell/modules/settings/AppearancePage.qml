@@ -18,6 +18,34 @@ Column {
     // Selection (preview). Follows the applied theme until the user picks.
     property string selName: Theme.name
     property string selVariant: Theme.variant
+    // Papirus folder color names for display; the stored value is the theme's own name.
+    readonly property var folderColorNames: ({
+        "adwaita": I18n.tr("adwaita"),
+        "black": I18n.tr("black"),
+        "blue": I18n.tr("blue"),
+        "bluegrey": I18n.tr("bluegrey"),
+        "breeze": I18n.tr("breeze"),
+        "brown": I18n.tr("brown"),
+        "carmine": I18n.tr("carmine"),
+        "cyan": I18n.tr("cyan"),
+        "darkcyan": I18n.tr("darkcyan"),
+        "deeporange": I18n.tr("deeporange"),
+        "green": I18n.tr("green"),
+        "grey": I18n.tr("grey"),
+        "indigo": I18n.tr("indigo"),
+        "magenta": I18n.tr("magenta"),
+        "nordic": I18n.tr("nordic"),
+        "orange": I18n.tr("orange"),
+        "palebrown": I18n.tr("palebrown"),
+        "paleorange": I18n.tr("paleorange"),
+        "pink": I18n.tr("pink"),
+        "red": I18n.tr("red"),
+        "teal": I18n.tr("teal"),
+        "violet": I18n.tr("violet"),
+        "white": I18n.tr("white"),
+        "yaru": I18n.tr("yaru"),
+        "yellow": I18n.tr("yellow")
+    })
     readonly property var selInfo: Theme.info(selName, selVariant)
     readonly property string selMode: selInfo?.mode ?? Theme.mode
     readonly property bool dirty: selName !== Theme.name || selVariant !== Theme.variant
@@ -48,7 +76,7 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Theme"
+        title: I18n.tr("Theme")
 
         // Big preview + name + Apply.
         Item {
@@ -82,13 +110,13 @@ Column {
                 }
                 StyledText {
                     width: parent.width
-                    text: root.dirty ? "Preview. Current: " + Theme.label : "Current theme"
+                    text: root.dirty ? I18n.tr("Preview. Current: %1").arg(Theme.label) : I18n.tr("Current theme")
                     color: Colors.foregroundMuted
                     font.pixelSize: Appearance.font.size.small
                 }
                 StyledText {
                     width: parent.width
-                    text: Look.accentFromWallpaper ? "Accents follow the wallpaper." : "Accents come from the theme."
+                    text: Look.accentFromWallpaper ? I18n.tr("Accents follow the wallpaper.") : I18n.tr("Accents come from the theme.")
                     color: Colors.foregroundMuted
                     font.pixelSize: Appearance.font.size.small
                 }
@@ -98,14 +126,14 @@ Column {
                     spacing: Appearance.spacing.sm
 
                     PillButton {
-                        text: "Apply"
+                        text: I18n.tr("Apply")
                         icon: "\u{f012c}" // check
                         highlighted: true
                         enabled: root.dirty
                         onClicked: Theme.set(root.selName, root.selVariant)
                     }
                     PillButton {
-                        text: "Revert"
+                        text: I18n.tr("Revert")
                         visible: root.dirty
                         onClicked: root.pick(Theme.name, Theme.variant)
                     }
@@ -114,17 +142,17 @@ Column {
         }
 
         SettingRow {
-            label: "Appearance"
-            description: "Switches to the theme's dark or light variant"
+            label: I18n.tr("Appearance")
+            description: I18n.tr("Switches to the theme's dark or light variant")
             control: Segmented {
                 options: [
                     {
                         value: "dark",
-                        label: "Dark"
+                        label: I18n.tr("Dark")
                     },
                     {
                         value: "light",
-                        label: "Light"
+                        label: I18n.tr("Light")
                     }
                 ]
                 current: root.selMode
@@ -162,11 +190,11 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Accent"
+        title: I18n.tr("Accent")
 
         SettingRow {
-            label: "Accent from the wallpaper"
-            description: Look.accentFromWallpaper ? "Accent colors are generated from the wallpaper" : "Accent colors come from the theme"
+            label: I18n.tr("Accent from the wallpaper")
+            description: Look.accentFromWallpaper ? I18n.tr("Accent colors are generated from the wallpaper") : I18n.tr("Accent colors come from the theme")
             control: Toggle {
                 checked: Look.accentFromWallpaper
                 onToggled: Look.set("accentFromWallpaper", !checked)
@@ -176,11 +204,11 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Transparency & effects"
+        title: I18n.tr("Transparency & effects")
 
         SettingRow {
-            label: "Panel opacity"
-            description: "Island, control center and settings window"
+            label: I18n.tr("Panel opacity")
+            description: I18n.tr("Island, control center and settings window")
             valueText: Math.round(opacitySlider.shown * 100) + " %"
             below: StepSlider {
                 id: opacitySlider
@@ -194,9 +222,9 @@ Column {
             }
         }
         SettingRow {
-            label: "Blur"
-            description: "Behind translucent windows and panels"
-            valueText: blurSlider.shown === 0 ? "Off" : blurSlider.shown
+            label: I18n.tr("Blur")
+            description: I18n.tr("Behind translucent windows and panels")
+            valueText: blurSlider.shown === 0 ? I18n.tr("Off") : blurSlider.shown
             below: StepSlider {
                 id: blurSlider
                 width: parent.width
@@ -208,7 +236,7 @@ Column {
             }
         }
         SettingRow {
-            label: "Window shadows"
+            label: I18n.tr("Window shadows")
             control: Toggle {
                 checked: Look.shadows
                 onToggled: Look.set("shadows", !checked)
@@ -218,11 +246,11 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Shape"
+        title: I18n.tr("Shape")
 
         SettingRow {
-            label: "Corner radius"
-            description: "Base radius of the shell; small and large radii follow it"
+            label: I18n.tr("Corner radius")
+            description: I18n.tr("Base radius of the shell; small and large radii follow it")
             valueText: radiusSlider.shown + " px"
             below: StepSlider {
                 id: radiusSlider
@@ -239,10 +267,10 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Type"
+        title: I18n.tr("Type")
 
         SettingRow {
-            label: "Font size"
+            label: I18n.tr("Font size")
             valueText: sizeSlider.shown + " px"
             below: StepSlider {
                 id: sizeSlider
@@ -255,7 +283,7 @@ Column {
             }
         }
         SettingRow {
-            label: "Body font"
+            label: I18n.tr("Body font")
             control: Dropdown {
                 width: 220
                 model: Look.fonts
@@ -265,8 +293,8 @@ Column {
             }
         }
         SettingRow {
-            label: "Display font"
-            description: "Titles and large text"
+            label: I18n.tr("Display font")
+            description: I18n.tr("Titles and large text")
             control: Dropdown {
                 width: 220
                 model: Look.fonts
@@ -276,20 +304,20 @@ Column {
             }
         }
         SettingRow {
-            label: "Text weight"
+            label: I18n.tr("Text weight")
             control: Segmented {
                 options: [
                     {
                         value: "regular",
-                        label: "Regular"
+                        label: I18n.tr("Regular")
                     },
                     {
                         value: "medium",
-                        label: "Medium"
+                        label: I18n.tr("Medium")
                     },
                     {
                         value: "semibold",
-                        label: "Semibold"
+                        label: I18n.tr("Semibold")
                     }
                 ]
                 current: Look.fontWeight
@@ -300,11 +328,11 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Icons & cursor"
+        title: I18n.tr("Icons & cursor")
 
         SettingRow {
-            label: "Icon theme"
-            description: "Apps; dark and light variants follow the mode"
+            label: I18n.tr("Icon theme")
+            description: I18n.tr("Apps; dark and light variants follow the mode")
             control: Dropdown {
                 width: 220
                 model: Look.iconThemes
@@ -317,11 +345,11 @@ Column {
             model: [
                 {
                     key: "folderColorDark",
-                    label: "Folder color, dark mode"
+                    label: I18n.tr("Folder color, dark mode")
                 },
                 {
                     key: "folderColorLight",
-                    label: "Folder color, light mode"
+                    label: I18n.tr("Folder color, light mode")
                 }
             ]
 
@@ -331,7 +359,7 @@ Column {
                 readonly property string shown: Look[modelData.key]
                 visible: Look.iconTheme === "Papirus"
                 label: modelData.label
-                valueText: shown
+                valueText: root.folderColorNames[shown] ?? shown
                 below: Flow {
                     width: parent.width
                     spacing: Appearance.spacing.xs
@@ -370,7 +398,7 @@ Column {
             }
         }
         SettingRow {
-            label: "Cursor theme"
+            label: I18n.tr("Cursor theme")
             control: Dropdown {
                 width: 220
                 model: Look.cursorThemes
@@ -379,7 +407,7 @@ Column {
             }
         }
         SettingRow {
-            label: "Cursor size"
+            label: I18n.tr("Cursor size")
             valueText: cursorSlider.shown + " px"
             below: StepSlider {
                 id: cursorSlider
@@ -396,17 +424,17 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Motion"
+        title: I18n.tr("Motion")
 
         SettingRow {
-            label: "Animations"
+            label: I18n.tr("Animations")
             control: Toggle {
                 checked: Look.animations
                 onToggled: Look.set("animations", !checked)
             }
         }
         SettingRow {
-            label: "Animation speed"
+            label: I18n.tr("Animation speed")
             enabled: Look.animations
             valueText: speedSlider.shown.toFixed(2).replace(/0$/, "") + "x"
             below: StepSlider {
@@ -424,11 +452,11 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Scale"
+        title: I18n.tr("Scale")
 
         SettingRow {
-            label: "Interface scale"
-            description: "Sizes and text of the shell (bar, panels, lockscreen)"
+            label: I18n.tr("Interface scale")
+            description: I18n.tr("Sizes and text of the shell (bar, panels, lockscreen)")
             valueText: Math.round(scaleSlider.shown * 100) + " %"
             below: StepSlider {
                 id: scaleSlider
@@ -445,7 +473,7 @@ Column {
 
     PillButton {
         anchors.right: parent.right
-        text: "Reset to defaults"
+        text: I18n.tr("Reset to defaults")
         icon: "\u{f0450}" // restore
         onClicked: Look.resetDefaults()
     }

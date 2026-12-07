@@ -27,7 +27,7 @@ Item {
         check("locked band missing from scan", L.choices({ current: "", available: [] }, "6GHz").map(c => c.value), ["auto", "6GHz"]);
         check("labels", ["bg", "a", "6GHz", ""].map(L.label), ["2.4 GHz", "5 GHz", "6 GHz", ""]);
         check("locks", L.parseLocks("u1 a\nu2 \nu3 bg\n"), { u1: "a", u3: "bg" });
-        check("errors", [0, 7, 3, 5, 6, 1].map(L.errorText), ["", "The band lock could not be removed: set it back to Automatic", "That band did not work: the previous setting is back", "The change failed and the network did not reconnect", "Another band change is still running", "The change failed"]);
+        check("errors", [0, 7, 3, 5, 6, 1].map(c => L.errorText(c)), ["", "The band lock could not be removed: set it back to Automatic", "That band did not work: the previous setting is back", "The change failed and the network did not reconnect", "Another band change is still running", "The change failed"]);
 
         console.log(failures === 0 ? "ALL PASS" : failures + " FAILED");
         Qt.exit(failures === 0 ? 0 : 1);

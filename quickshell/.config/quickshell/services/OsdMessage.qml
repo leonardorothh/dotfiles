@@ -30,7 +30,7 @@ Singleton {
                 return;
             // Few levels (usually 0-3) read better as steps than as percent.
             const amount = max <= 10 ? level + "/" + max : Math.round(level / max * 100) + "%";
-            root.show(level > 0 ? "\u{f030c}" : "\u{f0310}", level > 0 ? "Keyboard light " + amount : "Keyboard light off"); // keyboard / keyboard-off
+            root.show(level > 0 ? "\u{f030c}" : "\u{f0310}", level > 0 ? I18n.tr("Keyboard light %1").arg(amount) : I18n.tr("Keyboard light off")); // keyboard / keyboard-off
         }
     }
 }

@@ -102,7 +102,7 @@ Item {
                     StyledText {
                         anchors.fill: parent
                         visible: filter.text === ""
-                        text: "Filter"
+                        text: I18n.tr("Filter")
                         color: Colors.foregroundMuted
                     }
                 }

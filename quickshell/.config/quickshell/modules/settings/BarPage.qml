@@ -76,7 +76,7 @@ Column {
         readonly property var on: Logic.enabledContent(BarSettings, Power.hasBattery)
         readonly property bool last: on.length === 1 && on[0] === key
 
-        description: last ? "The bar needs at least one item" : hint
+        description: last ? I18n.tr("The bar needs at least one item") : hint
         control: Toggle {
             checked: content.on.includes(content.key)
             enabled: !content.last
@@ -86,40 +86,40 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Style"
+        title: I18n.tr("Style")
 
         SwitchRow {
-            label: "Notch mode"
-            description: "Attach the bar to the top edge of the screen"
+            label: I18n.tr("Notch mode")
+            description: I18n.tr("Attach the bar to the top edge of the screen")
             key: "notch"
         }
         SliderSetting {
-            label: "Top gap"
-            description: "Space above the floating bar"
+            label: I18n.tr("Top gap")
+            description: I18n.tr("Space above the floating bar")
             enabled: !BarSettings.notch
             key: "topGap"
             from: 0
             to: 16
         }
         SliderSetting {
-            label: "Height"
+            label: I18n.tr("Height")
             key: "height"
             from: 24
             to: 44
         }
         SliderSetting {
-            label: "Side padding"
+            label: I18n.tr("Side padding")
             key: "padding"
             from: 8
             to: 32
         }
         SwitchRow {
-            label: "Own opacity"
-            description: BarSettings.notch ? "Off keeps the notch opaque" : "Off follows the panel opacity in Appearance"
+            label: I18n.tr("Own opacity")
+            description: BarSettings.notch ? I18n.tr("Off keeps the notch opaque") : I18n.tr("Off follows the panel opacity in Appearance")
             key: "customOpacity"
         }
         SliderSetting {
-            label: "Bar opacity"
+            label: I18n.tr("Bar opacity")
             enabled: BarSettings.customOpacity
             key: "opacity"
             from: 0.3
@@ -131,32 +131,32 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Content"
+        title: I18n.tr("Content")
 
         ContentRow {
-            label: "Temperature"
-            hint: Weather.configured ? "" : "Choose a city under Weather"
+            label: I18n.tr("Temperature")
+            hint: Weather.configured ? "" : I18n.tr("Choose a city under Weather")
             key: "showWeather"
         }
         ContentRow {
-            label: "Date"
+            label: I18n.tr("Date")
             key: "showDate"
         }
         ContentRow {
-            label: "Time"
+            label: I18n.tr("Time")
             key: "showTime"
         }
         ContentRow {
             visible: Power.hasBattery
             // A hidden row takes no space.
             height: visible ? implicitHeight : 0
-            label: "Battery"
-            hint: "Charge level, red when low"
+            label: I18n.tr("Battery")
+            hint: I18n.tr("Charge level, red when low")
             key: "showBattery"
         }
         SwitchRow {
-            label: "Audio visualizer"
-            description: "Equalizer in the bar while music plays"
+            label: I18n.tr("Audio visualizer")
+            description: I18n.tr("Equalizer in the bar while music plays")
             key: "visualizer"
         }
     }
@@ -166,7 +166,7 @@ Column {
     // recording indicator, equalizer and focus timer always stay leftmost.
     SettingsCard {
         width: parent.width
-        title: "Order"
+        title: I18n.tr("Order")
 
         Repeater {
             model: Logic.cleanOrder(BarSettings.order)
@@ -176,11 +176,11 @@ Column {
                 required property string modelData
                 required property int index
                 readonly property var info: ({
-                        workspaces: { label: "Workspaces", key: "pillWorkspaces" },
-                        weather: { label: "Temperature", key: "showWeather" },
-                        date: { label: "Date", key: "showDate" },
-                        clock: { label: "Time", key: "showTime" },
-                        battery: { label: "Battery", key: "showBattery" }
+                        workspaces: { label: I18n.tr("Workspaces"), key: "pillWorkspaces" },
+                        weather: { label: I18n.tr("Temperature"), key: "showWeather" },
+                        date: { label: I18n.tr("Date"), key: "showDate" },
+                        clock: { label: I18n.tr("Time"), key: "showTime" },
+                        battery: { label: I18n.tr("Battery"), key: "showBattery" }
                     })[modelData]
 
                 label: info.label
@@ -209,19 +209,19 @@ Column {
     // Weather location, saved at once (it is not part of the bar draft).
     SettingsCard {
         width: parent.width
-        title: "Weather"
+        title: I18n.tr("Weather")
 
         SettingRow {
             id: cityRow
-            label: "City"
-            description: Weather.configured ? Settings.weather.city + (Weather.ready ? " · " + Weather.temperatureText + " " + Weather.description : "") : "Not set, the temperature stays hidden"
+            label: I18n.tr("City")
+            description: Weather.configured ? Settings.weather.city + (Weather.ready ? " · " + Weather.temperatureText + " " + Weather.description : "") : I18n.tr("Not set, the temperature stays hidden")
             control: Row {
                 spacing: Appearance.spacing.sm
 
                 TextField {
                     id: cityField
                     width: 200
-                    placeholder: "Search a city"
+                    placeholder: I18n.tr("Search a city")
                     onAccepted: Weather.search(text)
                     onCanceled: {
                         text = "";
@@ -230,14 +230,14 @@ Column {
                 }
                 PillButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Weather.searching ? "Searching" : "Search"
+                    text: Weather.searching ? I18n.tr("Searching") : I18n.tr("Search")
                     enabled: !Weather.searching && cityField.text.trim().length >= 2
                     onClicked: Weather.search(cityField.text)
                 }
                 PillButton {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: Weather.configured
-                    text: "Clear"
+                    text: I18n.tr("Clear")
                     onClicked: Weather.clearLocation()
                 }
             }
@@ -292,15 +292,15 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Workspaces"
+        title: I18n.tr("Workspaces")
 
         ContentRow {
-            label: "Dots in the bar"
-            hint: "Click a dot to switch workspace"
+            label: I18n.tr("Dots in the bar")
+            hint: I18n.tr("Click a dot to switch workspace")
             key: "pillWorkspaces"
         }
         SliderSetting {
-            label: "Minimum dots"
+            label: I18n.tr("Minimum dots")
             key: "workspaceMin"
             from: 1
             to: 10
@@ -310,66 +310,66 @@ Column {
 
     SettingsCard {
         width: parent.width
-        title: "Dock"
+        title: I18n.tr("Dock")
 
         SettingRow {
-            label: "Show dock"
-            description: "Pinned and running apps; right click an icon to pin it"
+            label: I18n.tr("Show dock")
+            description: I18n.tr("Pinned and running apps; right click an icon to pin it")
             control: Toggle {
                 checked: DockSettings.enabled
                 onToggled: DockSettings.set("enabled", !checked)
             }
         }
         SettingRow {
-            label: "Mode"
-            description: DockSettings.mode === "fixed" ? "Always visible, windows make room" : "Hidden until the pointer touches the screen edge"
+            label: I18n.tr("Mode")
+            description: DockSettings.mode === "fixed" ? I18n.tr("Always visible, windows make room") : I18n.tr("Hidden until the pointer touches the screen edge")
             enabled: DockSettings.enabled
             control: Segmented {
                 options: [{
                         value: "fixed",
-                        label: "Fixed"
+                        label: I18n.tr("Fixed")
                     }, {
                         value: "dynamic",
-                        label: "Dynamic"
+                        label: I18n.tr("Dynamic")
                     }]
                 current: DockSettings.mode
                 onSelected: v => DockSettings.set("mode", v)
             }
         }
         SettingRow {
-            label: "Position"
+            label: I18n.tr("Position")
             enabled: DockSettings.enabled
             control: Segmented {
                 options: [{
                         value: "left",
-                        label: "Left"
+                        label: I18n.tr("Left")
                     }, {
                         value: "bottom",
-                        label: "Bottom"
+                        label: I18n.tr("Bottom")
                     }, {
                         value: "right",
-                        label: "Right"
+                        label: I18n.tr("Right")
                     }]
                 current: DockSettings.position
                 onSelected: v => DockSettings.set("position", v)
             }
         }
         DockSlider {
-            label: "Icon size"
+            label: I18n.tr("Icon size")
             key: "iconSize"
             from: 28
             to: 56
         }
         DockSlider {
-            label: "Distance from the edge"
-            description: "Space between the dock and its screen edge"
+            label: I18n.tr("Distance from the edge")
+            description: I18n.tr("Space between the dock and its screen edge")
             key: "edgeGap"
             from: 0
             to: 120
         }
         SettingRow {
-            label: "Full width"
-            description: DockSettings.position === "bottom" ? "The dock spans the whole screen width" : "The dock spans the whole screen height"
+            label: I18n.tr("Full width")
+            description: DockSettings.position === "bottom" ? I18n.tr("The dock spans the whole screen width") : I18n.tr("The dock spans the whole screen height")
             enabled: DockSettings.enabled
             control: Toggle {
                 checked: DockSettings.fullWidth
@@ -377,8 +377,8 @@ Column {
             }
         }
         DockSlider {
-            label: "Magnification"
-            description: DockSettings.magnification > 1 && !Look.animations ? "Off while animations are off" : "Zoom of the icon under the pointer"
+            label: I18n.tr("Magnification")
+            description: DockSettings.magnification > 1 && !Look.animations ? I18n.tr("Off while animations are off") : I18n.tr("Zoom of the icon under the pointer")
             key: "magnification"
             from: 1
             to: 2
@@ -386,8 +386,8 @@ Column {
             format: v => v.toFixed(1) + "x"
         }
         SettingRow {
-            label: "Own opacity"
-            description: "Off follows the panel opacity in Appearance"
+            label: I18n.tr("Own opacity")
+            description: I18n.tr("Off follows the panel opacity in Appearance")
             enabled: DockSettings.enabled
             control: Toggle {
                 checked: DockSettings.customOpacity
@@ -395,7 +395,7 @@ Column {
             }
         }
         DockSlider {
-            label: "Dock opacity"
+            label: I18n.tr("Dock opacity")
             enabled: DockSettings.enabled && DockSettings.customOpacity
             key: "opacity"
             from: 0.3
@@ -404,8 +404,8 @@ Column {
             format: v => Math.round(v * 100) + " %"
         }
         SettingRow {
-            label: "All applications button"
-            description: "Opens the launcher in the bar"
+            label: I18n.tr("All applications button")
+            description: I18n.tr("Opens the launcher in the bar")
             enabled: DockSettings.enabled
             control: Toggle {
                 checked: DockSettings.appsButton
@@ -416,7 +416,7 @@ Column {
 
     PillButton {
         anchors.right: parent.right
-        text: "Reset to defaults"
+        text: I18n.tr("Reset to defaults")
         icon: "\u{f0450}" // restore
         onClicked: {
             BarSettings.resetDefaults();

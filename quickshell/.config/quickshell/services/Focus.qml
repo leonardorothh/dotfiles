@@ -50,15 +50,15 @@ Singleton {
     readonly property string phaseLabel: {
         switch (phase) {
         case "timer":
-            return "Timer";
+            return I18n.tr("Timer");
         case "focus":
-            return "Focus · " + round + "/" + Config.focus.pomodoroRounds;
+            return I18n.tr("Focus · %1/%2").arg(round).arg(Config.focus.pomodoroRounds);
         case "break":
-            return "Break";
+            return I18n.tr("Break");
         case "longBreak":
-            return "Long break";
+            return I18n.tr("Long break");
         default:
-            return "Ready";
+            return I18n.tr("Ready");
         }
     }
 
@@ -113,28 +113,28 @@ Singleton {
         switch (phase) {
         case "timer":
             if (notify)
-                _notify("Timer done", persist.minutes + " minute timer finished.");
+                _notify(I18n.tr("Timer done"), I18n.tr("%1 minute timer finished.").arg(persist.minutes));
             stop();
             break;
         case "focus":
             if (round >= rounds) {
                 if (notify)
-                    _notify("Focus done", "Round " + round + " finished. Take a long break (" + Config.focus.pomodoroLongBreak + " min).");
+                    _notify(I18n.tr("Focus done"), I18n.tr("Round %1 finished. Take a long break (%2 min).").arg(round).arg(Config.focus.pomodoroLongBreak));
                 _begin("longBreak", Config.focus.pomodoroLongBreak, round);
             } else {
                 if (notify)
-                    _notify("Focus done", "Round " + round + " finished. Take a break (" + Config.focus.pomodoroBreak + " min).");
+                    _notify(I18n.tr("Focus done"), I18n.tr("Round %1 finished. Take a break (%2 min).").arg(round).arg(Config.focus.pomodoroBreak));
                 _begin("break", Config.focus.pomodoroBreak, round);
             }
             break;
         case "break":
             if (notify)
-                _notify("Break over", "Back to focus: round " + (round + 1) + " of " + rounds + ".");
+                _notify(I18n.tr("Break over"), I18n.tr("Back to focus: round %1 of %2.").arg(round + 1).arg(rounds));
             _begin("focus", Config.focus.pomodoroFocus, round + 1);
             break;
         case "longBreak":
             if (notify)
-                _notify("Pomodoro complete", rounds + " rounds done.");
+                _notify(I18n.tr("Pomodoro complete"), I18n.tr("%1 rounds done.").arg(rounds));
             stop();
             break;
         }

@@ -7,6 +7,7 @@
 # 5 reverted but not reconnected, 6 busy, 7 the old setting could not be put
 # back.
 # Test hook: BAND_TRIES.
+. "${0%/*}/i18n.sh"
 
 export LC_ALL=C.UTF-8
 [ $# -eq 3 ] || exit 2
@@ -81,7 +82,7 @@ recover() {
     done
     nmcli --wait 10 device connect "$ifname" >/dev/null
 }
-notify() { notify-send -a Network -u critical "Wi-Fi band" "$1" 9>&- 2>/dev/null; }
+notify() { notify-send -a Network -u critical "$(_t "Wi-Fi band")" "$1" 9>&- 2>/dev/null; }
 
 # What the router shows now is what it must show afterwards: an answer to
 # ping, or at least its hardware address when it ignores ping.
@@ -99,21 +100,21 @@ revert() {
     [ -n "$pending" ] || return 0
     pending=
     if ! retry set_band "$old"; then
-        notify "The band lock could not be removed. Set it back to Automatic."
+        notify "$(_t "The band lock could not be removed. Set it back to Automatic.")"
         recover
         exit 7
     fi
     # Another network chosen meanwhile: leave the adapter to it.
     other=$(active)
     if [ -n "$other" ] && [ "$other" != "$uuid" ]; then
-        notify "The band change was undone."
+        notify "$(_t "The band change was undone.")"
         exit 3
     fi
     if recover; then
-        notify "That band did not work: the previous setting is back."
+        notify "$(_t "That band did not work: the previous setting is back.")"
         exit 3
     fi
-    notify "The band change failed and the network did not reconnect."
+    notify "$(_t "The band change failed and the network did not reconnect.")"
     exit 5
 }
 trap revert EXIT

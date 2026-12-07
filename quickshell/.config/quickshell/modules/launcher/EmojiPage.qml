@@ -9,7 +9,7 @@ Item {
     id: root
 
     property string query: ""
-    readonly property string placeholder: "Search emoji..."
+    readonly property string placeholder: I18n.tr("Search emoji...")
     readonly property int columns: Config.launcher.emojiColumns
     readonly property var current: grid.currentIndex >= 0 ? grid.model[grid.currentIndex] : null
 
@@ -107,7 +107,7 @@ Item {
             anchors.centerIn: parent
             width: parent.width - Appearance.spacing.xl * 2
             horizontalAlignment: Text.AlignHCenter
-            text: root.current ? root.current.name + "  ·  " + root.current.group : (Emoji.all.length === 0 ? "Loading emoji..." : "No emoji match “" + root.query + "”")
+            text: root.current ? root.current.name + "  ·  " + root.current.group : (Emoji.all.length === 0 ? I18n.tr("Loading emoji...") : I18n.tr("No emoji match “%1”").arg(root.query))
             color: Colors.foregroundMuted
             font.pixelSize: Appearance.font.size.small
             font.weight: Appearance.font.weight.regular

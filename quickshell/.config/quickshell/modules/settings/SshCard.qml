@@ -8,7 +8,7 @@ import qs.services
 SettingsCard {
     id: root
 
-    title: "Remote access"
+    title: I18n.tr("Remote access")
 
     readonly property bool shown: visible && ShellState.settingsOpen
     onShownChanged: if (shown)
@@ -33,7 +33,7 @@ SettingsCard {
     SettingRow {
         icon: "\u{f018d}" // console
         iconColor: Ssh.active ? Colors.primary : Colors.foreground
-        label: "SSH server"
+        label: I18n.tr("SSH server")
         description: Ssh.status + (root.blocked ? "\nThe firewall blocks it on the local network" + (Firewall.addresses.tailscale ? "; Tailscale still reaches it" : "") : "")
         control: Toggle {
             checked: Ssh.on
@@ -46,7 +46,7 @@ SettingsCard {
         visible: Ssh.lastError !== ""
         icon: "\u{f0026}" // alert
         iconColor: Colors.red
-        label: "SSH server change failed"
+        label: I18n.tr("SSH server change failed")
         description: Ssh.lastError
     }
 }

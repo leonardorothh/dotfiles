@@ -32,12 +32,12 @@ Singleton {
     // The sudo request being shown ({ fifo, pid, command, prompt }), or null.
     property var sudo: null
 
-    readonly property string title: kind === "sudo" ? "Run as administrator" : "Authentication required"
+    readonly property string title: kind === "sudo" ? I18n.tr("Run as administrator") : I18n.tr("Authentication required")
     readonly property string message: {
         if (kind === "polkit")
             return flow?.message ?? "";
         if (kind === "sudo")
-            return "Enter your password to run this command with sudo.";
+            return I18n.tr("Enter your password to run this command with sudo.");
         return "";
     }
     // Secondary line: the polkit action id, or the command sudo runs.
@@ -46,7 +46,7 @@ Singleton {
     readonly property string prompt: {
         const p = kind === "polkit" ? (flow?.inputPrompt ?? "") : (sudo?.prompt ?? "");
         // "Password: " / "[sudo] password for user: " -> "Password"
-        return p.indexOf("assword") >= 0 || p.trim() === "" ? "Password" : p.replace(/:\s*$/, "");
+        return p.indexOf("assword") >= 0 || p.trim() === "" ? I18n.tr("Password") : p.replace(/:\s*$/, "");
     }
     // Show the typed text (polkit asks for that on non-secret questions).
     readonly property bool echo: kind === "polkit" && (flow?.responseVisible ?? false)
@@ -103,7 +103,7 @@ Singleton {
 
         function onAuthenticationFailed() {
             Faillock.refresh();
-            root.error = root.flow?.supplementaryMessage || "Wrong password";
+            root.error = root.flow?.supplementaryMessage || I18n.tr("Wrong password");
             root.failSerial++;
         }
         function onSupplementaryMessageChanged() {
@@ -192,7 +192,7 @@ Singleton {
                 retryWindow.stop();
                 root.sudo = req;
                 root._sudoSubmitted = false;
-                root.error = "Wrong password, try again";
+                root.error = I18n.tr("Wrong password, try again");
                 Faillock.refresh();
                 root.failSerial++;
                 return;

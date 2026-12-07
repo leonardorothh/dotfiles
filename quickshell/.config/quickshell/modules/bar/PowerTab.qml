@@ -17,35 +17,35 @@ Item {
     readonly property var actions: [
         {
             id: "lock",
-            label: "Lock",
+            label: I18n.tr("Lock"),
             icon: "\u{f033e}", // lock
             confirm: false,
             available: true
         },
         {
             id: "suspend",
-            label: "Suspend",
+            label: I18n.tr("Suspend"),
             icon: "\u{f0904}", // power-sleep
             confirm: false,
             available: true
         },
         {
             id: "logout",
-            label: "Logout",
+            label: I18n.tr("Logout"),
             icon: "\u{f0343}", // logout
             confirm: true,
             available: true
         },
         {
             id: "reboot",
-            label: "Restart",
+            label: I18n.tr("Restart"),
             icon: "\u{f0709}", // restart
             confirm: true,
             available: true
         },
         {
             id: "poweroff",
-            label: "Shutdown",
+            label: I18n.tr("Shutdown"),
             icon: "\u{f0425}", // power
             confirm: true,
             available: true
@@ -181,7 +181,7 @@ Item {
                         anchors.top: badge.bottom
                         anchors.topMargin: Appearance.spacing.sm
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: tile.isArmed ? "Confirm " + root.countdown : tile.modelData.label
+                        text: tile.isArmed ? I18n.tr("Confirm %1").arg(root.countdown) : tile.modelData.label
                         color: tile.isArmed ? Colors.red : Colors.foreground
                         font.pixelSize: Appearance.font.size.small + 1
                         font.weight: Appearance.font.weight.semibold
@@ -203,7 +203,7 @@ Item {
         StyledText {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: root.armed >= 0 ? "Click again to " + root.actions[root.armed].label.toLowerCase() + ". Wait to cancel." : "Uptime " + root.uptime
+            text: root.armed >= 0 ? I18n.tr("Click again to %1. Wait to cancel.").arg(root.actions[root.armed].label.toLowerCase()) : I18n.tr("Uptime %1").arg(root.uptime)
             color: Colors.foregroundMuted
             font.pixelSize: Appearance.font.size.small
         }

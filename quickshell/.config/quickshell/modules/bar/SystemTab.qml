@@ -49,7 +49,7 @@ Item {
             detail: SystemInfo.memUsed > 0 ? P.formatBytes(SystemInfo.memUsed, true) + " / " + P.formatBytes(SystemInfo.memTotal, true) : ""
         },
         {
-            label: "Disk",
+            label: I18n.tr("Disk"),
             value: disk && disk.size > 0 ? disk.used / disk.size : -1,
             detail: disk ? P.formatBytes(disk.used, false) + " / " + P.formatBytes(disk.size, false) : ""
         }
@@ -134,7 +134,7 @@ Item {
 
                     StyledText {
                         id: networkTitle
-                        text: "Network"
+                        text: I18n.tr("Network")
                         font.weight: Appearance.font.weight.semibold
                     }
                     StyledText {
@@ -161,7 +161,7 @@ Item {
         StyledText {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: SystemInfo.uptime > 0 ? "Up " + P.formatUptime(SystemInfo.uptime) : " "
+            text: SystemInfo.uptime > 0 ? I18n.tr("Up %1").arg(P.formatUptime(SystemInfo.uptime)) : " "
             color: Colors.foregroundMuted
             font.pixelSize: Appearance.font.size.small
         }

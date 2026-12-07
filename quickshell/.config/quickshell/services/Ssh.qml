@@ -22,7 +22,7 @@ Singleton {
 
     // Either one: turning off stops it now and at the next start.
     readonly property bool on: active || atBoot
-    readonly property string status: !installed ? "Install the openssh package to use it" : (active ? (atBoot ? "Running, also after a restart" : "Running until the next restart") : (atBoot ? "Stopped now, starts at the next restart" : "Off"))
+    readonly property string status: !installed ? I18n.tr("Install the openssh package to use it") : (active ? (atBoot ? I18n.tr("Running, also after a restart") : I18n.tr("Running until the next restart")) : (atBoot ? I18n.tr("Stopped now, starts at the next restart") : I18n.tr("Off")))
 
     // Set while the re-read that ends a change is pending.
     property bool _finishing: false
@@ -93,7 +93,7 @@ Singleton {
                 return;
             if (code !== 0) {
                 const lines = err.text.trim().split("\n");
-                root.lastError = code === 126 ? "Cancelled" : (code === 127 ? "Not authorized" : (lines[lines.length - 1] || "systemctl failed"));
+                root.lastError = code === 126 ? I18n.tr("Cancelled") : (code === 127 ? I18n.tr("Not authorized") : (lines[lines.length - 1] || I18n.tr("systemctl failed")));
                 console.warn("Ssh: systemctl exited with", code, "-", err.text.trim());
             }
             root._finishing = true;

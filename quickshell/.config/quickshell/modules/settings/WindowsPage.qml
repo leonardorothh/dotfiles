@@ -22,7 +22,7 @@ Column {
     component DefaultButton: PillButton {
         property string key: ""
         visible: WindowSettings.isSet(key)
-        text: "Default"
+        text: I18n.tr("Default")
         onClicked: WindowSettings.resetKey(key)
     }
 
@@ -84,7 +84,7 @@ Column {
             }
             Dropdown {
                 anchors.verticalCenter: parent.verticalCenter
-                width: 170
+                width: 230
                 model: crow.options.map(o => o.label)
                 current: crow.options.find(o => o.value === WindowSettings.value(crow.key))?.label ?? ""
                 onSelected: v => WindowSettings.set(crow.key, crow.options.find(o => o.label === v).value)
@@ -95,11 +95,11 @@ Column {
     // --- Layout ---
     SettingsCard {
         width: parent.width
-        title: "Layout"
+        title: I18n.tr("Layout")
 
         SettingRow {
-            label: "Tiling layout"
-            description: root.layout === "dwindle" ? "Each new window splits the focused one" : root.layout === "master" ? "One main window, the others stacked beside it" : "Windows in a row of columns you scroll through"
+            label: I18n.tr("Tiling layout")
+            description: root.layout === "dwindle" ? I18n.tr("Each new window splits the focused one") : root.layout === "master" ? I18n.tr("One main window, the others stacked beside it") : I18n.tr("Windows in a row of columns you scroll through")
             control: Row {
                 spacing: Appearance.spacing.sm
                 DefaultButton {
@@ -111,15 +111,15 @@ Column {
                     options: [
                         {
                             value: "dwindle",
-                            label: "Dwindle"
+                            label: I18n.tr("Dwindle")
                         },
                         {
                             value: "master",
-                            label: "Master"
+                            label: I18n.tr("Master")
                         },
                         {
                             value: "scrolling",
-                            label: "Scrolling"
+                            label: I18n.tr("Scrolling")
                         }
                     ]
                     current: root.layout
@@ -131,86 +131,86 @@ Column {
         // Dwindle
         ChoiceRow {
             visible: root.layout === "dwindle"
-            label: "New window goes"
+            label: I18n.tr("New window goes")
             key: "dwindle.force_split"
             options: [
                 {
                     value: 0,
-                    label: "Where the mouse is"
+                    label: I18n.tr("Where the mouse is")
                 },
                 {
                     value: 1,
-                    label: "Left / top"
+                    label: I18n.tr("Left / top")
                 },
                 {
                     value: 2,
-                    label: "Right / bottom"
+                    label: I18n.tr("Right / bottom")
                 }
             ]
         }
         ToggleRow {
             visible: root.layout === "dwindle"
-            label: "Smart split"
-            description: "Split direction follows the cursor inside the window"
+            label: I18n.tr("Smart split")
+            description: I18n.tr("Split direction follows the cursor inside the window")
             key: "dwindle.smart_split"
         }
         ToggleRow {
             visible: root.layout === "dwindle"
-            label: "Keep split direction"
-            description: "Resizing or closing windows does not flip a split"
+            label: I18n.tr("Keep split direction")
+            description: I18n.tr("Resizing or closing windows does not flip a split")
             key: "dwindle.preserve_split"
         }
 
         // Master
         ChoiceRow {
             visible: root.layout === "master"
-            label: "New window becomes"
+            label: I18n.tr("New window becomes")
             key: "master.new_status"
             options: [
                 {
                     value: "master",
-                    label: "The main window"
+                    label: I18n.tr("The main window")
                 },
                 {
                     value: "slave",
-                    label: "Part of the stack"
+                    label: I18n.tr("Part of the stack")
                 },
                 {
                     value: "inherit",
-                    label: "Same as the focused"
+                    label: I18n.tr("Same as the focused")
                 }
             ]
         }
         ChoiceRow {
             visible: root.layout === "master"
-            label: "Main window side"
+            label: I18n.tr("Main window side")
             key: "master.orientation"
             options: [
                 {
                     value: "left",
-                    label: "Left"
+                    label: I18n.tr("Left")
                 },
                 {
                     value: "right",
-                    label: "Right"
+                    label: I18n.tr("Right")
                 },
                 {
                     value: "top",
-                    label: "Top"
+                    label: I18n.tr("Top")
                 },
                 {
                     value: "bottom",
-                    label: "Bottom"
+                    label: I18n.tr("Bottom")
                 },
                 {
                     value: "center",
-                    label: "Center"
+                    label: I18n.tr("Center")
                 }
             ]
         }
         SliderRow {
             visible: root.layout === "master"
-            label: "Main window size"
+            label: I18n.tr("Main window size")
             key: "master.mfact"
             from: 0.3
             to: 0.8
@@ -221,8 +221,8 @@ Column {
         // Scrolling
         SliderRow {
             visible: root.layout === "scrolling"
-            label: "Column width"
-            description: "Share of the screen a new column takes"
+            label: I18n.tr("Column width")
+            description: I18n.tr("Share of the screen a new column takes")
             key: "scrolling.column_width"
             from: 0.3
             to: 1
@@ -231,7 +231,7 @@ Column {
         }
         ToggleRow {
             visible: root.layout === "scrolling"
-            label: "Single column fills the screen"
+            label: I18n.tr("Single column fills the screen")
             key: "scrolling.fullscreen_on_one_column"
         }
     }
@@ -239,10 +239,10 @@ Column {
     // --- Gaps & borders ---
     SettingsCard {
         width: parent.width
-        title: "Gaps & borders"
+        title: I18n.tr("Gaps & borders")
 
         SliderRow {
-            label: "Gaps between windows"
+            label: I18n.tr("Gaps between windows")
             key: "general.gaps_in"
             from: 0
             to: 20
@@ -250,7 +250,7 @@ Column {
             unit: " px"
         }
         SliderRow {
-            label: "Gaps at screen edges"
+            label: I18n.tr("Gaps at screen edges")
             key: "general.gaps_out"
             from: 0
             to: 40
@@ -258,8 +258,8 @@ Column {
             unit: " px"
         }
         SliderRow {
-            label: "Border width"
-            description: "Its color follows the accent"
+            label: I18n.tr("Border width")
+            description: I18n.tr("Its color follows the accent")
             key: "general.border_size"
             from: 0
             to: 6
@@ -267,7 +267,7 @@ Column {
             unit: " px"
         }
         SliderRow {
-            label: "Corner rounding"
+            label: I18n.tr("Corner rounding")
             key: "decoration.rounding"
             from: 0
             to: 24
@@ -275,8 +275,8 @@ Column {
             unit: " px"
         }
         SliderRow {
-            label: "Corner shape"
-            description: "2 is a circle arc; higher values give smoother squircle corners"
+            label: I18n.tr("Corner shape")
+            description: I18n.tr("2 is a circle arc; higher values give smoother squircle corners")
             enabled: (WindowSettings.value("decoration.rounding") ?? 0) > 0
             key: "decoration.rounding_power"
             from: 1
@@ -285,7 +285,7 @@ Column {
             decimals: 1
         }
         ToggleRow {
-            label: "Resize by dragging borders"
+            label: I18n.tr("Resize by dragging borders")
             key: "general.resize_on_border"
         }
     }
@@ -293,10 +293,10 @@ Column {
     // --- Opacity ---
     SettingsCard {
         width: parent.width
-        title: "Opacity"
+        title: I18n.tr("Opacity")
 
         SliderRow {
-            label: "Focused window"
+            label: I18n.tr("Focused window")
             key: "decoration.active_opacity"
             from: 0.5
             to: 1
@@ -304,7 +304,7 @@ Column {
             percent: true
         }
         SliderRow {
-            label: "Other windows"
+            label: I18n.tr("Other windows")
             key: "decoration.inactive_opacity"
             from: 0.5
             to: 1
@@ -312,11 +312,11 @@ Column {
             percent: true
         }
         ToggleRow {
-            label: "Dim other windows"
+            label: I18n.tr("Dim other windows")
             key: "decoration.dim_inactive"
         }
         SliderRow {
-            label: "Dim strength"
+            label: I18n.tr("Dim strength")
             enabled: !!WindowSettings.value("decoration.dim_inactive")
             key: "decoration.dim_strength"
             from: 0.05
@@ -329,19 +329,19 @@ Column {
     // --- Blur & shadows (detail; on/off and size in Appearance) ---
     SettingsCard {
         width: parent.width
-        title: "Blur & shadow detail"
+        title: I18n.tr("Blur & shadow detail")
 
         SettingRow {
-            label: "Blur size and shadows"
-            description: "Turned on and sized in Appearance"
+            label: I18n.tr("Blur size and shadows")
+            description: I18n.tr("Turned on and sized in Appearance")
             control: PillButton {
-                text: "Appearance"
+                text: I18n.tr("Appearance")
                 onClicked: ShellState.navigateSettings("appearance")
             }
         }
         SliderRow {
-            label: "Blur passes"
-            description: "More passes look smoother and cost more GPU"
+            label: I18n.tr("Blur passes")
+            description: I18n.tr("More passes look smoother and cost more GPU")
             enabled: Look.blur > 0
             key: "decoration.blur.passes"
             from: 1
@@ -349,8 +349,8 @@ Column {
             step: 1
         }
         SliderRow {
-            label: "Blur vibrancy"
-            description: "Color saturation of what shows through"
+            label: I18n.tr("Blur vibrancy")
+            description: I18n.tr("Color saturation of what shows through")
             enabled: Look.blur > 0
             key: "decoration.blur.vibrancy"
             from: 0
@@ -359,7 +359,7 @@ Column {
             decimals: 2
         }
         SliderRow {
-            label: "Shadow size"
+            label: I18n.tr("Shadow size")
             enabled: Look.shadows
             key: "decoration.shadow.range"
             from: 0
@@ -368,8 +368,8 @@ Column {
             unit: " px"
         }
         SliderRow {
-            label: "Shadow falloff"
-            description: "Higher fades out faster"
+            label: I18n.tr("Shadow falloff")
+            description: I18n.tr("Higher fades out faster")
             enabled: Look.shadows
             key: "decoration.shadow.render_power"
             from: 1
@@ -381,41 +381,41 @@ Column {
     // --- Focus ---
     SettingsCard {
         width: parent.width
-        title: "Focus"
+        title: I18n.tr("Focus")
 
         ToggleRow {
-            label: "Apps can take focus"
-            description: "A window that asks for attention is focused at once"
+            label: I18n.tr("Apps can take focus")
+            description: I18n.tr("A window that asks for attention is focused at once")
             key: "misc.focus_on_activate"
         }
         ToggleRow {
-            label: "Keep the pointer still"
-            description: "Do not move the pointer to a window focused from the keyboard"
+            label: I18n.tr("Keep the pointer still")
+            description: I18n.tr("Do not move the pointer to a window focused from the keyboard")
             key: "cursor.no_warps"
         }
         ChoiceRow {
-            label: "New window over fullscreen"
+            label: I18n.tr("New window over fullscreen")
             key: "misc.on_focus_under_fullscreen"
             options: [
                 {
                     value: 0,
-                    label: "Opens behind"
+                    label: I18n.tr("Opens behind")
                 },
                 {
                     value: 1,
-                    label: "Takes fullscreen"
+                    label: I18n.tr("Takes fullscreen")
                 },
                 {
                     value: 2,
-                    label: "Ends fullscreen"
+                    label: I18n.tr("Ends fullscreen")
                 }
             ]
         }
         SettingRow {
-            label: "Focus follows the mouse"
-            description: "In Keyboard & Mouse"
+            label: I18n.tr("Focus follows the mouse")
+            description: I18n.tr("In Keyboard & Mouse")
             control: PillButton {
-                text: "Keyboard & Mouse"
+                text: I18n.tr("Keyboard & Mouse")
                 onClicked: ShellState.navigateSettings("input")
             }
         }
@@ -424,15 +424,15 @@ Column {
     // --- Animations ---
     SettingsCard {
         width: parent.width
-        title: "Animations"
+        title: I18n.tr("Animations")
 
         ToggleRow {
-            label: "Window animations"
-            description: "Opening, closing, moving and switching workspaces. Shell animations are in Appearance"
+            label: I18n.tr("Window animations")
+            description: I18n.tr("Opening, closing, moving and switching workspaces. Shell animations are in Appearance")
             key: "animations.enabled"
         }
         SliderRow {
-            label: "Speed"
+            label: I18n.tr("Speed")
             enabled: !!WindowSettings.value("animations.enabled")
             key: "animations.speed"
             from: 0.5

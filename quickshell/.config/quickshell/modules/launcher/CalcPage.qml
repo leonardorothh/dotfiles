@@ -9,7 +9,7 @@ Item {
     id: root
 
     property string query: ""
-    readonly property string placeholder: "Type an expression..."
+    readonly property string placeholder: I18n.tr("Type an expression...")
     readonly property var result: Calc.evaluate(query)
     readonly property string resultText: result.ok ? Calc.format(result.value) : ""
 
@@ -68,7 +68,7 @@ Item {
             }
             StyledText {
                 width: parent.width
-                text: root.query.trim() === "" ? "= 0" : (root.result.ok ? "= " + root.resultText : "Invalid expression")
+                text: root.query.trim() === "" ? "= 0" : (root.result.ok ? "= " + root.resultText : I18n.tr("Invalid expression"))
                 color: root.result.ok || root.query.trim() === "" ? Colors.foreground : Colors.red
                 opacity: root.query.trim() === "" ? 0.35 : 1
                 font.family: Appearance.font.display
@@ -76,7 +76,7 @@ Item {
                 font.weight: Appearance.font.weight.semibold
             }
             StyledText {
-                text: root.result.ok ? "Enter copies the result" : " "
+                text: root.result.ok ? I18n.tr("Enter copies the result") : " "
                 color: Colors.foregroundMuted
                 font.pixelSize: Appearance.font.size.small
                 font.weight: Appearance.font.weight.regular
@@ -97,7 +97,7 @@ Item {
 
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
-            text: "History"
+            text: I18n.tr("History")
             color: Colors.foregroundMuted
             font.pixelSize: Appearance.font.size.small
             font.weight: Appearance.font.weight.semibold
@@ -107,7 +107,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             implicitHeight: 24
             icon: "\u{f0a7a}" // trash-can-outline
-            text: "Clear"
+            text: I18n.tr("Clear")
             onClicked: Calc.clearHistory()
         }
     }

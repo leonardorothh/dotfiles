@@ -25,7 +25,7 @@ Singleton {
     readonly property string band: temperature < Config.weather.coldBelow ? "cold" : (temperature > Config.weather.hotAbove ? "hot" : "mild")
 
     readonly property string temperatureText: ready ? Math.round(temperature) + "°C" : "--°C"
-    readonly property string description: !configured ? "No city set" : (ready ? _describe(code) : "Loading")
+    readonly property string description: !configured ? I18n.tr("No city set") : (ready ? _describe(code) : I18n.tr("Loading"))
 
     // Material Design glyphs from the Nerd Font.
     readonly property string icon: {
@@ -59,18 +59,18 @@ Singleton {
     }
 
     function _describe(c) {
-        if (c === 0) return "Clear sky";
-        if (c === 1) return "Mainly clear";
-        if (c === 2) return "Partly cloudy";
-        if (c === 3) return "Overcast";
-        if (c === 45 || c === 48) return "Fog";
-        if (c >= 51 && c <= 57) return "Drizzle";
-        if (c >= 61 && c <= 67) return "Rain";
-        if (c >= 71 && c <= 77) return "Snow";
-        if (c >= 80 && c <= 82) return "Showers";
-        if (c === 85 || c === 86) return "Snow showers";
-        if (c >= 95) return "Thunderstorm";
-        return "Unknown";
+        if (c === 0) return I18n.tr("Clear sky");
+        if (c === 1) return I18n.tr("Mainly clear");
+        if (c === 2) return I18n.tr("Partly cloudy");
+        if (c === 3) return I18n.tr("Overcast");
+        if (c === 45 || c === 48) return I18n.tr("Fog");
+        if (c >= 51 && c <= 57) return I18n.tr("Drizzle");
+        if (c >= 61 && c <= 67) return I18n.tr("Rain");
+        if (c >= 71 && c <= 77) return I18n.tr("Snow");
+        if (c >= 80 && c <= 82) return I18n.tr("Showers");
+        if (c === 85 || c === 86) return I18n.tr("Snow showers");
+        if (c >= 95) return I18n.tr("Thunderstorm");
+        return I18n.tr("Unknown");
     }
 
     readonly property string _url: "https://api.open-meteo.com/v1/forecast" + "?latitude=" + Settings.weather.latitude + "&longitude=" + Settings.weather.longitude + "&current=temperature_2m,weather_code,is_day" + "&timezone=" + encodeURIComponent(Settings.weather.timezone)
@@ -174,16 +174,16 @@ Singleton {
                 try {
                     root.places = Logic.parsePlaces(text);
                     if (root.places.length === 0)
-                        root.searchError = "No city found";
+                        root.searchError = I18n.tr("No city found");
                 } catch (e) {
-                    root.searchError = "Search failed";
+                    root.searchError = I18n.tr("Search failed");
                 }
             }
         }
         onExited: exitCode => {
             if (exitCode !== 0) {
                 root.searching = false;
-                root.searchError = "Search failed, check the connection";
+                root.searchError = I18n.tr("Search failed, check the connection");
             }
         }
     }
