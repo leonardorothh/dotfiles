@@ -43,8 +43,20 @@ ou usa: drivers, bibliotecas, fontes e dependências ficaram de fora.
 - `omaview`, `omawrite` e `omacalc` não existem fora do Omarchy. O Atol já tem a calculadora no launcher.
 - Candidatos à lista mínima de pacotes: `papers` (PDF), um visualizador de imagem e vídeo (`mpv` ou similar), `pinta`.
 
-## Próximo passo (do usuário)
+## Decisão do Atol (2026-12-07)
 
-Verificar esta lista e definir os apps padrão do Atol. Depois: pôr as escolhas em
-`rice/.config/rice/defaults/apps.json` (hoje só `terminal`, `fileManager`, `browser`), ligar os handlers de
-mime que o Atol vai definir (hoje só `inode/directory`) e alimentar a lista mínima de pacotes.
+| Função | App | Pacote |
+|---|---|---|
+| Terminal | kitty | `kitty` |
+| Navegador | Brave Origin | `brave-origin-bin` (AUR) |
+| Arquivos | Nautilus | `nautilus` |
+| Imagens | Loupe | `loupe` |
+| PDF | Papers | `papers` |
+| Vídeo e áudio | mpv | `mpv` |
+| Texto, código e scripts | Mousepad | `mousepad` |
+
+- Brave Origin: o script oficial (`dl.brave.com/install.sh`, `FLAVOR=origin`) só chama um helper do AUR no
+  Arch. O instalador do Atol deve garantir um helper e instalar `brave-origin-bin` direto.
+- Markdown abre no Mousepad no padrão do Atol (o Obsidian não faz parte dele).
+- Os handlers são definidos pela migração `1796570000-default-apps.sh`, que não troca o que o usuário já definiu.
+- Em aberto para a lista mínima de pacotes: LibreOffice e um editor de imagem (`pinta`).

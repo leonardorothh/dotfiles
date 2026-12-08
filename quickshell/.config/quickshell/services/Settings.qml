@@ -201,10 +201,15 @@ Singleton {
         domain: "apps"
         dir: root._dir
         // Default apps, run by the Hyprland binds (SUPER+T / E / B) and by
-        // the update terminal. Commands, or a binary name.
+        // the update terminal. Commands, or a binary name. The viewers, player
+        // and editor are the file-type defaults set by the default-apps migration.
         property string terminal
         property string fileManager
         property string browser
+        property string imageViewer
+        property string pdfViewer
+        property string videoPlayer
+        property string textEditor
     }
 
     SettingsDomain {

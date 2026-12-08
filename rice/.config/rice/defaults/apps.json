@@ -1,5 +1,9 @@
 {
     "terminal": "kitty",
     "fileManager": "nautilus",
-    "browser": "brave-origin"
+    "browser": "brave-origin",
+    "imageViewer": "loupe",
+    "pdfViewer": "papers",
+    "videoPlayer": "mpv",
+    "textEditor": "mousepad"
 }

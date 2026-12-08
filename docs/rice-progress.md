@@ -449,7 +449,7 @@ English, Portuguese and Spanish, chosen in Settings > User, applied live. Plan: 
 - Migration `1796560000-folders-open-in-file-manager.sh`: `inode/directory` goes to Nautilus (kitty had registered `kitty-open.desktop`, so "Show folder" opened a terminal). The browser handlers in the user's `mimeapps.list` are left alone.
 - Stale Lua specs fixed: shadow alpha `0x55`, 109 binds, repeat rate default 40.
 
-- Next (2026-12-07): the user reviews `docs/omarchy-default-apps.md` (Omarchy v4.6.0 default and preinstalled apps) and decides the Atol default apps. Then extend `defaults/apps.json` and the mime handlers, and feed the minimal package list. Nothing else is blocked on it.
+- Decided (2026-12-07): kitty, brave-origin, nautilus, loupe, papers, mpv, mousepad (table in `docs/omarchy-default-apps.md`). `apps.json` gained `imageViewer`, `pdfViewer`, `videoPlayer`, `textEditor`. Migration `1796570000-default-apps.sh` sets the handlers, leaving the types the user already set. Test: `tests/scripts/default_apps_migration_test.sh`. Open: LibreOffice and an image editor in the minimal package list; Mousepad in dark and light mode not checked.
 
 ## Field tests at UFFS (2026-12-07)
 
