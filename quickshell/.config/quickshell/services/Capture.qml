@@ -86,7 +86,7 @@ Singleton {
         job = newJob === "record" ? "record" : "shot";
         mode = ["region", "window", "screen"].includes(newMode) ? newMode : "region";
         edit = newEdit === true;
-        const needed = ["grim:grim", "magick:imagemagick", "pinta:pinta", "wl-copy:wl-clipboard", "notify-send:libnotify"];
+        const needed = ["grim:grim", "magick:imagemagick", "gradia:gradia", "wl-copy:wl-clipboard", "notify-send:libnotify"];
         if (job === "record")
             needed.push("gpu-screen-recorder:gpu-screen-recorder");
         _cancelled = false;

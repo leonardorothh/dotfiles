@@ -16,9 +16,9 @@ echo "$*" >> "$LOG_DIR/notify"
 [ -n "$ANSWER" ] && echo "$ANSWER"
 exit 0
 S
-cat > "$tmp/bin/pinta" <<'S'
+cat > "$tmp/bin/gradia" <<'S'
 #!/bin/sh
-echo "$*" >> "$LOG_DIR/pinta"
+echo "$*" >> "$LOG_DIR/gradia"
 S
 chmod +x "$tmp/bin/"*
 export PATH="$tmp/bin:$PATH" LOG_DIR="$tmp" ANSWER="" XDG_CONFIG_HOME="$tmp/config" LANG=C LC_ALL=C
@@ -34,17 +34,17 @@ check "crop exit" $? 0
 check "crop size" "$(size "$tmp/out/a dir/crop.png")" 50x40
 check "copied to clipboard" "$(size "$tmp/clipboard")" 50x40
 check "clipboard type" "$(cat "$tmp/wl-copy")" "-t image/png"
-check "no editor without asking" "$([ -e "$tmp/pinta" ] && echo ran || echo no)" no
+check "no editor without asking" "$([ -e "$tmp/gradia" ] && echo ran || echo no)" no
 check "notification offers Edit" "$(grep -c 'edit=Edit' "$tmp/notify")" 1
 
 sh "$script" "$tmp/src.png" "$tmp/full.png" full 0
 check "full size" "$(size "$tmp/full.png")" 200x100
 
 ANSWER=edit sh "$script" "$tmp/src.png" "$tmp/pressed.png" full 0
-check "Edit action opens pinta" "$(grep -c -- "$tmp/pressed.png" "$tmp/pinta")" 1
+check "Edit action opens gradia" "$(grep -c -- "$tmp/pressed.png" "$tmp/gradia")" 1
 
 sh "$script" "$tmp/src.png" "$tmp/direct.png" full 1
-check "edit mode opens pinta" "$(grep -c -- "$tmp/direct.png" "$tmp/pinta")" 1
+check "edit mode opens gradia" "$(grep -c -- "$tmp/direct.png" "$tmp/gradia")" 1
 
 cp "$tmp/src.png" "$tmp/same.png"
 sh "$script" "$tmp/same.png" "$tmp/same.png" full 0
@@ -70,11 +70,11 @@ sh "$script" "$XDG_RUNTIME_DIR/rice-capture/2/A.png" "$tmp/g.png" 10x10+0+0 0 2>
 check "removed after a failed crop" "$(there "$XDG_RUNTIME_DIR/rice-capture/2")" gone
 
 sh "$script" "$tmp/src.png" "$tmp/twice.png" 50x40+0+0 0
-: > "$tmp/pinta"
+: > "$tmp/gradia"
 sh "$script" "$tmp/src.png" "$tmp/twice.png" full 1
 check "first of the second kept" "$(size "$tmp/twice.png")" 50x40
 check "next one numbered" "$(size "$tmp/twice-2.png")" 200x100
-check "editor gets the numbered one" "$(grep -c -- "$tmp/twice-2.png" "$tmp/pinta")" 1
+check "editor gets the numbered one" "$(grep -c -- "$tmp/twice-2.png" "$tmp/gradia")" 1
 
 cat > "$tmp/bin/grim" <<'S'
 #!/bin/sh
