@@ -58,5 +58,6 @@ ou usa: drivers, bibliotecas, fontes e dependências ficaram de fora.
 - Brave Origin: o script oficial (`dl.brave.com/install.sh`, `FLAVOR=origin`) só chama um helper do AUR no
   Arch. O instalador do Atol deve garantir um helper e instalar `brave-origin-bin` direto.
 - Markdown abre no Mousepad no padrão do Atol (o Obsidian não faz parte dele).
+- Links `mailto:` abrem no Brave Origin. Para escrever o e-mail, o webmail precisa ser registrado como handler no navegador.
 - Os handlers são definidos pela migração `1796570000-default-apps.sh`, que não troca o que o usuário já definiu.
 - Em aberto para a lista mínima de pacotes: LibreOffice e um editor de imagem (`pinta`).

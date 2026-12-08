@@ -1,5 +1,5 @@
 #!/bin/sh
-# Default apps by file type (2026-12-07): browser, images, PDF, video and
+# Default apps by file type (2026-12-07): browser and mail links, images, PDF, video and
 # audio, and a text editor for code, scripts and config files. A type the
 # user already set in mimeapps.list is left alone, and an app that is not
 # installed is skipped. Folders have their own migration.
@@ -66,7 +66,8 @@ def text_types():
 
 wanted = [
     ("brave-origin.desktop",
-     ["text/html", "x-scheme-handler/http", "x-scheme-handler/https"]),
+     ["text/html", "x-scheme-handler/http", "x-scheme-handler/https",
+      "x-scheme-handler/mailto"]),
     ("org.gnome.Loupe.desktop", declared("org.gnome.Loupe.desktop")),
     ("org.gnome.Papers.desktop", declared("org.gnome.Papers.desktop")),
     ("mpv.desktop",
