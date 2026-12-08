@@ -2,7 +2,7 @@
 # screenshot.sh <source.png|@output> <dest.png> <WxH+X+Y|full> <edit 0|1>
 # Crops the frozen picture (or the whole of it; @output takes one now) into
 # dest, numbered if it exists, copies it and
-# either opens satty or offers it in a notification. Run detached by
+# either opens pinta or offers it in a notification. Run detached by
 # services/Capture.qml: the notification waits for its action.
 . "${0%/*}/i18n.sh"
 src=$1 dest=$2 geometry=$3 edit=$4
@@ -47,8 +47,8 @@ discard
 wl-copy -t image/png < "$dest"
 
 if [ "$edit" = 1 ]; then
-    exec satty --filename "$dest"
+    exec pinta "$dest"
 fi
 action=$(notify-send -a Capture -i "$dest" -h "string:image-path:$dest" -A edit="$(_t "Edit")" "$(_t "Screenshot saved")" "$(basename "$dest")")
-[ "$action" = edit ] && exec satty --filename "$dest"
+[ "$action" = edit ] && exec pinta "$dest"
 exit 0

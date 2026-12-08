@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- No "text" style on purpose: background and text come from the GTK theme. -->
+<style-scheme id="atol-light" name="Atol light" version="1.0">
+  <style name="def:comment" foreground="#7d746f" italic="true"/>
+  <style name="def:string" foreground="#4f6f1f"/>
+  <style name="def:keyword" foreground="#b8431f" bold="true"/>
+  <style name="def:statement" foreground="#b8431f"/>
+  <style name="def:type" foreground="#17706d"/>
+  <style name="def:function" foreground="#1f5f99"/>
+  <style name="def:identifier" foreground="#1f5f99"/>
+  <style name="def:number" foreground="#8a5a00"/>
+  <style name="def:constant" foreground="#8a5a00"/>
+  <style name="def:preprocessor" foreground="#9c3d4f"/>
+  <style name="def:special-char" foreground="#9c3d4f"/>
+  <style name="def:error" foreground="#b3261e" underline="true"/>
+</style-scheme>

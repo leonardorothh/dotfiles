@@ -7,7 +7,7 @@
 #   libadwaita read these live).
 # - gtk-3.0/gtk-4.0 settings.ini: same names, for apps that read the file.
 # - qt5ct/qt6ct: icon_theme (Qt apps pick it up on their next start).
-# - FeatherPad: darkColorScheme (its editor ignores the palette).
+# - Mousepad: the Atol syntax colors of the mode (assets/gtksourceview).
 # Idempotent: only rewrites a line whose value differs.
 
 set -u
@@ -48,7 +48,15 @@ for q in qt5ct qt6ct; do
     set_key "$cfg/$q/$q.conf" icon_theme "$icons"
 done
 
-# Apps with their own dark switch instead of the palette.
-# FeatherPad: the editor stays white unless darkColorScheme is on.
-if [[ $mode == dark ]]; then dark=true; else dark=false; fi
-set_key "$cfg/featherpad/fp.conf" darkColorScheme "$dark"
+# Mousepad: syntax colors of the mode. The schemes set no background, so the
+# editor keeps the GTK theme's. A scheme the user picked is left alone.
+schema=org.xfce.mousepad.preferences.view
+if current=$(gsettings get "$schema" color-scheme 2>/dev/null); then
+    case $current in
+        "'none'" | "'atol-dark'" | "'atol-light'")
+            styles=${XDG_DATA_HOME:-$HOME/.local/share}/gtksourceview-4/styles
+            mkdir -p "$styles" && cp -- "${0%/*}/../assets/gtksourceview/atol-$mode.xml" "$styles/" &&
+                gsettings set "$schema" color-scheme "atol-$mode"
+            ;;
+    esac
+fi

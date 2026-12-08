@@ -60,4 +60,5 @@ ou usa: drivers, bibliotecas, fontes e dependências ficaram de fora.
 - Markdown abre no Mousepad no padrão do Atol (o Obsidian não faz parte dele).
 - Links `mailto:` abrem no Brave Origin. Para escrever o e-mail, o webmail precisa ser registrado como handler no navegador.
 - Os handlers são definidos pela migração `1796570000-default-apps.sh`, que não troca o que o usuário já definiu.
-- Em aberto para a lista mínima de pacotes: LibreOffice e um editor de imagem (`pinta`).
+- O botão "Editar" das capturas de tela abre o Pinta (`pinta`), no lugar do `satty`.
+- Em aberto para a lista mínima de pacotes: LibreOffice.
