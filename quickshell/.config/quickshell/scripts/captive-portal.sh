@@ -4,6 +4,7 @@
 # connectivity. Only the window opened here is ever closed.
 # Test hooks: PORTAL_INTERVAL, PORTAL_TIMEOUT (seconds).
 . "${0%/*}/i18n.sh"
+. "${0%/*}/apps.sh"
 
 # Plain HTTP on purpose: the portal redirects it to its login page.
 url=http://ping.archlinux.org/nm-check.txt
@@ -63,6 +64,7 @@ if command -v tailscale >/dev/null 2>&1 &&
 fi
 
 # The command of the default browser, without the desktop file field codes.
+# With no system default (a clean install), the `apps.browser` setting.
 desktop=$(xdg-settings get default-web-browser 2>/dev/null)
 command=
 IFS=:
@@ -74,6 +76,10 @@ for base in ${XDG_DATA_HOME:-$HOME/.local/share} ${XDG_DATA_DIRS:-/usr/local/sha
     fi
 done
 unset IFS
+if [ -z "$command" ]; then
+    command=$(_app browser)
+    desktop=$command
+fi
 
 case $desktop in
 *firefox* | *librewolf* | *waterfox* | *floorp* | *zen*)

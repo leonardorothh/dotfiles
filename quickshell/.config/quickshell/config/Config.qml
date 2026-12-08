@@ -93,10 +93,9 @@ Singleton {
         readonly property int pomodoroRounds: 4
     }
 
-    // Settings > System > Updates: terminal the update runs in, and how long a
-    // check may take before it counts as failed.
+    // Settings > System > Updates: how long a check may take before it counts
+    // as failed (the terminal is the `apps.terminal` setting).
     readonly property QtObject updates: QtObject {
-        readonly property string terminal: "kitty"
         readonly property int timeoutS: 60
     }
 

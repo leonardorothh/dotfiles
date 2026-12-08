@@ -50,7 +50,7 @@ Singleton {
         if (updating)
             return;
         updating = true;
-        Quickshell.execDetached(["env", "RICE_TERMINAL=" + Config.updates.terminal, Quickshell.shellDir + "/scripts/system-update.sh"]);
+        Quickshell.execDetached([Quickshell.shellDir + "/scripts/system-update.sh"]);
     }
 
     function _report(source, code, stdout, stderr) {

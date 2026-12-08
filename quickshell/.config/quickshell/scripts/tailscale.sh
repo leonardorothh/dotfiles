@@ -7,6 +7,7 @@
 # Everything happens in a terminal: sudo asks the password there, and
 # `tailscale up` prints the sign-in link.
 . "${0%/*}/i18n.sh"
+. "${0%/*}/apps.sh"
 docs=https://tailscale.com/docs/how-to/quickstart
 
 has() { command -v "$1" >/dev/null; }
@@ -33,7 +34,7 @@ turn_off() {
 
 case $1 in
 up | down)
-    terminal="${RICE_TERMINAL:-kitty}"
+    terminal="${RICE_TERMINAL:-$(_app terminal kitty)}"
     if ! has "$terminal"; then
         notify-send -a Tailscale -h boolean:x-rice-show-summary:true "$(_t "Could not open the terminal")" "$(_t "%1 is not installed" "$terminal")"
         exit 1

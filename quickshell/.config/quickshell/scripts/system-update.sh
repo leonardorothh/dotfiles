@@ -12,6 +12,7 @@
 #
 # One run at a time: the lock is also how the shell knows a run is going on.
 . "${0%/*}/i18n.sh"
+. "${0%/*}/apps.sh"
 dir=$(dirname "$0")
 lock="${XDG_RUNTIME_DIR:-/tmp}/rice-system-update.lock"
 log="${XDG_CACHE_HOME:-$HOME/.cache}/rice/system-update.log"
@@ -23,7 +24,7 @@ notify() { notify-send -a "System update" -h boolean:x-rice-show-summary:true "$
 has() { command -v "$1" >/dev/null; }
 
 open_terminal() {
-    terminal="${RICE_TERMINAL:-kitty}"
+    terminal="${RICE_TERMINAL:-$(_app terminal kitty)}"
     if ! has "$terminal"; then
         notify "$(_t "Could not open the terminal")" "$(_t "%1 is not installed" "$terminal")"
         exit 1

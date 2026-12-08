@@ -6,7 +6,6 @@
 service Updates.qml
 service UpdatesLogic.js
 singleton_stub config/Config.qml '    readonly property QtObject updates: QtObject {
-        readonly property string terminal: "true"
         readonly property int timeoutS: 10
     }'
 printf '#!/bin/sh\necho run >> "%s/runs"\nsleep 1\nexit 2\n' "$tmp" > "$tmp/bin/checkupdates"
