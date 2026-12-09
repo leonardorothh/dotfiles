@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs every automated test, one line per test. Exits 1 when any fails.
 # Usage: bash tests/run-all.sh [name filter]
-# tests/manual/ is left out: those act on the live session.
+# Left out, because they act on the live session: tests/manual/ and
+# no_orphans_test.sh (run it too with LIVE=1).
 cd "$(dirname "$0")/.." || exit 1
 logs=$(mktemp -d "${TMPDIR:-/tmp}/atol-tests.XXXXXX") || exit 1
 export QML_XHR_ALLOW_FILE_READ=1 QT_FORCE_STDERR_LOGGING=1
@@ -23,7 +24,11 @@ run() { # file command...
 
 filter=${1:-}
 for t in tests/*.sh tests/scripts/*_test.sh; do
-    [ "$t" = tests/run-all.sh ] || run "$t" bash "$t"
+    case $t in
+    # Restarts the running shell: only with LIVE=1.
+    tests/run-all.sh | tests/scripts/no_orphans_test.sh) [ "${LIVE:-}" = 1 ] && [ "$t" != tests/run-all.sh ] && run "$t" bash "$t" ;;
+    *) run "$t" bash "$t" ;;
+    esac
 done
 for t in tests/hypr/*_spec.lua; do run "$t" lua "$t"; done
 for t in tests/qml/*_test.qml; do
