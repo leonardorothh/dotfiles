@@ -94,7 +94,7 @@ Scope {
             name: I18n.tr("Notifications"),
             icon: "\u{f009a}", // bell
             ready: true,
-            keywords: ["Do Not Disturb", "Notification popups", "Track change popup", "Allowed apps", "Notification priority", "Hide during games", "Games", "Fullscreen notifications", "Do Not Disturb schedule", "Low battery alert"],
+            keywords: ["Do Not Disturb", "Notification popups", "Track change popup", "Allowed apps", "Notification priority", "Hide during games", "Games", "Fullscreen notifications", "Do Not Disturb schedule", "Low battery alert", "Crashes and out of memory"],
             aliases: ["notificacoes", "nao perturbe", "dnd"]
         },
         {
@@ -102,7 +102,7 @@ Scope {
             name: I18n.tr("Power & Battery"),
             icon: "\u{f0079}", // battery
             ready: true,
-            keywords: ["Battery percentage", "Charging", "Time remaining", "Power profile", "Power saver", "Auto brightness", "Automatic suspend", "Screen off", "Lid close", "Power button"],
+            keywords: ["Battery percentage", "Charging", "Time remaining", "Power profile", "Power saver", "Auto brightness", "Automatic suspend", "Screen off", "Screensaver", "Lid close", "Power button"],
             aliases: ["energia", "bateria", "suspender", "tampa"]
         },
         {
