@@ -378,6 +378,7 @@ Singleton {
         dir: root._dir
         // System alerts (services/Alerts.qml).
         property bool chargerAlerts
+        property bool crashAlerts
         // Battery percentages that raise an alert while discharging
         // (0 = off).
         property int batteryLow

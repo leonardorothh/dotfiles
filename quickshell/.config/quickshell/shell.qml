@@ -43,6 +43,8 @@ ShellRoot {
         DockApps.items;
         // Charger, battery and idle warnings.
         Alerts.kind;
+        // Crashed programs and out of memory kills.
+        CrashWatch.enabled;
         // Screens: profiles on hotplug, projection popup, clamshell, IPC.
         Displays.outputs;
         // Update checks IPC (idle until the System page or `updates check`).

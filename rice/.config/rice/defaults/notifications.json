@@ -1,5 +1,6 @@
 {
     "chargerAlerts": true,
+    "crashAlerts": true,
     "batteryLow": 20,
     "batteryCritical": 5,
     "idleWarningSeconds": 30,

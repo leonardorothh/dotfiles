@@ -328,6 +328,11 @@ Column {
             label: I18n.tr("Charger plugged or unplugged")
             settingsKey: "chargerAlerts"
         }
+        SwitchRow {
+            label: I18n.tr("Crashes and out of memory")
+            description: I18n.tr("Say when a program stops on its own")
+            settingsKey: "crashAlerts"
+        }
         ChoiceRow {
             visible: Power.hasBattery
             label: I18n.tr("Low battery at")
