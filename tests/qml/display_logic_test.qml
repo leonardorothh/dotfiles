@@ -281,6 +281,8 @@ Item {
                 outputs: current.outputs
             }, [laptop, projector])], ["Lenovo 0x9050", "HDMI-A-1", "HDMI-A-1"]);
 
+        check("screen with no mode", [D.modeless([{ width: 0, height: 0, disabled: false }]), D.modeless([{ width: 0, height: 0, disabled: true }]), D.modeless([{ width: 1920, height: 1080 }]), D.modeless([])], [true, false, false, false]);
+
         console.log(failures === 0 ? "ALL PASS" : failures + " FAILED");
         Qt.exit(failures === 0 ? 0 : 1);
     }

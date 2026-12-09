@@ -23,6 +23,12 @@ function realOutputs(list) {
     return (list ?? []).filter(o => o.name !== "FALLBACK");
 }
 
+// A screen that was off when the computer started answers with no video
+// modes: Hyprland brings it up at 0x0 and nothing announces when it recovers.
+function modeless(outputs) {
+    return (outputs ?? []).some(o => !o.disabled && (o.width === 0 || o.height === 0));
+}
+
 function isInternal(port) {
     return port.startsWith("eDP") || port.startsWith("LVDS") || port.startsWith("DSI");
 }

@@ -412,8 +412,26 @@ Singleton {
     property string _lastKey: ""
     property var _lastPorts: []
 
+    // Only a reload makes Hyprland ask a screen for its modes again: a few
+    // tries, further and further apart.
+    property int _modelessTries: 0
+    Timer {
+        id: modelessRetry
+        interval: 3000 * Math.pow(2, root._modelessTries)
+        onTriggered: {
+            root._modelessTries++;
+            Quickshell.execDetached(["hyprctl", "reload"]);
+        }
+    }
+
     function _setOutputs(list) {
         outputs = L.realOutputs(list);
+        if (!L.modeless(outputs)) {
+            _modelessTries = 0;
+            modelessRetry.stop();
+        } else if (_modelessTries < 5 && !modelessRetry.running) {
+            modelessRetry.start();
+        }
         if (!Settings.loaded)
             return;
         if (key !== _lastKey) {
