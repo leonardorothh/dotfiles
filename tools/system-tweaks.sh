@@ -93,6 +93,35 @@ options rtw88_pci disable_aspm=Y
 CONF
 fi
 
+# Wi-Fi channels and power allowed in the country of the time zone. The file
+# comes with wireless-regdb; a country already set there is left alone.
+regdom=$etc/conf.d/wireless-regdom
+zonetab=${root:-}/usr/share/zoneinfo/zone.tab
+zone=$(readlink -f "$etc/localtime" 2>/dev/null | sed 's|.*/zoneinfo/||')
+country=
+[ -r "$zonetab" ] && country=$(awk -v tz="$zone" '$1 !~ /^#/ && $3 == tz { print $1; exit }' "$zonetab")
+case $mode in
+show)
+    if [ -n "$country" ]; then
+        printf '\n/etc/conf.d/wireless-regdom: Wi-Fi rules of %s (from the time zone %s)\n' "$country" "$zone"
+        [ -f "$regdom" ] || printf '    (needs the package wireless-regdb)\n'
+    fi
+    ;;
+apply)
+    if [ -n "$country" ] && [ -f "$regdom" ] && ! grep -q '^WIRELESS_REGDOM=' "$regdom"; then
+        printf '%s\nWIRELESS_REGDOM="%s"\n%s\n' "$mark_begin" "$country" "$mark_end" >>"$regdom"
+        echo "updated /etc/conf.d/wireless-regdom ($country)"
+    fi
+    ;;
+revert)
+    if [ -f "$regdom" ] && grep -q "^$mark_begin\$" "$regdom"; then
+        rest=$(sed "/^$mark_begin\$/,/^$mark_end\$/d" "$regdom")
+        printf '%s\n' "$rest" >"$regdom"
+        echo "restored /etc/conf.d/wireless-regdom"
+    fi
+    ;;
+esac
+
 # faillock has no drop-in folder.
 faillock=$etc/security/faillock.conf
 strip_block() { sed "/^$mark_begin\$/,/^$mark_end\$/d" "$faillock"; }

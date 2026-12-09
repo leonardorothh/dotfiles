@@ -24,6 +24,23 @@ check "revert removes them without the card" not test -e "$realtek"
 rm -rf "$dir/etc/systemd" "$dir/etc/NetworkManager" "$dir/etc/modprobe.d"
 cp "$dir/original" "$faillock"
 
+mkdir -p "$dir/etc/conf.d" "$dir/usr/share/zoneinfo/America"
+: >"$dir/usr/share/zoneinfo/America/Sao_Paulo"
+printf '#comment\nBR\t-2332-04637\tAmerica/Sao_Paulo\tBrazil\n' >"$dir/usr/share/zoneinfo/zone.tab"
+ln -s "$dir/usr/share/zoneinfo/America/Sao_Paulo" "$dir/etc/localtime"
+regdom=$dir/etc/conf.d/wireless-regdom
+printf '#WIRELESS_REGDOM="US"\n' >"$regdom"
+ROOT=$dir sh "$script" --apply >/dev/null
+check "regdom: country of the time zone" grep -q '^WIRELESS_REGDOM="BR"$' "$regdom"
+ROOT=$dir sh "$script" --revert >/dev/null
+check "regdom: reverted" not grep -q '^WIRELESS_REGDOM=' "$regdom"
+echo 'WIRELESS_REGDOM="PT"' >>"$regdom"
+ROOT=$dir sh "$script" --apply >/dev/null
+check "regdom: a chosen country stays" not grep -q '"BR"' "$regdom"
+ROOT=$dir sh "$script" --revert >/dev/null
+rm -rf "$dir/etc/systemd" "$dir/etc/NetworkManager" "$dir/etc/modprobe.d" "$dir/etc/conf.d"
+cp "$dir/original" "$faillock"
+
 check "show succeeds" sh -c "ROOT=$dir sh '$script' >'$dir/out'"
 check "show changes nothing" cmp -s "$faillock" "$dir/original"
 check "show writes no files" not test -e "$dir/etc/systemd"
