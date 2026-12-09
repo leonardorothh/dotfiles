@@ -7,6 +7,7 @@ import qs.modules.bar
 import qs.modules.capture
 import qs.modules.dock
 import qs.modules.lock
+import qs.modules.screensaver
 import qs.modules.settings
 
 // Entry point: instantiates modules only. Modules are added here as they
@@ -16,6 +17,7 @@ ShellRoot {
     Dock {}
     CaptureWindows {}
     LockScreen {}
+    ScreensaverWindows {}
     SettingsWindow {}
 
     Component.onCompleted: {

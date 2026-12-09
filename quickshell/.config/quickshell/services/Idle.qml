@@ -22,6 +22,13 @@ Singleton {
     }
 
     IdleTimer {
+        id: screensaverMonitor
+        active: !Caffeine.enabled
+        seconds: Settings.idle.screensaverMinutes * 60
+        onIsIdleChanged: isIdle ? Screensaver.start() : Screensaver.stop()
+    }
+
+    IdleTimer {
         id: lockMonitor
         active: !Caffeine.enabled
         seconds: Settings.idle.lockMinutes * 60

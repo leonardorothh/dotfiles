@@ -242,6 +242,7 @@ Singleton {
         // Apps that inhibit idle (video players, browsers playing video)
         // pause these timers. Locking before suspend is handled by
         // hypridle, not by these timers.
+        property int screensaverMinutes
         property int lockMinutes
         property int screenOffMinutes
         property int suspendMinutes

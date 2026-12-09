@@ -1,4 +1,5 @@
 {
+    "screensaverMinutes": 0,
     "lockMinutes": 5,
     "screenOffMinutes": 7,
     "suspendMinutes": 0

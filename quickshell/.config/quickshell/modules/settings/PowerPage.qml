@@ -126,6 +126,10 @@ Column {
         title: I18n.tr("When idle")
 
         MinutesRow {
+            label: I18n.tr("Screensaver")
+            settingsKey: "screensaverMinutes"
+        }
+        MinutesRow {
             label: I18n.tr("Lock screen")
             settingsKey: "lockMinutes"
         }
