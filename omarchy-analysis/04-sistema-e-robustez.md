@@ -11,18 +11,25 @@ pacman, nos serviços systemd e em `install/hardware/`.
 | `journald` `SystemMaxUse=100M` | Limita logs | 208 MB | Sim |
 | `systemd` `DefaultTimeoutStopSec=5s` | Desligamento não espera 90 s por serviço travado | padrão | Sim |
 | `logind` `InhibitDelayMaxSec=15` | Dá tempo do lock confirmar antes de suspender | padrão 5 s | Sim |
-| `systemd-oomd` + `DefaultMemoryPressureLimit=60%` | Mata o app guloso antes de o sistema congelar | **inativo** | **Sim** (5,5 GB de RAM) |
+| `systemd-oomd` + `ManagedOOMMemoryPressure=kill` no `app.slice` | Mata o app guloso antes de o sistema congelar | inativo | **Não ligar ainda** (ver abaixo) |
 | `zram` `min(ram/2, 8192)`, prio 100 | Swap comprimido | já tem (2,8 GB zstd) | nada |
 | `vm.swappiness=1` | Evita swap | 60 | **Não copiar**: com zram o Arch Wiki recomenda valor alto |
 | `bbr` + `fq` | TCP melhor em Wi-Fi ruim | cubic | Opcional |
 | `inotify.max_user_watches=524288` | Editores e IDEs | já 524288 | nada |
 | `usbcore autosuspend=-1` | Evita periféricos USB dormindo | padrão | Só se tiver problema |
-| `faster-shutdown` do `user@.service` | idem | padrão | Sim |
+| `DefaultTimeoutStopSec` dos serviços do usuário | idem | padrão | Sim |
 | `LimitNOFILE=65536` | Muitos arquivos abertos | padrão | Opcional |
 | `resolved` sem LLMNR/mDNS | Menos vazamento na rede local | — | Opcional (quebra descoberta `.local`) |
 
-Tudo marcado "Sim" está em `tools/system-tweaks.sh`, com `--dry-run`, backup e `--revert`.
-Nada disso foi aplicado: precisa do seu sudo.
+Tudo marcado "Sim" está em `tools/system-tweaks.sh` (sem argumentos só mostra; `--apply` e
+`--revert` com sudo). Nada disso foi aplicado: precisa do seu sudo.
+
+### Por que não ligar o `systemd-oomd`
+O Omarchy abre cada app com `uwsm-app`, num scope próprio. Aqui o Hyprland inicia os apps como
+filhos dele, no mesmo cgroup da sessão: o `oomd` mata o cgroup inteiro, ou seja, poderia derrubar
+a sessão toda. Antes disso é preciso lançar os apps em scopes (`uwsm`, ou
+`systemd-run --user --scope` no launcher e nos atalhos). Alternativa sem essa mudança:
+`earlyoom`, que mata só o maior processo. Com 5,5 GB de RAM, `earlyoom` vale a pena.
 
 ## Proteções durante atualização
 - **Guarda de reload:** hook do pacman pausa o auto-reload do Hyprland durante a transação,
@@ -38,7 +45,7 @@ Nada disso foi aplicado: precisa do seu sudo.
 
 ## Memória
 Eles usam `MemoryLow=768M` na sessão (protege o desktop de ser empurrado para swap) e limitam
-apps em máquinas grandes. Com 5,5 GB, o `MemoryLow` é útil junto do `oomd`.
+apps em máquinas grandes. Com 5,5 GB, vale revisitar junto com os scopes por app.
 
 ## Hardware
 `install/hardware/` tem correções por fabricante (acer, asus, dell, lenovo, framework, nvidia,

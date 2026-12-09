@@ -1,0 +1,119 @@
+#!/bin/sh
+# System settings taken from the Omarchy analysis (omarchy-analysis/04).
+# They live in /etc, so this is the one script of the rice that needs root,
+# and nothing runs it for you.
+#
+#   sh tools/system-tweaks.sh            shows what it would change
+#   sudo sh tools/system-tweaks.sh --apply
+#   sudo sh tools/system-tweaks.sh --revert
+#
+# Everything goes into files of its own (50-atol.conf), except faillock,
+# which gets a marked block. A restart makes all of it take effect.
+# Test hook: ROOT (a folder standing in for /; no systemctl, no root needed).
+set -eu
+root=${ROOT:-}
+etc=$root/etc
+mark_begin='# >>> atol system-tweaks'
+mark_end='# <<< atol system-tweaks'
+
+case ${1:-} in
+'') mode=show ;;
+--apply) mode=apply ;;
+--revert) mode=revert ;;
+*)
+    echo "Usage: system-tweaks.sh [--apply|--revert]" >&2
+    exit 2
+    ;;
+esac
+if [ "$mode" != show ] && [ -z "$root" ] && [ "$(id -u)" != 0 ]; then
+    echo "Run it with sudo." >&2
+    exit 1
+fi
+
+# file <path under /etc> <mode> <why> ; contents on stdin
+file() {
+    path=$etc/$1
+    content=$(cat)
+    case $mode in
+    show) printf '\n%s: %s\n%s\n' "/etc/$1" "$3" "$content" | sed '3,$s/^/    /' ;;
+    apply)
+        mkdir -p "${path%/*}"
+        printf '%s\n' "$content" >"$path"
+        chmod "$2" "$path"
+        echo "wrote /etc/$1"
+        ;;
+    revert)
+        [ -e "$path" ] || return 0
+        rm -f "$path"
+        echo "removed /etc/$1"
+        ;;
+    esac
+}
+
+file systemd/journald.conf.d/50-atol.conf 644 "keep at most 100 MB of logs" <<'CONF'
+[Journal]
+SystemMaxUse=100M
+CONF
+
+file systemd/system.conf.d/50-atol.conf 644 "a stuck service delays shutdown by 10 s, not 90" <<'CONF'
+[Manager]
+DefaultTimeoutStopSec=10s
+CONF
+
+file systemd/user.conf.d/50-atol.conf 644 "the same for the user's services" <<'CONF'
+[Manager]
+DefaultTimeoutStopSec=10s
+CONF
+
+file systemd/logind.conf.d/50-atol.conf 644 "the screen has up to 15 s to lock before suspending" <<'CONF'
+[Login]
+InhibitDelayMaxSec=15
+CONF
+
+file NetworkManager/conf.d/50-atol.conf 644 "Wi-Fi power saving off (latency spikes, dropped links)" <<'CONF'
+[connection]
+wifi.powersave = 2
+CONF
+
+file NetworkManager/dispatcher.d/50-atol-resync-time 755 "correct the clock as soon as the network is back" <<'CONF'
+#!/bin/sh
+# systemd-timesyncd does not hear about networks brought up by NetworkManager.
+[ "$2" = up ] && [ -n "${IP4_GATEWAY:-}${IP6_GATEWAY:-}" ] &&
+    systemctl --no-block try-restart systemd-timesyncd.service
+exit 0
+CONF
+
+# faillock has no drop-in folder.
+faillock=$etc/security/faillock.conf
+strip_block() { sed "/^$mark_begin\$/,/^$mark_end\$/d" "$faillock"; }
+case $mode in
+show)
+    printf '\n/etc/security/faillock.conf: 10 wrong passwords lock the account for 2 min (now 3 and 10 min)\n    deny = 10\n    unlock_time = 120\n'
+    ;;
+apply)
+    if [ -f "$faillock" ]; then
+        rest=$(strip_block)
+        printf '%s\n%s\ndeny = 10\nunlock_time = 120\n%s\n' "$rest" "$mark_begin" "$mark_end" >"$faillock"
+        echo "updated /etc/security/faillock.conf"
+    fi
+    ;;
+revert)
+    if [ -f "$faillock" ] && grep -q "^$mark_begin\$" "$faillock"; then
+        rest=$(strip_block)
+        printf '%s\n' "$rest" >"$faillock"
+        echo "restored /etc/security/faillock.conf"
+    fi
+    ;;
+esac
+
+# Weekly removal of old package versions (keeps the last three).
+case $mode in
+show) printf '\npaccache.timer: enabled, so the package cache stops growing\n' ;;
+apply) [ -n "$root" ] || systemctl enable --now paccache.timer ;;
+revert) [ -n "$root" ] || systemctl disable --now paccache.timer ;;
+esac
+
+case $mode in
+show) printf '\nNothing was changed. Apply with: sudo sh tools/system-tweaks.sh --apply\n' ;;
+*) echo "Done. Restart the computer for everything to take effect." ;;
+esac
