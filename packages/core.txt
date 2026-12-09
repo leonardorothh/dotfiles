@@ -1,0 +1,63 @@
+# Packages the shell does not work without. One name per line; "#" comments.
+# Install: pacman -S --needed $(grep -vh '^#' core.txt)
+
+# Session and shell
+hyprland
+hypridle
+quickshell
+qt6-wayland
+qt6-multimedia
+xdg-desktop-portal
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+xdg-utils
+xdg-user-dirs
+polkit
+stow
+
+# Look: palette, wallpaper, fonts, themes
+matugen
+awww
+imagemagick
+inter-font
+ttf-jetbrains-mono-nerd
+noto-fonts
+noto-fonts-emoji
+adw-gtk-theme
+papirus-icon-theme
+qt5ct
+qt6ct
+glib2
+
+# Sound
+pipewire
+pipewire-pulse
+wireplumber
+libpulse
+
+# Network, Bluetooth, power, screens
+networkmanager
+bluez
+bluez-utils
+python
+python-gobject
+upower
+power-profiles-daemon
+brightnessctl
+hyprsunset
+
+# Tools the shell calls
+curl
+jq
+libnotify
+wl-clipboard
+cliphist
+grim
+slurp
+pacman-contrib
+util-linux
+
+# Default apps (changeable in settings)
+kitty
+nautilus
+firefox

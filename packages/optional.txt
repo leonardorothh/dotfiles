@@ -1,0 +1,24 @@
+# Each one turns on a feature; without it that feature is hidden or says what
+# is missing.
+
+hyprpicker              # color picker
+gpu-screen-recorder     # screen recording
+gradia                  # screenshot editor
+cava                    # sound visualizer in the bar
+ddcutil                 # brightness of external screens (needs the i2c group)
+qrencode                # share a Wi-Fi network as a QR code
+networkmanager-openvpn  # import OpenVPN profiles
+ufw                     # Settings > Network > Firewall
+openssh                 # Settings > Network > SSH
+tailscale               # Tailscale switch
+flatpak                 # Flatpak updates
+yay                     # AUR updates (from the AUR itself)
+lm_sensors              # extra temperature sensors
+fastfetch               # system information on the System page
+btop                    # themed system monitor
+fish                    # themed shell
+starship                # themed prompt
+mpv                     # video
+timeshift               # snapshot before an update
+wireless-regdb          # correct Wi-Fi channels and power for the country
+brave-origin-bin        # (AUR) alternative default browser
