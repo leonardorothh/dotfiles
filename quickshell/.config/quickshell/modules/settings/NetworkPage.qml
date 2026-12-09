@@ -388,7 +388,7 @@ Column {
                             width: 240
                             password: true
                             placeholder: I18n.tr("Password")
-                            valid: text.length >= 8
+                            valid: Network.validPsk(text)
                             onAccepted: if (valid)
                                 Network.connectWithPassword(netRow.ssid, text)
                             onCanceled: root.expanded = ""
@@ -489,7 +489,7 @@ Column {
                         width: 200
                         password: true
                         placeholder: I18n.tr("Password")
-                        valid: text.length >= 8
+                        valid: Network.validPsk(text)
                     }
                     PillButton {
                         text: I18n.tr("Join")

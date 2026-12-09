@@ -38,6 +38,19 @@ Item {
         const wired = [{ ifname: "enp1", connected: false }, { ifname: "usb0", connected: true }];
         check("connected first", N.connectedFirst(wired).map(d => d.ifname), ["usb0", "enp1"]);
 
+        check("psk too short", N.validPsk("1234567"), false);
+        check("psk shortest", N.validPsk("12345678"), true);
+        check("psk longest", N.validPsk("a".repeat(63)), true);
+        check("psk 64 not hex", N.validPsk("z".repeat(64)), false);
+        check("psk 64 hex", N.validPsk("0aF9".repeat(16)), true);
+        check("psk empty", N.validPsk(undefined), false);
+
+        const rows = [["Home", "WPA2 WPA3"], ["New", "WPA3"], ["Old", "WPA1 WPA2"], ["Mix", "WPA3"], ["Mix", "WPA2"]];
+        check("key mix", N.pskKeyMgmt(rows, "Home"), "wpa-psk");
+        check("key wpa3 only", N.pskKeyMgmt(rows, "New"), "sae");
+        check("key one old access point", N.pskKeyMgmt(rows, "Mix"), "wpa-psk");
+        check("key unseen", N.pskKeyMgmt(rows, "Hidden"), "wpa-psk");
+
         const act = "Wired connection 1:aaa:802-3-ethernet:usb0\nHome:bbb:802-11-wireless:wlp2s0\nMy\\:Lan:ccc:802-3-ethernet:enp1";
         check("active profiles", N.wiredProfiles(act),
               { usb0: { name: "Wired connection 1", uuid: "aaa" }, enp1: { name: "My:Lan", uuid: "ccc" } });

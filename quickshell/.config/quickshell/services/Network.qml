@@ -255,10 +255,11 @@ Singleton {
     }
 
     // Runs argv, calls onDone(ok, stdout, stderr) once the process exited
-    // and both streams are read.
-    function run(args, onDone) {
+    // and both streams are read. `input` is written to its stdin.
+    function run(args, onDone, input) {
         const p = procComponent.createObject(root, {
-            cb: onDone ?? null
+            cb: onDone ?? null,
+            input: input ?? ""
         });
         p.command = args;
         p.running = true;
@@ -279,6 +280,12 @@ Singleton {
             id: proc
             environment: root.cLocale
             property var cb: null
+            property string input: ""
+            stdinEnabled: input !== ""
+            onStarted: if (input !== "") {
+                write(input);
+                stdinEnabled = false; // closes the pipe
+            }
             property int code: -1
             property int pending: 3
             function step() {
@@ -311,6 +318,53 @@ Singleton {
                 step();
             }
         }
+    }
+
+    // Stores a password in a profile through the nmcli editor's stdin: an
+    // argument would be readable in /proc by any local process. The editor
+    // trims the value, so one with outer spaces goes the argv way. It exits
+    // 0 even when it refuses, hence the look for "Error:" (the output also
+    // echoes the secret, so only that line is passed on).
+    function _setSecret(uuid, property, value, onDone) {
+        if (value !== value.trim() || /[\r\n]/.test(value)) {
+            nm(["connection", "modify", "uuid", uuid, property, value], onDone);
+            return;
+        }
+        run(["nmcli", "connection", "edit", "uuid", uuid], (ok, out, err) => {
+            const refused = (out + "\n" + err).match(/^.*Error:.*$/m);
+            onDone(ok && !refused, "", refused ? refused[0].slice(refused[0].indexOf("Error:")) : err);
+        }, "set " + property + " " + value + "\nsave\nquit\n");
+    }
+
+    // A new profile that autoconnects only once it has worked, and is removed
+    // when it does not: no half-made "saved network" is left behind.
+    function _addAndUp(ssidName, fields, secretProperty, secret, enterprise) {
+        const args = ["connection", "add", "type", "wifi", "ifname", wifiIfname, "con-name", ssidName, "ssid", ssidName, "connection.autoconnect", "no"];
+        nm(args.concat(fields), (ok, out, e) => {
+            const m = out.match(/\(([0-9a-f-]{36})\)/);
+            if (!ok || !m) {
+                _finish(ssidName, false, e, enterprise);
+                return;
+            }
+            const uuid = m[1];
+            const fail = text => nm(["connection", "delete", "uuid", uuid], () => _finish(ssidName, false, text, enterprise));
+            const up = () => nm(["connection", "up", "uuid", uuid], (ok2, o2, e2) => {
+                if (!ok2) {
+                    fail(e2);
+                    return;
+                }
+                nm(["connection", "modify", "uuid", uuid, "connection.autoconnect", "yes"], () => _finish(ssidName, true, "", enterprise));
+            });
+            if (secretProperty === "")
+                up();
+            else
+                _setSecret(uuid, secretProperty, secret, (ok3, o3, e3) => ok3 ? up() : fail(e3));
+        });
+    }
+
+    // cb("sae") for a network that only announces WPA3, else cb("wpa-psk").
+    function _pskKeyMgmt(ssidName, cb) {
+        run(["nmcli", "-t", "-f", "SSID,SECURITY", "device", "wifi", "list", "ifname", wifiIfname, "--rescan", "no"], (ok, text) => cb(Logic.pskKeyMgmt(ok ? text.split("\n").filter(l => l).map(l => splitTerse(l)) : [], ssidName)));
     }
 
     // Splits an `nmcli -t` row on unescaped ':' and unescapes "\:" / "\\".
@@ -601,11 +655,19 @@ Singleton {
         nm(["connection", "up", "uuid", uuid], (ok, o, e) => _finish(ssidName, ok, e, enterprise));
     }
 
+    function validPsk(psk) {
+        return Logic.validPsk(psk);
+    }
+
     function connectWithPassword(ssidName, psk) {
+        if (!Logic.validPsk(psk)) {
+            lastError = { text: I18n.tr("The password needs 8 to 63 characters"), ssid: ssidName };
+            return;
+        }
         const known = savedFor(ssidName);
         _start(ssidName);
         if (known) {
-            nm(["connection", "modify", "uuid", known.uuid, "wifi-sec.psk", psk], (ok, o, e) => {
+            _setSecret(known.uuid, "wifi-sec.psk", psk, (ok, o, e) => {
                 if (!ok) {
                     _finish(ssidName, false, e, false);
                     return;
@@ -613,7 +675,7 @@ Singleton {
                 nm(["connection", "up", "uuid", known.uuid], (ok2, o2, e2) => _finish(ssidName, ok2, e2, false));
             });
         } else {
-            nm(["device", "wifi", "connect", ssidName, "password", psk, "ifname", wifiIfname], (ok, o, e) => _finish(ssidName, ok, e, false));
+            _pskKeyMgmt(ssidName, keyMgmt => _addAndUp(ssidName, ["wifi-sec.key-mgmt", keyMgmt], "wifi-sec.psk", psk, false));
         }
     }
 
@@ -625,33 +687,28 @@ Singleton {
             return connectEnterprise(ssidName, Object.assign({}, opts, {
                 hidden: true
             }));
-        if (security === "psk" && psk.length < 8) {
-            lastError = { text: I18n.tr("The password needs at least 8 characters"), ssid: ssidName };
+        if (security === "psk" && !Logic.validPsk(psk)) {
+            lastError = { text: I18n.tr("The password needs 8 to 63 characters"), ssid: ssidName };
             return false;
         }
         _start(ssidName);
-        const sec = security === "psk" ? ["wifi-sec.key-mgmt", "wpa-psk", "wifi-sec.psk", psk] : [];
+        const secured = security === "psk";
+        const sec = secured ? ["wifi-sec.key-mgmt", "wpa-psk"] : [];
         // A profile left by an earlier attempt is updated, never duplicated.
         const known = saved.find(s => s.ssid === ssidName && !s.enterprise);
         if (known) {
+            const up = () => nm(["connection", "up", "uuid", known.uuid], (ok, o, e) => _finish(ssidName, ok, e, false));
             nm(["connection", "modify", "uuid", known.uuid, "wifi.hidden", "yes"].concat(sec), (ok, o, e) => {
-                if (!ok) {
+                if (!ok)
                     _finish(ssidName, false, e, false);
-                    return;
-                }
-                nm(["connection", "up", "uuid", known.uuid], (ok2, o2, e2) => _finish(ssidName, ok2, e2, false));
+                else if (secured)
+                    _setSecret(known.uuid, "wifi-sec.psk", psk, (ok2, o2, e2) => ok2 ? up() : _finish(ssidName, false, e2, false));
+                else
+                    up();
             });
             return true;
         }
-        const args = ["connection", "add", "type", "wifi", "ifname", wifiIfname, "con-name", ssidName, "ssid", ssidName, "wifi.hidden", "yes"].concat(sec);
-        nm(args, (ok, out, e) => {
-            const m = out.match(/\(([0-9a-f-]{36})\)/);
-            if (!ok || !m) {
-                _finish(ssidName, false, e, false);
-                return;
-            }
-            nm(["connection", "up", "uuid", m[1]], (ok2, o2, e2) => _finish(ssidName, ok2, e2, false));
-        });
+        _addAndUp(ssidName, ["wifi.hidden", "yes"].concat(sec), secured ? "wifi-sec.psk" : "", psk, false);
         return true;
     }
 
@@ -680,7 +737,7 @@ Singleton {
             lastError = { text: problem, ssid: ssidName };
             return false;
         }
-        const fields = ["wifi-sec.key-mgmt", "wpa-eap", "802-1x.eap", o.eap, "802-1x.phase2-auth", o.phase2, "802-1x.identity", o.identity.trim(), "802-1x.anonymous-identity", (o.anonymousIdentity ?? "").trim(), "802-1x.password", o.password, "802-1x.password-flags", "0"];
+        const fields = ["wifi-sec.key-mgmt", "wpa-eap", "802-1x.eap", o.eap, "802-1x.phase2-auth", o.phase2, "802-1x.identity", o.identity.trim(), "802-1x.anonymous-identity", (o.anonymousIdentity ?? "").trim(), "802-1x.password-flags", "0"];
         // Empty resets the flags, so turning the option off restores the default.
         fields.push("802-1x.phase1-auth-flags", o.oldTls ? "tls-1-0-enable,tls-1-1-enable" : "");
         if (o.ca === "system")
@@ -693,19 +750,25 @@ Singleton {
             fields.push("wifi.hidden", "yes");
 
         _start(ssidName);
-        const up = uuid => nm(["connection", "up", "uuid", uuid], (ok, out, e) => _finish(ssidName, ok, e, true));
         const known = saved.find(s => s.ssid === ssidName && s.enterprise);
-        if (known) {
-            nm(["connection", "modify", "uuid", known.uuid].concat(fields), (ok, out, e) => ok ? up(known.uuid) : _finish(ssidName, false, e, true));
-        } else {
-            nm(["connection", "add", "type", "wifi", "ifname", wifiIfname, "con-name", ssidName, "ssid", ssidName].concat(fields), (ok, out, e) => {
-                const m = out.match(/\(([0-9a-f-]{36})\)/);
-                if (ok && m)
-                    up(m[1]);
-                else
-                    _finish(ssidName, false, e, true);
-            });
+        if (!known) {
+            _addAndUp(ssidName, fields, "802-1x.password", o.password, true);
+            return true;
         }
+        const failed = e => _finish(ssidName, false, e, true);
+        nm(["connection", "modify", "uuid", known.uuid].concat(fields), (ok, out, e) => {
+            if (!ok) {
+                failed(e);
+                return;
+            }
+            _setSecret(known.uuid, "802-1x.password", o.password, (ok2, o2, e2) => {
+                if (!ok2) {
+                    failed(e2);
+                    return;
+                }
+                nm(["connection", "up", "uuid", known.uuid], (ok3, o3, e3) => _finish(ssidName, ok3, e3, true));
+            });
+        });
         return true;
     }
 

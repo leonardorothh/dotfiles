@@ -92,3 +92,26 @@ function parseJson(text) {
         return [];
     }
 }
+
+// A WPA passphrase (8 to 63 characters) or a raw 64 digit hex key.
+function validPsk(psk) {
+    const s = String(psk ?? "");
+    return (s.length >= 8 && s.length <= 63) || /^[0-9a-fA-F]{64}$/.test(s);
+}
+
+// key-mgmt for a new profile, from `nmcli -f SSID,SECURITY` rows. "sae" only
+// when every access point of the network is WPA3-only: a WPA2/WPA3 mix works
+// with wpa-psk on any adapter.
+function pskKeyMgmt(rows, ssid) {
+    let sae = false;
+    for (const row of rows) {
+        if (row[0] !== ssid)
+            continue;
+        const tokens = String(row[1] ?? "").toUpperCase().split(" ");
+        if (tokens.includes("WPA1") || tokens.includes("WPA2"))
+            return "wpa-psk";
+        if (tokens.includes("WPA3") || tokens.includes("SAE"))
+            sae = true;
+    }
+    return sae ? "sae" : "wpa-psk";
+}

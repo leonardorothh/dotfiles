@@ -1039,7 +1039,7 @@
   "The name cannot contain : , or =": "El nombre no puede contener : , ni =",
   "The network name could not be read": "No se pudo leer el nombre de la red",
   "The only display on, it cannot be turned off": "Es la única pantalla encendida, no se puede apagar",
-  "The password needs at least 8 characters": "La contraseña necesita al menos 8 caracteres",
+  "The password needs 8 to 63 characters": "La contraseña necesita de 8 a 63 caracteres",
   "The recorder exited with code %1.": "El grabador terminó con el código %1.",
   "The rules changed outside this screen": "Las reglas cambiaron fuera de esta pantalla",
   "The rules need your password": "Las reglas piden tu contraseña",

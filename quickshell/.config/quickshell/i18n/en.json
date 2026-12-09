@@ -1039,7 +1039,7 @@
     "The name cannot contain : , or =": "The name cannot contain : , or =",
     "The network name could not be read": "The network name could not be read",
     "The only display on, it cannot be turned off": "The only display on, it cannot be turned off",
-    "The password needs at least 8 characters": "The password needs at least 8 characters",
+    "The password needs 8 to 63 characters": "The password needs 8 to 63 characters",
     "The recorder exited with code %1.": "The recorder exited with code %1.",
     "The rules changed outside this screen": "The rules changed outside this screen",
     "The rules need your password": "The rules need your password",
