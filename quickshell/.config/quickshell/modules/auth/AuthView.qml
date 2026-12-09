@@ -2,6 +2,7 @@ import QtQuick
 import qs.components
 import qs.config
 import qs.services
+import "../../services/CommandHighlight.js" as Highlight
 
 // Password prompt shown by the island in its "auth" mode, for polkit and
 // sudo alike (see services/Auth.qml).
@@ -146,14 +147,24 @@ Item {
                     anchors.margins: Appearance.spacing.sm
                     anchors.leftMargin: Appearance.spacing.md
                     anchors.rightMargin: Appearance.spacing.md
-                    text: Auth.detail
+                    // The sudo command in colors; polkit's action id as is.
+                    textFormat: Auth.kind === "sudo" ? Text.StyledText : Text.PlainText
+                    text: Auth.kind === "sudo" ? Highlight.markup(Auth.detail, {
+                        command: String(Colors.primary),
+                        option: String(Colors.foregroundMuted),
+                        string: String(Colors.green),
+                        operator: String(Colors.red),
+                        path: String(Colors.secondary)
+                    }, 300) : Auth.detail
                     color: Colors.foreground
                     font.family: Appearance.font.mono
                     font.weight: Font.Bold
                     font.pixelSize: Appearance.font.size.normal
                     wrapMode: Text.WrapAnywhere
-                    maximumLineCount: 4
-                    elide: Text.ElideRight
+                    // Never cut what is about to run as root: long commands
+                    // are shortened by markup(), which says how much.
+                    maximumLineCount: Auth.kind === "sudo" ? 12 : 4
+                    elide: Auth.kind === "sudo" ? Text.ElideNone : Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                     renderType: Text.NativeRendering
                 }
