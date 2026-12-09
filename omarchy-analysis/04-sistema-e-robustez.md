@@ -31,6 +31,12 @@ a sessão toda. Antes disso é preciso lançar os apps em scopes (`uwsm`, ou
 `systemd-run --user --scope` no launcher e nos atalhos). Alternativa sem essa mudança:
 `earlyoom`, que mata só o maior processo. Com 5,5 GB de RAM, `earlyoom` vale a pena.
 
+### Seu Wi-Fi (Realtek 8822CE)
+No boot de hoje o kernel registrou mais de 200 linhas do `rtw88` (`failed to write TX skb`,
+`failed to do dpk calibration`). A correção usual é desligar o sono profundo e o ASPM do driver:
+está no `system-tweaks.sh`, aplicada só se o módulo `rtw88_8822ce` existir. Gasta um pouco mais
+de bateria. Compare com `journalctl -b -k | grep -c rtw88` antes e depois.
+
 ## Proteções durante atualização
 - **Guarda de reload:** hook do pacman pausa o auto-reload do Hyprland durante a transação,
   para não carregar config pela metade. Para nós só importa quando houver pacote próprio.

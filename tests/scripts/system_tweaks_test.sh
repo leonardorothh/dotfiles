@@ -12,6 +12,18 @@ mkdir -p "$dir/etc/security"
 printf '# deny = 3\nsilent\n' >"$faillock"
 cp "$faillock" "$dir/original"
 
+realtek=$dir/etc/modprobe.d/50-atol-rtw88.conf
+ROOT=$dir sh "$script" --apply >/dev/null
+check "no Realtek card: no driver options" not test -e "$realtek"
+mkdir -p "$dir/sys/module/rtw88_8822ce"
+ROOT=$dir sh "$script" --apply >/dev/null
+check "Realtek card: driver options" grep -q disable_lps_deep=Y "$realtek"
+rm -r "$dir/sys"
+ROOT=$dir sh "$script" --revert >/dev/null
+check "revert removes them without the card" not test -e "$realtek"
+rm -rf "$dir/etc/systemd" "$dir/etc/NetworkManager" "$dir/etc/modprobe.d"
+cp "$dir/original" "$faillock"
+
 check "show succeeds" sh -c "ROOT=$dir sh '$script' >'$dir/out'"
 check "show changes nothing" cmp -s "$faillock" "$dir/original"
 check "show writes no files" not test -e "$dir/etc/systemd"

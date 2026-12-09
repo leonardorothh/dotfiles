@@ -83,6 +83,16 @@ file NetworkManager/dispatcher.d/50-atol-resync-time 755 "correct the clock as s
 exit 0
 CONF
 
+# Hardware fixes: each one first asks whether the hardware is here.
+# Realtek 8822CE: "failed to write TX skb" and "failed to do dpk calibration"
+# with its power saving on.
+if [ "$mode" = revert ] || [ -d "${root:-}/sys/module/rtw88_8822ce" ]; then
+    file modprobe.d/50-atol-rtw88.conf 644 "Realtek 8822CE Wi-Fi: no deep sleep (driver errors, dropped links)" <<'CONF'
+options rtw88_core disable_lps_deep=Y
+options rtw88_pci disable_aspm=Y
+CONF
+fi
+
 # faillock has no drop-in folder.
 faillock=$etc/security/faillock.conf
 strip_block() { sed "/^$mark_begin\$/,/^$mark_end\$/d" "$faillock"; }
