@@ -22,6 +22,18 @@ take_lock() { exec 9>"$lock" && flock -w 2 9; }
 release_lock() { exec 9>&-; }
 notify() { notify-send -a "System update" -h boolean:x-rice-show-summary:true "$@"; }
 has() { command -v "$1" >/dev/null; }
+safety() { sh "$dir/update-safety.sh" "$@" 9>&-; }
+
+# Shown after an update that went through.
+after_update() {
+    if safety reboot; then
+        notify -u critical "$(_t "Restart the computer")" "$(_t "The kernel was updated: some devices only work again after a restart.")"
+    fi
+    aside=$(safety pacnew)
+    if [ -n "$aside" ]; then
+        notify "$(_t "Configuration files to review")" "$aside"
+    fi
+}
 
 open_terminal() {
     terminal="${RICE_TERMINAL:-$(_app terminal kitty)}"
@@ -50,12 +62,14 @@ case $1 in
     else
         # The shell only watches the lock once it knows about the run.
         qs ipc call updates probe 9>&-
+        safety backup >/dev/null
         if [ "$1" = --run-aur ]; then
             yay -Sua 9>&-
         else
             yay -Syu 9>&-
             # Also after a failed or cancelled yay run.
             has flatpak && flatpak update 9>&-
+            after_update
         fi
     fi
     release_lock
@@ -68,7 +82,16 @@ esac
 take_lock || exit 1
 mkdir -p "$(dirname "$log")"
 : >"$log"
+if ! safety space; then
+    notify -u critical "$(_t "System update failed")" "$(_t "Not enough free disk space")"
+    release_lock
+    exit 1
+fi
 notify "$(_t "Update started")"
+safety backup >>"$log" 2>&1 || echo "backup of the package lists failed" >>"$log"
+if ! safety snapshot >>"$log" 2>&1; then
+    notify -u critical "$(_t "No snapshot before this update")" "$(_t "Details in %1" "$log")"
+fi
 
 failed=
 SUDO_ASKPASS="$dir/askpass.sh" sudo -A pacman -Syu --noconfirm >>"$log" 2>&1 9>&- || failed=1
@@ -101,10 +124,13 @@ if [ -n "$failed" ]; then
     offer_terminal --run -u critical "$(_t "System update failed")" "$(_t "Details in %1" "$log")"
     exit 1
 elif [ -n "$aur" ]; then
+    after_update
     offer_terminal --run-aur "$(_t "System updated, AUR updates pending")"
 elif [ -n "$aur_unknown" ]; then
+    after_update
     offer_terminal --run-aur "$(_t "System updated, could not check the AUR")" "$(_t "Details in %1" "$log")"
 else
     notify "$(_t "System updated")"
+    after_update
 fi
 exit 0
