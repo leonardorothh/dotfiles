@@ -459,3 +459,15 @@ English, Portuguese and Spanish, chosen in Settings > User, applied live. Plan: 
 - Not checked on the projector: Settings > Displays changes with Keep/Revert, canvas drag, brightness, lid close.
 - Enterprise Wi-Fi: tested (user).
 - Pending: only the UFFS Wi-Fi sign-in test (checklist under "Network block, batch 2").
+
+## Omarchy parity session (2026-12-09)
+Analysis in `omarchy-analysis/` (quattro branch). Branch `feat/omarchy-parity`.
+- Network: Wi-Fi secrets on nmcli's stdin, failed new profiles removed, `sae` for WPA3-only, 8-63 check.
+- Bluetooth: audio output follows a new device, leaked scans stopped, unnamed devices hidden.
+- Displays: reload with backoff when a screen comes up with no mode.
+- Updates: `scripts/update-safety.sh` (space, package list backup, Timeshift, reboot and pacnew notices).
+- `CrashWatch` (journal), sudo command highlight, screensaver (off by default), `tools/system-tweaks.sh`, `packages/`.
+- `tests/run-all.sh` runs everything but the live tests.
+- Not verified with hardware: joining a new or wrong-password network, a headset connecting, a modeless screen,
+  a real update with the new steps, the idle start of the screensaver.
+
