@@ -4,6 +4,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
+import Quickshell.Services.Pipewire
+import "BluetoothLogic.js" as L
 
 // Bluetooth adapter power, device lists and device actions (BlueZ). The
 // control center tile uses `icon`, `status` and `toggle()`; the settings
@@ -37,13 +39,8 @@ Singleton {
             return a.connected ? -1 : 1;
         return displayName(a).localeCompare(displayName(b));
     })
-    // Unpaired devices found by the scan: named first, then by name.
-    readonly property var others: Bluetooth.devices.values.filter(d => !d.paired).sort((a, b) => {
-        const an = !!a.name, bn = !!b.name;
-        if (an !== bn)
-            return an ? -1 : 1;
-        return displayName(a).localeCompare(displayName(b));
-    })
+    // Unpaired devices found by the scan, those with a real name, by name.
+    readonly property var others: Bluetooth.devices.values.filter(d => !d.paired && (d.pairing || L.hasHumanName(d))).sort((a, b) => displayName(a).localeCompare(displayName(b)))
 
     // Last failed action, shown under the device row (address).
     property string lastError: ""
@@ -129,6 +126,8 @@ Singleton {
             return;
         _wantScan = on && adapter.enabled;
         _scanTries = 0;
+        if (_wantScan)
+            _owesStop = true;
         if (on && !adapter.enabled)
             return;
         // Visible for as long as the page is open (BlueZ default: 180 s).
@@ -150,6 +149,24 @@ Singleton {
     readonly property bool scanWanted: _wantScan
     property int _scanTries: 0
 
+    // BlueZ may confirm a start after the page is gone, and ends a long
+    // discovery by itself: follow what the adapter reports. `_owesStop`
+    // keeps a scan another program started out of this.
+    property bool _owesStop: false
+    Connections {
+        target: root.adapter
+        function onDiscoveringChanged() {
+            const on = root.adapter.discovering;
+            if (on === root._wantScan) {
+                if (!on)
+                    root._owesStop = false;
+            } else if (root._wantScan || root._owesStop) {
+                root._scanTries = 0;
+                scanRetry.restart();
+            }
+        }
+    }
+
     function _syncScan() {
         if (!adapter || scanRetry.running)
             return;
@@ -165,6 +182,46 @@ Singleton {
         id: scanRetry
         interval: 700
         onTriggered: root._syncScan()
+    }
+
+    // A headset or speaker that connects becomes the default output.
+    // WirePlumber only does that until an output has been chosen by hand.
+    readonly property var _audioConnected: connected.filter(d => L.isAudio(d)).map(d => d.address)
+    property var _audioBefore: []
+    property string _audioWanted: ""
+    property int _audioTries: 0
+    // Devices already connected when the shell starts are not news.
+    property bool _settled: false
+
+    on_AudioConnectedChanged: {
+        const fresh = L.arrived(_audioBefore, _audioConnected);
+        _audioBefore = _audioConnected;
+        if (!_settled || fresh.length === 0)
+            return;
+        _audioWanted = fresh[fresh.length - 1];
+        _audioTries = 0;
+        audioSwitch.restart();
+    }
+
+    Timer {
+        interval: 5000
+        running: true
+        onTriggered: root._settled = true
+    }
+
+    // The sound node shows up a moment after BlueZ says connected.
+    Timer {
+        id: audioSwitch
+        interval: 500
+        onTriggered: {
+            if (!root._audioConnected.includes(root._audioWanted))
+                return;
+            const sink = L.sinkFor(Pipewire.nodes.values, root._audioWanted);
+            if (sink)
+                Pipewire.preferredDefaultAudioSink = sink;
+            else if (++root._audioTries < 10)
+                restart();
+        }
     }
 
     // The adapter's name is read-only in Quickshell: set the BlueZ alias.
