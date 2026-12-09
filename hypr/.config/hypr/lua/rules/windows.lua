@@ -71,7 +71,7 @@ hl.window_rule({
 -- Small utility apps float and center at the size they ask for.
 hl.window_rule({
     name   = "utility-apps",
-    match  = { class = "^(org\\.pulseaudio\\.pavucontrol|pavucontrol|\\.?blueman-manager(-wrapped)?|nm-connection-editor|org\\.gnome\\.Calculator|qalculate-gtk|org\\.gnome\\.NautilusPreviewer)$" },
+    match  = { class = "^(atolcalc|org\\.pulseaudio\\.pavucontrol|pavucontrol|\\.?blueman-manager(-wrapped)?|nm-connection-editor|org\\.gnome\\.Calculator|qalculate-gtk|org\\.gnome\\.NautilusPreviewer)$" },
     float  = true,
     center = true,
 })
