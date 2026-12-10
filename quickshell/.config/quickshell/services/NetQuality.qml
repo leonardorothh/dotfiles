@@ -168,7 +168,8 @@ Singleton {
     // The route can change while the page stays open (roaming, cable).
     Timer {
         running: root.active
-        interval: 5000
+        // Sooner while there is none: DHCP may finish after the link is up.
+        interval: root.gateway === "" ? 1000 : 5000
         repeat: true
         onTriggered: {
             Network.refreshWired();

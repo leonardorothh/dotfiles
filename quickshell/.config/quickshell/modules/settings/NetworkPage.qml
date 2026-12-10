@@ -32,6 +32,10 @@ Column {
     property bool holding: false
     property string listSsid: "" // left out of the list
     property real heldHeight: 0
+    // Cards on screen when the hold began: they stay while the link is down,
+    // so the held height is not left blank.
+    property bool heldCurrent: false
+    property bool heldQuality: false
 
     // Released later: a failed attempt reopens its form right after.
     onEngagedChanged: engaged ? holding = true : Qt.callLater(release)
@@ -46,6 +50,8 @@ Column {
     onHoldingChanged: {
         if (holding) {
             heldHeight = above.implicitHeight;
+            heldCurrent = Network.activeWifi !== null;
+            heldQuality = NetQuality.ifname !== "";
             scanTime.stop();
             scanning = false;
         } else {
@@ -193,14 +199,16 @@ Column {
             }
             SettingRow {
                 id: currentRow
-                visible: Network.activeWifi !== null
+                readonly property bool linked: Network.activeWifi !== null
+                visible: linked || (root.holding && root.heldCurrent)
                 readonly property string key: "current:" + (root.currentSaved?.uuid ?? "")
                 readonly property string qrKey: "qr:current:" + (root.currentSaved?.uuid ?? "")
                 icon: Network.signalIcon(Network.signal)
                 iconColor: Colors.primary
-                label: Network.ssid
-                description: I18n.tr("Connected · %1 · %2 %").arg(Network.securityLabel(Network.activeWifi)).arg(Math.round(Network.signal * 100))
+                label: linked ? Network.ssid : (Network.busy || root.listSsid)
+                description: linked ? I18n.tr("Connected · %1 · %2 %").arg(Network.securityLabel(Network.activeWifi)).arg(Math.round(Network.signal * 100)) : (Network.busy !== "" ? I18n.tr("Connecting…") : I18n.tr("Not connected"))
                 control: Row {
+                    visible: currentRow.linked
                     spacing: Appearance.spacing.sm
                     PillButton {
                         text: I18n.tr("Disconnect")
@@ -309,6 +317,7 @@ Column {
         QualityCard {
             width: parent.width
             active: root.shown
+            hold: root.holding && root.heldQuality
         }
     }
 

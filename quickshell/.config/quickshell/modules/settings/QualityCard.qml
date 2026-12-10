@@ -10,9 +10,10 @@ SettingsCard {
     id: root
 
     property bool active: true
+    property bool hold: false // stay on screen while the link is down
 
     title: I18n.tr("Connection quality")
-    visible: NetQuality.ifname !== ""
+    visible: NetQuality.ifname !== "" || hold
 
     Binding {
         target: NetQuality
