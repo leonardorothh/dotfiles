@@ -28,7 +28,7 @@ Pasta `omarchy-analysis/`: rede, Bluetooth, monitores, sistema, atualizações e
 ### Novidades
 - Aviso quando um programa trava ou é morto por falta de memória (Configurações > Notificações).
 - Destaque de sintaxe no comando do prompt de `sudo`.
-- Protetor de tela próprio, **desligado por padrão** (Configurações > Energia).
+- Protetor de tela próprio em ASCII, ligado por padrão aos 2,5 minutos (Configurações > Energia).
   Para ver agora: `qs ipc call screensaver start`.
 - `tools/system-tweaks.sh`: ajustes de `/etc`, só mostra se rodado sem argumentos.
 - `packages/core.txt` e `optional.txt`.

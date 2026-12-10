@@ -471,3 +471,9 @@ Analysis in `omarchy-analysis/` (quattro branch). Branch `feat/omarchy-parity`.
 - Not verified with hardware: joining a new or wrong-password network, a headset connecting, a modeless screen,
   a real update with the new steps, the idle start of the screensaver.
 
+
+## ASCII screensaver (2026-12-10)
+- Atol mark and name in block characters, clock and date; the 37 TerminalTextEffects effects redrawn in
+  `services/ScreensaverEffects.js`, picked at random as on omarchy.org/screensaver.
+- On by default after 2.5 minutes idle (Omarchy's 150 s); lock stays at 5.
+- Verified by the user (2026-12-10): it starts on its own by idle time.

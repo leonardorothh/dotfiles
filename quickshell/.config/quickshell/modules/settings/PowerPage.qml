@@ -13,7 +13,7 @@ Column {
 
     spacing: Appearance.spacing.xl
 
-    readonly property var minuteOptions: [0, 1, 2, 3, 4, 5, 10, 15, 30, 60]
+    readonly property var minuteOptions: [0, 1, 2, 2.5, 3, 4, 5, 10, 15, 30, 60]
     readonly property var actions: [
         {
             value: "none",
@@ -38,7 +38,7 @@ Column {
     ]
 
     function minutesLabel(m) {
-        return m === 0 ? I18n.tr("Never") : (m === 1 ? I18n.tr("1 minute") : I18n.tr("%1 minutes").arg(m));
+        return m === 0 ? I18n.tr("Never") : (m === 1 ? I18n.tr("1 minute") : I18n.tr("%1 minutes").arg(Number.isInteger(m) ? m : Number(m).toLocaleString(I18n.locale, "f", 1)));
     }
     function actionLabel(v) {
         return actions.find(a => a.value === v)?.label ?? v;

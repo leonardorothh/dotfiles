@@ -40,7 +40,15 @@ Singleton {
         id: screenMonitor
         active: !Caffeine.enabled
         seconds: Settings.idle.screenOffMinutes * 60
-        onIsIdleChanged: isIdle ? Session.screensOff() : Session.screensOn()
+        onIsIdleChanged: {
+            if (!isIdle) {
+                Session.screensOn();
+                return;
+            }
+            // Nothing to animate on a dark screen (matters with lock off).
+            Screensaver.stop();
+            Session.screensOff();
+        }
     }
 
     IdleTimer {
