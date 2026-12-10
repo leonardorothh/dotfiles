@@ -108,6 +108,12 @@ run "$script" --run
 check "full terminal run tells the shell" called "^qs ipc call updates probe$"
 
 setup
+stub yay 'echo " -> request failed" >&2; exit 1'
+run "$script" --run
+check "repositories updated with unreachable AUR" called "^sudo pacman -Syu$"
+check "AUR updated on its own" called "^yay -Sua$"
+
+setup
 stub yay 'echo " -> error: request failed" >&2; exit 1'
 run "$script"
 check "unreachable AUR is not called updated" called "^notify-send .*System updated, could not check the AUR"

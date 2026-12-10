@@ -66,8 +66,11 @@ case $1 in
         if [ "$1" = --run-aur ]; then
             yay -Sua 9>&-
         else
-            yay -Syu 9>&-
-            # Also after a failed or cancelled yay run.
+            # pacman first, on its own: `yay -Syu` stops before the
+            # repositories when the AUR does not answer.
+            sudo pacman -Syu 9>&-
+            has yay && yay -Sua 9>&-
+            # Also after a failed or cancelled run.
             has flatpak && flatpak update 9>&-
             after_update
         fi
