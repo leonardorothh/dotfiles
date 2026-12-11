@@ -32,7 +32,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "rice" / ".local" / "share" / "icons"
 
 GRID = 32
-XCURSOR_SIZES = (24, 32, 48, 64)
+# Every step of the cursor size slider (16-48), plus 64 for scaled screens. An
+# XCursor client (XWayland) falls back to the nearest size it finds, so a gap
+# here shows up as the cursor changing size over those windows.
+XCURSOR_SIZES = (16, 20, 24, 28, 32, 36, 40, 44, 48, 64)
 FRAMES = 24
 FRAME_MS = 42  # one turn of the busy ring per second
 
