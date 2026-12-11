@@ -19,12 +19,15 @@ Item {
 
     signal selected(string value)
 
+    property bool _byMouse: false
+
     implicitWidth: 200
     implicitHeight: 28
     activeFocusOnTab: tabStop
 
     Keys.onPressed: event => {
         if (tabStop && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Down].includes(event.key)) {
+            _byMouse = false;
             popup.open();
             event.accepted = true;
         }
@@ -33,8 +36,9 @@ Item {
     function pick(value) {
         selected(value);
         popup.close();
+        // Back to the button, without a ring after a mouse pick.
         if (tabStop)
-            forceActiveFocus();
+            _byMouse ? ring.byMouse() : forceActiveFocus();
     }
 
     FocusRing {
@@ -70,6 +74,7 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: {
+                root._byMouse = true;
                 if (root.tabStop)
                     ring.byMouse();
                 popup.opened ? popup.close() : popup.open();
@@ -103,7 +108,9 @@ Item {
         height: Math.min(wanted, room)
         padding: 6
         focus: true
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        // A press on the button itself is left to the button, which closes
+        // the list; "outside" would close it and the click open it again.
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
 
         onOpened: {
             filter.text = "";

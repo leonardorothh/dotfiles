@@ -74,6 +74,7 @@ Column {
                 // The shortcut that opens it, as the user has it.
                 description: Input.shortcuts.find(s => s.id === modelData.bind && !s.disabled)?.keys ?? ""
                 control: Dropdown {
+                    tabStop: true
                     width: 240
                     popupHeight: 280
                     searchable: kindRow.choices.length > 8
@@ -121,6 +122,9 @@ Column {
             if (code === 0 && adding) {
                 name.text = "";
                 address.text = "";
+                // Done: no field stays focused.
+                if (name.inputFocus || address.inputFocus)
+                    root.forceActiveFocus();
             }
             list.running = true;
         }
@@ -155,17 +159,22 @@ Column {
                     spacing: Appearance.spacing.sm
                     TextField {
                         id: name
+                        tabStop: true
                         width: 160
                         placeholder: I18n.tr("Name")
                         onAccepted: root.add()
+                        onCanceled: root.forceActiveFocus()
                     }
                     TextField {
                         id: address
+                        tabStop: true
                         width: 260
                         placeholder: "https://example.com"
                         onAccepted: root.add()
+                        onCanceled: root.forceActiveFocus()
                     }
                     PillButton {
+                        tabStop: true
                         anchors.verticalCenter: parent.verticalCenter
                         text: change.running && change.adding ? I18n.tr("Adding…") : I18n.tr("Add")
                         highlighted: true
@@ -191,6 +200,7 @@ Column {
                 label: modelData.name
                 description: modelData.url
                 control: PillButton {
+                    tabStop: true
                     text: I18n.tr("Remove")
                     accent: Colors.red
                     onClicked: root.remove(modelData.name)

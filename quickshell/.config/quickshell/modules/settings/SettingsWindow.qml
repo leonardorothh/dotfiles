@@ -265,6 +265,38 @@ Scope {
                 color: Colors.alpha(Colors.background, Appearance.settings.backgroundOpacity)
                 focus: true
 
+                // Under everything: a click on nothing leaves a text field.
+                MouseArea {
+                    anchors.fill: parent
+                    onPressed: frame.forceActiveFocus()
+                }
+
+                // What has the keyboard is kept on screen (Tab).
+                readonly property Item focused: Window.activeFocusItem
+                onFocusedChanged: Qt.callLater(revealFocused)
+                function revealFocused() {
+                    let item = focused;
+                    while (item && item !== page.item)
+                        item = item.parent;
+                    if (!item || focused === page.item)
+                        return;
+                    const y = focused.mapToItem(scroller.contentItem, 0, 0).y;
+                    const margin = Appearance.spacing.xl * 2;
+                    if (y - margin < scroller.contentY)
+                        scroller.contentY = Math.max(0, y - margin);
+                    else if (y + focused.height + margin > scroller.contentY + scroller.height)
+                        scroller.contentY = Math.min(scroller.contentHeight - scroller.height, y + focused.height + margin - scroller.height);
+                }
+
+                // Tab with the keyboard nowhere yet: the page's first control.
+                Keys.onTabPressed: event => {
+                    const first = page.item?.nextItemInFocusChain(true);
+                    if (first && !(focused?.activeFocusOnTab ?? false))
+                        first.forceActiveFocus(Qt.TabFocusReason);
+                    else
+                        event.accepted = false;
+                }
+
                 Keys.onEscapePressed: ShellState.settingsOpen = false
                 Keys.onPressed: event => {
                     // Ctrl+F or "/" jumps to search.

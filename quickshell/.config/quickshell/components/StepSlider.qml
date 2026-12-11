@@ -19,9 +19,25 @@ Item {
     signal committed(real value)
 
     readonly property int steps: Math.max(1, Math.round((to - from) / stepSize))
-    readonly property real shown: area.pressed ? _drag : Math.max(from, Math.min(to, value))
+    readonly property real shown: area.pressed ? _drag : hold.running ? _held : Math.max(from, Math.min(to, value))
     readonly property real fraction: (shown - from) / (to - from)
     property real _drag: value
+
+    // What was just picked stays on screen until `value` reports it: some
+    // targets (the backlight) are applied by a program and read back later,
+    // and the knob would jump back to the old place meanwhile.
+    property real _held: 0
+    function _commit(v) {
+        _held = v;
+        hold.restart();
+        committed(v);
+    }
+    onValueChanged: if (hold.running && Math.abs(value - _held) < stepSize / 2)
+        hold.stop()
+    Timer {
+        id: hold
+        interval: 1500
+    }
 
     implicitHeight: 22
 
@@ -113,11 +129,11 @@ Item {
             }
         }
         onPressed: mouse => {
-            root._drag = root.value;
+            root._drag = root.shown;
             pick(mouse.x);
         }
         onPositionChanged: mouse => pick(mouse.x)
-        onReleased: root.committed(root._drag)
+        onReleased: root._commit(root._drag)
     }
 
     // Scroll up (wheel or touchpad) raises the value by one step per wheel
@@ -137,9 +153,9 @@ Item {
             if (steps === 0)
                 return;
             root._wheelAcc -= steps * 120;
-            const v = Math.max(root.from, Math.min(root.to, root.value + steps * root.stepSize));
-            if (v !== root.value)
-                root.committed(v);
+            const v = Math.max(root.from, Math.min(root.to, root.shown + steps * root.stepSize));
+            if (v !== root.shown)
+                root._commit(v);
         }
     }
 }
