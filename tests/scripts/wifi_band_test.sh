@@ -153,7 +153,7 @@ check "silent router gone exit" [ $rc -eq 3 ]
 check "silent router gone reverted" band_is ""
 
 setup
-exec 8>"$dir/run/rice-wifi-band.lock"
+exec 8>"$dir/run/atol-wifi-band.lock"
 flock -n 8
 run uuid-1 wlan0 a; rc=$?
 check "busy" [ $rc -eq 6 ]

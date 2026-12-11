@@ -9,7 +9,7 @@
 : "${I18N_DIR:=${0%/*}/../i18n}"
 
 _i18n_code=""
-_i18n_store="${XDG_CONFIG_HOME:-$HOME/.config}/rice/settings/language.json"
+_i18n_store="${XDG_CONFIG_HOME:-$HOME/.config}/atol/settings/language.json"
 [ -r "$_i18n_store" ] && _i18n_code=$(jq -r '.code // empty' "$_i18n_store" 2> /dev/null)
 [ -n "$_i18n_code" ] || _i18n_code=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}
 case $_i18n_code in

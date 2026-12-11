@@ -861,7 +861,7 @@ Singleton {
     property string ipv4Message: ""
 
     function _revertUnit(uuid) {
-        return "rice-net-revert-" + uuid;
+        return "atol-net-revert-" + uuid;
     }
 
     // Applies cfg. On the active connection a systemd user timer reverts
@@ -939,14 +939,14 @@ Singleton {
 
     // Rebuilds pendingRevert from the armed timers (after a shell restart).
     function refreshRevert() {
-        run(["systemctl", "--user", "list-timers", "rice-net-revert-*", "--output=json", "--no-pager"], (ok, text) => {
+        run(["systemctl", "--user", "list-timers", "atol-net-revert-*", "--output=json", "--no-pager"], (ok, text) => {
             let list = [];
             try {
                 list = ok ? JSON.parse(text) : [];
             } catch (e) {}
-            const t = list.find(x => x.unit?.startsWith("rice-net-revert-") && x.next);
+            const t = list.find(x => x.unit?.startsWith("atol-net-revert-") && x.next);
             pendingRevert = t ? {
-                uuid: t.unit.replace(/^rice-net-revert-/, "").replace(/\.timer$/, ""),
+                uuid: t.unit.replace(/^atol-net-revert-/, "").replace(/\.timer$/, ""),
                 deadline: Math.floor(t.next / 1000)
             } : null;
         });

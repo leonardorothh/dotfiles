@@ -23,7 +23,7 @@ PanelWindow {
     color: "transparent"
     mask: Region {}
 
-    WlrLayershell.namespace: "rice-identify"
+    WlrLayershell.namespace: "atol-identify"
     WlrLayershell.layer: WlrLayer.Overlay
 
     Rectangle {

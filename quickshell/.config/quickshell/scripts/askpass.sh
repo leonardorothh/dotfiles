@@ -20,7 +20,7 @@ ask_tty() {
 
 [ -n "$WAYLAND_DISPLAY" ] && command -v qs >/dev/null 2>&1 || ask_tty
 
-dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/rice-askpass"
+dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/atol-askpass"
 mkdir -p -m 700 "$dir" || ask_tty
 fifo=$(mktemp -u "$dir/req.XXXXXXXX")
 mkfifo -m 600 "$fifo" || ask_tty

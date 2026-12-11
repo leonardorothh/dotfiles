@@ -22,7 +22,7 @@ Item {
         x.send();
         return JSON.parse(x.responseText);
     }
-    readonly property var defs: readJson("../../rice/.config/rice/defaults/bar.json")
+    readonly property var defs: readJson("../../atol/.config/atol/defaults/bar.json")
 
     Component.onCompleted: {
         const d = defs;

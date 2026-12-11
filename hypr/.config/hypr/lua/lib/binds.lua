@@ -1,6 +1,6 @@
 -- ~/.config/hypr/lua/lib/binds.lua
 -- Every keybind goes through this helper so it has a stable id, a readable
--- name and category. The catalog is exported to ~/.cache/rice/binds.json for
+-- name and category. The catalog is exported to ~/.cache/atol/binds.json for
 -- the shell's Settings window, and the shell changes binds live through
 -- `hyprctl eval 'require("lib.binds").rebind(...)'` (same Lua state).
 -- Saved overrides and custom binds are applied by config/settings.lua.
@@ -187,7 +187,7 @@ end
 -- without the shell (and tells the shell, if it runs), so a dead shell never
 -- traps the keyboard. Lid, power button and other XF86 hardware keys keep
 -- working there (they cannot be recorded as a shortcut).
-local CAPTURE = "rice_capture"
+local CAPTURE = "atol_capture"
 local capture_defined = false
 
 function M.begin_capture()
@@ -236,7 +236,7 @@ function M.catalog()
 end
 
 function M.export(path)
-    path = path or (os.getenv("HOME") .. "/.cache/rice/binds.json")
+    path = path or (os.getenv("HOME") .. "/.cache/atol/binds.json")
     local ok, err = require("lib.json").write(path, M.catalog())
     if not ok then print("binds.lua: " .. err) end
     return ok

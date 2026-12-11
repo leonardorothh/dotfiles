@@ -7,10 +7,10 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 runner=$repo/quickshell/.config/quickshell/scripts/run-migrations.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-cfg=$tmp/.config/rice
-state=$tmp/.local/state/rice
+cfg=$tmp/.config/atol
+state=$tmp/.local/state/atol
 mkdir -p "$cfg/migrations" "$cfg/defaults" "$cfg/settings"
-cp "$repo"/rice/.config/rice/migrations/*-prune-defaults.sh "$cfg/migrations/"
+cp "$repo"/atol/.config/atol/migrations/*-prune-defaults.sh "$cfg/migrations/"
 run() { HOME="$tmp" XDG_STATE_HOME="" sh "$runner"; }
 fail() { echo "FAIL $1"; exit 1; }
 same() { python3 -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1])) != json.loads(sys.argv[2]))' "$1" "$2"; }
@@ -35,7 +35,7 @@ run || fail "second run"
 
 # A failure stops the run and leaves no marker; later ones wait.
 echo 'exit 3' >"$cfg/migrations/2000000000-fails.sh"
-echo ': >"$RICE_STATE/after"' >"$cfg/migrations/2000000001-after.sh"
+echo ': >"$ATOL_STATE/after"' >"$cfg/migrations/2000000001-after.sh"
 if run 2>"$tmp/err"; then fail "failure not reported"; fi
 grep -q "2000000000-fails failed (exit 3)" "$tmp/err" || fail "failure message"
 [ ! -e "$state/migrations/2000000000-fails" ] || fail "marker after failure"

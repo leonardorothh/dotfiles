@@ -5,7 +5,7 @@
 #
 # http/https/socks are "host:port" or "" (unset); ignore is a comma list.
 # - gsettings org.gnome.system.proxy (GTK apps, Firefox, GIO).
-# - Manual: ~/.config/environment.d/90-rice-proxy.conf with http_proxy,
+# - Manual: ~/.config/environment.d/90-atol-proxy.conf with http_proxy,
 #   https_proxy, all_proxy, no_proxy (+ upper case), and the same variables
 #   in the systemd user manager and the D-Bus activation environment, so
 #   newly started services and apps see them. none/auto remove the file and
@@ -64,7 +64,10 @@ set_hostport org.gnome.system.proxy.socks "$socks"
 # Mode last: a failure above leaves the previous mode in force.
 gs org.gnome.system.proxy mode "$mode"
 
-envfile=${XDG_CONFIG_HOME:-$HOME/.config}/environment.d/90-rice-proxy.conf
+envfile=${XDG_CONFIG_HOME:-$HOME/.config}/environment.d/90-atol-proxy.conf
+# The file's name until 2026-12-11.
+old_envfile=${envfile%/*}/90-rice-proxy.conf
+[[ ! -f $old_envfile ]] || mv -f "$old_envfile" "$envfile"
 names=(http_proxy https_proxy all_proxy no_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY)
 
 pairs=()
@@ -77,7 +80,7 @@ if [[ $mode == manual ]]; then
 
     mkdir -p "${envfile%/*}" || fail "cannot create ${envfile%/*}"
     {
-        echo "# Written by the rice shell (Settings > Network > Proxy). Do not edit."
+        echo "# Written by the Atol shell (Settings > Network > Proxy). Do not edit."
         printf '%s\n' "${pairs[@]}"
     } >"$envfile" || fail "cannot write $envfile"
 

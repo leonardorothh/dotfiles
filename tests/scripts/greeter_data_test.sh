@@ -12,13 +12,13 @@ check() { [ "$2" = "$3" ] && echo "PASS $1" || { echo "FAIL $1: expected '$3', g
 
 user=ana
 real=$tmp/real
-mkdir -p "$real/rice/defaults" "$real/rice/settings" "$real/rice/themes/mine" "$real/.cache/matugen" "$tmp/data"
-cp "$here/../../rice/.config/rice/defaults/"*.json "$real/rice/defaults/"
-printf '{"name":"mine","variant":"night"}' >"$real/rice/settings/theme.json"
-printf '{"m":1}' >"$real/rice/themes/mine/night.json"
+mkdir -p "$real/atol/defaults" "$real/atol/settings" "$real/atol/themes/mine" "$real/.cache/matugen" "$tmp/data"
+cp "$here/../../atol/.config/atol/defaults/"*.json "$real/atol/defaults/"
+printf '{"name":"mine","variant":"night"}' >"$real/atol/settings/theme.json"
+printf '{"m":1}' >"$real/atol/themes/mine/night.json"
 printf '{"c":1}' >"$real/.cache/matugen/colors.json"
-printf '{"name":"Ana S"}' >"$real/rice/settings/profile.json"
-printf '{"layouts":[{"layout":"br","variant":""}],"repeatRate":50}' >"$real/rice/settings/input.json"
+printf '{"name":"Ana S"}' >"$real/atol/settings/profile.json"
+printf '{"layouts":[{"layout":"br","variant":""}],"repeatRate":50}' >"$real/atol/settings/input.json"
 printf 'picture' >"$real/.face"
 printf 'wall' >"$tmp/wall.jpg"
 sync() { HOME=$real XDG_CONFIG_HOME=$real USER=$user LANG=pt_BR.UTF-8 LC_MESSAGES= ATOL_GREETER_DIR=$tmp/data sh "$scripts/greeter-sync.sh" "$1"; }
@@ -45,14 +45,14 @@ check "unmarked home is refused" "$(ls -A "$home")" ""
 touch "$home/.atol-greeter-home"
 load $user
 check "accents" "$(cat "$home/.cache/matugen/colors.json")" '{"c":1}'
-check "own theme" "$(cat "$home/.config/rice/themes/mine/night.json")" '{"m":1}'
-check "language" "$(jq -r .code "$home/.config/rice/settings/language.json")" pt
-check "keyboard" "$(jq -r '.layouts[0].layout' "$home/.config/rice/settings/input.json")" br
+check "own theme" "$(cat "$home/.config/atol/themes/mine/night.json")" '{"m":1}'
+check "language" "$(jq -r .code "$home/.config/atol/settings/language.json")" pt
+check "keyboard" "$(jq -r '.layouts[0].layout' "$home/.config/atol/settings/input.json")" br
 load someone-else
-check "next user starts clean" "$(cat "$home/.config/rice/settings/theme.json" "$home/.cache/matugen/colors.json")" '{}
+check "next user starts clean" "$(cat "$home/.config/atol/settings/theme.json" "$home/.cache/matugen/colors.json")" '{}
 null'
 load ../x
-check "path in a user name" "$(cat "$home/.config/rice/settings/input.json")" '{}'
+check "path in a user name" "$(cat "$home/.config/atol/settings/input.json")" '{}'
 
 mkdir "$tmp/sessions"
 printf '[Desktop Entry]\nName=Good\nExec=good --run\nDesktopNames=Good;\n[Desktop Action x]\nExec=bad\n' >"$tmp/sessions/good.desktop"

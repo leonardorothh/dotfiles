@@ -7,7 +7,7 @@ import qs.services
 // the pill: app icon and a generic "Notification received". The content is
 // read in the control center (click opens Overview). Critical ones (alarms
 // like the focus timer) show their summary instead, in red. A sender can
-// ask for its summary without the alarm look with the `x-rice-show-summary`
+// ask for its summary without the alarm look with the `x-atol-show-summary`
 // hint (the Claude Code waiting notification).
 Item {
     id: root
@@ -16,7 +16,7 @@ Item {
 
     readonly property bool critical: notification ? Notifs.isCritical(notification) : false
 
-    readonly property bool showSummary: critical || !!notification?.hints["x-rice-show-summary"]
+    readonly property bool showSummary: critical || !!notification?.hints["x-atol-show-summary"]
 
     implicitWidth: Math.max(Appearance.island.notificationWidth, row.implicitWidth + Appearance.spacing.lg * 2)
     implicitHeight: Appearance.island.notificationHeight

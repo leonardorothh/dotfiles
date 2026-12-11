@@ -20,7 +20,7 @@ Singleton {
     // A run of system-update.sh holds its lock.
     property bool updating: false
 
-    readonly property string _lock: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/rice-system-update.lock"
+    readonly property string _lock: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/atol-system-update.lock"
 
     property var _results: ({})
     // A check asked while one was running: its results may predate an update.
@@ -89,7 +89,7 @@ Singleton {
         id: proc
         required property string source
         required property var args
-        command: ["sh", "-c", "command -v \"$1\" >/dev/null || exit 127; exec timeout " + Config.updates.timeoutS + " \"$@\"", "rice-updates", ...args]
+        command: ["sh", "-c", "command -v \"$1\" >/dev/null || exit 127; exec timeout " + Config.updates.timeoutS + " \"$@\"", "atol-updates", ...args]
         stdout: StdioCollector {
             id: out
         }

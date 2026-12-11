@@ -12,8 +12,8 @@ host=ping.archlinux.org
 interval=${PORTAL_INTERVAL:-2}
 timeout=${PORTAL_TIMEOUT:-600}
 run=${XDG_RUNTIME_DIR:-/tmp}
-lock=$run/rice-captive-portal.lock
-state=$run/rice-captive-portal.window
+lock=$run/atol-captive-portal.lock
+state=$run/atol-captive-portal.window
 
 dispatch() { hyprctl dispatch "$1" >/dev/null 2>&1; }
 

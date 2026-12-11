@@ -211,7 +211,7 @@ PanelWindow {
     exclusiveZone: fixed ? gap + thickness : 0
     color: "transparent"
 
-    WlrLayershell.namespace: "rice-dock"
+    WlrLayershell.namespace: "atol-dock"
     WlrLayershell.layer: WlrLayer.Top
     // The keyboard only while a menu is open (Esc closes it).
     WlrLayershell.keyboardFocus: menuItem ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None

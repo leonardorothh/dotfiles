@@ -12,8 +12,11 @@
 root=${DNS_ROOT:-}
 tries=${DNS_TRIES:-30}
 resolv=$root/etc/resolv.conf
-dropin=$root/etc/systemd/resolved.conf.d/50-rice-dns.conf
-state=$root/var/lib/rice-dns
+dropin=$root/etc/systemd/resolved.conf.d/50-atol-dns.conf
+state=$root/var/lib/atol-dns
+# Their names until 2026-12-11.
+old_dropin=$root/etc/systemd/resolved.conf.d/50-rice-dns.conf
+old_state=$root/var/lib/rice-dns
 stub=/run/systemd/resolve/stub-resolv.conf
 probe=archlinux.org
 resolved=systemd-resolved.service
@@ -21,8 +24,10 @@ resolved=systemd-resolved.service
 sockets="systemd-resolved-varlink.socket systemd-resolved-monitor.socket"
 
 if [ "$1" = status ]; then
-    if [ -d "$state" ]; then echo setup=yes; else echo setup=no; fi
-    echo "dns=$(sed -n 's/^DNS=//p' "$dropin" 2>/dev/null)"
+    if [ -d "$state" ] || [ -d "$old_state" ]; then echo setup=yes; else echo setup=no; fi
+    current=$dropin
+    [ -f "$current" ] || current=$old_dropin
+    echo "dns=$(sed -n 's/^DNS=//p' "$current" 2>/dev/null)"
     exit 0
 fi
 
@@ -204,8 +209,19 @@ verdict() {
 # One change at a time: the shell forgets a running one when it reloads.
 lock() {
     mkdir -p "$root/run"
-    exec 9>"$root/run/rice-dns.lock"
+    exec 9>"$root/run/atol-dns.lock"
     flock -n 9 || exit 6
+    rename_old
+}
+
+# Same content under the new names: resolved does not need to hear about it.
+rename_old() {
+    if [ -d "$old_state" ] && [ ! -d "$state" ]; then
+        mv "$old_state" "$state" || exit 3
+    fi
+    if [ -f "$old_dropin" ]; then
+        if [ -f "$dropin" ]; then rm -f "$old_dropin"; else mv "$old_dropin" "$dropin" || exit 3; fi
+    fi
 }
 
 prepare() {
@@ -243,7 +259,7 @@ set)
     done
     lock
     prepare
-    printf '# Written by the rice (Settings > Network > DNS).\n[Resolve]\nDNS=%s\nDomains=~.\nDNSOverTLS=opportunistic\n' "$servers" >"$work/new"
+    printf '# Written by Atol (Settings > Network > DNS).\n[Resolve]\nDNS=%s\nDomains=~.\nDNSOverTLS=opportunistic\n' "$servers" >"$work/new"
     if [ -d "$state" ]; then
         change "$work/new" through_resolved
     else

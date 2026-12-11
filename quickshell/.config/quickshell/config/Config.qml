@@ -59,13 +59,13 @@ Singleton {
     // Wallpapers (Wallpaper service and Settings > Wallpaper).
     readonly property QtObject wallpaper: QtObject {
         readonly property string directory: Quickshell.env("HOME") + "/Pictures/Wallpapers"
-        // Wallpapers shipped with the rice package (tools/gen-wallpaper.py).
-        readonly property string shippedDirectory: Quickshell.env("HOME") + "/.config/rice/wallpapers"
+        // Wallpapers shipped with the atol package (tools/gen-wallpaper.py).
+        readonly property string shippedDirectory: Quickshell.env("HOME") + "/.config/atol/wallpapers"
         // matugen needs an explicit index without a terminal; 0 is the most
         // dominant source color.
         readonly property int sourceColorIndex: 0
         // Small JPEG copies for the gallery (made with ImageMagick).
-        readonly property string thumbDirectory: Quickshell.env("HOME") + "/.cache/rice/wallpapers"
+        readonly property string thumbDirectory: Quickshell.env("HOME") + "/.cache/atol/wallpapers"
         readonly property int thumbWidth: 320
     }
 
@@ -107,11 +107,11 @@ Singleton {
     // Launcher (island mode, SUPER+R).
     readonly property QtObject launcher: QtObject {
         // App launch counts, used to rank the Apps tab.
-        readonly property string usageFile: Quickshell.env("HOME") + "/.cache/rice/launcher-usage.json"
+        readonly property string usageFile: Quickshell.env("HOME") + "/.cache/atol/launcher-usage.json"
         // Emoji names and order (package `unicode-emoji`).
         readonly property string emojiFile: "/usr/share/unicode/emoji/emoji-test.txt"
         // Decoded clipboard images for thumbnails.
-        readonly property string clipboardCache: Quickshell.env("HOME") + "/.cache/rice/clipboard"
+        readonly property string clipboardCache: Quickshell.env("HOME") + "/.cache/atol/clipboard"
         readonly property int emojiColumns: 10
     }
 

@@ -3,12 +3,12 @@
 # old key is dropped from bar.json; the new file is made only when the user
 # had set the key. A file that does not parse is left as is.
 set -eu
-bar="$RICE_SETTINGS/bar.json"
+bar="$ATOL_SETTINGS/bar.json"
 [ -f "$bar" ] || exit 0
-mkdir -p "$RICE_STATE/backups"
-cp -a "$bar" "$RICE_STATE/backups/$(date +%Y%m%d-%H%M%S)-bar.json"
+mkdir -p "$ATOL_STATE/backups"
+cp -a "$bar" "$ATOL_STATE/backups/$(date +%Y%m%d-%H%M%S)-bar.json"
 
-python3 -I - "$bar" "$RICE_SETTINGS/datetime.json" <<'PY'
+python3 -I - "$bar" "$ATOL_SETTINGS/datetime.json" <<'PY'
 import json, os, sys
 
 bar_path, dt_path = sys.argv[1], sys.argv[2]

@@ -17,10 +17,10 @@ import "SettingsLogic.js" as SettingsLogic
 // and lua/lib/binds.lua (same Lua state as the config). save() writes the
 // draft; revert() (or closing the settings window) goes back.
 //
-// Base values come from ~/.config/rice/defaults/input.json (versioned,
-// stow package rice; keys the page does not show, such as extraOptions,
+// Base values come from ~/.config/atol/defaults/input.json (versioned,
+// stow package atol; keys the page does not show, such as extraOptions,
 // followMouseMode and devices, pass through untouched) and the bind
-// catalog from ~/.cache/rice/binds.json, written by Hyprland on load.
+// catalog from ~/.cache/atol/binds.json, written by Hyprland on load.
 //
 // qs ipc call input get <key> | set <key> <json> | layouts "br us:intl" | reset <key> | save | revert | dirty | cancelCapture
 // qs ipc call shortcuts list | set <id> <keys> | disable <id> | enable <id> <bool> | reset <id> | add <name> <keys> <command> | remove <id>
@@ -698,7 +698,7 @@ Singleton {
 
     // ---- Sources ----
     FileView {
-        path: Quickshell.env("HOME") + "/.config/rice/defaults/input.json"
+        path: Quickshell.env("HOME") + "/.config/atol/defaults/input.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
@@ -710,7 +710,7 @@ Singleton {
         }
     }
     FileView {
-        path: Quickshell.env("HOME") + "/.cache/rice/binds.json"
+        path: Quickshell.env("HOME") + "/.cache/atol/binds.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {

@@ -10,8 +10,8 @@ check() { name=$1; shift; if "$@"; then echo "PASS $name"; else echo "FAIL $name
 not() { ! "$@"; }
 called() { grep -q -- "$1" "$dir/calls" 2>/dev/null; }
 
-mkdir -p "$dir/bin" "$dir/home/.config/rice/settings" "$dir/etc/timeshift" "$dir/modules"
-echo '{"a":1}' >"$dir/home/.config/rice/settings/bar.json"
+mkdir -p "$dir/bin" "$dir/home/.config/atol/settings" "$dir/etc/timeshift" "$dir/modules"
+echo '{"a":1}' >"$dir/home/.config/atol/settings/bar.json"
 stub() {
     printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\n%s\n' "$1" "$dir" "$2" >"$dir/bin/$1"
     chmod +x "$dir/bin/$1"
@@ -19,12 +19,12 @@ stub() {
 stub pacman 'case $1 in -Q) echo "linux 1.0" ;; -Qqe) echo linux ;; -Qqm) exit 1 ;; esac'
 stub sudo 'exit ${SUDO_EXIT:-0}'
 stub timeshift 'exit 0'
-run() { env HOME="$dir/home" XDG_STATE_HOME="$dir/state" XDG_CONFIG_HOME="$dir/home/.config" RICE_ETC="$dir/etc" RICE_MODULES="$dir/modules" PATH="$dir/bin:$PATH" "$@"; }
+run() { env HOME="$dir/home" XDG_STATE_HOME="$dir/state" XDG_CONFIG_HOME="$dir/home/.config" ATOL_ETC="$dir/etc" ATOL_MODULES="$dir/modules" PATH="$dir/bin:$PATH" "$@"; }
 
-check "space: enough" run RICE_MIN_FREE_MB=1 sh "$script" space
-check "space: not enough" not run RICE_MIN_FREE_MB=999999999 sh "$script" space
+check "space: enough" run ATOL_MIN_FREE_MB=1 sh "$script" space
+check "space: not enough" not run ATOL_MIN_FREE_MB=999999999 sh "$script" space
 
-backups=$dir/state/rice/backups
+backups=$dir/state/atol/backups
 mkdir -p "$backups/2020-01-0"1_00-00-00 "$backups/2020-01-02_00-00-00" "$backups/2020-01-03_00-00-00" "$backups/2020-01-04_00-00-00" "$backups/2020-01-05_00-00-00" "$backups/mine"
 made=$(run sh "$script" backup)
 check "backup: succeeds without AUR packages" test -n "$made"

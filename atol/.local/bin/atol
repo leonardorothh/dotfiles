@@ -7,7 +7,7 @@ scripts=$shell/scripts
 
 usage() {
     cat <<'EOF'
-usage: rice <command>
+usage: atol <command>
 
   network status|list            state and networks in range (JSON)
   network connect <ssid>         asks for the password in the terminal
@@ -34,14 +34,14 @@ EOF
 }
 
 die() {
-    echo "rice: $1" >&2
+    echo "atol: $1" >&2
     exit "${2:-1}"
 }
 ipc() {
     command -v qs >/dev/null 2>&1 || die "quickshell is not installed" 3
     qs ipc call "$@"
 }
-need() { [[ $# -gt 0 && -n $1 ]] || die "missing argument (see rice help)" 2; }
+need() { [[ $# -gt 0 && -n $1 ]] || die "missing argument (see atol help)" 2; }
 
 # Runs a speed test through the shell and waits for it.
 wait_for() { # target function
@@ -131,7 +131,7 @@ speedtest)
     case ${1:-} in
     net) wait_for network speedtest ;;
     disk) wait_for disk speedtest ;;
-    *) die "rice speedtest net|disk" 2 ;;
+    *) die "atol speedtest net|disk" 2 ;;
     esac
     ;;
 webapp) exec bash "$scripts/webapp.sh" "$@" ;;
@@ -161,5 +161,5 @@ suspend) exec systemctl suspend ;;
 reload) exec hyprctl reload ;;
 restart) exec "$scripts/restart-shell.sh" ;;
 ipc) ipc "$@" ;;
-*) die "unknown command: $command (see rice help)" 2 ;;
+*) die "unknown command: $command (see atol help)" 2 ;;
 esac

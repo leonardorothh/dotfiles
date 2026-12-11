@@ -24,7 +24,7 @@ ShellRoot {
 
     Component.onCompleted: {
         // Touch Colors so the singleton starts loading at startup.
-        console.info("rice: shell loaded, ui font", Appearance.font.text, "- colors from", Colors.generatedPath);
+        console.info("atol: shell loaded, ui font", Appearance.font.text, "- colors from", Colors.generatedPath);
         // Start the idle timers (lock, screen off, suspend).
         Idle.idle;
         // Register the polkit agent and the askpass IPC.

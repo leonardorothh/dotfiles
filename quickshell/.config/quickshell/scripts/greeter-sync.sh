@@ -7,7 +7,7 @@ wallpaper=${1:-}
 dir=${ATOL_GREETER_DIR:-/var/cache/atol-greeter}/${USER:-$(id -un)}
 [ -d "$dir" ] && [ -w "$dir" ] || exit 0
 config=${XDG_CONFIG_HOME:-$HOME/.config}
-rice=$config/rice
+atol=$config/atol
 umask 022
 mkdir -p "$dir/settings" || exit 1
 
@@ -20,20 +20,20 @@ put() { # source destination
 
 # A defaults file with the user's changes over it.
 merged() { # domain
-    set -- "$rice/defaults/$1.json" "$rice/settings/$1.json"
+    set -- "$atol/defaults/$1.json" "$atol/settings/$1.json"
     [ -f "$2" ] || set -- "$1"
     jq -s 'reduce .[] as $f ({}; . * $f)' "$@" 2>/dev/null
 }
 
 for domain in appearance bar datetime theme; do
-    put "$rice/settings/$domain.json" "$dir/settings/$domain.json"
+    put "$atol/settings/$domain.json" "$dir/settings/$domain.json"
 done
 
 theme=$(merged theme | jq -r '"\(.name // "atol")/\(.variant // "dark")"')
 case $theme in
 *..* | /*) theme=atol/dark ;;
 esac
-put "$rice/themes/$theme.json" "$dir/theme.json"
+put "$atol/themes/$theme.json" "$dir/theme.json"
 put "$HOME/.cache/matugen/colors.json" "$dir/colors.json"
 put "$wallpaper" "$dir/wallpaper"
 

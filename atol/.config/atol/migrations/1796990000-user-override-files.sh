@@ -2,8 +2,8 @@
 # The user's own files, kept out of git and read last: created empty (with a
 # word on what they are for) so that nothing complains about them.
 set -eu
-dir="${XDG_CONFIG_HOME:-$HOME/.config}/rice/user"
-mkdir -p "$dir" "${XDG_CONFIG_HOME:-$HOME/.config}/rice/hooks"
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/atol/user"
+mkdir -p "$dir" "${XDG_CONFIG_HOME:-$HOME/.config}/atol/hooks"
 
 [ -e "$dir/hyprland.lua" ] || cat >"$dir/hyprland.lua" <<'LUA'
 -- Your own Hyprland additions. Read after everything else, so they win.

@@ -4,7 +4,7 @@
 #   apply-cursor.sh <theme> <size>
 #
 # - Hyprland: `hyprctl setcursor` (live; at start Hyprland reads the saved
-#   values from ~/.config/rice/settings/appearance.json, see hypr lua/lib/settings.lua).
+#   values from ~/.config/atol/settings/appearance.json, see hypr lua/lib/settings.lua).
 #   Its environment is updated too, for apps it starts later.
 # - gsettings cursor-theme / cursor-size (GTK on Wayland, libadwaita).
 # - gtk-3.0/gtk-4.0 settings.ini (apps that read the file, on next start).
@@ -15,7 +15,7 @@ theme=$1 size=$2
 [[ -n $theme && $size =~ ^[0-9]+$ ]] || { echo "usage: $0 <theme> <size>" >&2; exit 2; }
 
 # One writer at a time: the apply-*.sh scripts rewrite the same files.
-exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rice-appconf.lock"
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/atol-appconf.lock"
 flock 9
 
 hyprctl setcursor "$theme" "$size" >/dev/null

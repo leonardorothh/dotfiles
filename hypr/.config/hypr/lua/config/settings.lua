@@ -1,7 +1,7 @@
 -- ~/.config/hypr/lua/config/settings.lua
 -- Applies the settings store (lib/settings.lua): versioned defaults in
--- ~/.config/rice/defaults, the user's changes from the shell's Settings
--- window in ~/.config/rice/settings. Hyprland files hold no tunable
+-- ~/.config/atol/defaults, the user's changes from the shell's Settings
+-- window in ~/.config/atol/settings. Hyprland files hold no tunable
 -- literals: their values come from here. The shell applies changes live
 -- with `hyprctl eval 'require("lib.settings").apply(...)'`.
 

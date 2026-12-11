@@ -4,7 +4,7 @@
 # Same rule as the settings store: the user's settings/apps.json over the
 # versioned defaults/apps.json; "$2" is used when neither can be read.
 _app() {
-    _app_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/rice"
+    _app_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/atol"
     _app_out=
     for _app_file in "$_app_cfg/settings/apps.json" "$_app_cfg/defaults/apps.json"; do
         [ -r "$_app_file" ] || continue

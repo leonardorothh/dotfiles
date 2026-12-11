@@ -1,7 +1,7 @@
 -- ~/.config/hypr/lua/lib/settings.lua
 -- The settings store: one JSON file per domain.
---   ~/.config/rice/defaults/<domain>.json  versioned defaults (stow package rice)
---   ~/.config/rice/settings/<domain>.json  the user's changes, written by the
+--   ~/.config/atol/defaults/<domain>.json  versioned defaults (stow package atol)
+--   ~/.config/atol/settings/<domain>.json  the user's changes, written by the
 --                                          shell's Settings window (sparse)
 -- The effective value of a domain is the defaults deep-merged with the user
 -- file. Hyprland files read values from here instead of holding literals.
@@ -16,8 +16,8 @@ local M = {}
 M.paths = setmetatable({}, {
     __index = function(_, k)
         local home = os.getenv("HOME") or ""
-        if k == "defaults" then return home .. "/.config/rice/defaults" end
-        if k == "user" then return home .. "/.config/rice/settings" end
+        if k == "defaults" then return home .. "/.config/atol/defaults" end
+        if k == "user" then return home .. "/.config/atol/settings" end
     end,
 })
 
@@ -61,7 +61,7 @@ local function read(domain, path, required)
     return value
 end
 
--- Domains that must have a defaults file: their absence means the rice
+-- Domains that must have a defaults file: their absence means the atol
 -- package is not stowed.
 M.with_defaults = { hyprland = true, input = true, displays = true, appearance = true, network = true, shortcuts = true }
 

@@ -61,7 +61,7 @@ Scope {
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-            WlrLayershell.namespace: "rice-keys"
+            WlrLayershell.namespace: "atol-keys"
 
             readonly property int columnCount: card.width > 1000 ? 3 : card.width > 660 ? 2 : 1
             readonly property var shown: {

@@ -124,7 +124,7 @@ Rectangle {
             spacing: root.u * 1
             Repeater {
                 // Each line: [color key, text] spans.
-                model: [[["green", "~ "], ["blue", "❯ "], ["white", "ls"]], [["blue", "docs "], ["cyan", "music "], ["magenta", "rice"]], [["green", "~ "], ["blue", "❯ "], ["white", "git status"]], [["yellow", "M "], ["white", "shell.qml"]], [["red", "D "], ["white", "waybar/"]]]
+                model: [[["green", "~ "], ["blue", "❯ "], ["white", "ls"]], [["blue", "docs "], ["cyan", "music "], ["magenta", "atol"]], [["green", "~ "], ["blue", "❯ "], ["white", "git status"]], [["yellow", "M "], ["white", "shell.qml"]], [["red", "D "], ["white", "waybar/"]]]
 
                 Row {
                     required property var modelData

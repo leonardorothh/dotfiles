@@ -73,7 +73,7 @@ Singleton {
         }
         _remember();
     }
-    // Defaults file (~/.config/rice/defaults/dock.json).
+    // Defaults file (~/.config/atol/defaults/dock.json).
     function resetDefaults() {
         for (const k of keys)
             root[k] = Logic.sanitize(k, Settings.dock.defaults[k], Settings.dock.defaults);

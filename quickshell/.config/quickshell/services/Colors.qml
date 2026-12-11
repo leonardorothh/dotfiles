@@ -6,7 +6,7 @@ import Quickshell.Io
 
 // Single source of colors for the whole shell.
 //
-// Two layers (see the rice skill, "Theming pipeline"):
+// Two layers (see the atol skill, "Theming pipeline"):
 //   - theme (Theme.path): surfaces, text and semantic colors;
 //   - matugen: only the three accents follow the wallpaper.
 // Matugen renders theme + accents into `generatedPath`. If that file is

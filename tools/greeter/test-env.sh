@@ -8,7 +8,7 @@ set -eu
 user=teste
 packages="gnome-shell gnome-session gnome-control-center"
 cache=/var/cache/atol-greeter/$user
-themes=/usr/share/atol-greeter/rice/themes
+themes=/usr/share/atol-greeter/atol/themes
 # Marks the account as made here, so --undo never deletes a real one.
 comment="Atol greeter test"
 

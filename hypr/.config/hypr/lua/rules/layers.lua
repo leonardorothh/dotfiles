@@ -1,6 +1,6 @@
 -- ~/.config/hypr/lua/rules/layers.lua
 -- layers.allow_new_top_layers_over_existing_fullscreen comes from the settings
--- store (~/.config/rice/defaults/hyprland.json).
+-- store (~/.config/atol/defaults/hyprland.json).
 
 hl.layer_rule({
   name = "slurp-noanim",
@@ -23,9 +23,9 @@ hl.layer_rule({
 -- transparent around it, so ignore_alpha limits the blur to the island's own
 -- (translucent) pixels.
 hl.layer_rule({
-  name = "rice-bar",
+  name = "atol-bar",
   match = {
-    namespace = "rice-bar",
+    namespace = "atol-bar",
   },
   no_anim = true,
   blur = true,
@@ -34,9 +34,9 @@ hl.layer_rule({
 
 -- Quickshell dock: same treatment as the island.
 hl.layer_rule({
-  name = "rice-dock",
+  name = "atol-dock",
   match = {
-    namespace = "rice-dock",
+    namespace = "atol-dock",
   },
   no_anim = true,
   blur = true,
@@ -45,9 +45,9 @@ hl.layer_rule({
 
 -- Keyboard shortcuts screen: it dims the whole screen, so no slide.
 hl.layer_rule({
-  name = "rice-keys",
+  name = "atol-keys",
   match = {
-    namespace = "rice-keys",
+    namespace = "atol-keys",
   },
   no_anim = true,
   blur = true,
@@ -57,9 +57,9 @@ hl.layer_rule({
 -- Capture overlay: it shows a frozen picture of the screen, which must not
 -- fade or slide in.
 hl.layer_rule({
-  name = "rice-capture",
+  name = "atol-capture",
   match = {
-    namespace = "rice-capture",
+    namespace = "atol-capture",
   },
   no_anim = true,
 })

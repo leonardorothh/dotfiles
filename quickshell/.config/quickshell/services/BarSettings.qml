@@ -87,7 +87,7 @@ Singleton {
         }
         _remember();
     }
-    // Defaults file (~/.config/rice/defaults/bar.json).
+    // Defaults file (~/.config/atol/defaults/bar.json).
     function resetDefaults() {
         for (const k of keys)
             root[k] = Logic.sanitize(k, Settings.bar.defaults[k], Settings.bar.defaults);

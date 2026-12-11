@@ -126,7 +126,7 @@ ShellRoot {
 }
 EOF
 
-export RICE_UFW_DIR="$tmp/etc" RICE_UFW_DEFAULTS="$tmp/etc/default"
+export ATOL_UFW_DIR="$tmp/etc" ATOL_UFW_DEFAULTS="$tmp/etc/default"
 run_config 30
 
 # The calls logged between marker $1 and the next one.
@@ -150,7 +150,7 @@ ufw --force enable
 systemctl enable ufw.service"
 expect "ssh on" '"ssh":"on"},"error":""}'
 calls "ssh on calls" "ssh on" "pkexec
-ufw allow proto tcp to any port 22 comment rice:ssh"
+ufw allow proto tcp to any port 22 comment atol:ssh"
 expect "ssh off" "TEST ssh off {\"installed\":true,\"enabled\":true,$off,\"error\":\"\"}"
 calls "ssh off calls" "ssh off" "pkexec
 ufw delete allow proto tcp to any port 22"
@@ -272,8 +272,8 @@ chmod 644 "$tmp/etc/user.rules"
 state() { expect "$1" "TEST $1 {\"locked\":$2,\"known\":$3,\"ssh\":\"$4\",\"spotify\":\"off\",\"home\":\"$5\",\"error\":\"$6\"}"; }
 state rollback false true off off "ERROR: boom"
 calls "rollback removes what was added" rollback "pkexec
-ufw allow proto tcp to any port 57621 comment rice:spotify
-ufw allow proto udp to any port 57621 comment rice:spotify
+ufw allow proto tcp to any port 57621 comment atol:spotify
+ufw allow proto udp to any port 57621 comment atol:spotify
 ufw delete allow proto tcp to any port 57621"
 state denied false true off off "Not authorized"
 state home false true off off ""
@@ -285,7 +285,7 @@ calls "locked asks nothing by itself" lock ""
 state unlocked true true off off ""
 state "locked on" true true on off ""
 calls "locked on asks once" "locked on" "pkexec
-ufw allow proto tcp to any port 22 comment rice:ssh"
+ufw allow proto tcp to any port 22 comment atol:ssh"
 state "locked off" true true off off ""
 calls "locked off asks once" "locked off" "pkexec
 ufw delete allow proto tcp to any port 22"

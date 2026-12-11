@@ -129,7 +129,7 @@ Singleton {
         const app = n.appName || "Unknown";
         // Battery alerts are shown by services/Alerts.qml already: they only
         // go into the history and are not listed as an app.
-        const announced = !!n.hints["x-rice-announced"];
+        const announced = !!n.hints["x-atol-announced"];
         _tick();
         const s = Settings.notifications;
         const d = Policy.decide({

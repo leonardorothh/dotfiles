@@ -3,12 +3,12 @@
 # The keep-old-input-defaults migration with a throwaway settings folder.
 set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd)
-migration=$(ls "$repo"/rice/.config/rice/migrations/*-keep-old-input-defaults.sh)
+migration=$(ls "$repo"/atol/.config/atol/migrations/*-keep-old-input-defaults.sh)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 fail() { echo "FAIL $1"; exit 1; }
 same() { python3 -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1])) != json.loads(sys.argv[2]))' "$1" "$2"; }
-run() { RICE_SETTINGS=$tmp/settings RICE_STATE=$tmp/state sh "$migration"; }
+run() { ATOL_SETTINGS=$tmp/settings ATOL_STATE=$tmp/state sh "$migration"; }
 old='{"layouts": [{"layout": "br", "variant": ""}], "devices": [{"name": "epic-mouse-v1", "sensitivity": -0.5}]}'
 
 # Fresh install: no settings folder, nothing written.

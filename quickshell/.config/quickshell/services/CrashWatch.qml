@@ -21,7 +21,7 @@ Singleton {
             return;
         const title = event.type === "oom" ? I18n.tr("Out of memory") : I18n.tr("A program crashed");
         const body = event.type === "oom" ? (event.name ? I18n.tr("%1 was closed to free memory").arg(event.name) : I18n.tr("A program was closed to free memory")) : I18n.tr("%1 stopped working").arg(event.name);
-        Quickshell.execDetached(["notify-send", "-a", "System", "-h", "boolean:x-rice-show-summary:true", title, body]);
+        Quickshell.execDetached(["notify-send", "-a", "System", "-h", "boolean:x-atol-show-summary:true", title, body]);
     }
 
     property string _uid: ""

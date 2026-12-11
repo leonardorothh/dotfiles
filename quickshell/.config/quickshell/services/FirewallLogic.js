@@ -175,13 +175,14 @@ function parseRules(rulesText, ipv6) {
         const f = raw.map(x => x === "0.0.0.0/0" || x === "::/0" ? "any" : x);
         const open = f.length === 7 && f[6] === "in" && f[3] === "any" && f[4] === "any" && f[5] === "any";
         const spec = open ? { proto: f[1], ports: _canonical(f[2]) ?? f[2] } : null;
-        const own = comment.match(/^rice:([a-z0-9-]+)$/);
+        // "rice:" is the tag of rules made before 2026-12-11.
+        const own = comment.match(/^(atol|rice):([a-z0-9-]+)$/);
         if (open && own && f[0] === "allow") {
-            const id = own[1], key = _key(spec);
+            const tag = own[1], id = own[2], key = _key(spec);
             const list = mine[id] ?? (mine[id] = []);
             const seen = families[id] ?? (families[id] = {});
             if (!seen[key]) {
-                seen[key] = { v4: false, v6: false };
+                seen[key] = { v4: false, v6: false, tag: tag };
                 list.push(spec);
             }
             seen[key][v6 ? "v6" : "v4"] = true;
@@ -214,7 +215,7 @@ function deletions(ids, rules) {
         for (const s of owned(id, rules)) {
             const has = rules.families[id][_key(s)];
             const from = !rules.ipv6 || (has.v4 && has.v6) ? "any" : (has.v4 ? "0.0.0.0/0" : "::/0");
-            result.push({ id: id, proto: s.proto, ports: s.ports, from: from });
+            result.push({ id: id, tag: has.tag, proto: s.proto, ports: s.ports, from: from });
         }
     return result;
 }

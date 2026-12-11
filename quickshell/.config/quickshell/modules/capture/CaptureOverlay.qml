@@ -36,7 +36,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
 
-    WlrLayershell.namespace: "rice-capture"
+    WlrLayershell.namespace: "atol-capture"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: focusedScreen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 

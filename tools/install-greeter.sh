@@ -12,11 +12,11 @@ share=/usr/share/atol-greeter
 
 # The code the greeter runs: a copy of the shell, themes and Hyprland Lua.
 stage() { # destination (must not exist)
-    mkdir -p "$1/rice" "$1/hypr"
+    mkdir -p "$1/atol" "$1/hypr"
     shell=$repo/quickshell/.config/quickshell
     cp -rL "$shell/greeter.qml" "$shell/assets" "$shell/components" "$shell/config" "$shell/i18n" \
         "$shell/modules" "$shell/scripts" "$shell/services" "$1/"
-    cp -rL "$repo/rice/.config/rice/defaults" "$repo/rice/.config/rice/themes" "$repo/rice/.config/rice/wallpapers" "$1/rice/"
+    cp -rL "$repo/atol/.config/atol/defaults" "$repo/atol/.config/atol/themes" "$repo/atol/.config/atol/wallpapers" "$1/atol/"
     cp -rL "$repo/hypr/.config/hypr/lua" "$1/hypr/"
     cp "$repo/tools/greeter/session.sh" "$repo/tools/greeter/hyprland.lua" "$1/"
     chmod -R u=rwX,go=rX "$1"

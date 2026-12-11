@@ -4,7 +4,7 @@
 // and modules/dock/), free of QML so they can be tested.
 
 // The draft's keys. Their defaults (and so their types) are in
-// ~/.config/rice/defaults/dock.json: the functions below take that object.
+// ~/.config/atol/defaults/dock.json: the functions below take that object.
 const keys = ["enabled", "mode", "position", "iconSize", "magnification", "appsButton", "edgeGap", "fullWidth", "customOpacity", "opacity"];
 
 // Numeric keys: [min, max, whole number].
@@ -25,7 +25,7 @@ const choices = {
 // domain's defaults file.
 function sanitize(key, value, defaults) {
     const d = defaults[key];
-    // No defaults file (rice package not stowed): nothing to check against.
+    // No defaults file (atol package not stowed): nothing to check against.
     if (d === undefined)
         return value;
     if (typeof value !== typeof d)

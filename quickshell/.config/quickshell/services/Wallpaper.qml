@@ -182,7 +182,7 @@ Singleton {
     }
 
     function _start(path, targets, testOnly) {
-        // The user's own hooks (~/.config/rice/hooks).
+        // The user's own hooks (~/.config/atol/hooks).
         if (!testOnly)
             Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/hook.sh", "wallpaper-set", path]);
         applying = path;

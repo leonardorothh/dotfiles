@@ -17,7 +17,7 @@ Scope {
 
     readonly property string dataDir: Quickshell.env("ATOL_GREETER_DIR") || "/var/cache/atol-greeter"
     readonly property string statePath: Quickshell.env("ATOL_GREETER_STATE") || "/var/lib/atol-greeter/state.json"
-    readonly property string wallpaperDir: Quickshell.env("ATOL_GREETER_WALLPAPERS") || (Quickshell.env("ATOL_GREETER_SHARE") || "/usr/share/atol-greeter") + "/rice/wallpapers"
+    readonly property string wallpaperDir: Quickshell.env("ATOL_GREETER_WALLPAPERS") || (Quickshell.env("ATOL_GREETER_SHARE") || "/usr/share/atol-greeter") + "/atol/wallpapers"
     readonly property string defaultWallpaper: "file://" + wallpaperDir + "/atol-" + Theme.mode + ".jpg"
     readonly property bool preview: Quickshell.env("ATOL_GREETER_PREVIEW") === "1"
 

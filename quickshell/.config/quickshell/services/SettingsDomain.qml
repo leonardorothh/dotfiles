@@ -8,8 +8,8 @@ import "SettingsLogic.js" as Logic
 //
 //     SettingsDomain { domain: "idle"; property int lockMinutes }
 //
-// The values come from ~/.config/rice/defaults/<domain>.json (versioned,
-// stow package rice), merged with ~/.config/rice/settings/<domain>.json
+// The values come from ~/.config/atol/defaults/<domain>.json (versioned,
+// stow package atol), merged with ~/.config/atol/settings/<domain>.json
 // (the user's changes). Both files are watched, so editing either one
 // changes the running shell. Assigning a property writes the user file
 // with only the keys that differ from their default; keys the defaults do
@@ -23,7 +23,7 @@ Scope {
     required property string domain
     // Empty until Settings has run the migrations and made the folder.
     property string dir: ""
-    property string defaultsDir: Quickshell.env("HOME") + "/.config/rice/defaults"
+    property string defaultsDir: Quickshell.env("HOME") + "/.config/atol/defaults"
     // True once the user file has been read (or found missing or broken).
     property bool done: false
     // The parsed defaults file.
@@ -178,7 +178,7 @@ Scope {
         printErrors: false
         onFileChanged: reload()
         onLoaded: root._readDefaults(text())
-        onLoadFailed: error => console.warn("Settings: cannot read", path, "-", FileViewError.toString(error), "(is the rice package stowed?)")
+        onLoadFailed: error => console.warn("Settings: cannot read", path, "-", FileViewError.toString(error), "(is the atol package stowed?)")
     }
 
     FileView {

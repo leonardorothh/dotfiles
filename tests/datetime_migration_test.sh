@@ -3,12 +3,12 @@
 # The clock24h-to-datetime migration with a throwaway settings folder.
 set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd)
-migration=$(ls "$repo"/rice/.config/rice/migrations/*-clock24h-to-datetime.sh)
+migration=$(ls "$repo"/atol/.config/atol/migrations/*-clock24h-to-datetime.sh)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 fail() { echo "FAIL $1"; exit 1; }
 same() { python3 -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1])) != json.loads(sys.argv[2]))' "$1" "$2"; }
-run() { RICE_SETTINGS=$tmp/settings RICE_STATE=$tmp/state sh "$migration"; }
+run() { ATOL_SETTINGS=$tmp/settings ATOL_STATE=$tmp/state sh "$migration"; }
 start() { rm -rf "$tmp/settings" "$tmp/state"; mkdir -p "$tmp/settings"; printf '%s' "$1" >"$tmp/settings/bar.json"; }
 
 start '{"clock24h": true, "height": 32}'

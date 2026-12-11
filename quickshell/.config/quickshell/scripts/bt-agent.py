@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BlueZ pairing agent for the rice shell (services/BluetoothAgent.qml).
+"""BlueZ pairing agent for the Atol shell (services/BluetoothAgent.qml).
 
 Implements org.bluez.Agent1 on the system bus and registers itself as the
 default agent with capability KeyboardDisplay. Every agent call that needs
@@ -14,8 +14,8 @@ answers on stdin with one JSON line:
     {"id": 1, "accept": true, "value": "0000"}
 
 displayPasskey / displayPin / cancel / release expect no answer. Only calls
-from the current owner of org.bluez are honoured (RICE_BT_AGENT_TEST=1
-accepts any caller, and RICE_BT_AGENT_BUS=session uses the session bus:
+from the current owner of org.bluez are honoured (ATOL_BT_AGENT_TEST=1
+accepts any caller, and ATOL_BT_AGENT_BUS=session uses the session bus:
 both only for tests, since the system bus policy blocks test callers).
 Diagnostics go to stderr. Exits when stdin
 closes.
@@ -27,10 +27,10 @@ import sys
 
 from gi.repository import Gio, GLib
 
-AGENT_PATH = "/rice/bt_agent"
+AGENT_PATH = "/atol/bt_agent"
 CAPABILITY = "KeyboardDisplay"
-TEST_MODE = os.environ.get("RICE_BT_AGENT_TEST") == "1"
-BUS_TYPE = Gio.BusType.SESSION if os.environ.get("RICE_BT_AGENT_BUS") == "session" else Gio.BusType.SYSTEM
+TEST_MODE = os.environ.get("ATOL_BT_AGENT_TEST") == "1"
+BUS_TYPE = Gio.BusType.SESSION if os.environ.get("ATOL_BT_AGENT_BUS") == "session" else Gio.BusType.SYSTEM
 
 INTROSPECTION = """
 <node>
@@ -71,7 +71,7 @@ INTROSPECTION = """
 
 
 def log(msg):
-    print("rice-bt-agent: " + msg, file=sys.stderr, flush=True)
+    print("atol-bt-agent: " + msg, file=sys.stderr, flush=True)
 
 
 def emit(obj):

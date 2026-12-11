@@ -56,7 +56,7 @@ Singleton {
             Look.reapplyHyprland();
             const lua = 'require("lib.settings").preview("hyprland", { animations = { enabled = ' + animations + " } })";
             // The marker first, so a reload right now already sees it.
-            evalProc.command = ["sh", "-c", 'if [ "$1" = true ]; then : > "$XDG_RUNTIME_DIR/rice-game-mode"; else rm -f "$XDG_RUNTIME_DIR/rice-game-mode"; fi; exec hyprctl eval "$2"', "sh", String(root.enabled), lua];
+            evalProc.command = ["sh", "-c", 'if [ "$1" = true ]; then : > "$XDG_RUNTIME_DIR/atol-game-mode"; else rm -f "$XDG_RUNTIME_DIR/atol-game-mode"; fi; exec hyprctl eval "$2"', "sh", String(root.enabled), lua];
             evalProc.running = true;
         }
     }

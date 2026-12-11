@@ -31,7 +31,7 @@ stub() {
     printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\n%s\n' "$1" "$dir" "$2" > "$bin/$1"
     chmod +x "$bin/$1"
 }
-run() { env -i PATH="$bin" XDG_RUNTIME_DIR="$dir/run" XDG_CACHE_HOME="$dir/cache" RICE_PACMAN_LOG="$dir/pacman.log" "$@" </dev/null >"$dir/out" 2>&1; }
+run() { env -i PATH="$bin" XDG_RUNTIME_DIR="$dir/run" XDG_CACHE_HOME="$dir/cache" ATOL_PACMAN_LOG="$dir/pacman.log" "$@" </dev/null >"$dir/out" 2>&1; }
 
 setup
 run "$script"
@@ -59,11 +59,11 @@ check "flatpak skipped after failure" not_called "^flatpak update"
 check "full terminal on open" called "^kitty --title System update .*system-update.sh --run$"
 
 setup
-run AUR=x NOTIFY_ANSWER=open RICE_TERMINAL=rice-no-such-terminal "$script"
-check "missing terminal" called "rice-no-such-terminal is not installed"
+run AUR=x NOTIFY_ANSWER=open ATOL_TERMINAL=atol-no-such-terminal "$script"
+check "missing terminal" called "atol-no-such-terminal is not installed"
 
 setup
-flock "$dir/run/rice-system-update.lock" sleep 5 &
+flock "$dir/run/atol-system-update.lock" sleep 5 &
 holder=$!
 sleep 0.3
 run "$script"
@@ -72,7 +72,7 @@ check "second run refused" test "$code" != 0
 check "second run starts nothing" not_called "^sudo"
 kill $holder 2>/dev/null
 wait $holder 2>/dev/null
-pkill -f "$dir/run/rice-system-update.lock" 2>/dev/null
+pkill -f "$dir/run/atol-system-update.lock" 2>/dev/null
 sleep 0.3
 
 setup
@@ -80,7 +80,7 @@ run AUR=x NOTIFY_SLEEP=4 "$script" &
 waiting=$!
 sleep 1.5
 check "recheck before the last notification is answered" called "^qs ipc call updates check$"
-check "lock free while it waits" flock -n "$dir/run/rice-system-update.lock" true
+check "lock free while it waits" flock -n "$dir/run/atol-system-update.lock" true
 wait $waiting
 
 setup
@@ -126,7 +126,7 @@ check "a yay warning is still success" called "^notify-send .*System updated$"
 
 setup
 stub yay 'sleep 5'
-run RICE_AUR_TIMEOUT=1 "$script"
+run ATOL_AUR_TIMEOUT=1 "$script"
 check "stalled AUR query times out" called "^notify-send .*System updated, could not check the AUR"
 
 setup

@@ -3,12 +3,12 @@
 # Supervises one recording, detached from the shell so that a shell reload
 # does not end it (services/Capture.qml reads it back through `poll`).
 #
-# $XDG_RUNTIME_DIR/rice-recording/
+# $XDG_RUNTIME_DIR/atol-recording/
 #   state   pid, started, pausedAt, pausedTotal, output (one per line)
 #   log     recorder output
 #   result  exit code and output, written when the recorder ends
-dir="${XDG_RUNTIME_DIR:?}/rice-recording"
-recorder=${RICE_RECORDER:-gpu-screen-recorder}
+dir="${XDG_RUNTIME_DIR:?}/atol-recording"
+recorder=${ATOL_RECORDER:-gpu-screen-recorder}
 
 load() {
     [ -r "$dir/state" ] || return 1

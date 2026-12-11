@@ -152,7 +152,7 @@ Singleton {
         _showEvent(r.alert, critical ? Config.alerts.criticalMs : Config.alerts.lowMs);
         // Into the notification history. The hint keeps Notifs from
         // announcing it a second time.
-        Quickshell.execDetached(["notify-send", "-a", "Battery", "-i", "battery-caution-symbolic", "-u", critical ? "critical" : "normal", "-h", "boolean:x-rice-announced:true", critical ? I18n.tr("Battery critical") : I18n.tr("Low battery"), I18n.tr("%1% remaining").arg(Math.round(Power.percentage * 100))]);
+        Quickshell.execDetached(["notify-send", "-a", "Battery", "-i", "battery-caution-symbolic", "-u", critical ? "critical" : "normal", "-h", "boolean:x-atol-announced:true", critical ? I18n.tr("Battery critical") : I18n.tr("Low battery"), I18n.tr("%1% remaining").arg(Math.round(Power.percentage * 100))]);
     }
 
     function _checkSource() {

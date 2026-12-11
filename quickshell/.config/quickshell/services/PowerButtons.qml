@@ -70,7 +70,7 @@ Singleton {
     Process {
         running: true
         stdinEnabled: true
-        command: ["systemd-inhibit", "--what=handle-lid-switch:handle-power-key", "--who=rice", "--why=Lid and power button are handled by the shell", "--mode=block", "cat"]
+        command: ["systemd-inhibit", "--what=handle-lid-switch:handle-power-key", "--who=atol", "--why=Lid and power button are handled by the shell", "--mode=block", "cat"]
         onExited: code => console.warn("PowerButtons: inhibitor exited with", code)
     }
 

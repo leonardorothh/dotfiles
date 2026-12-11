@@ -17,7 +17,7 @@ Item {
 
     function hex(s) { return Array.from(s).map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join(""); }
     function rule(proto, port, id, any) {
-        return "### tuple ### allow " + proto + " " + port + " " + (any ?? "0.0.0.0/0") + " any " + (any ?? "0.0.0.0/0") + " in" + (id ? " comment=" + hex("rice:" + id) : "") + "\n";
+        return "### tuple ### allow " + proto + " " + port + " " + (any ?? "0.0.0.0/0") + " any " + (any ?? "0.0.0.0/0") + " in" + (id ? " comment=" + hex("atol:" + id) : "") + "\n";
     }
 
     Component.onCompleted: {
@@ -53,9 +53,11 @@ Item {
         check("merge", L.merge([{ id: "a", title: "1" }, { id: "b" }], [{ id: "c" }, { id: "a", title: "2" }]), [{ id: "a", title: "2" }, { id: "b" }, { id: "c" }]);
         check("orphan rule counted", L.otherCount(L.parseRules(rule("tcp", "5173", "imp-gone") + rule("tcp", "5173", "imp-gone", "::/0") + rule("tcp", "22", "ssh") + rule("tcp", "80", "")), L.builtins()), 2);
         check("policy text", [L.policyText({ input: "DROP", output: "ACCEPT" }), L.policyText({ input: "REJECT", output: "DROP" })], ["Incoming connections blocked, outgoing allowed", "Incoming connections blocked, outgoing blocked"]);
+        const old = L.parseRules("### tuple ### allow tcp 22 0.0.0.0/0 any 0.0.0.0/0 in comment=" + hex("rice:ssh") + "\n", false);
+        check("a rule tagged with the old name is ours", [L.state(ssh, old), L.deletions(["ssh"], old)[0].tag], ["on", "rice"]);
         const v6 = "::/0";
         const both = L.parseRules(rule("tcp", "22", "ssh") + rule("tcp", "22", "ssh", v6), true);
-        check("both families on", [L.state(ssh, both), L.deletions(["ssh"], both)], ["on", [{ id: "ssh", proto: "tcp", ports: "22", from: "any" }]]);
+        check("both families on", [L.state(ssh, both), L.deletions(["ssh"], both)], ["on", [{ id: "ssh", tag: "atol", proto: "tcp", ports: "22", from: "any" }]]);
         const lone = L.parseRules(rule("tcp", "22", "ssh"), true);
         check("one family is partial", [L.state(ssh, lone), L.deletions(["ssh"], lone)[0].from], ["partial", "0.0.0.0/0"]);
         const split = L.parseRules(rule("tcp", "22", "ssh") + rule("tcp", "22", "", v6), true);

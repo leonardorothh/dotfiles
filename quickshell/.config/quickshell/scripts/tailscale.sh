@@ -34,9 +34,9 @@ turn_off() {
 
 case $1 in
 up | down)
-    terminal="${RICE_TERMINAL:-$(_app terminal kitty)}"
+    terminal="${ATOL_TERMINAL:-$(_app terminal kitty)}"
     if ! has "$terminal"; then
-        notify-send -a Tailscale -h boolean:x-rice-show-summary:true "$(_t "Could not open the terminal")" "$(_t "%1 is not installed" "$terminal")"
+        notify-send -a Tailscale -h boolean:x-atol-show-summary:true "$(_t "Could not open the terminal")" "$(_t "%1 is not installed" "$terminal")"
         exit 1
     fi
     exec "$terminal" --title Tailscale "$0" --run "$1"

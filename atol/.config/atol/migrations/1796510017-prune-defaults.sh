@@ -1,17 +1,17 @@
 #!/bin/sh
 # Settings layers (2026-12-05): user files hold only what differs from
-# ~/.config/rice/defaults. Backs up the settings folder to
-# $RICE_STATE/backups/, then drops from each user file the values equal to
+# ~/.config/atol/defaults. Backs up the settings folder to
+# $ATOL_STATE/backups/, then drops from each user file the values equal to
 # their default. Objects with defaults of their own are pruned key by key;
 # lists and free maps (default {}) only when equal as a whole. A file that
 # does not parse, or has no defaults file, is left as is.
 set -eu
-[ -d "$RICE_SETTINGS" ] || exit 0
-mkdir -p "$RICE_STATE/backups"
-backup="$RICE_STATE/backups/$(date +%Y%m%d-%H%M%S)-settings"
-cp -a "$RICE_SETTINGS" "$backup"
+[ -d "$ATOL_SETTINGS" ] || exit 0
+mkdir -p "$ATOL_STATE/backups"
+backup="$ATOL_STATE/backups/$(date +%Y%m%d-%H%M%S)-settings"
+cp -a "$ATOL_SETTINGS" "$backup"
 
-python3 -I - "$RICE_SETTINGS" "$RICE_DEFAULTS" <<'PY'
+python3 -I - "$ATOL_SETTINGS" "$ATOL_DEFAULTS" <<'PY'
 import json, os, sys
 
 user_dir, defaults_dir = sys.argv[1:3]

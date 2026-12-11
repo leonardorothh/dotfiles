@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs the user's own hooks for an event:
-#   ~/.config/rice/hooks/<name> and ~/.config/rice/hooks/<name>.d/*
+#   ~/.config/atol/hooks/<name> and ~/.config/atol/hooks/<name>.d/*
 # (files ending in .sample are skipped). Each is run with bash and the
 # arguments given here; a failing hook is reported and does not stop the rest.
 #
@@ -16,7 +16,7 @@ if [[ -z $name || $name == */* || $name == . || $name == .. ]]; then
     exit 2
 fi
 shift
-base=${XDG_CONFIG_HOME:-$HOME/.config}/rice/hooks/$name
+base=${XDG_CONFIG_HOME:-$HOME/.config}/atol/hooks/$name
 
 for hook in "$base" "$base.d"/*; do
     [[ -f $hook && $hook != *.sample ]] || continue

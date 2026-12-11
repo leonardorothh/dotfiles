@@ -25,7 +25,7 @@ phase_s=8
 # for --max-time.
 curl_opts=(-s -f -o /dev/null --max-time 15 --connect-timeout 5 --speed-limit 1000 --speed-time 5)
 
-tmp=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/rice-speedtest.XXXXXX") || exit 1
+tmp=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/atol-speedtest.XXXXXX") || exit 1
 trap 'rm -f "$tmp"' EXIT
 trap 'exit 130' INT TERM
 

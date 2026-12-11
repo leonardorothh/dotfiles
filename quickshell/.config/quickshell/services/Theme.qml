@@ -8,7 +8,7 @@ import qs.config
 // Theme switcher.
 //
 // A theme is a folder with one file per variant:
-//   ~/.config/rice/themes/<name>/<variant>.json
+//   ~/.config/atol/themes/<name>/<variant>.json
 // e.g. catppuccin/mocha.json, catppuccin/latte.json, atol/dark.json.
 // Each file says its own `mode` (dark | light) and its `pair` (the variant
 // toggleMode jumps to), and defines surfaces, text and semantic colors (plus
@@ -23,7 +23,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property string directory: Quickshell.env("HOME") + "/.config/rice/themes"
+    readonly property string directory: Quickshell.env("HOME") + "/.config/atol/themes"
 
     readonly property string name: Settings.theme.name || "atol"
     readonly property string variant: Settings.theme.variant || "dark"
@@ -69,7 +69,7 @@ Singleton {
         if (Look.accentFromWallpaper && wallpaper)
             return ["matugen", "image", wallpaper, "--source-color-index", String(Config.wallpaper.sourceColorIndex), "--mode", m, "--import-json", file];
         const run = Quickshell.env("XDG_RUNTIME_DIR") || "/tmp";
-        return ["sh", "-c", 'set -e; theme=$1 run=$2 mode=$3\n' + 'jq \'{colors: (.accents | with_entries(.value = {default: {color: .value}, dark: {color: .value}, light: {color: .value}}))}\' "$theme" > "$run/rice-theme-accents.json"\n' + 'cp "${XDG_CONFIG_HOME:-$HOME/.config}/matugen/config.toml" "$run/rice-matugen-json.toml"\n' + 'matugen -c "$run/rice-matugen-json.toml" json "$run/rice-theme-accents.json" --mode "$mode" --import-json "$theme"', "sh", file, run, m];
+        return ["sh", "-c", 'set -e; theme=$1 run=$2 mode=$3\n' + 'jq \'{colors: (.accents | with_entries(.value = {default: {color: .value}, dark: {color: .value}, light: {color: .value}}))}\' "$theme" > "$run/atol-theme-accents.json"\n' + 'cp "${XDG_CONFIG_HOME:-$HOME/.config}/matugen/config.toml" "$run/atol-matugen-json.toml"\n' + 'matugen -c "$run/atol-matugen-json.toml" json "$run/atol-theme-accents.json" --mode "$mode" --import-json "$theme"', "sh", file, run, m];
     }
 
     // Re-run apply-mode (GTK theme, icons) soon, e.g. after an icon change.
@@ -110,7 +110,7 @@ Singleton {
         Settings.theme.variant = pick.variant;
         Settings.theme.mode = pick.mode;
         switched();
-        // The user's own hooks (~/.config/rice/hooks).
+        // The user's own hooks (~/.config/atol/hooks).
         Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/hook.sh", "theme-set", theme, pick.variant]);
         return true;
     }

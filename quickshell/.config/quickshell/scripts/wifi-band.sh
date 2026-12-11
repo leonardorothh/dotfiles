@@ -20,7 +20,7 @@ bg | a | 6GHz) band=$3 ;;
 esac
 tries=${BAND_TRIES:-10}
 
-exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rice-wifi-band.lock"
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/atol-wifi-band.lock"
 flock -n 9 || exit 6
 
 active() { nmcli -g GENERAL.CON-UUID device show "$ifname"; }

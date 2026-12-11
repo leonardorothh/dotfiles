@@ -4,7 +4,7 @@
 // can be tested.
 
 // The draft's keys. Their defaults (and so their types) are in
-// ~/.config/rice/defaults/bar.json: the functions below take that object.
+// ~/.config/atol/defaults/bar.json: the functions below take that object.
 const keys = ["notch", "showWeather", "showDate", "showTime", "showBattery", "topGap", "height", "padding", "customOpacity", "opacity", "pillWorkspaces", "workspaceMin", "visualizer", "order"];
 
 // Numeric keys: [min, max, whole number].
@@ -20,7 +20,7 @@ const ranges = {
 // edited file) gives the default. `defaults`: the domain's defaults file.
 function sanitize(key, value, defaults) {
     const d = defaults[key];
-    // No defaults file (rice package not stowed): nothing to check against.
+    // No defaults file (atol package not stowed): nothing to check against.
     if (d === undefined)
         return key === "order" ? cleanOrder(value) : value;
     if (key === "order")

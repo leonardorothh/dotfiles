@@ -22,7 +22,7 @@ Singleton {
     property string lastError: ""
     property string errorUuid: "" // the profile `lastError` is about
 
-    readonly property string _unit: "rice-wifi-band"
+    readonly property string _unit: "atol-wifi-band"
 
     function refresh(uuid, ssid) {
         if (!uuid || !Network.wifiIfname)

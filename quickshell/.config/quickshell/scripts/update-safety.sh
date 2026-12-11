@@ -2,8 +2,8 @@
 # What scripts/system-update.sh does around an update, so it can be undone or
 # at least understood afterwards.
 #   update-safety.sh space      fails when / is almost full
-#   update-safety.sh backup     writes the package lists and the rice settings
-#                               to ~/.local/state/rice/backups/<date>/ (keeps 5)
+#   update-safety.sh backup     writes the package lists and the Atol settings
+#                               to ~/.local/state/atol/backups/<date>/ (keeps 5)
 #   update-safety.sh snapshot   a Timeshift snapshot, when Timeshift is set up
 #                               (exit 0 also when it is not)
 #   update-safety.sh mark       prints where the pacman log ends now
@@ -11,13 +11,13 @@
 #                               or boot image build failed after MARK
 #   update-safety.sh reboot     succeeds when the running kernel was replaced
 #   update-safety.sh pacnew     prints the configuration files pacman left aside
-# Test hooks: RICE_MIN_FREE_MB, RICE_MODULES, RICE_ETC, RICE_PACMAN_LOG.
+# Test hooks: ATOL_MIN_FREE_MB, ATOL_MODULES, ATOL_ETC, ATOL_PACMAN_LOG.
 export LC_ALL=C.UTF-8
-state=${XDG_STATE_HOME:-${HOME:-}/.local/state}/rice/backups
-settings=${XDG_CONFIG_HOME:-${HOME:-}/.config}/rice/settings
-modules=${RICE_MODULES:-/usr/lib/modules}
-etc=${RICE_ETC:-/etc}
-paclog=${RICE_PACMAN_LOG:-/var/log/pacman.log}
+state=${XDG_STATE_HOME:-${HOME:-}/.local/state}/atol/backups
+settings=${XDG_CONFIG_HOME:-${HOME:-}/.config}/atol/settings
+modules=${ATOL_MODULES:-/usr/lib/modules}
+etc=${ATOL_ETC:-/etc}
+paclog=${ATOL_PACMAN_LOG:-/var/log/pacman.log}
 has() { command -v "$1" >/dev/null 2>&1; }
 
 case ${1:-} in
@@ -26,7 +26,7 @@ space)
     has df || exit 0
     free=$(df -Pm / | awk 'NR == 2 { print $4 }')
     case $free in '' | *[!0-9]*) exit 0 ;; esac
-    [ "$free" -ge "${RICE_MIN_FREE_MB:-3072}" ]
+    [ "$free" -ge "${ATOL_MIN_FREE_MB:-3072}" ]
     ;;
 backup)
     has pacman || exit 0

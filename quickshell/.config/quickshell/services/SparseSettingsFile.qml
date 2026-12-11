@@ -2,9 +2,9 @@ import QtQuick
 import Quickshell.Io
 
 // One sparse domain file of the settings store,
-// ~/.config/rice/settings/<domain>.json, as plain JSON (no adapter): it
+// ~/.config/atol/settings/<domain>.json, as plain JSON (no adapter): it
 // holds only what the user changed; the rest comes from
-// ~/.config/rice/defaults/<domain>.json. `read(value)` fires with the
+// ~/.config/atol/defaults/<domain>.json. `read(value)` fires with the
 // parsed object on load and on every outside edit; write(value) stores
 // one, skipping a write that only echoes the file. A missing file is not
 // created.

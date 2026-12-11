@@ -6,10 +6,10 @@
 # The system Papirus keeps whatever papirus-folders set; the shell no longer
 # uses it. A file that does not parse is left as is.
 set -eu
-file="$RICE_SETTINGS/appearance.json"
+file="$ATOL_SETTINGS/appearance.json"
 [ -f "$file" ] || exit 0
-mkdir -p "$RICE_STATE/backups"
-cp -a "$file" "$RICE_STATE/backups/$(date +%Y%m%d-%H%M%S)-appearance.json"
+mkdir -p "$ATOL_STATE/backups"
+cp -a "$file" "$ATOL_STATE/backups/$(date +%Y%m%d-%H%M%S)-appearance.json"
 
 python3 -I - "$file" <<'PY'
 import json, os, sys

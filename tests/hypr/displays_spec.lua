@@ -104,10 +104,10 @@ local getenv = os.getenv
 local function with_home(user, fn)
     local home = os.tmpname()
     os.remove(home)
-    os.execute("mkdir -p " .. home .. "/.config/rice/defaults " .. home .. "/.config/rice/settings")
-    os.execute("cp rice/.config/rice/defaults/displays.json " .. home .. "/.config/rice/defaults/")
+    os.execute("mkdir -p " .. home .. "/.config/atol/defaults " .. home .. "/.config/atol/settings")
+    os.execute("cp atol/.config/atol/defaults/displays.json " .. home .. "/.config/atol/defaults/")
     if user then
-        local f = assert(io.open(home .. "/.config/rice/settings/displays.json", "w"))
+        local f = assert(io.open(home .. "/.config/atol/settings/displays.json", "w"))
         f:write(user)
         f:close()
     end

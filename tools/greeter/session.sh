@@ -13,8 +13,8 @@ HOME=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/atol-greeter.XXXXXX") || fallback
 export HOME
 unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
 : >"$HOME/.atol-greeter-home"
-mkdir -p "$HOME/.config/rice" || fallback
-cp -r "$share/rice/defaults" "$share/rice/themes" "$HOME/.config/rice/" || fallback
+mkdir -p "$HOME/.config/atol" || fallback
+cp -r "$share/atol/defaults" "$share/atol/themes" "$HOME/.config/atol/" || fallback
 
 # Theme and keyboard of the last user must be there before anything starts.
 user=$(jq -r '.user // ""' "$state" 2>/dev/null)

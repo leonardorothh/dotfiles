@@ -13,7 +13,7 @@ Singleton {
     readonly property bool perMonitor: Settings.displays.perMonitorWorkspaces ?? false
     property var blocks: ({})
 
-    readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/rice/monitors/workspaces"
+    readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/atol/monitors/workspaces"
 
     // Block of a screen, or -1 for global workspaces.
     function blockFor(screenName) {

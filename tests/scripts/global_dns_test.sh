@@ -24,8 +24,8 @@ setup() {
     bin=$dir/bin
     root=$dir/root
     resolv=$root/etc/resolv.conf
-    dropin=$root/etc/systemd/resolved.conf.d/50-rice-dns.conf
-    state=$root/var/lib/rice-dns
+    dropin=$root/etc/systemd/resolved.conf.d/50-atol-dns.conf
+    state=$root/var/lib/atol-dns
     mkdir -p "$bin" "$root/etc"
     : >"$dir/calls"
     echo "nameserver 10.0.0.53" >"$resolv"
@@ -170,6 +170,23 @@ check "auto without setup untouched" original
 
 active() { [ -e "$units/active.$1" ]; }
 
+# A setup made under the old name: read as it is, moved over on the next run.
+setup
+run set dns.google 8.8.8.8
+mv "$dropin" "${dropin%/*}/50-rice-dns.conf"
+mv "$state" "${state%/*}/rice-dns"
+run status
+check "old name: status finds the setup" has "setup=yes" "$dir/out"
+check "old name: status finds the servers" has "dns=8.8.8.8#dns.google" "$dir/out"
+run set - 9.9.9.9; rc=$?
+check "old name: change exit" [ $rc -eq 0 ]
+check "old name: drop-in moved" [ ! -e "${dropin%/*}/50-rice-dns.conf" ]
+check "old name: state moved" [ ! -e "${state%/*}/rice-dns" ]
+check "old name: original kept" has "10.0.0.53" "$state/resolv.conf"
+run restore; rc=$?
+check "old name: restore exit" [ $rc -eq 0 ]
+check "old name: restored" original
+
 # Interrupted while switching: everything back, tailscaled running again.
 setup
 printf 'restart NetworkManager.service\n1\n' >"$units/kill"
@@ -208,7 +225,7 @@ check "half switched linked" linked
 
 setup
 mkdir -p "$root/run"
-exec 8>"$root/run/rice-dns.lock"
+exec 8>"$root/run/atol-dns.lock"
 flock -n 8
 run set dns.google 8.8.8.8; rc=$?
 check "locked exit" [ $rc -eq 6 ]

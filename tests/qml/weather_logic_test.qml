@@ -39,7 +39,7 @@ Item {
         let threw = false;
         try { W.parsePlaces("<html>"); } catch (e) { threw = true; }
         check("not json throws", threw, true);
-        const defs = JSON.parse(readText("../../rice/.config/rice/defaults/weather.json"));
+        const defs = JSON.parse(readText("../../atol/.config/atol/defaults/weather.json"));
         check("no city by default", defs.city, "");
         Qt.exit(failures ? 1 : 0);
     }

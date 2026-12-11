@@ -3,7 +3,7 @@
 # The default-apps migration: sets the types of installed apps, keeps the
 # user's own choices and skips apps that are not installed.
 here=$(cd "$(dirname "$0")" && pwd)
-migration=$(echo "$here"/../../rice/.config/rice/migrations/*-default-apps.sh)
+migration=$(echo "$here"/../../atol/.config/atol/migrations/*-default-apps.sh)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/config" "$tmp/data/applications" "$tmp/data/mime"

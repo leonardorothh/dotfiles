@@ -24,7 +24,7 @@ waits() {
     local line=$1 script=$2 pid
     shift 2
     printf '[Settings]\ngtk-font-name=old\ngtk-theme-name=old\ngtk-cursor-theme-name=old\n' >"$ini"
-    exec 8>"$XDG_RUNTIME_DIR/rice-appconf.lock"
+    exec 8>"$XDG_RUNTIME_DIR/atol-appconf.lock"
     flock 8
     bash "$scripts/$script" "$@" 8>&- &
     pid=$!

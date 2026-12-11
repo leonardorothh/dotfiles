@@ -11,7 +11,7 @@ import "SettingsLogic.js" as SettingsLogic
 //
 // Saved values: Settings.hyprland (sparse: only changed keys, in Hyprland's
 // option tree, e.g. {general: {gaps_in: 4}}) over
-// ~/.config/rice/defaults/hyprland.json. Hyprland applies them at start
+// ~/.config/atol/defaults/hyprland.json. Hyprland applies them at start
 // (hypr lua/config/settings.lua). This service holds a draft that Hyprland
 // follows at once through `hyprctl eval` into lib.settings.preview; save()
 // writes it, revert() (or closing the settings window) goes back.
@@ -270,7 +270,7 @@ Singleton {
 
     // ---- Sources ----
     FileView {
-        path: Quickshell.env("HOME") + "/.config/rice/defaults/hyprland.json"
+        path: Quickshell.env("HOME") + "/.config/atol/defaults/hyprland.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {

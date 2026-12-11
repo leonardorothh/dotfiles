@@ -1,6 +1,6 @@
 #!/bin/sh
 # System settings taken from the Omarchy analysis (omarchy-analysis/04).
-# They live in /etc, so this is the one script of the rice that needs root,
+# They live in /etc, so this is the one script of Atol that needs root,
 # and nothing runs it for you.
 #
 #   sh tools/system-tweaks.sh            shows what it would change

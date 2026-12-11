@@ -7,11 +7,11 @@
 # folder yet and gets the new defaults. A file that does not parse is left
 # as is.
 set -eu
-[ -d "$RICE_SETTINGS" ] || exit 0
-file="$RICE_SETTINGS/input.json"
+[ -d "$ATOL_SETTINGS" ] || exit 0
+file="$ATOL_SETTINGS/input.json"
 if [ -f "$file" ]; then
-    mkdir -p "$RICE_STATE/backups"
-    cp -a "$file" "$RICE_STATE/backups/$(date +%Y%m%d-%H%M%S)-input.json"
+    mkdir -p "$ATOL_STATE/backups"
+    cp -a "$file" "$ATOL_STATE/backups/$(date +%Y%m%d-%H%M%S)-input.json"
 fi
 
 python3 -I - "$file" <<'PY'

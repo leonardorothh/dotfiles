@@ -1,6 +1,6 @@
 -- ~/.config/hypr/lua/theme/animations.lua
 -- Curves and animation leaves come from the settings store
--- (~/.config/rice/defaults/hyprland.json: animations.curves, animations.leaves,
+-- (~/.config/atol/defaults/hyprland.json: animations.curves, animations.leaves,
 -- animations.speed), applied by lib/settings.lua. The leaf speeds there are
 -- the 1x values; `speed` divides them (2 = twice as fast).
 

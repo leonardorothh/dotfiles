@@ -69,8 +69,8 @@ check "install command" printed "sudo pacman -S tailscale"
 check "link when not installed" printed "$docs"
 
 setup
-run RICE_TERMINAL=rice-no-such-terminal "$script" up
-check "missing terminal is reported" grep -q "rice-no-such-terminal is not installed" "$dir/calls"
+run ATOL_TERMINAL=atol-no-such-terminal "$script" up
+check "missing terminal is reported" grep -q "atol-no-such-terminal is not installed" "$dir/calls"
 
 setup
 run "$script" sideways

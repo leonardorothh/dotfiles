@@ -56,18 +56,18 @@ check "missing source exit" $? 1
 check "missing source notifies" "$(grep -c 'Screenshot failed' "$tmp/notify")" 1
 export XDG_RUNTIME_DIR="$tmp/run"
 freeze() {
-    mkdir -p "$XDG_RUNTIME_DIR/rice-capture/$1"
-    cp "$tmp/src.png" "$XDG_RUNTIME_DIR/rice-capture/$1/A.png"
-    cp "$tmp/src.png" "$XDG_RUNTIME_DIR/rice-capture/$1/B.png"
+    mkdir -p "$XDG_RUNTIME_DIR/atol-capture/$1"
+    cp "$tmp/src.png" "$XDG_RUNTIME_DIR/atol-capture/$1/A.png"
+    cp "$tmp/src.png" "$XDG_RUNTIME_DIR/atol-capture/$1/B.png"
 }
 there() { [ -e "$1" ] && echo there || echo gone; }
 freeze 1; freeze 2
-sh "$script" "$XDG_RUNTIME_DIR/rice-capture/1/A.png" "$tmp/f.png" full 0
-check "frozen pictures removed" "$(there "$XDG_RUNTIME_DIR/rice-capture/1")" gone
-check "other freeze kept" "$(there "$XDG_RUNTIME_DIR/rice-capture/2")" there
-echo junk > "$XDG_RUNTIME_DIR/rice-capture/2/A.png"
-sh "$script" "$XDG_RUNTIME_DIR/rice-capture/2/A.png" "$tmp/g.png" 10x10+0+0 0 2>/dev/null
-check "removed after a failed crop" "$(there "$XDG_RUNTIME_DIR/rice-capture/2")" gone
+sh "$script" "$XDG_RUNTIME_DIR/atol-capture/1/A.png" "$tmp/f.png" full 0
+check "frozen pictures removed" "$(there "$XDG_RUNTIME_DIR/atol-capture/1")" gone
+check "other freeze kept" "$(there "$XDG_RUNTIME_DIR/atol-capture/2")" there
+echo junk > "$XDG_RUNTIME_DIR/atol-capture/2/A.png"
+sh "$script" "$XDG_RUNTIME_DIR/atol-capture/2/A.png" "$tmp/g.png" 10x10+0+0 0 2>/dev/null
+check "removed after a failed crop" "$(there "$XDG_RUNTIME_DIR/atol-capture/2")" gone
 
 sh "$script" "$tmp/src.png" "$tmp/twice.png" 50x40+0+0 0
 : > "$tmp/gradia"

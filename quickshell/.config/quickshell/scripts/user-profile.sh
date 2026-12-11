@@ -7,7 +7,7 @@
 #   user-profile.sh host <hostname>  (polkit asks for the password)
 set -eu
 
-store="${XDG_DATA_HOME:-$HOME/.local/share}/rice"
+store="${XDG_DATA_HOME:-$HOME/.local/share}/atol"
 face="$HOME/.face"
 
 accounts() {

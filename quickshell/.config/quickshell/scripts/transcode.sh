@@ -19,7 +19,7 @@ usage() {
 
 # The capture folder of Settings.capture, over its default.
 folder() { # key
-    local cfg=${XDG_CONFIG_HOME:-$HOME/.config}/rice file value=
+    local cfg=${XDG_CONFIG_HOME:-$HOME/.config}/atol file value=
     for file in "$cfg/settings/capture.json" "$cfg/defaults/capture.json"; do
         [[ -r $file ]] || continue
         value=$(jq -r --arg k "$1" '.[$k] // empty' "$file" 2>/dev/null)

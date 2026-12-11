@@ -6,7 +6,7 @@ repo=$(cd "$(dirname "$0")/../.." && pwd)
 shell=$repo/quickshell/.config/quickshell
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/atol-greeter-preview.XXXXXX") || exit 1
 user=$(id -un)
-mkdir -p "$tmp/data/$user" "$tmp/home/.config/rice" "$tmp/bin"
+mkdir -p "$tmp/data/$user" "$tmp/home/.config/atol" "$tmp/bin"
 
 # This user's real look, exported the way the shell does it.
 wallpaper=$(awww query 2>/dev/null | sed -n 's/.*image: //p' | head -n 1)
@@ -24,11 +24,11 @@ trap 'kill "$server" 2>/dev/null; rm -rf "$tmp"' EXIT INT TERM
 
 export HOME="$tmp/home"
 : >"$HOME/.atol-greeter-home"
-cp -r "$repo/rice/.config/rice/defaults" "$repo/rice/.config/rice/themes" "$HOME/.config/rice/"
+cp -r "$repo/atol/.config/atol/defaults" "$repo/atol/.config/atol/themes" "$HOME/.config/atol/"
 ATOL_GREETER_DIR=$tmp/data sh "$shell/scripts/greeter-load.sh" "$user"
 
 unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME HYPRLAND_INSTANCE_SIGNATURE
 env PATH="$tmp/bin:$PATH" DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/no-bus" \
     GREETD_SOCK="$tmp/greetd.sock" ATOL_GREETER=1 ATOL_GREETER_PREVIEW=1 ATOL_GREETER_DIR="$tmp/data" \
-    ATOL_GREETER_STATE="$tmp/state.json" ATOL_GREETER_WALLPAPERS="$repo/rice/.config/rice/wallpapers" \
+    ATOL_GREETER_STATE="$tmp/state.json" ATOL_GREETER_WALLPAPERS="$repo/atol/.config/atol/wallpapers" \
     timeout "${1:-600}" qs -p "$shell/greeter.qml"

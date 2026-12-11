@@ -4,12 +4,12 @@
 # `atol` (dark or light), and is then pruned if it equals the new default.
 # A file that does not parse is left as is.
 set -eu
-file="$RICE_SETTINGS/theme.json"
+file="$ATOL_SETTINGS/theme.json"
 [ -f "$file" ] || exit 0
-mkdir -p "$RICE_STATE/backups"
-cp -a "$file" "$RICE_STATE/backups/$(date +%Y%m%d-%H%M%S)-theme.json"
+mkdir -p "$ATOL_STATE/backups"
+cp -a "$file" "$ATOL_STATE/backups/$(date +%Y%m%d-%H%M%S)-theme.json"
 
-python3 -I - "$file" "$RICE_DEFAULTS/theme.json" <<'PY'
+python3 -I - "$file" "$ATOL_DEFAULTS/theme.json" <<'PY'
 import json, os, sys
 
 path, defaults_path = sys.argv[1:3]

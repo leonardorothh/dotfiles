@@ -1,8 +1,8 @@
 package.path = "tests/hypr/?.lua;" .. package.path
 local S = require("stub")
 
--- Temp HOME with ~/.config/rice/defaults/<domain>.json and
--- ~/.config/rice/settings/<domain>.json from the given tables of raw JSON
+-- Temp HOME with ~/.config/atol/defaults/<domain>.json and
+-- ~/.config/atol/settings/<domain>.json from the given tables of raw JSON
 -- text (nil table = no directory). Returns the home path; HOME points there
 -- until restore() runs.
 local getenv = os.getenv
@@ -18,8 +18,8 @@ local function home_with(defaults, user)
             f:close()
         end
     end
-    fill(home .. "/.config/rice/defaults", defaults)
-    fill(home .. "/.config/rice/settings", user)
+    fill(home .. "/.config/atol/defaults", defaults)
+    fill(home .. "/.config/atol/settings", user)
     os.getenv = function(k) if k == "HOME" then return home end return getenv(k) end
     return home
 end
@@ -136,7 +136,7 @@ S.test("reload re-reads the file", function()
     with_home({ hyprland = HYPR }, { hyprland = '{"general":{"gaps_in":5}}' }, function(home)
         local s = require("lib.settings")
         S.eq(s.get("hyprland.general.gaps_in"), 5)
-        local f = assert(io.open(home .. "/.config/rice/settings/hyprland.json", "w"))
+        local f = assert(io.open(home .. "/.config/atol/settings/hyprland.json", "w"))
         f:write('{"general":{"gaps_in":7}}')
         f:close()
         S.eq(s.get("hyprland.general.gaps_in"), 5, "cached")
@@ -147,7 +147,7 @@ end)
 
 S.test("repo defaults match the hand-written values", function()
     local json = require("lib.json")
-    local h = assert(json.read("rice/.config/rice/defaults/hyprland.json"))
+    local h = assert(json.read("atol/.config/atol/defaults/hyprland.json"))
     S.eq(h.general.gaps_in, 5)
     S.eq(h.general.resize_on_border, true)
     S.eq(h.misc.disable_hyprland_logo, true)
@@ -158,7 +158,7 @@ S.test("repo defaults match the hand-written values", function()
     S.eq(h.misc.allow_session_lock_restore, true)
     S.eq(h.animations.enabled, true)
     S.eq(h.general.col, nil, "colors stay in theme/colors.lua")
-    local i = assert(json.read("rice/.config/rice/defaults/input.json"))
+    local i = assert(json.read("atol/.config/atol/defaults/input.json"))
     S.eq(i.layouts[1].layout, "us")
     S.eq(i.followMouseMode, 1)
     S.eq(#i.devices, 0, "no machine-specific device")
@@ -169,7 +169,7 @@ end)
 -- ---- Registry: apply / preview ----
 
 local REPO_HYPR = (function()
-    local f = assert(io.open("rice/.config/rice/defaults/hyprland.json"))
+    local f = assert(io.open("atol/.config/atol/defaults/hyprland.json"))
     local t = f:read("a")
     f:close()
     return t
@@ -221,7 +221,7 @@ S.test("apply re-reads the user file", function()
     with_home({ hyprland = REPO_HYPR }, { hyprland = '{"general":{"gaps_in":6}}' }, function(home)
         local s = require("lib.settings")
         S.eq(s.get("hyprland.general.gaps_in"), 6)
-        local f = assert(io.open(home .. "/.config/rice/settings/hyprland.json", "w"))
+        local f = assert(io.open(home .. "/.config/atol/settings/hyprland.json", "w"))
         f:write('{"general":{"gaps_in":9}}')
         f:close()
         s.apply("hyprland")
@@ -414,7 +414,7 @@ S.test("false defaults are applied, not reported unknown", function()
 end)
 
 S.test("appearance owns blur and shadow: not in hyprland defaults", function()
-    local h = assert(require("lib.json").read("rice/.config/rice/defaults/hyprland.json"))
+    local h = assert(require("lib.json").read("atol/.config/atol/defaults/hyprland.json"))
     S.eq(h.decoration.blur.enabled, nil)
     S.eq(h.decoration.blur.size, nil)
     S.eq(h.decoration.shadow.enabled, nil)

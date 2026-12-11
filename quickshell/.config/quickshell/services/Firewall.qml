@@ -10,7 +10,7 @@ import "FirewallLogic.js" as L
 // unlock() reads them once and every change brings them back. Each change is one `pkexec` call (the shell's
 // polkit agent asks for the password) running a constant script: ports and
 // names only travel as arguments. Rules made here carry the comment
-// "rice:<id>"; other rules are never touched. Imported exceptions live in
+// "atol:<id>"; other rules are never touched. Imported exceptions live in
 // `Settings.network.firewallExceptions`.
 //
 // qs ipc call firewall get | enable <bool> | exception <id> <bool>
@@ -18,9 +18,9 @@ import "FirewallLogic.js" as L
 Singleton {
     id: root
 
-    // RICE_UFW_DIR / RICE_UFW_DEFAULTS: for the tests.
-    readonly property string ufwDir: Quickshell.env("RICE_UFW_DIR") || "/etc/ufw"
-    readonly property string defaultsFile: Quickshell.env("RICE_UFW_DEFAULTS") || "/etc/default/ufw"
+    // ATOL_UFW_DIR / ATOL_UFW_DEFAULTS: for the tests.
+    readonly property string ufwDir: Quickshell.env("ATOL_UFW_DIR") || "/etc/ufw"
+    readonly property string defaultsFile: Quickshell.env("ATOL_UFW_DEFAULTS") || "/etc/default/ufw"
 
     // True once the state was read for the first time.
     property bool ready: false
@@ -205,10 +205,10 @@ Singleton {
 
     function _root(script, args, then) {
         _then = then ?? null;
-        let command = ["pkexec", "sh", "-c", script, "rice-firewall"];
+        let command = ["pkexec", "sh", "-c", script, "atol-firewall"];
         // Only root can read the rules: the same prompt brings them back.
         if (locked)
-            command = ["pkexec", "sh", "-c", 'u=$1 v=$2; shift 2; (' + script + '); r=$?; printf "\\035"; set -- "$u" "$v"; ' + _dump + '; exit $r', "rice-firewall", ufwDir, defaultsFile];
+            command = ["pkexec", "sh", "-c", 'u=$1 v=$2; shift 2; (' + script + '); r=$?; printf "\\035"; set -- "$u" "$v"; ' + _dump + '; exit $r', "atol-firewall", ufwDir, defaultsFile];
         action.command = command.concat(args);
         action.running = true;
     }
@@ -218,7 +218,7 @@ Singleton {
             return;
         _begin();
         _then = null;
-        action.command = ["pkexec", "sh", "-c", 'printf "\\035"; ' + _dump + '; true', "rice-firewall", ufwDir, defaultsFile];
+        action.command = ["pkexec", "sh", "-c", 'printf "\\035"; ' + _dump + '; true', "atol-firewall", ufwDir, defaultsFile];
         action.running = true;
     }
 
@@ -238,7 +238,7 @@ Singleton {
     function _deleteArgs(ids) {
         const args = [];
         for (const d of L.deletions(ids, rules))
-            args.push(L.hex("rice:" + d.id), _family(d.from), d.from, d.proto, d.ports);
+            args.push(L.hex(d.tag + ":" + d.id), _family(d.from), d.from, d.proto, d.ports);
         return args;
     }
 
@@ -302,7 +302,7 @@ Singleton {
             const e = root.find(id);
             const state = e ? L.state(e, root.rules) : "off";
             if (e && on && state === "off")
-                root._root(root._addScript, [root.ufwDir, "rice:" + id, L.hex("rice:" + id), root._family("any")].concat(root._pairs(L.missing(e, root.rules))));
+                root._root(root._addScript, [root.ufwDir, "atol:" + id, L.hex("atol:" + id), root._family("any")].concat(root._pairs(L.missing(e, root.rules))));
             else if (e && !on && L.owned(id, root.rules).length > 0)
                 root._root(root._deleteScript, [root.ufwDir].concat(root._deleteArgs([id])));
             else {

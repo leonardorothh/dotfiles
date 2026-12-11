@@ -14,7 +14,7 @@ interval=${PORTAL_INTERVAL:-2}
 timeout=${PORTAL_TIMEOUT:-600}
 
 # A previous run may still be noticing that its connection is gone.
-exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rice-portal-dns.lock"
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/atol-portal-dns.lock"
 flock -w 5 9 || exit 0
 
 # nmcli translates its answer.

@@ -1,6 +1,6 @@
 -- ~/.config/hypr/lua/config/vars.lua
 -- Default apps come from the settings store (domain `apps`, defaults in
--- ~/.config/rice/defaults/apps.json); the fallbacks keep the binds working
+-- ~/.config/atol/defaults/apps.json); the fallbacks keep the binds working
 -- when the store cannot be read.
 local settings = require("lib.settings")
 

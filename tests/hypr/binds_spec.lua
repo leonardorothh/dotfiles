@@ -158,10 +158,10 @@ end)
 S.test("capture enters an empty submap and leaves it", function()
     local B = require("lib.binds")
     B.begin_capture()
-    S.eq(hl.get_current_submap(), "rice_capture")
+    S.eq(hl.get_current_submap(), "atol_capture")
     local esc
     for _, b in ipairs(S.calls.bind) do
-        if b.submap == "rice_capture" then
+        if b.submap == "atol_capture" then
             S.eq(b.keys, "Escape", "only Escape bound in the submap")
             esc = b
         end
@@ -180,7 +180,7 @@ S.test("capture keeps lid, power and XF86 binds", function()
     B.begin_capture()
     local inside = {}
     for _, b in ipairs(S.calls.bind) do
-        if b.submap == "rice_capture" then inside[b.keys] = true end
+        if b.submap == "atol_capture" then inside[b.keys] = true end
     end
     S.ok(inside["switch:on:Lid Switch"], "lid bound in capture")
     S.ok(inside["XF86PowerOff"], "power key bound in capture")
@@ -235,7 +235,7 @@ S.test("config.binds registers the 119 base binds with unique keys", function()
         seen[b.keys] = true
         S.ok(b.opts.description and b.opts.description ~= "", "description for " .. b.keys)
     end
-    S.ok(io.open(home .. "/.cache/rice/binds.json"), "catalog exported")
+    S.ok(io.open(home .. "/.cache/atol/binds.json"), "catalog exported")
     os.execute("rm -rf " .. home)
 end)
 

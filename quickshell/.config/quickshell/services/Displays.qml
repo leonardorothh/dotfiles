@@ -160,7 +160,7 @@ Singleton {
     }
 
     property string _queued: ""
-    readonly property string _file: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/rice-displays.json"
+    readonly property string _file: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/atol-displays.json"
 
     function _flush() {
         if (_queued === "")

@@ -6,15 +6,15 @@ local S = require("stub")
 -- the user files `user` ({ domain = json text }, nil = none).
 local function run_settings(user, defaults)
     local json = require("lib.json")
-    local base = assert(json.read("rice/.config/rice/defaults/input.json"))
+    local base = assert(json.read("atol/.config/atol/defaults/input.json"))
     for k, v in pairs(defaults or {}) do base[k] = v end
     local home = os.tmpname()
     os.remove(home)
-    os.execute("mkdir -p " .. home .. "/.config/rice/defaults " .. home .. "/.config/rice/settings")
-    os.execute("cp rice/.config/rice/defaults/hyprland.json " .. home .. "/.config/rice/defaults/")
-    assert(json.write(home .. "/.config/rice/defaults/input.json", base))
+    os.execute("mkdir -p " .. home .. "/.config/atol/defaults " .. home .. "/.config/atol/settings")
+    os.execute("cp atol/.config/atol/defaults/hyprland.json " .. home .. "/.config/atol/defaults/")
+    assert(json.write(home .. "/.config/atol/defaults/input.json", base))
     for domain, text in pairs(user or {}) do
-        local f = assert(io.open(home .. "/.config/rice/settings/" .. domain .. ".json", "w"))
+        local f = assert(io.open(home .. "/.config/atol/settings/" .. domain .. ".json", "w"))
         f:write(text)
         f:close()
     end
@@ -127,7 +127,7 @@ S.test("converters returning false are kept", function()
 end)
 
 S.test("a reload leaves the capture submap", function()
-    hl.current = "rice_capture"
+    hl.current = "atol_capture"
     run_settings(nil)
     S.eq(hl.get_current_submap(), "")
 end)

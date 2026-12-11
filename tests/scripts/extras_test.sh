@@ -53,8 +53,8 @@ check "webapp: removing twice fails" test $? -eq 1
 
 # ---- restore defaults ----
 d=$scripts/restore-defaults.sh
-mkdir -p "$XDG_CONFIG_HOME/rice/settings"
-bar=$XDG_CONFIG_HOME/rice/settings/bar.json
+mkdir -p "$XDG_CONFIG_HOME/atol/settings"
+bar=$XDG_CONFIG_HOME/atol/settings/bar.json
 printf '{"height": 40}\n' >"$bar"
 bash "$d" bar
 check "restore: emptied" test "$(cat "$bar")" = "{}"
@@ -69,11 +69,11 @@ check "restore: unknown area refused" test $? -eq 2
 
 # ---- hooks ----
 h=$scripts/hook.sh
-mkdir -p "$XDG_CONFIG_HOME/rice/hooks/theme-set.d"
-echo 'echo "one $1" >>"$LOG"' >"$XDG_CONFIG_HOME/rice/hooks/theme-set"
-echo 'exit 1' >"$XDG_CONFIG_HOME/rice/hooks/theme-set.d/10-fails"
-echo 'echo "two $1" >>"$LOG"' >"$XDG_CONFIG_HOME/rice/hooks/theme-set.d/20-ok"
-echo 'echo sample >>"$LOG"' >"$XDG_CONFIG_HOME/rice/hooks/theme-set.d/x.sample"
+mkdir -p "$XDG_CONFIG_HOME/atol/hooks/theme-set.d"
+echo 'echo "one $1" >>"$LOG"' >"$XDG_CONFIG_HOME/atol/hooks/theme-set"
+echo 'exit 1' >"$XDG_CONFIG_HOME/atol/hooks/theme-set.d/10-fails"
+echo 'echo "two $1" >>"$LOG"' >"$XDG_CONFIG_HOME/atol/hooks/theme-set.d/20-ok"
+echo 'echo sample >>"$LOG"' >"$XDG_CONFIG_HOME/atol/hooks/theme-set.d/x.sample"
 bash "$h" theme-set mocha 2>/dev/null
 check "hook: exits 0 when one fails" test $? -eq 0
 check "hook: the file and the folder run" test "$(grep -cE '^(one|two) mocha$' "$LOG")" = 2
@@ -96,8 +96,8 @@ ffmpeg -loglevel error -f lavfi -i testsrc=size=320x240:rate=10 -t 1 -pix_fmt yu
 bash "$t" "$tmp/clip.mp4" gif 720p >/dev/null
 check "transcode: gif written" test -s "$tmp/clip-720p.gif"
 check "transcode: small video not blown up" test "$(magick identify -format '%h\n' "$tmp/clip-720p.gif" | head -1)" = 240
-mkdir -p "$XDG_CONFIG_HOME/rice/settings"
-printf '{"screenshotDir": "%s"}\n' "$tmp" >"$XDG_CONFIG_HOME/rice/settings/capture.json"
+mkdir -p "$XDG_CONFIG_HOME/atol/settings"
+printf '{"screenshotDir": "%s"}\n' "$tmp" >"$XDG_CONFIG_HOME/atol/settings/capture.json"
 bash "$t" --latest picture jpg high >/dev/null
 check "transcode: latest picture found" test $? -eq 0
 bash "$t" "$tmp/missing.png" jpg >/dev/null 2>&1

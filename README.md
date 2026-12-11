@@ -34,7 +34,7 @@ There is no installer yet, and a clean install has not been tested end to end.
 git clone <this repository> ~/dotfiles
 cd ~/dotfiles
 sudo pacman -S --needed $(grep -vh '^#' packages/core.txt packages/cli.txt)
-stow bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell rice ripgrep tealdeer git lazygit tmux nvim
+stow bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell atol ripgrep tealdeer git lazygit tmux nvim
 # Docker starts on first use
 sudo systemctl enable --now docker.socket
 ```
@@ -73,21 +73,21 @@ turns on when installed (see `packages/optional.txt`).
 |---|---|
 | `quickshell/` | The shell: `services/` (state and system access), `modules/` (windows), `components/` |
 | `hypr/` | Hyprland configuration in Lua |
-| `rice/` | Default settings, themes, wallpapers, cursors, migrations |
+| `atol/` | Default settings, themes, wallpapers, cursors, migrations |
 | `matugen/` | Color templates |
 | `tests/` | Automated tests: `bash tests/run-all.sh` |
 | `docs/` | Shortcuts (`atalhos.md`), maintenance, designs |
 | `omarchy-analysis/` | Comparison with Omarchy |
 
-Your own settings are stored in `~/.config/rice/settings/`, on top of the versioned defaults.
+Your own settings are stored in `~/.config/atol/settings/`, on top of the versioned defaults.
 
 ## Your own additions
 
-Read last, never in git: `~/.config/rice/user/hyprland.lua` and `kitty.conf`. Scripts in
-`~/.config/rice/hooks/<event>` or `<event>.d/` run on `theme-set`, `wallpaper-set`,
+Read last, never in git: `~/.config/atol/user/hyprland.lua` and `kitty.conf`. Scripts in
+`~/.config/atol/hooks/<event>` or `<event>.d/` run on `theme-set`, `wallpaper-set`,
 `battery-low` and `post-update`.
 
 ## Controlling it from a script
 
-The `rice` command covers the common things (`rice help`). Every service also answers over IPC, for example `qs ipc call network info` or
+The `atol` command covers the common things (`atol help`). Every service also answers over IPC, for example `qs ipc call network info` or
 `qs ipc call screensaver start`. `qs ipc show` lists them all.

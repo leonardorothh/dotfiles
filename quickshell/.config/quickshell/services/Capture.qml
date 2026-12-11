@@ -92,7 +92,7 @@ Singleton {
         if (job === "record")
             needed.push("gpu-screen-recorder:gpu-screen-recorder");
         _cancelled = false;
-        frozenDir = Quickshell.env("XDG_RUNTIME_DIR") + "/rice-capture/" + Date.now();
+        frozenDir = Quickshell.env("XDG_RUNTIME_DIR") + "/atol-capture/" + Date.now();
         freezer.command = ["sh", "-c", freezer.script, "sh", frozenDir, needed.join(" "), Quickshell.screens.map(s => s.name).join(" ")];
         freezer.running = true;
     }
@@ -327,7 +327,7 @@ Singleton {
     }
 
     FileView {
-        path: Quickshell.env("HOME") + "/.config/rice/defaults/capture.json"
+        path: Quickshell.env("HOME") + "/.config/atol/defaults/capture.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {

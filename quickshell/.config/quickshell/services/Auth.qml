@@ -150,7 +150,7 @@ Singleton {
     function _answer(fifo, line) {
         const w = writerComponent.createObject(root, {
             payload: line,
-            command: ["sh", "-c", "[ -p \"$1\" ] && exec cat > \"$1\"", "rice-askpass", fifo]
+            command: ["sh", "-c", "[ -p \"$1\" ] && exec cat > \"$1\"", "atol-askpass", fifo]
         });
         w.running = true;
     }

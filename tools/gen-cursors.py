@@ -7,7 +7,7 @@ drop shadow, and
 coral details (the busy ring, badges). The busy cursor is the logo's tilted
 ring with a coral arc running around it.
 
-Output, one folder per theme in rice/.local/share/icons/ (stowed to
+Output, one folder per theme in atol/.local/share/icons/ (stowed to
 ~/.local/share/icons/):
 - cursors/       Xcursor files (written here, no xcursorgen) and alias links
 - hyprcursors/   hyprcursor shapes (SVG, sharp at any scale), compiled with
@@ -30,7 +30,7 @@ import tempfile
 import cairo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / "rice" / ".local" / "share" / "icons"
+OUT = ROOT / "atol" / ".local" / "share" / "icons"
 
 GRID = 32
 # Every step of the cursor size slider (16-48), plus 64 for scaled screens. An

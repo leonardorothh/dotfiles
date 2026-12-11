@@ -10,7 +10,7 @@ src=$1 dest=$2 geometry=$3 edit=$4
 # The frozen pictures of one capture share a folder: all of it goes.
 discard() {
     case $src in
-        "${XDG_RUNTIME_DIR:-/nonexistent}"/rice-capture/*/*) rm -rf -- "$(dirname "$src")" ;;
+        "${XDG_RUNTIME_DIR:-/nonexistent}"/atol-capture/*/*) rm -rf -- "$(dirname "$src")" ;;
     esac
 }
 fail() {

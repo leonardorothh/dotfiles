@@ -8,7 +8,7 @@ import qs.services
 // opacity, blur and shadow detail, focus and window animations. Every
 // change is a draft in services/WindowSettings (Hyprland follows it live);
 // the window's save bar keeps or reverts it. A row the user changed offers
-// "Default", which goes back to ~/.config/rice/defaults/hyprland.json.
+// "Default", which goes back to ~/.config/atol/defaults/hyprland.json.
 // Blur size and shadows on/off belong to Appearance; this page only tunes
 // them.
 Column {

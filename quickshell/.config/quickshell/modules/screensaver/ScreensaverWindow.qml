@@ -22,7 +22,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-    WlrLayershell.namespace: "rice-screensaver"
+    WlrLayershell.namespace: "atol-screensaver"
     color: "black"
 
     // The accents of a light theme are too dark for a black screen.

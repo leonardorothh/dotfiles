@@ -7,18 +7,18 @@ import "UserLogic.js" as UserLogic
 
 // User preferences edited from the Settings window, one JSON file per
 // domain. Every domain has two layers:
-//   ~/.config/rice/defaults/<domain>.json  versioned defaults (stow package rice)
-//   ~/.config/rice/settings/<domain>.json  the user's changes, sparse
+//   ~/.config/atol/defaults/<domain>.json  versioned defaults (stow package atol)
+//   ~/.config/atol/settings/<domain>.json  the user's changes, sparse
 //                                          (outside the repo)
 // The keys below are typed but hold no values: see services/SettingsDomain.qml.
 // Edits to either file apply live; QML that assigns a property (e.g.
 // `Settings.idle.lockMinutes = 10`) writes only what differs from the
 // default. Hyprland merges the same layers through hypr lua/lib/settings.lua.
 //
-// Before the files load, the old single ~/.config/rice/settings.json is
+// Before the files load, the old single ~/.config/atol/settings.json is
 // split into the folder and renamed to settings.json.migrated
 // (scripts/migrate-settings.py), then the pending migrations of
-// ~/.config/rice/migrations run (scripts/run-migrations.sh).
+// ~/.config/atol/migrations run (scripts/run-migrations.sh).
 //
 // Static behavior and design tokens stay in `config/Config.qml` and
 // `config/Appearance.qml`: put a value here only if the user should be able
@@ -26,8 +26,8 @@ import "UserLogic.js" as UserLogic
 Singleton {
     id: root
 
-    readonly property string dir: Quickshell.env("HOME") + "/.config/rice/settings"
-    readonly property string legacyPath: Quickshell.env("HOME") + "/.config/rice/settings.json"
+    readonly property string dir: Quickshell.env("HOME") + "/.config/atol/settings"
+    readonly property string legacyPath: Quickshell.env("HOME") + "/.config/atol/settings.json"
 
     readonly property alias profile: profileFile
     readonly property alias weather: weatherFile
@@ -48,7 +48,7 @@ Singleton {
 
     // Keyboard, pointer and touchpad (Settings > Keyboard & Mouse), sparse:
     // only keys the user changed; a missing key keeps
-    // ~/.config/rice/defaults/input.json. Keys: layouts [{layout, variant}],
+    // ~/.config/atol/defaults/input.json. Keys: layouts [{layout, variant}],
     // switchKeys, capsLock, repeatDelay, repeatRate, numlock, sensitivity,
     // accelProfile, scrollFactor, naturalScroll, leftHanded, followMouse,
     // touchpad {naturalScroll, tapToClick, disableWhileTyping, clickMethod,
@@ -59,14 +59,14 @@ Singleton {
 
     // Windows (Settings > Windows), sparse like `input`: Hyprland's own
     // option tree (general, decoration, dwindle, master, scrolling, misc,
-    // cursor, animations) over ~/.config/rice/defaults/hyprland.json, plus
+    // cursor, animations) over ~/.config/atol/defaults/hyprland.json, plus
     // animations.speed. Edited through services/WindowSettings.qml, applied
     // by Hyprland at start (hypr lua/lib/settings.lua).
     property var hyprland: ({})
     onHyprlandChanged: hyprlandFile.write(hyprland)
 
     // Capture tool (screenshots and recording), sparse over
-    // ~/.config/rice/defaults/capture.json. Read through services/Capture.qml.
+    // ~/.config/atol/defaults/capture.json. Read through services/Capture.qml.
     property var capture: ({})
     onCaptureChanged: captureFile.write(capture)
 
@@ -254,7 +254,7 @@ Singleton {
         id: themeFile
         domain: "theme"
         dir: root._dir
-        // Active theme: ~/.config/rice/themes/<name>/<variant>.json.
+        // Active theme: ~/.config/atol/themes/<name>/<variant>.json.
         // `mode` mirrors the variant file's mode (dark | light).
         // Change it through the Theme service (it re-renders matugen);
         // a hand edit here only applies on the next wallpaper change.
@@ -434,7 +434,7 @@ Singleton {
         // JSON text of {output: path}, used when mirror is off.
         property string perOutput
         // Shipped wallpaper shown on a fresh install, before the user picks
-        // one: <name>-<mode>.jpg in ~/.config/rice/wallpapers ("" = none).
+        // one: <name>-<mode>.jpg in ~/.config/atol/wallpapers ("" = none).
         property string defaultImage
     }
 
@@ -467,7 +467,7 @@ Singleton {
         domain: "shortcuts"
         dir: root._dir
         // [{id, keys} | {id, disabled: true}] over the binds of hypr
-        // lua/config/binds.lua (ids from ~/.cache/rice/binds.json).
+        // lua/config/binds.lua (ids from ~/.cache/atol/binds.json).
         property var overrides
         // [{id, name, keys, action, disabled?}], action {type: "exec", command}
         // | {type: "shell", target, fn, args} | {type: "window",

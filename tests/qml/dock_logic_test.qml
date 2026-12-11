@@ -22,7 +22,7 @@ Item {
         x.send();
         return JSON.parse(x.responseText);
     }
-    readonly property var defs: readJson("../../rice/.config/rice/defaults/dock.json")
+    readonly property var defs: readJson("../../atol/.config/atol/defaults/dock.json")
 
     Component.onCompleted: {
         const resolve = c => ({ kitty: "kitty", firefox: "firefox" })[c] ?? "";

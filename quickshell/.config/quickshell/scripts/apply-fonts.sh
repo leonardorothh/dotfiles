@@ -17,7 +17,7 @@ family=${1-} size=${2-}
 [[ -n $family && $size =~ ^[1-9][0-9]*$ ]] || { echo "usage: $0 <family> <size-px>" >&2; exit 2; }
 
 # One writer at a time: the apply-*.sh scripts rewrite the same files.
-exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rice-appconf.lock"
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/atol-appconf.lock"
 flock 9
 
 mono="JetBrainsMono Nerd Font Mono"

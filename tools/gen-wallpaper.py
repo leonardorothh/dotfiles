@@ -7,7 +7,7 @@ Two styles:
 - logo: the Atol mark, sharp and centered, over blurred patches of coral,
   lagoon and sand.
  Colors come from
-rice/.config/rice/themes/atol/<variant>.json, so the wallpapers follow the
+atol/.config/atol/themes/atol/<variant>.json, so the wallpapers follow the
 brand palette. Shapes are drawn with pycairo; ImageMagick blurs the layers,
 adds a fine grain (no banding in the gradients) and writes the JPEG.
 
@@ -24,8 +24,8 @@ import cairo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LOGO = ROOT / "assets" / "logo"
-THEMES = ROOT / "rice" / ".config" / "rice" / "themes" / "atol"
-OUT = ROOT / "rice" / ".config" / "rice" / "wallpapers"
+THEMES = ROOT / "atol" / ".config" / "atol" / "themes" / "atol"
+OUT = ROOT / "atol" / ".config" / "atol" / "wallpapers"
 
 TILT = -18  # degrees, same as the logo ring
 # Geometry in units of the image height, so any aspect ratio keeps the shape.

@@ -6,11 +6,11 @@
 #   reminder.sh show      the pending ones, in a notification
 #   reminder.sh clear
 #
-# One file per pending reminder in $XDG_RUNTIME_DIR/rice-reminders (the time,
+# One file per pending reminder in $XDG_RUNTIME_DIR/atol-reminders (the time,
 # then the message); the timer unit has the same name.
 . "${0%/*}/i18n.sh"
 
-dir=${XDG_RUNTIME_DIR:-/tmp}/rice-reminders
+dir=${XDG_RUNTIME_DIR:-/tmp}/atol-reminders
 say() { notify-send -a Reminder "$@"; }
 
 case ${1:-} in

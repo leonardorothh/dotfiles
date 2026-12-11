@@ -32,7 +32,7 @@ PanelWindow {
     color: "transparent"
 
     // Same namespace as the bar: same blur and no layer animation.
-    WlrLayershell.namespace: "rice-bar"
+    WlrLayershell.namespace: "atol-bar"
     WlrLayershell.layer: WlrLayer.Overlay
 
     IslandShape {

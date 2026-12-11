@@ -12,7 +12,7 @@ local M = {}
 function M.apply_if_on()
     local dir = os.getenv("XDG_RUNTIME_DIR")
     if not dir or dir == "" then return end
-    local marker = io.open(dir .. "/rice-game-mode")
+    local marker = io.open(dir .. "/atol-game-mode")
     if not marker then return end
     marker:close()
     settings.preview("appearance", { blur = 0, shadows = false })

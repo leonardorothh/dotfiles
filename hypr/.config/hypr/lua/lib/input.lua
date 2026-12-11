@@ -1,7 +1,7 @@
 -- ~/.config/hypr/lua/lib/input.lua
 -- Maps the `input` settings domain (Settings > Keyboard & Mouse; defaults
--- in ~/.config/rice/defaults/input.json, the user's changes in
--- ~/.config/rice/settings/input.json) to Hyprland input options, and
+-- in ~/.config/atol/defaults/input.json, the user's changes in
+-- ~/.config/atol/settings/input.json) to Hyprland input options, and
 -- applies saved shortcut overrides. Used by config/settings.lua at start
 -- and by the shell live through
 -- `hyprctl eval 'require("lib.input").apply_input({...})'`.

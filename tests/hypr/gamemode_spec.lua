@@ -6,11 +6,11 @@ local function with_runtime(marker, fn)
     local dir = os.tmpname()
     os.remove(dir)
     os.execute("mkdir -p " .. dir)
-    if marker then assert(io.open(dir .. "/rice-game-mode", "w")):close() end
+    if marker then assert(io.open(dir .. "/atol-game-mode", "w")):close() end
     os.getenv = function(k)
         if k == "XDG_RUNTIME_DIR" then return dir end
         -- The versioned defaults of this repo (the preview checks against them).
-        if k == "HOME" then return "rice" end
+        if k == "HOME" then return "atol" end
         return getenv(k)
     end
     local ok, err = pcall(fn)

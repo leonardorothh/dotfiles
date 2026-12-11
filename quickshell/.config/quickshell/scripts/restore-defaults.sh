@@ -5,13 +5,13 @@
 #   restore-defaults.sh undo <domain>    put the copy back
 #   restore-defaults.sh list             domains that have a copy
 #
-# A domain is a file of ~/.config/rice/settings (it holds only what differs
+# A domain is a file of ~/.config/atol/settings (it holds only what differs
 # from the defaults, so an empty one is the default). The files are written in
 # place: the shell watches them. Exit: 0 ok, 1 failed, 2 usage, 3 nothing to do.
 domains="appearance bar dock hyprland input shortcuts displays idle power notifications capture wallpaper"
 
-settings=${XDG_CONFIG_HOME:-$HOME/.config}/rice/settings
-backups=${XDG_STATE_HOME:-$HOME/.local/state}/rice/backup/restore
+settings=${XDG_CONFIG_HOME:-$HOME/.config}/atol/settings
+backups=${XDG_STATE_HOME:-$HOME/.local/state}/atol/backup/restore
 
 known() { [[ " $domains " == *" $1 "* ]]; }
 usage() {

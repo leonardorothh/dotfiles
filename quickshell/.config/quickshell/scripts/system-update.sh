@@ -14,13 +14,13 @@
 . "${0%/*}/i18n.sh"
 . "${0%/*}/apps.sh"
 dir=$(dirname "$0")
-lock="${XDG_RUNTIME_DIR:-/tmp}/rice-system-update.lock"
-log="${XDG_CACHE_HOME:-$HOME/.cache}/rice/system-update.log"
+lock="${XDG_RUNTIME_DIR:-/tmp}/atol-system-update.lock"
+log="${XDG_CACHE_HOME:-$HOME/.cache}/atol/system-update.log"
 
 # Waits a moment: the shell takes the lock briefly to look at it.
 take_lock() { exec 9>"$lock" && flock -w 2 9; }
 release_lock() { exec 9>&-; }
-notify() { notify-send -a "System update" -h boolean:x-rice-show-summary:true "$@"; }
+notify() { notify-send -a "System update" -h boolean:x-atol-show-summary:true "$@"; }
 has() { command -v "$1" >/dev/null; }
 safety() { sh "$dir/update-safety.sh" "$@" 9>&-; }
 
@@ -43,7 +43,7 @@ after_update() {
 }
 
 open_terminal() {
-    terminal="${RICE_TERMINAL:-$(_app terminal kitty)}"
+    terminal="${ATOL_TERMINAL:-$(_app terminal kitty)}"
     if ! has "$terminal"; then
         notify "$(_t "Could not open the terminal")" "$(_t "%1 is not installed" "$terminal")"
         exit 1
@@ -121,7 +121,7 @@ aur=
 aur_unknown=
 if [ -z "$failed" ] && has yay; then
     errors="$log.aur"
-    aur=$(timeout "${RICE_AUR_TIMEOUT:-60}" yay -Qua 2>"$errors" 9>&-)
+    aur=$(timeout "${ATOL_AUR_TIMEOUT:-60}" yay -Qua 2>"$errors" 9>&-)
     code=$?
     # yay exits 1 both when there is nothing and when the AUR cannot be
     # reached: only stderr tells them apart (same rule as UpdatesLogic.js).
@@ -137,7 +137,7 @@ fi
 release_lock
 # Pending settings migrations (a dotfiles pull may have brought some).
 sh "$dir/run-migrations.sh" >>"$log" 2>&1 9>&-
-# The user's own hooks (~/.config/rice/hooks/post-update[.d]).
+# The user's own hooks (~/.config/atol/hooks/post-update[.d]).
 bash "$dir/hook.sh" post-update "$([ -n "$failed" ] && echo 1 || echo 0)" >>"$log" 2>&1 9>&-
 qs ipc call updates check
 

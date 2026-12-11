@@ -1,4 +1,4 @@
-# Análise do Omarchy v4.6.0 comparado com o nosso rice
+# Análise do Omarchy v4.6.0 comparado com o nosso atol
 
 Data: 2026-12-05. Fonte: tag `v4.6.0` (commit `1b37ae9`) de `github.com/basecamp/omarchy`.
 
@@ -6,8 +6,8 @@ Data: 2026-12-05. Fonte: tag `v4.6.0` (commit `1b37ae9`) de `github.com/basecamp
 
 - Só leitura de código e manual. Nada do Omarchy foi executado.
 - Leitura por amostragem dirigida. `shell/` tem cerca de 200 arquivos QML/JS e `bin/` quase 700 scripts. Os painéis grandes (rede, monitor, áudio, energia) foram lidos por trechos, comentários e nomes de funções.
-- Afirmações sobre o nosso rice vêm de leitura e busca no código. "Não encontrei" quer dizer exatamente isso, não prova de ausência.
-- Nada sobre o nosso rice foi testado em execução nesta análise.
+- Afirmações sobre o nosso atol vêm de leitura e busca no código. "Não encontrei" quer dizer exatamente isso, não prova de ausência.
+- Nada sobre o nosso atol foi testado em execução nesta análise.
 
 ## Resumo
 
@@ -71,11 +71,11 @@ O usuário pode desligar blocos inteiros: `omarchy_default_bindings = false`, `o
 
 ### 1.5 Comparação com o nosso
 
-| Ponto | Omarchy | Nosso rice |
+| Ponto | Omarchy | Nosso atol |
 |---|---|---|
 | Padrões e mudanças do usuário | Arquivos separados; JSON do shell sem merge | `defaults/*.json` + `settings/*.json` esparso com deep-merge. **O nosso modelo é melhor.** |
 | Override livre em Lua pelo usuário | Sim | Não encontrei. Os `.lua` são os do repositório. |
-| Arquivos gerados fora do git | Sim, em `~/.local/state` | Não. `gtk.css`, `colors/rice.conf`, `qt*ct.conf`, `kitty.conf`, `starship.toml` são versionados e aparecem como modificados a cada tema. |
+| Arquivos gerados fora do git | Sim, em `~/.local/state` | Não. `gtk.css`, `colors/atol.conf`, `qt*ct.conf`, `kitty.conf`, `starship.toml` são versionados e aparecem como modificados a cada tema. |
 | Migrações | Sistema completo | Um script (`scripts/migrate-settings.py`) |
 | Restaurar padrão com backup | Sim | Não encontrei comando geral |
 | Apps padrão | Menu: navegador, terminal, editor | Fixos em `vars.lua` (`kitty`, `nemo`, `firefox`) |
@@ -83,8 +83,8 @@ O usuário pode desligar blocos inteiros: `omarchy_default_bindings = false`, `o
 
 ### 1.6 O que adaptar (em ordem)
 
-1. Tirar saídas geradas do git: gerar em `~/.local/state/rice/` ou `~/.cache`, e a config versionada só inclui o arquivo.
-2. Um `~/.config/rice/user/*.lua` opcional, carregado depois dos padrões, fora do repositório.
+1. Tirar saídas geradas do git: gerar em `~/.local/state/atol/` ou `~/.cache`, e a config versionada só inclui o arquivo.
+2. Um `~/.config/atol/user/*.lua` opcional, carregado depois dos padrões, fora do repositório.
 3. `defaults/apps.json` (terminal, navegador, arquivos, editor) lido pelos binds, com tela "Apps padrão".
 4. Pasta de migrações numeradas com marcadores, rodada pelo `system-update.sh`.
 5. "Restaurar padrão" por domínio na interface (apagar a chave esparsa, com backup).
@@ -208,7 +208,7 @@ Esforço estimado: P (pequeno), M (médio), G (grande).
 | Pop de janela, transparência por janela, zoom | Atalhos de janela | P | Sim |
 | Backgrounds em vídeo e intros | Motor próprio | G | Não: seu PC tem 5,5 GB |
 | Plugins de shell | Manifesto e sandbox parcial | G | Só se o projeto crescer |
-| CLI `rice` | Um comando para tudo, saída JSON | M | Sim, facilita manutenção e IA |
+| CLI `atol` | Um comando para tudo, saída JSON | M | Sim, facilita manutenção e IA |
 | Idiomas | 40+ catálogos JSON | M | Sim, ver abaixo |
 | Fallback sem GPU | Detecta llvmpipe e desliga blur/animação | P | Sim, para outros PCs e VMs |
 | Ditado, agentes de IA, modelos locais, Windows VM, jogos | Específicos | G | Não por agora |
@@ -234,7 +234,7 @@ O `I18n.qml` deles é pequeno: lê o código do idioma de um arquivo observado, 
 - Rollback: eles dependem de btrfs. **Nossa raiz é ext4**, então snapshot nativo não se aplica; alternativa é `timeshift` em modo rsync.
 - Testes: há uma pasta de testes grande para scripts e modelos JS (`*Model.js` separado do QML e testável com Node). Nós já fazemos isso em parte (`*Logic.js`).
 
-## 6. Pontos para testar no nosso rice
+## 6. Pontos para testar no nosso atol
 
 Ordem sugerida. "Código" quer dizer confirmado por leitura; o comportamento ainda precisa de teste.
 

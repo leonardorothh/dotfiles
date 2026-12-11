@@ -6,7 +6,7 @@ repo=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 home=$tmp/home
-theme=$repo/rice/.config/rice/themes/atol/dark.json
+theme=$repo/atol/.config/atol/themes/atol/dark.json
 mkdir -p "$home/.config/matugen"
 cp -r "$repo/matugen/.config/matugen/templates" "$home/.config/matugen/"
 # Post hooks would reload the real desktop.

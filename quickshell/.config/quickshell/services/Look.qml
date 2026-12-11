@@ -91,7 +91,7 @@ Singleton {
         _remember();
     }
 
-    // Defaults file (~/.config/rice/defaults/appearance.json), for
+    // Defaults file (~/.config/atol/defaults/appearance.json), for
     // "Reset to defaults".
     function resetDefaults() {
         const d = Settings.appearance.defaults;
