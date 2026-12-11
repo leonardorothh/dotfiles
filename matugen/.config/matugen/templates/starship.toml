@@ -8,9 +8,60 @@ palette = "matugen"
 
 format = """
 [╭─](bold primary)\
-$os\
+$username\
+$hostname\
 $directory\
-$time\
+$git_branch\
+$git_commit\
+$git_state\
+$git_status\
+$c\
+$cpp\
+$rust\
+$golang\
+$zig\
+$haskell\
+$java\
+$kotlin\
+$scala\
+$python\
+$ruby\
+$php\
+$perl\
+$nodejs\
+$bun\
+$deno\
+$lua\
+$fennel\
+$dart\
+$swift\
+$elixir\
+$erlang\
+$gleam\
+$elm\
+$purescript\
+$ocaml\
+$nim\
+$crystal\
+$julia\
+$rlang\
+$dotnet\
+$fortran\
+$cobol\
+$haxe\
+$mojo\
+$odin\
+$opa\
+$quarto\
+$raku\
+$red\
+$solidity\
+$typst\
+$vlang\
+$container\
+$nix_shell\
+$cmd_duration\
+$jobs\
 $line_break\
 [╰─](bold primary)$character"""
 
@@ -21,7 +72,7 @@ $line_break\
 [os]
 disabled = false
 style = "bg:primary fg:on_accent bold"
-format = "[ $symbol Arch ]($style)"
+format = "[ $symbol$name ]($style)"
 
 [os.symbols]
 AIX = " "
@@ -92,11 +143,25 @@ format = " [󰉋 $path]($style)"
 truncation_length = 2
 read_only = " 󰌾"
 
-[time]
-disabled = false
-time_format = "%H:%M"         # 24-hour format
+[username]
+style_user = "secondary"
+style_root = "bold error"
+format = " [$user]($style)"
+
+[hostname]
+ssh_symbol = " "
+style = "secondary"
+format = "[@$hostname]($style)"
+
+[cmd_duration]
+min_time = 2000
 style = "muted"
-format = " [󰥔 $time]($style)"
+format = " [󱎫 $duration]($style)"
+
+[jobs]
+symbol = "✦"
+style = "secondary"
+format = " [$symbol$number]($style)"
 
 [character]
 success_symbol = "[󰅂](bold primary)"
@@ -110,9 +175,13 @@ error_symbol = "[](bold fg:error)"
 symbol = " "
 
 [git_branch]
+style = "secondary"
+format = " [$symbol$branch]($style)"
 symbol = " "
 
 [git_commit]
+style = "pastel_green"
+format = " [$hash$tag]($style)"
 tag_symbol = "  "
 
 [hg_branch]
@@ -124,128 +193,262 @@ symbol = " "
 [pijul_channel]
 symbol = " "
 
+[git_status]
+style = "tertiary"
+format = "([$all_status$ahead_behind]($style))"
+conflicted = "[ 󰀦 ${count}](bold pastel_red)"
+stashed = "[ 󰏗 ${count}](pastel_cyan)"
+deleted = "[ 󰆴 ${count}](pastel_red)"
+renamed = "[ 󰑕 ${count}](pastel_magenta)"
+modified = "[ 󰏫 ${count}](pastel_yellow)"
+staged = "[ 󰄬 ${count}](pastel_green)"
+untracked = "[ 󰝒 ${count}](pastel_blue)"
+ahead = "[ 󰁝 ${count}](pastel_green)"
+behind = "[ 󰁅 ${count}](pastel_yellow)"
+diverged = "[ 󰁝 ${ahead_count}](pastel_green)[ 󰁅 ${behind_count}](pastel_yellow)"
+
 # ==============================================================================
 # Programming Languages & Runtimes
 # ==============================================================================
 
 [bun]
+style = "pastel_red"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [c]
+style = "pastel_green"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [cpp]
+style = "pastel_green"
+disabled = false
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [cobol]
+style = "pastel_blue"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [crystal]
+style = "pastel_red"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [dart]
+style = "pastel_blue"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [deno]
+style = "pastel_green"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [dotnet]
+style = "pastel_blue"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [elixir]
+style = "pastel_magenta"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [elm]
+style = "pastel_cyan"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [erlang]
+style = "pastel_red"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [fennel]
+style = "pastel_green"
+disabled = false
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [fortran]
+style = "pastel_magenta"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [gleam]
+style = "pastel_magenta"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [golang]
+style = "pastel_yellow"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [haskell]
+style = "pastel_magenta"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [haxe]
+style = "pastel_cyan"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [java]
+style = "pastel_red"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [julia]
+style = "pastel_magenta"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [kotlin]
+style = "pastel_blue"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [lua]
+style = "pastel_blue"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [mojo]
+style = "pastel_yellow"
+format = " [$symbol($version)]($style)"
 symbol = "󰈸 "
 
 [nim]
+style = "pastel_yellow"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [nodejs]
+style = "pastel_green"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [ocaml]
+style = "pastel_yellow"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [odin]
+style = "pastel_blue"
+format = " [$symbol($version)]($style)"
 symbol = "󰟢 "
 
 [perl]
+style = "pastel_green"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [php]
+style = "pastel_blue"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [purescript]
+style = "pastel_cyan"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [python]
+style = "pastel_yellow"
+version_format = "${major}.${minor}"
+format = ' [$symbol($version)( \($virtualenv\))]($style)'
 symbol = " "
 
 [raku]
+style = "pastel_red"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = "󱖊 "
 
 [red]
+style = "pastel_red"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = "󱍼 "
 
 [rlang]
+style = "pastel_blue"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = "󰟔 "
 
 [ruby]
+style = "pastel_red"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [rust]
+style = "pastel_red"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = "󱘗 "
 
 [scala]
+style = "pastel_red"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [solidity]
+style = "pastel_blue"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [swift]
+style = "pastel_red"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [vlang]
+style = "pastel_blue"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [zig]
+style = "pastel_yellow"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 # ==============================================================================
@@ -280,6 +483,9 @@ symbol = "󰏗 "
 symbol = " "
 
 [typst]
+style = "pastel_cyan"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [xmake]
@@ -296,6 +502,8 @@ symbol = " "
 symbol = " "
 
 [container]
+style = "tertiary"
+format = " [$symbol $name]($style)"
 symbol = " "
 
 [docker_context]
@@ -317,9 +525,14 @@ symbol = "󱃾 "
 symbol = " "
 
 [nix_shell]
+style = "tertiary"
+format = ' [$symbol$state( \($name\))]($style)'
 symbol = " "
 
 [opa]
+style = "pastel_blue"
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
 symbol = " "
 
 [openstack]
@@ -351,9 +564,6 @@ empty_symbol = "󰂎 "
 [direnv]
 symbol = " "
 
-[hostname]
-ssh_symbol = " "
-
 [memory_usage]
 symbol = "󰍛 "
 
@@ -381,3 +591,20 @@ on_accent = "{{ text.on_accent }}"
 foreground = "{{ text.foreground }}"
 muted = "{{ text.foreground_muted }}"
 error = "{{ semantic_ansi.red }}"
+pastel_red = "{{ semantic_ansi.red }}"
+pastel_green = "{{ semantic_ansi.green }}"
+pastel_yellow = "{{ semantic_ansi.yellow }}"
+pastel_blue = "{{ semantic_ansi.blue }}"
+pastel_magenta = "{{ semantic_ansi.magenta }}"
+pastel_cyan = "{{ semantic_ansi.cyan }}"
+
+[quarto]
+style = "pastel_cyan"
+symbol = "󰈙 "
+version_format = "${major}.${minor}"
+format = " [$symbol($version)]($style)"
+
+[git_state]
+style = "bold pastel_yellow"
+format = ' [$state( $progress_current/$progress_total)]($style)'
+

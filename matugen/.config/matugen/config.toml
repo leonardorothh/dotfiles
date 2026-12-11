@@ -33,6 +33,7 @@ output_path = "~/.cache/matugen/colors.json"
 [templates.starship]
 input_path = "~/.config/matugen/templates/starship.toml"
 output_path = "~/.config/starship.toml"
+post_hook = "python3 -I ~/.config/matugen/pastel.py ~/.config/starship.toml"
 
 [templates.kdeglobals]
 input_path = "~/.config/matugen/templates/kdeglobals"
