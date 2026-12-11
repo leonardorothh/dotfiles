@@ -172,20 +172,20 @@ step "System pieces (each one can be undone, see docs/manutencao.md)"
 failed() { echo "Failed: $1. The rest of the installation continues."; }
 
 sh "$repo/tools/system-tweaks.sh" || :
-if ask "Apply these changes under /etc?" n; then
+if ask "Apply these changes under /etc?" y; then
     run sudo sh "$repo/tools/system-tweaks.sh" --apply || failed "system tweaks"
 fi
-if ask "Install the Atol login screen (greetd)?" n; then
+if ask "Install the Atol login screen (greetd)?" y; then
     { run sudo pacman -S --needed greetd &&
         run sudo sh "$repo/tools/install-greeter.sh" --enable; } || failed "login screen"
 fi
 # The two below only know a boot through a unified kernel image.
 if [ -n "$dry" ] || sudo test -f /boot/EFI/Linux/arch-linux.efi; then
-    if ask "Show the Atol boot splash (Plymouth)?" n; then
+    if ask "Show the Atol boot splash (Plymouth)?" y; then
         { run sudo pacman -S --needed plymouth &&
             run sudo sh "$repo/tools/install-plymouth.sh"; } || failed "boot splash"
     fi
-    if ask "Add the LTS kernel as a backup entry in the boot menu?" n; then
+    if ask "Add the LTS kernel as a backup entry in the boot menu?" y; then
         { run sudo pacman -S --needed linux-lts linux-lts-headers &&
             run sudo sh "$repo/tools/backup-kernel.sh"; } || failed "backup kernel"
     fi
