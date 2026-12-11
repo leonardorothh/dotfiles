@@ -168,7 +168,7 @@ Column {
                 spacing: Appearance.spacing.xs
 
                 Repeater {
-                    model: ["S", "M", "T", "W", "T", "F", "S"]
+                    model: I18n.dayInitials
 
                     PillButton {
                         required property string modelData
@@ -278,7 +278,7 @@ Column {
                 readonly property var entry: root.store.apps?.[modelData]
                 readonly property var rule: Policy.appRule(root.store.apps, modelData)
 
-                label: modelData
+                label: Notifs.appLabel(modelData)
                 control: Row {
                     spacing: Appearance.spacing.sm
 

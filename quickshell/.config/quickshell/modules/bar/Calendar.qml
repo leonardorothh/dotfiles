@@ -79,9 +79,8 @@ Item {
         anchors.top: header.bottom
         columns: 7
 
-        // Weekday initials (Sunday first, en_US).
         Repeater {
-            model: ["S", "M", "T", "W", "T", "F", "S"]
+            model: I18n.dayInitials
 
             StyledText {
                 required property string modelData

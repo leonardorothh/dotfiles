@@ -169,6 +169,20 @@ Singleton {
         return _arrived[n.id] ?? null;
     }
 
+    // Group header of the shell's own senders. The app name itself stays in
+    // English: the per-app rules key on it.
+    function appLabel(app) {
+        switch (app) {
+        case "System update":
+            return I18n.tr("System update");
+        case "Capture":
+            return I18n.tr("Capture");
+        case "Network":
+            return I18n.tr("Network");
+        }
+        return app;
+    }
+
     // "now", "5m", "2h", "3d" relative to `now`.
     function age(n, now) {
         const t = arrivedAt(n);
@@ -176,7 +190,7 @@ Singleton {
             return "";
         const min = Math.floor((now - t) / 60000);
         if (min < 1)
-            return "now";
+            return I18n.tr("now");
         if (min < 60)
             return min + "m";
         const h = Math.floor(min / 60);

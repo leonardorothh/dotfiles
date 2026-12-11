@@ -102,7 +102,7 @@ Item {
                             }
                             StyledText {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: group.modelData.app
+                                text: Notifs.appLabel(group.modelData.app)
                                 color: Colors.foregroundMuted
                                 font.pixelSize: Appearance.font.size.small
                                 font.weight: Appearance.font.weight.semibold

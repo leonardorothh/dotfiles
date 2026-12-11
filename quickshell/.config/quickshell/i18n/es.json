@@ -1255,5 +1255,10 @@
   "yaru": "yaru",
   "yellow": "amarillo",
   "← → theme  ·  ↑ ↓ variant  ·  Tab switch  ·  Enter apply  ·  Esc close": "← → tema  ·  ↑ ↓ variante  ·  Tab cambia  ·  Enter aplica  ·  Esc cierra",
-  "← → wallpaper  ·  Tab switch  ·  Enter apply  ·  Esc close": "← → fondo de pantalla  ·  Tab cambia  ·  Enter aplica  ·  Esc cierra"
+  "← → wallpaper  ·  Tab switch  ·  Enter apply  ·  Esc close": "← → fondo de pantalla  ·  Tab cambia  ·  Enter aplica  ·  Esc cierra",
+  "Capture": "Captura",
+  "System update": "Actualización del sistema",
+  "now": "ahora",
+  "Password prompts are unavailable": "Las solicitudes de contraseña no están disponibles",
+  "Log out and in again to change system settings.": "Cierra la sesión y vuelve a entrar para cambiar la configuración del sistema."
 }

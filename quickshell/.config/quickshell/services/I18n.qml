@@ -22,6 +22,8 @@ Singleton {
 
     // Locale of the language: month and day names in the bar and calendar.
     readonly property var locale: Qt.locale(Logic.localeName(language))
+    // Weekday initials, Sunday first.
+    readonly property var dayInitials: [0, 1, 2, 3, 4, 5, 6].map(i => locale.standaloneDayName(i, Locale.NarrowFormat).toUpperCase())
 
     property var _map: ({})
     property var _english: ({})
