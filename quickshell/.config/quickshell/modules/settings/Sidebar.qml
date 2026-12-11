@@ -225,6 +225,17 @@ Item {
                 }
             }
 
+            Rectangle {
+                visible: entry.gap > 0
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: Appearance.spacing.sm
+                anchors.rightMargin: Appearance.spacing.sm
+                y: Math.round(entry.gap / 2) - 1
+                height: 1
+                color: Colors.alpha(Colors.border, 0.45)
+            }
+
             // Icon badge.
             Rectangle {
                 id: badge
