@@ -35,6 +35,8 @@ SettingsCard {
     readonly property string rate: Number(info?.refreshRate ?? 0).toFixed(2)
     // Other screens this one can mirror.
     readonly property var sources: Object.keys(Displays.profile?.outputs ?? {}).filter(id => id !== identity && Displays.profile.outputs[id].enabled && Displays.profile.outputs[id].mirror === "")
+    // With one screen there is nothing to choose: those rows stay away.
+    readonly property bool several: Object.keys(Displays.profile?.outputs ?? {}).length > 1
     readonly property bool lastOn: on && Object.keys(Displays.profile?.outputs ?? {}).filter(id => Displays.profile.outputs[id].enabled && Displays.profile.outputs[id].mirror === "").length <= 1 && (entry?.mirror ?? "") === ""
 
     function sizeLabel(m) {
@@ -47,6 +49,8 @@ SettingsCard {
     title: Displays.label(identity) + (info ? "  ·  " + info.name : "")
 
     SettingRow {
+        visible: root.several
+        height: visible ? implicitHeight : 0
         label: I18n.tr("Use this display")
         description: root.lastOn ? I18n.tr("The only display on, it cannot be turned off") : ""
         control: Toggle {
@@ -58,9 +62,10 @@ SettingsCard {
         }
     }
     SettingRow {
-        visible: root.on && root.entry.mirror === ""
+        visible: root.several && root.on && root.entry.mirror === ""
+        height: visible ? implicitHeight : 0
         label: I18n.tr("Primary display")
-        description: I18n.tr("Workspace 1, notifications and display prompts")
+        description: Workspaces.perMonitor ? I18n.tr("Notifications and display prompts") : I18n.tr("Workspace 1, notifications and display prompts")
         control: Toggle {
             checked: Displays.primary === root.identity
             enabled: !checked
@@ -78,6 +83,22 @@ SettingsCard {
             onSelected: v => root.set({
                     mirror: v === I18n.tr("Off") ? "" : (root.sources.find(id => Displays.label(id) === v) ?? "")
                 })
+        }
+    }
+    SettingRow {
+        id: brightRow
+        readonly property real level: Displays.brightnessOf(root.identity)
+        visible: root.on && Displays.canSetBrightness(root.identity)
+        label: I18n.tr("Brightness")
+        valueText: level >= 0 ? Math.round(slider.shown) + " %" : I18n.tr("Reading...")
+        below: StepSlider {
+            id: slider
+            width: parent.width
+            from: 1
+            to: 100
+            stepSize: 5
+            value: Math.max(1, Math.round(brightRow.level * 100))
+            onCommitted: v => Displays.setBrightness(root.identity, Math.round(v), false)
         }
     }
     SettingRow {
@@ -149,22 +170,6 @@ SettingsCard {
             onToggled: root.set({
                 transform: (root.entry.transform % 4) + (checked ? 0 : 4)
             })
-        }
-    }
-    SettingRow {
-        id: brightRow
-        readonly property real level: Displays.brightnessOf(root.identity)
-        visible: root.on && Displays.canSetBrightness(root.identity)
-        label: I18n.tr("Brightness")
-        valueText: level >= 0 ? Math.round(slider.shown) + " %" : I18n.tr("Reading...")
-        below: StepSlider {
-            id: slider
-            width: parent.width
-            from: 1
-            to: 100
-            stepSize: 5
-            value: Math.max(1, Math.round(brightRow.level * 100))
-            onCommitted: v => Displays.setBrightness(root.identity, Math.round(v), false)
         }
     }
     SettingRow {

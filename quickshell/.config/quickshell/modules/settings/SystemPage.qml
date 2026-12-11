@@ -49,6 +49,37 @@ Column {
         }
     }
 
+    // --- Updates ---
+    SettingsCard {
+        width: parent.width
+        title: I18n.tr("Updates")
+
+        SettingRow {
+            label: Updates.updating ? I18n.tr("Updating…") : Updates.checking ? I18n.tr("Checking…") : ({
+                    "pending": I18n.tr("Updates available"),
+                    "none": I18n.tr("System is up to date"),
+                    "failed": I18n.tr("Could not check")
+                })[Updates.state] ?? I18n.tr("Updates")
+            description: Updates.updating || Updates.checking || !Updates.detail ? "" : (Updates.state === "failed" ? I18n.tr("Failed: %1").arg(Updates.detail) : Updates.detail)
+            control: Row {
+                spacing: Appearance.spacing.sm
+                PillButton {
+                    icon: "\u{f0450}" // reload
+                    text: I18n.tr("Check")
+                    enabled: !Updates.checking && !Updates.updating
+                    onClicked: Updates.check()
+                }
+                PillButton {
+                    icon: "\u{f01da}" // download
+                    text: I18n.tr("Update")
+                    highlighted: enabled
+                    enabled: Updates.state === "pending" && !Updates.checking && !Updates.updating
+                    onClicked: Updates.update()
+                }
+            }
+        }
+    }
+
     // --- Overview ---
     SettingsCard {
         width: parent.width
@@ -90,37 +121,6 @@ Column {
         SettingRow {
             label: I18n.tr("Hyprland")
             valueText: SystemInfo.hyprVersion
-        }
-    }
-
-    // --- Updates ---
-    SettingsCard {
-        width: parent.width
-        title: I18n.tr("Updates")
-
-        SettingRow {
-            label: Updates.updating ? I18n.tr("Updating…") : Updates.checking ? I18n.tr("Checking…") : ({
-                    "pending": I18n.tr("Updates available"),
-                    "none": I18n.tr("System is up to date"),
-                    "failed": I18n.tr("Could not check")
-                })[Updates.state] ?? I18n.tr("Updates")
-            description: Updates.updating || Updates.checking || !Updates.detail ? "" : (Updates.state === "failed" ? I18n.tr("Failed: %1").arg(Updates.detail) : Updates.detail)
-            control: Row {
-                spacing: Appearance.spacing.sm
-                PillButton {
-                    icon: "\u{f0450}" // reload
-                    text: I18n.tr("Check")
-                    enabled: !Updates.checking && !Updates.updating
-                    onClicked: Updates.check()
-                }
-                PillButton {
-                    icon: "\u{f01da}" // download
-                    text: I18n.tr("Update")
-                    highlighted: enabled
-                    enabled: Updates.state === "pending" && !Updates.checking && !Updates.updating
-                    onClicked: Updates.update()
-                }
-            }
         }
     }
 
@@ -254,6 +254,10 @@ Column {
                 onClicked: reload.start()
             }
         }
+    }
+
+    RestoreCard {
+        width: parent.width
     }
 
     // `hyprctl reload`, then report what `hyprctl configerrors` says.

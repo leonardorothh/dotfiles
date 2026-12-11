@@ -35,7 +35,6 @@ Column {
     // Cards on screen when the hold began: they stay while the link is down,
     // so the held height is not left blank.
     property bool heldCurrent: false
-    property bool heldQuality: false
     property string heldUuid: "" // keeps the band selector, and so the height
 
     // Released later: a failed attempt reopens its form right after.
@@ -52,7 +51,6 @@ Column {
         if (holding) {
             heldHeight = above.implicitHeight;
             heldCurrent = Network.activeWifi !== null;
-            heldQuality = NetQuality.ifname !== "";
             heldUuid = currentSaved?.uuid ?? "";
             scanTime.stop();
             scanning = false;
@@ -324,12 +322,6 @@ Column {
                     }
                 }
             }
-        }
-
-        QualityCard {
-            width: parent.width
-            active: root.shown
-            hold: root.holding && root.heldQuality
         }
     }
 
@@ -685,12 +677,27 @@ Column {
         page: root
     }
 
+    // How good the connection is, then how fast.
+    QualityCard {
+        width: parent.width
+        active: root.shown
+    }
+
+    SpeedTestCard {
+        width: parent.width
+        active: root.visible && ShellState.settingsOpen
+    }
+
+    DnsCard {
+        width: parent.width
+    }
+
     VpnCard {
         width: parent.width
         page: root
     }
 
-    SshCard {
+    ProxyCard {
         width: parent.width
     }
 
@@ -698,16 +705,7 @@ Column {
         width: parent.width
     }
 
-    DnsCard {
+    SshCard {
         width: parent.width
-    }
-
-    ProxyCard {
-        width: parent.width
-    }
-
-    SpeedTestCard {
-        width: parent.width
-        active: root.visible && ShellState.settingsOpen
     }
 }

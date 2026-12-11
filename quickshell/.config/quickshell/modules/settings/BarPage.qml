@@ -134,6 +134,18 @@ Column {
         title: I18n.tr("Content")
 
         ContentRow {
+            label: I18n.tr("Workspaces")
+            hint: I18n.tr("Dots in the bar; click one to switch workspace")
+            key: "pillWorkspaces"
+        }
+        SliderSetting {
+            label: I18n.tr("Minimum dots")
+            key: "workspaceMin"
+            from: 1
+            to: 10
+            format: v => String(v)
+        }
+        ContentRow {
             label: I18n.tr("Temperature")
             hint: Weather.configured ? "" : I18n.tr("Choose a city under Weather")
             key: "showWeather"
@@ -293,24 +305,6 @@ Column {
                     }
                 }
             }
-        }
-    }
-
-    SettingsCard {
-        width: parent.width
-        title: I18n.tr("Workspaces")
-
-        ContentRow {
-            label: I18n.tr("Dots in the bar")
-            hint: I18n.tr("Click a dot to switch workspace")
-            key: "pillWorkspaces"
-        }
-        SliderSetting {
-            label: I18n.tr("Minimum dots")
-            key: "workspaceMin"
-            from: 1
-            to: 10
-            format: v => String(v)
         }
     }
 

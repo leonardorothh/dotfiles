@@ -296,7 +296,7 @@ Scope {
                         icon: "\u{f03eb}" // pencil
                         onClicked: {
                             root.open = false;
-                            Quickshell.execDetached(["qs", "ipc", "call", "settings", "open", "input"]);
+                            Quickshell.execDetached(["qs", "ipc", "call", "settings", "open", "shortcuts"]);
                         }
                     }
                 }

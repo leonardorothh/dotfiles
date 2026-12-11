@@ -8,12 +8,26 @@ import qs.services
 Item {
     id: root
 
-    // [{ id, name, icon, ready, keywords: [...] }]
+    // [{ id, name, icon, group, ready, keywords: [...], at: {keyword: label} }]
     property var sections: []
+    // (section, keyword) -> the labels on its page to go to.
+    property var targetOf: (section, keyword) => ""
     property string current: ""
     property alias query: search.text
 
-    signal opened(string id)
+    // `label`: the setting on that page to go to ("" = the top of the page).
+    signal opened(string id, string label)
+
+    // Result the keyboard is on.
+    property int picked: 0
+    onQueryChanged: picked = 0
+    function openResult(index) {
+        const r = results[index];
+        if (!r)
+            return;
+        picked = index;
+        opened(r.id, r.target);
+    }
 
     // Sections whose name or keywords match every word of the query (case
     // and accents ignored). Unbuilt sections are found too, marked "soon".
@@ -34,7 +48,8 @@ Item {
                     title: s.name,
                     sub: s.ready ? "" : I18n.tr("Coming soon"),
                     icon: s.icon,
-                    ready: s.ready
+                    ready: s.ready,
+                    target: ""
                 });
             for (const k of s.keywords ?? [])
                 if (match(I18n.tr(k)) || match(k)) // i18n-dynamic: keywords
@@ -43,7 +58,8 @@ Item {
                         title: I18n.tr(k), // i18n-dynamic: keywords
                         sub: s.name + soon,
                         icon: s.icon,
-                        ready: s.ready
+                        ready: s.ready,
+                        target: root.targetOf(s, k)
                     });
         }
         return hits;
@@ -86,9 +102,17 @@ Item {
             font.family: Appearance.font.text
             font.pixelSize: Appearance.font.size.normal
             clip: true
-            // Enter opens the first result.
-            Keys.onReturnPressed: if (root.results.length > 0)
-                root.opened(root.results[0].id)
+            // Enter opens the picked result; Up and Down pick another.
+            Keys.onReturnPressed: root.openResult(root.picked)
+            Keys.onEnterPressed: root.openResult(root.picked)
+            Keys.onDownPressed: {
+                root.picked = Math.min(root.results.length - 1, root.picked + 1);
+                list.positionViewAtIndex(root.picked, ListView.Contain);
+            }
+            Keys.onUpPressed: {
+                root.picked = Math.max(0, root.picked - 1);
+                list.positionViewAtIndex(root.picked, ListView.Contain);
+            }
             Keys.onEscapePressed: event => {
                 if (text !== "")
                     text = "";
@@ -133,17 +157,21 @@ Item {
         delegate: Item {
             id: entry
             required property var modelData
+            required property int index
+            // A new group of sections starts a little lower.
+            readonly property int gap: !searching && index > 0 && modelData.group !== root.sections[index - 1]?.group ? Appearance.spacing.sm + 2 : 0
             readonly property bool searching: root.query.trim() !== ""
             // Unbuilt sections are dimmed but still open (a "coming soon" page).
             readonly property bool ready: modelData.ready
-            readonly property bool isCurrent: !searching && modelData.id === root.current
+            readonly property bool isCurrent: searching ? index === root.picked : modelData.id === root.current
 
             width: list.width
-            height: searching && modelData.sub ? Appearance.settings.sidebarRow + 8 : Appearance.settings.sidebarRow
+            height: (searching && modelData.sub ? Appearance.settings.sidebarRow + 8 : Appearance.settings.sidebarRow) + gap
             opacity: ready || isCurrent ? 1 : 0.45
 
             Rectangle {
                 anchors.fill: parent
+                anchors.topMargin: entry.gap
                 radius: 9
                 color: entry.isCurrent ? Colors.alpha(Colors.primary, 0.2) : (area.containsMouse ? Colors.alpha(Colors.foreground, 0.06) : "transparent")
 
@@ -160,6 +188,7 @@ Item {
                 anchors.left: parent.left
                 anchors.leftMargin: Appearance.spacing.sm
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: entry.gap / 2
                 width: 24
                 height: 24
                 radius: 7
@@ -179,6 +208,7 @@ Item {
                 anchors.right: parent.right
                 anchors.rightMargin: Appearance.spacing.sm
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: entry.gap / 2
 
                 StyledText {
                     width: parent.width
@@ -198,9 +228,10 @@ Item {
             MouseArea {
                 id: area
                 anchors.fill: parent
+                anchors.topMargin: entry.gap
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.opened(entry.modelData.id)
+                onClicked: entry.searching ? root.openResult(entry.index) : root.opened(entry.modelData.id, "")
             }
         }
 

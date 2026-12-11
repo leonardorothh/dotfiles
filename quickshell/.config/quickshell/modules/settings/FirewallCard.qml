@@ -142,17 +142,6 @@ SettingsCard {
 
     ExceptionList {}
 
-    // Right under SSH, the usual thing to reach through it.
-    SettingRow {
-        readonly property bool connected: Firewall.addresses.tailscale !== ""
-        label: I18n.tr("Tailscale")
-        description: connected ? I18n.tr("Connected. Reaches this computer from anywhere, without passing this firewall.") : I18n.tr("Reach this computer from anywhere. Opens a terminal with the commands.")
-        control: Toggle {
-            checked: Firewall.addresses.tailscale !== ""
-            onToggled: Firewall.setTailscale(Firewall.addresses.tailscale === "")
-        }
-    }
-
     ExceptionList {
         imported: true
     }
@@ -177,7 +166,7 @@ SettingsCard {
                 TextField {
                     id: path
                     width: parent.width - apply.width - parent.spacing
-                    placeholder: "/path/to/profile (install zenity for a file picker)"
+                    placeholder: I18n.tr("/path/to/profile (install zenity for a file picker)")
                     onAccepted: apply.clicked()
                 }
                 PillButton {

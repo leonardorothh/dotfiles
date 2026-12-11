@@ -161,6 +161,22 @@ Column {
         }
     }
 
+    // From here down: Look, a draft previewed live (Save / Revert in the
+    // window bar).
+    SettingsCard {
+        width: parent.width
+        title: I18n.tr("Accent")
+
+        SettingRow {
+            label: I18n.tr("Accent from the wallpaper")
+            description: Look.accentFromWallpaper ? I18n.tr("Accent colors are generated from the wallpaper") : I18n.tr("Accent colors come from the theme")
+            control: Toggle {
+                checked: Look.accentFromWallpaper
+                onToggled: Look.set("accentFromWallpaper", !checked)
+            }
+        }
+    }
+
     // Theme grid.
     Grid {
         id: grid
@@ -186,81 +202,23 @@ Column {
         }
     }
 
-    // ---- Look (draft, previewed live; Save / Revert in the window bar) ----
-
     SettingsCard {
         width: parent.width
-        title: I18n.tr("Accent")
+        title: I18n.tr("Scale")
 
         SettingRow {
-            label: I18n.tr("Accent from the wallpaper")
-            description: Look.accentFromWallpaper ? I18n.tr("Accent colors are generated from the wallpaper") : I18n.tr("Accent colors come from the theme")
-            control: Toggle {
-                checked: Look.accentFromWallpaper
-                onToggled: Look.set("accentFromWallpaper", !checked)
-            }
-        }
-    }
-
-    SettingsCard {
-        width: parent.width
-        title: I18n.tr("Transparency & effects")
-
-        SettingRow {
-            label: I18n.tr("Panel opacity")
-            description: I18n.tr("Island, control center and settings window")
-            valueText: Math.round(opacitySlider.shown * 100) + " %"
+            label: I18n.tr("Interface scale")
+            description: I18n.tr("Sizes and text of the shell (bar, panels, lockscreen)")
+            valueText: Math.round(scaleSlider.shown * 100) + " %"
             below: StepSlider {
-                id: opacitySlider
+                id: scaleSlider
                 width: parent.width
-                from: 0.3
-                to: 1
+                from: 0.8
+                to: 1.4
                 stepSize: 0.05
-                value: Look.opacity
-                onMoved: v => Look.set("opacity", v)
-                onCommitted: v => Look.set("opacity", v)
-            }
-        }
-        SettingRow {
-            label: I18n.tr("Blur")
-            description: I18n.tr("Behind translucent windows and panels")
-            valueText: blurSlider.shown === 0 ? I18n.tr("Off") : blurSlider.shown
-            below: StepSlider {
-                id: blurSlider
-                width: parent.width
-                from: 0
-                to: 12
-                value: Look.blur
-                onMoved: v => Look.set("blur", v)
-                onCommitted: v => Look.set("blur", v)
-            }
-        }
-        SettingRow {
-            label: I18n.tr("Window shadows")
-            control: Toggle {
-                checked: Look.shadows
-                onToggled: Look.set("shadows", !checked)
-            }
-        }
-    }
-
-    SettingsCard {
-        width: parent.width
-        title: I18n.tr("Shape")
-
-        SettingRow {
-            label: I18n.tr("Corner radius")
-            description: I18n.tr("Base radius of the shell; small and large radii follow it")
-            valueText: radiusSlider.shown + " px"
-            below: StepSlider {
-                id: radiusSlider
-                width: parent.width
-                from: 0
-                to: 20
-                stepSize: 2
-                value: Look.radius
-                onMoved: v => Look.set("radius", v)
-                onCommitted: v => Look.set("radius", v)
+                value: Look.scale
+                // On release: resizing the whole shell while dragging is jumpy.
+                onCommitted: v => Look.set("scale", v)
             }
         }
     }
@@ -322,6 +280,69 @@ Column {
                 ]
                 current: Look.fontWeight
                 onSelected: v => Look.set("fontWeight", v)
+            }
+        }
+    }
+
+    SettingsCard {
+        width: parent.width
+        title: I18n.tr("Shape")
+
+        SettingRow {
+            label: I18n.tr("Corner radius")
+            description: I18n.tr("Base radius of the shell; small and large radii follow it")
+            valueText: radiusSlider.shown + " px"
+            below: StepSlider {
+                id: radiusSlider
+                width: parent.width
+                from: 0
+                to: 20
+                stepSize: 2
+                value: Look.radius
+                onMoved: v => Look.set("radius", v)
+                onCommitted: v => Look.set("radius", v)
+            }
+        }
+    }
+
+    SettingsCard {
+        width: parent.width
+        title: I18n.tr("Transparency & effects")
+
+        SettingRow {
+            label: I18n.tr("Panel opacity")
+            description: I18n.tr("Island, control center and settings window")
+            valueText: Math.round(opacitySlider.shown * 100) + " %"
+            below: StepSlider {
+                id: opacitySlider
+                width: parent.width
+                from: 0.3
+                to: 1
+                stepSize: 0.05
+                value: Look.opacity
+                onMoved: v => Look.set("opacity", v)
+                onCommitted: v => Look.set("opacity", v)
+            }
+        }
+        SettingRow {
+            label: I18n.tr("Blur")
+            description: I18n.tr("Behind translucent windows and panels")
+            valueText: blurSlider.shown === 0 ? I18n.tr("Off") : blurSlider.shown
+            below: StepSlider {
+                id: blurSlider
+                width: parent.width
+                from: 0
+                to: 12
+                value: Look.blur
+                onMoved: v => Look.set("blur", v)
+                onCommitted: v => Look.set("blur", v)
+            }
+        }
+        SettingRow {
+            label: I18n.tr("Window shadows")
+            control: Toggle {
+                checked: Look.shadows
+                onToggled: Look.set("shadows", !checked)
             }
         }
     }
@@ -446,27 +467,6 @@ Column {
                 value: Look.animationSpeed
                 onMoved: v => Look.set("animationSpeed", v)
                 onCommitted: v => Look.set("animationSpeed", v)
-            }
-        }
-    }
-
-    SettingsCard {
-        width: parent.width
-        title: I18n.tr("Scale")
-
-        SettingRow {
-            label: I18n.tr("Interface scale")
-            description: I18n.tr("Sizes and text of the shell (bar, panels, lockscreen)")
-            valueText: Math.round(scaleSlider.shown * 100) + " %"
-            below: StepSlider {
-                id: scaleSlider
-                width: parent.width
-                from: 0.8
-                to: 1.4
-                stepSize: 0.05
-                value: Look.scale
-                // On release: resizing the whole shell while dragging is jumpy.
-                onCommitted: v => Look.set("scale", v)
             }
         }
     }

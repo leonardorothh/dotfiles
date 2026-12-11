@@ -82,7 +82,7 @@ Column {
             description: Audio.canBalance ? I18n.tr("Left and right level of the default output") : I18n.tr("The default output is not stereo")
             valueText: Audio.balance === 0 ? I18n.tr("Center") : (Audio.balance < 0 ? I18n.tr("L %1 %") : I18n.tr("R %1 %")).arg(Math.round(Math.abs(Audio.balance) * 100))
             control: PillButton {
-                text: I18n.tr("Center")
+                text: I18n.tr("Reset")
                 enabled: Audio.canBalance && Audio.balance !== 0
                 onClicked: Audio.setBalance(0)
             }

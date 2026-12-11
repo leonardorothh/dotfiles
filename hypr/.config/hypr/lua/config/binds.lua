@@ -151,23 +151,34 @@ B.bind("window.cycle_prev", "Previous window", "Windows", "ALT + SHIFT + Tab", c
 -- Focus, move and resize the focused window (resize step in pixels), and
 -- send the window or the workspace to the monitor in that direction.
 local resize = { left = { -40, 0 }, right = { 40, 0 }, up = { 0, -40 }, down = { 0, 40 } }
-for _, dir in ipairs({ "left", "right", "up", "down" }) do
-    local d = dir:sub(1, 1)
+local directions = { "left", "right", "up", "down" }
+-- One loop per action: the shortcuts page lists them in this order.
+for _, dir in ipairs(directions) do
     B.bind("focus." .. dir, "Focus " .. dir, "Focus", mod .. " + " .. dir, hl.dsp.focus({ direction = dir }), nil,
         run("Move focus " .. dir))
+end
+for _, dir in ipairs(directions) do
     B.bind("window.move." .. dir, "Move window " .. dir, "Windows", mod .. " + SHIFT + " .. dir,
         hl.dsp.window.move({ direction = dir }), nil, run("Move window " .. dir))
+end
+for _, dir in ipairs(directions) do
     B.bind("window.resize." .. dir, "Resize window " .. dir, "Windows", mod .. " + CTRL + " .. dir,
         hl.dsp.window.resize({ x = resize[dir][1], y = resize[dir][2], relative = true }), { repeating = true },
         run("Resize window " .. dir))
+end
+for _, dir in ipairs(directions) do
+    local d = dir:sub(1, 1)
     -- A move toward no monitor would show an error on screen.
     B.bind("window.monitor." .. dir, "Move window to " .. dir .. " monitor", "Monitors",
         mod .. " + SHIFT + CTRL + " .. dir, function()
             local target = hl.get_monitor(d)
             if target then hl.dispatch(hl.dsp.window.move({ monitor = target.name })) end
         end, nil, run("Move window to the monitor " .. dir))
+end
+for _, dir in ipairs(directions) do
     B.bind("workspace.monitor." .. dir, "Move workspace to " .. dir .. " monitor", "Monitors",
-        mod .. " + SHIFT + ALT + " .. dir, WS.move_to_monitor(d), nil, run("Move workspace to the monitor " .. dir))
+        mod .. " + SHIFT + ALT + " .. dir, WS.move_to_monitor(dir:sub(1, 1)), nil,
+        run("Move workspace to the monitor " .. dir))
 end
 
 -- Workspaces

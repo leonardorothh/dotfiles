@@ -125,6 +125,15 @@ Column {
                 onSelected: v => Power.setProfile(parseInt(v))
             }
         }
+        SettingRow {
+            visible: Brightness.hasLightSensor
+            label: I18n.tr("Automatic brightness")
+            description: I18n.tr("Follows the ambient light")
+            control: Toggle {
+                checked: Settings.power.autoBrightness
+                onToggled: Settings.power.autoBrightness = !checked
+            }
+        }
     }
 
     // --- Idle ---
@@ -132,6 +141,31 @@ Column {
         width: parent.width
         title: I18n.tr("When idle")
 
+        SettingRow {
+            visible: !Brightness.hasLightSensor
+            label: I18n.tr("Dim before screen off")
+            description: I18n.tr("This computer has no light sensor")
+            control: Dropdown {
+                width: 160
+                model: root.minuteOptions.map(root.minutesLabel)
+                current: root.minutesLabel(Settings.power.dimMinutes)
+                onSelected: v => Settings.power.dimMinutes = root.minuteOptions.find(m => root.minutesLabel(m) === v)
+            }
+        }
+        SettingRow {
+            visible: !Brightness.hasLightSensor && Settings.power.dimMinutes > 0
+            label: I18n.tr("Dimmed brightness")
+            valueText: dimSlider.shown + " %"
+            below: StepSlider {
+                id: dimSlider
+                width: parent.width
+                from: 5
+                to: 60
+                stepSize: 5
+                value: Settings.power.dimPercent
+                onCommitted: v => Settings.power.dimPercent = Math.round(v)
+            }
+        }
         MinutesRow {
             label: I18n.tr("Screensaver")
             settingsKey: "screensaverMinutes"
@@ -167,47 +201,6 @@ Column {
         ActionRow {
             label: I18n.tr("Press the power button")
             settingsKey: "powerButton"
-        }
-    }
-
-    // --- Brightness ---
-    SettingsCard {
-        width: parent.width
-        title: I18n.tr("Brightness")
-
-        SettingRow {
-            visible: Brightness.hasLightSensor
-            label: I18n.tr("Automatic brightness")
-            description: I18n.tr("Follows the ambient light")
-            control: Toggle {
-                checked: Settings.power.autoBrightness
-                onToggled: Settings.power.autoBrightness = !checked
-            }
-        }
-        SettingRow {
-            visible: !Brightness.hasLightSensor
-            label: I18n.tr("Dim before screen off")
-            description: I18n.tr("This computer has no light sensor")
-            control: Dropdown {
-                width: 160
-                model: root.minuteOptions.map(root.minutesLabel)
-                current: root.minutesLabel(Settings.power.dimMinutes)
-                onSelected: v => Settings.power.dimMinutes = root.minuteOptions.find(m => root.minutesLabel(m) === v)
-            }
-        }
-        SettingRow {
-            visible: !Brightness.hasLightSensor && Settings.power.dimMinutes > 0
-            label: I18n.tr("Dimmed brightness")
-            valueText: dimSlider.shown + " %"
-            below: StepSlider {
-                id: dimSlider
-                width: parent.width
-                from: 5
-                to: 60
-                stepSize: 5
-                value: Settings.power.dimPercent
-                onCommitted: v => Settings.power.dimPercent = Math.round(v)
-            }
         }
     }
 }

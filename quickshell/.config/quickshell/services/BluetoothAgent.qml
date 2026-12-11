@@ -214,7 +214,8 @@ Singleton {
     // rule whenever either flag or the adapter changes.
     function _enforceHidden() {
         const a = Bluetooth.defaultAdapter;
-        if (!a || BluetoothStatus.scanWanted)
+        // A powered off adapter shows nothing and refuses the writes.
+        if (!a || !a.enabled || BluetoothStatus.scanWanted)
             return;
         if (a.pairable)
             a.pairable = false;
@@ -228,6 +229,9 @@ Singleton {
             Qt.callLater(root._enforceHidden);
         }
         function onDiscoverableChanged() {
+            Qt.callLater(root._enforceHidden);
+        }
+        function onEnabledChanged() {
             Qt.callLater(root._enforceHidden);
         }
     }

@@ -102,27 +102,6 @@ Column {
         }
     }
 
-    // --- General ---
-    SettingsCard {
-        width: parent.width
-        title: I18n.tr("General")
-
-        SwitchRow {
-            label: I18n.tr("Show notification popups")
-            description: I18n.tr("Off: notifications only go to the history")
-            settingsKey: "enabled"
-        }
-        SwitchRow {
-            label: I18n.tr("Popup when the track changes")
-            description: I18n.tr("Hidden by Do Not Disturb and, if set below, during games")
-            settingsKey: "trackPopups"
-        }
-        SwitchRow {
-            label: I18n.tr("Notification animations")
-            settingsKey: "animations"
-        }
-    }
-
     // --- Do Not Disturb ---
     SettingsCard {
         width: parent.width
@@ -180,6 +159,27 @@ Column {
                     }
                 }
             }
+        }
+    }
+
+    // --- General ---
+    SettingsCard {
+        width: parent.width
+        title: I18n.tr("General")
+
+        SwitchRow {
+            label: I18n.tr("Show notification popups")
+            description: I18n.tr("Off: notifications only go to the history")
+            settingsKey: "enabled"
+        }
+        SwitchRow {
+            label: I18n.tr("Popup when the track changes")
+            description: I18n.tr("Hidden by Do Not Disturb and, if set below, during games")
+            settingsKey: "trackPopups"
+        }
+        SwitchRow {
+            label: I18n.tr("Notification animations")
+            settingsKey: "animations"
         }
     }
 

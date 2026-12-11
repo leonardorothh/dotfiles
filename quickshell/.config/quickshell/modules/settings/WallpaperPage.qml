@@ -180,6 +180,110 @@ Column {
         }
     }
 
+    // --- Gallery ---
+    SettingsCard {
+        width: parent.width
+        title: I18n.tr("Wallpapers")
+
+        Item {
+            width: parent.width
+            height: gallery.height + Appearance.spacing.md * 2
+
+            Flow {
+                id: gallery
+                x: Appearance.spacing.md
+                y: Appearance.spacing.md
+                width: parent.width - Appearance.spacing.md * 2
+                spacing: Appearance.spacing.sm
+
+                readonly property int columns: 4
+                readonly property real cellW: (width - spacing * (columns - 1)) / columns
+
+                Repeater {
+                    model: Wallpaper.model
+
+                    Item {
+                        id: cell
+                        required property string filePath
+                        required property string fileName
+
+                        readonly property bool isCurrent: cell.filePath === root.shownImage
+                        readonly property bool isApplying: cell.filePath === Wallpaper.applying
+
+                        width: gallery.cellW
+                        height: Math.round(width * 9 / 16)
+                        scale: area.pressed ? 0.96 : (area.containsMouse ? 1.02 : 1)
+                        opacity: Wallpaper.busy && !isApplying ? 0.5 : 1
+
+                        Behavior on scale {
+                            NumberAnimation {
+                                duration: Appearance.anim.fast
+                                easing.type: Appearance.anim.curve
+                            }
+                        }
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Appearance.anim.normal
+                            }
+                        }
+
+                        Cover {
+                            // Thumbnail first, the original if it is missing.
+                            property int failedRun: -1
+                            readonly property bool useOriginal: failedRun === Wallpaper.thumbRun
+                            anchors.fill: parent
+                            source: useOriginal ? "file://" + cell.filePath : Wallpaper.thumbnail(cell.filePath)
+                            onStatusChanged: if (status === Image.Error && !useOriginal)
+                                failedRun = Wallpaper.thumbRun
+                            radius: Appearance.rounding.normal
+                            fallbackIcon: "\u{f02e9}" // image
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Appearance.rounding.normal
+                            color: "transparent"
+                            border.width: 2
+                            border.color: Colors.primary
+                            opacity: cell.isCurrent ? 1 : 0
+
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: Appearance.anim.fast
+                                }
+                            }
+                        }
+
+                        Icon {
+                            anchors.centerIn: parent
+                            icon: "\u{f0772}" // loading
+                            color: Colors.primary
+                            font.pixelSize: 22
+                            visible: cell.isApplying
+
+                            RotationAnimator on rotation {
+                                running: cell.isApplying
+                                from: 0
+                                to: 360
+                                duration: 900
+                                loops: Animation.Infinite
+                            }
+                        }
+
+                        MouseArea {
+                            id: area
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            enabled: !Wallpaper.busy
+                            cursorShape: cell.isCurrent ? Qt.ArrowCursor : Qt.PointingHandCursor
+                            onClicked: Wallpaper.apply(cell.filePath, root.target)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // --- Fit ---
     SettingsCard {
         width: parent.width
@@ -320,110 +424,6 @@ Column {
                 text: I18n.tr("Test")
                 enabled: !Wallpaper.busy && Wallpaper.current !== ""
                 onClicked: Wallpaper.preview(Wallpaper.current)
-            }
-        }
-    }
-
-    // --- Gallery ---
-    SettingsCard {
-        width: parent.width
-        title: I18n.tr("Wallpapers")
-
-        Item {
-            width: parent.width
-            height: gallery.height + Appearance.spacing.md * 2
-
-            Flow {
-                id: gallery
-                x: Appearance.spacing.md
-                y: Appearance.spacing.md
-                width: parent.width - Appearance.spacing.md * 2
-                spacing: Appearance.spacing.sm
-
-                readonly property int columns: 4
-                readonly property real cellW: (width - spacing * (columns - 1)) / columns
-
-                Repeater {
-                    model: Wallpaper.model
-
-                    Item {
-                        id: cell
-                        required property string filePath
-                        required property string fileName
-
-                        readonly property bool isCurrent: cell.filePath === root.shownImage
-                        readonly property bool isApplying: cell.filePath === Wallpaper.applying
-
-                        width: gallery.cellW
-                        height: Math.round(width * 9 / 16)
-                        scale: area.pressed ? 0.96 : (area.containsMouse ? 1.02 : 1)
-                        opacity: Wallpaper.busy && !isApplying ? 0.5 : 1
-
-                        Behavior on scale {
-                            NumberAnimation {
-                                duration: Appearance.anim.fast
-                                easing.type: Appearance.anim.curve
-                            }
-                        }
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: Appearance.anim.normal
-                            }
-                        }
-
-                        Cover {
-                            // Thumbnail first, the original if it is missing.
-                            property int failedRun: -1
-                            readonly property bool useOriginal: failedRun === Wallpaper.thumbRun
-                            anchors.fill: parent
-                            source: useOriginal ? "file://" + cell.filePath : Wallpaper.thumbnail(cell.filePath)
-                            onStatusChanged: if (status === Image.Error && !useOriginal)
-                                failedRun = Wallpaper.thumbRun
-                            radius: Appearance.rounding.normal
-                            fallbackIcon: "\u{f02e9}" // image
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: Appearance.rounding.normal
-                            color: "transparent"
-                            border.width: 2
-                            border.color: Colors.primary
-                            opacity: cell.isCurrent ? 1 : 0
-
-                            Behavior on opacity {
-                                NumberAnimation {
-                                    duration: Appearance.anim.fast
-                                }
-                            }
-                        }
-
-                        Icon {
-                            anchors.centerIn: parent
-                            icon: "\u{f0772}" // loading
-                            color: Colors.primary
-                            font.pixelSize: 22
-                            visible: cell.isApplying
-
-                            RotationAnimator on rotation {
-                                running: cell.isApplying
-                                from: 0
-                                to: 360
-                                duration: 900
-                                loops: Animation.Infinite
-                            }
-                        }
-
-                        MouseArea {
-                            id: area
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            enabled: !Wallpaper.busy
-                            cursorShape: cell.isCurrent ? Qt.ArrowCursor : Qt.PointingHandCursor
-                            onClicked: Wallpaper.apply(cell.filePath, root.target)
-                        }
-                    }
-                }
             }
         }
     }

@@ -208,9 +208,9 @@ Singleton {
     // `atol-settings` floats and centers it at this size).
     readonly property QtObject settings: QtObject {
         readonly property int width: 900
-        readonly property int height: 600
+        readonly property int height: 680
         readonly property int sidebarWidth: root.s(220)
-        readonly property int sidebarRow: root.s(36)
+        readonly property int sidebarRow: root.s(32)
         readonly property int headerHeight: root.s(52)
         readonly property int contentMaxWidth: root.s(620) // cards stay readable on wide windows
         readonly property int rowHeight: root.s(44)

@@ -34,11 +34,22 @@ SettingsCard {
         icon: "\u{f018d}" // console
         iconColor: Ssh.active ? Colors.primary : Colors.foreground
         label: I18n.tr("SSH server")
-        description: Ssh.status + (root.blocked ? "\nThe firewall blocks it on the local network" + (Firewall.addresses.tailscale ? "; Tailscale still reaches it" : "") : "")
+        description: Ssh.status + (!root.blocked ? "" : "\n" + (Firewall.addresses.tailscale ? I18n.tr("The firewall blocks it on the local network; Tailscale still reaches it") : I18n.tr("The firewall blocks it on the local network")))
         control: Toggle {
             checked: Ssh.on
             enabled: Ssh.installed && !Ssh.busy
             onToggled: Ssh.setEnabled(!Ssh.on)
+        }
+    }
+
+    // The other way in: it passes the firewall.
+    SettingRow {
+        readonly property bool connected: Firewall.addresses.tailscale !== ""
+        label: I18n.tr("Tailscale")
+        description: connected ? I18n.tr("Connected. Reaches this computer from anywhere, without passing this firewall.") : I18n.tr("Reach this computer from anywhere. Opens a terminal with the commands.")
+        control: Toggle {
+            checked: Firewall.addresses.tailscale !== ""
+            onToggled: Firewall.setTailscale(Firewall.addresses.tailscale === "")
         }
     }
 
