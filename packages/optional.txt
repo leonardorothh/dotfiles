@@ -7,6 +7,11 @@ gradia                  # screenshot editor
 cava                    # sound visualizer in the bar
 ddcutil                 # brightness of external screens (needs the i2c group)
 qrencode                # share a Wi-Fi network as a QR code
+tesseract               # copy text from the screen (OCR)
+tesseract-data-eng      # OCR: English
+tesseract-data-por      # OCR: Portuguese
+zbar                    # read a QR code on the screen
+ffmpeg                  # convert recordings
 networkmanager-openvpn  # import OpenVPN profiles
 ufw                     # Settings > Network > Firewall
 openssh                 # Settings > Network > SSH

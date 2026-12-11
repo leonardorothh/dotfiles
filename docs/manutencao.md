@@ -44,6 +44,7 @@ O greeter usa uma cópia própria do shell em `/usr/share/atol-greeter`.
 | Sintoma | Primeiro passo |
 |---|---|
 | Barra sumiu | `qs log` para ver o erro; depois `qs kill; qs -d` |
+| Uma configuração ficou estranha | Configurações > Sistema > Restaurar padrões, ou `rice restore <área>` (e `rice undo <área>`) |
 | Tela travada sem campo de senha | `Ctrl+Alt+F3`, login, `qs -d` (o shell retoma o lock sozinho) |
 | Hyprland com erro | `hyprctl configerrors` |
 | Mudança nossa quebrou algo | `git log --oneline`, depois `git revert <commit>` |

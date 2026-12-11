@@ -1,8 +1,9 @@
 # Atalhos do Atol
 
-Mapa de todos os atalhos padrão (109 binds). Fonte: `hypr/.config/hypr/lua/config/binds.lua`.
-`SUPER` é a tecla Windows. Os atalhos editáveis podem ser trocados em Configurações > Teclado e
-mouse (SUPER+K); as trocas ficam em `~/.config/rice/settings/shortcuts.json`.
+Mapa de todos os atalhos padrão (119 binds). Fonte: `hypr/.config/hypr/lua/config/binds.lua`.
+`SUPER` é a tecla Windows. **SUPER+K** mostra na tela os atalhos em uso, já com as suas trocas.
+Os editáveis mudam em Configurações > Atalhos; as trocas ficam em
+`~/.config/rice/settings/shortcuts.json`.
 
 ## Apps
 
@@ -20,7 +21,11 @@ mouse (SUPER+K); as trocas ficam em `~/.config/rice/settings/shortcuts.json`.
 |---|---|
 | SUPER + D | Dashboard da ilha |
 | SUPER + I | Configurações |
-| SUPER + K | Configurações > atalhos (teclado e mouse) |
+| SUPER + K | Tela com todos os atalhos |
+| SUPER + CTRL + O | Menu de ações do launcher |
+| SUPER + CTRL + R | Criar um lembrete (`15 o chá`) |
+| SUPER + CTRL + N / B / A | Configurações de rede / Bluetooth / som |
+| SUPER + CTRL + D / P | Configurações de telas / energia |
 | SUPER + L | Bloquear a tela |
 | SUPER + P | Modo de tela (espelhar, estender, só externa, só notebook) |
 | SUPER + W | Trocar wallpaper |
@@ -44,6 +49,8 @@ mouse (SUPER+K); as trocas ficam em `~/.config/rice/settings/shortcuts.json`.
 | Print | Abre a captura (1/2/3 = região, janela, tela; Tab = print ou gravação) |
 | SUPER + SHIFT + R | Gravar a tela / parar a gravação |
 | SUPER + Print | Conta-gotas de cor (copia a cor) |
+| SUPER + CTRL + Print | Copiar o texto de uma área (OCR) |
+| SUPER + SHIFT + Print | Ler um QR code da tela |
 
 ## Janelas
 
@@ -54,6 +61,7 @@ mouse (SUPER+K); as trocas ficam em `~/.config/rice/settings/shortcuts.json`.
 | SUPER + V | Alternar flutuante |
 | SUPER + F | Tela cheia |
 | SUPER + J | Trocar direção da divisão |
+| SUPER + O | Destacar a janela (flutuante e fixa) / devolver ao mosaico |
 | ALT + Tab | Próxima janela (passa por todos os workspaces) |
 | ALT + SHIFT + Tab | Janela anterior |
 | SUPER + setas | Mover o foco |
@@ -68,6 +76,8 @@ mouse (SUPER+K); as trocas ficam em `~/.config/rice/settings/shortcuts.json`.
 | SUPER + SHIFT + ALT + setas | Mandar o workspace para o monitor naquela direção |
 
 ## Workspaces
+
+Cada tela tem os seus próprios workspaces de 1 a 10 (desliga em Configurações > Telas).
 
 | Atalho | Ação |
 |---|---|

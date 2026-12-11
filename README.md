@@ -9,13 +9,20 @@ with colors generated from the wallpaper by **matugen**.
 ## What it does
 
 - **Island bar:** media, notifications, volume and brightness, password prompts, dashboard.
-- **Launcher:** apps, calculator, clipboard history, emoji.
-- **Settings app:** appearance, windows, bar and dock, wallpaper, displays, sound, power,
-  keyboard and mouse, network, Bluetooth, notifications, date and time, user, system.
+- **Launcher:** apps, calculator, clipboard history, emoji, and a searchable menu of actions
+  (toggles, capture, power, reminders, conversions).
+- **Settings app:** network, Bluetooth, appearance, wallpaper, bar and dock, windows, displays,
+  sound, keyboard and mouse, shortcuts, power, notifications, apps, user, date and time, system.
+  The search takes you to the setting itself.
+- **Shortcuts on screen** (`SUPER+K`): every bind in force, grouped.
 - **Network:** Wi-Fi (including WPA Enterprise), wired, VPN, proxy, DNS, firewall, SSH,
   speed test, QR sharing, captive portals.
-- **Screens:** a profile per set of monitors, projection popup, clamshell.
-- **Lock screen**, screensaver, screenshot and screen recording tools.
+- **Screens:** a profile per set of monitors, projection popup, clamshell, workspaces 1-10 on
+  each monitor.
+- **Lock screen**, screensaver, screenshot and screen recording (with a webcam picture), OCR and
+  QR reading from the screen.
+- **Extras:** web apps, default apps, reminders, world clock, battery history, disk speed test,
+  per-area restore of the defaults.
 - **Updates** with a package list backup, optional Timeshift snapshot and reboot notice.
 - Interface in English, Portuguese and Spanish.
 
@@ -74,7 +81,13 @@ turns on when installed (see `packages/optional.txt`).
 
 Your own settings are stored in `~/.config/rice/settings/`, on top of the versioned defaults.
 
+## Your own additions
+
+Read last, never in git: `~/.config/rice/user/hyprland.lua` and `kitty.conf`. Scripts in
+`~/.config/rice/hooks/<event>` or `<event>.d/` run on `theme-set`, `wallpaper-set`,
+`battery-low` and `post-update`.
+
 ## Controlling it from a script
 
-Every service answers over IPC, for example `qs ipc call network info` or
+The `rice` command covers the common things (`rice help`). Every service also answers over IPC, for example `qs ipc call network info` or
 `qs ipc call screensaver start`. `qs ipc show` lists them all.
