@@ -27,7 +27,7 @@ There is no installer yet, and a clean install has not been tested end to end.
 git clone <this repository> ~/dotfiles
 cd ~/dotfiles
 sudo pacman -S --needed $(grep -vh '^#' packages/core.txt packages/cli.txt)
-stow bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell rice ripgrep tealdeer git lazygit
+stow bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell rice ripgrep tealdeer git lazygit tmux
 # Docker starts on first use
 sudo systemctl enable --now docker.socket
 ```

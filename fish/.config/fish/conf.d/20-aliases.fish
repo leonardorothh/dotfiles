@@ -25,6 +25,9 @@ abbr -a gp 'git push'
 abbr -a gl 'git log --oneline --graph'
 abbr -a lg lazygit
 
+# Attach to the "main" tmux session, or create it
+abbr -a t 'tmux new -A -s main'
+
 abbr -a h 'cd ~'
 abbr -a s 'sudo pacman -S'
 
