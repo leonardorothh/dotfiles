@@ -573,6 +573,27 @@ Singleton {
         }
     }
 
+    // After a suspend (hypridle's after_sleep_cmd): the lid may have moved
+    // while no switch event was delivered, and a screen may be back without a
+    // mode.
+    function resumed() {
+        _modelessTries = 0;
+        lidAfterResume.running = true;
+        refresh();
+    }
+
+    Process {
+        id: lidAfterResume
+        command: lidReader.command
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const closed = L.parseLidState(text);
+                if (closed !== root.lidClosed)
+                    root.lidChanged(closed);
+            }
+        }
+    }
+
     IpcHandler {
         target: "displays"
 
@@ -592,6 +613,9 @@ Singleton {
         }
         function popup(): void {
             root.openPopup();
+        }
+        function resumed(): void {
+            root.resumed();
         }
         function close(): void {
             root.closePopup();
