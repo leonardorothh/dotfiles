@@ -79,9 +79,28 @@ Item {
 
     Popup {
         id: popup
-        y: root.height + 4
+
+        // Measured on opening: with too little room under the button the list
+        // opens above it, and it never reaches past the window.
+        property bool upward: false
+        property real room: root.popupHeight
+        readonly property real wanted: Math.min(root.popupHeight, (root.searchable ? 40 : 0) + list.contentHeight + 12)
+        onAboutToShow: {
+            const top = root.mapToItem(null, 0, 0).y;
+            const windowHeight = root.Window.height;
+            if (windowHeight <= 0) {
+                upward = false;
+                room = root.popupHeight;
+                return;
+            }
+            const below = windowHeight - top - root.height - 12;
+            upward = below < wanted && top - 12 > below;
+            room = Math.max(120, upward ? top - 12 : below);
+        }
+
+        y: upward ? -height - 4 : root.height + 4
         width: root.width
-        height: Math.min(root.popupHeight, (root.searchable ? 40 : 0) + list.contentHeight + 12)
+        height: Math.min(wanted, room)
         padding: 6
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
