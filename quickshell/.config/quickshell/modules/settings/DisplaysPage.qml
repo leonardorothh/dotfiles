@@ -79,6 +79,20 @@ Column {
 
     SettingsCard {
         width: parent.width
+        title: I18n.tr("Workspaces")
+
+        SettingRow {
+            label: I18n.tr("Workspaces per display")
+            description: I18n.tr("Every display has its own workspaces 1 to 10")
+            control: Toggle {
+                checked: Workspaces.perMonitor
+                onToggled: Workspaces.setPerMonitor(!checked)
+            }
+        }
+    }
+
+    SettingsCard {
+        width: parent.width
         title: I18n.tr("Night Light")
 
         SettingRow {

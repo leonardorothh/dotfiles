@@ -4,6 +4,7 @@
 -- bind (overrides in ~/.config/rice/settings/shortcuts.json), so keep ids stable when editing.
 local vars = require("config.vars")
 local B    = require("lib.binds")
+local WS   = require("lib.workspaces")
 local mod  = vars.mainMod
 
 local function exec(cmd) return hl.dsp.exec_cmd(cmd) end
@@ -126,10 +127,7 @@ for _, dir in ipairs({ "left", "right", "up", "down" }) do
             if target then hl.dispatch(hl.dsp.window.move({ monitor = target.name })) end
         end, nil, run("Move window to the monitor " .. dir))
     B.bind("workspace.monitor." .. dir, "Move workspace to " .. dir .. " monitor", "Monitors",
-        mod .. " + SHIFT + ALT + " .. dir, function()
-            local target = hl.get_monitor(d)
-            if target then hl.dispatch(hl.dsp.workspace.move({ monitor = target.name })) end
-        end, nil, run("Move workspace to the monitor " .. dir))
+        mod .. " + SHIFT + ALT + " .. dir, WS.move_to_monitor(d), nil, run("Move workspace to the monitor " .. dir))
 end
 
 -- Workspaces
@@ -139,9 +137,9 @@ B.group("workspace.move", "Move window to workspace 1–10", "Workspaces", mod .
 for i = 1, 10 do
     local key = i % 10
     B.bind("workspace.focus." .. i, "Go to workspace " .. i, "Workspaces", mod .. " + " .. key,
-        hl.dsp.focus({ workspace = i }), nil, { group = "workspace.focus" })
+        WS.focus(i), nil, { group = "workspace.focus" })
     B.bind("workspace.move." .. i, "Move window to workspace " .. i, "Workspaces", mod .. " + SHIFT + " .. key,
-        hl.dsp.window.move({ workspace = i }), nil, { group = "workspace.move" })
+        WS.move_window(i), nil, { group = "workspace.move" })
 end
 
 -- Scratchpad and Mouse
@@ -153,9 +151,9 @@ B.bind("scratchpad.toggle", "Toggle scratchpad", "Workspaces", mod .. " + S",
     hl.dsp.workspace.toggle_special("magic"), nil, run("Toggle special workspace"))
 B.bind("scratchpad.move", "Move window to scratchpad", "Workspaces", mod .. " + SHIFT + S",
     hl.dsp.window.move({ workspace = "special:magic" }), nil, run("Move window to special workspace"))
-B.bind("workspace.next", "Next workspace", "Mouse", mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), nil,
+B.bind("workspace.next", "Next workspace", "Mouse", mod .. " + mouse_down", hl.dsp.focus({ workspace = WS.enabled() and "m+1" or "e+1" }), nil,
     { action = "Scroll to next workspace", editable = false })
-B.bind("workspace.prev", "Previous workspace", "Mouse", mod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), nil,
+B.bind("workspace.prev", "Previous workspace", "Mouse", mod .. " + mouse_up", hl.dsp.focus({ workspace = WS.enabled() and "m-1" or "e-1" }), nil,
     { action = "Scroll to previous workspace", editable = false })
 B.bind("mouse.drag", "Drag window", "Mouse", mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true },
     { action = "Drag window", editable = false })
@@ -237,3 +235,4 @@ B.bind("power.button", "Power button", "System", "XF86PowerOff", exec("qs ipc ca
     fixed)
 
 B.export()
+WS.setup()

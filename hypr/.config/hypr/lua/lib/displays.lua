@@ -84,7 +84,9 @@ function M.specs(profile, by_identity, safe)
         end
     end
     local primary = type(profile) == "table" and profile.primary
-    if not safe and primary and outs[primary] and outs[primary].enabled ~= false and outs[primary].mirror == "" then
+    -- With workspaces per monitor each screen has its own 1-10, and workspace
+    -- 1 is not the primary's.
+    if not safe and settings.get("displays.perMonitorWorkspaces") ~= true and primary and outs[primary] and outs[primary].enabled ~= false and outs[primary].mirror == "" then
         out.workspace = { workspace = "1", monitor = by_identity[primary], default = true }
     end
     return out

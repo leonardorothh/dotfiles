@@ -1,25 +1,33 @@
 import QtQuick
+import Quickshell
 import Quickshell.Hyprland
 import qs.config
 import qs.services
+import "../../services/WorkspaceLogic.js" as Logic
 
 // Workspace indicator (control center footer, and optionally the pill). Shows workspaces
-// 1..max(minimum, highest existing id). Active: elongated accent dot;
-// occupied: solid; empty: faint. Click switches workspace.
+// 1..max(minimum, highest existing). Active: elongated accent dot; occupied:
+// solid; empty: faint. Click switches workspace. With workspaces per monitor,
+// the ones of the screen it is on.
 Row {
     id: root
 
     property int minimum: BarSettings.workspaceMin
 
     readonly property var workspaces: Hyprland.workspaces.values.filter(w => w.id > 0)
-    readonly property int activeId: Hyprland.focusedMonitor?.activeWorkspace?.id ?? 1
-    readonly property int count: Math.max(minimum, activeId, ...workspaces.map(w => w.id))
+    readonly property string screenName: QsWindow.window?.screen?.name ?? ""
+    readonly property var monitor: Workspaces.perMonitor ? (Hyprland.monitors.values.find(m => m.name === screenName) ?? Hyprland.focusedMonitor) : Hyprland.focusedMonitor
+    readonly property var view: Logic.dots(workspaces.map(w => w.id), monitor?.activeWorkspace?.id ?? 1, minimum, Workspaces.blockFor(monitor?.name ?? ""))
 
     spacing: Appearance.spacing.xs + 2
 
     // Hyprland with a Lua config takes Lua dispatcher calls instead of the
     // classic "workspace N" syntax.
     function focusWorkspace(id) {
+        // A workspace that does not exist yet is created on the focused
+        // monitor: focus this one first.
+        if (Workspaces.perMonitor && monitor && monitor !== Hyprland.focusedMonitor && Hyprland.usingLua)
+            Hyprland.dispatch("hl.dsp.focus({ monitor = \"" + monitor.name + "\" })");
         Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.focus({ workspace = " + id + " })" : "workspace " + id);
     }
 
@@ -29,13 +37,13 @@ Row {
     }
 
     Repeater {
-        model: root.count
+        model: root.view.count
 
         Rectangle {
             id: dot
             required property int index
-            readonly property int wsId: index + 1
-            readonly property bool active: wsId === root.activeId
+            readonly property int wsId: root.view.base + index + 1
+            readonly property bool active: index + 1 === root.view.active
             readonly property bool occupied: root._occupied(wsId)
 
             anchors.verticalCenter: parent.verticalCenter

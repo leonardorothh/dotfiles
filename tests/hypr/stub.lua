@@ -55,6 +55,17 @@ function S.reset()
     end
 end
 
+-- Pins `displays.perMonitorWorkspaces`, so a spec does not depend on the
+-- settings of the machine it runs on.
+function S.per_monitor(on)
+    local settings = require("lib.settings")
+    local get = settings.get
+    settings.get = function(key, ...)
+        if key == "displays.perMonitorWorkspaces" then return on end
+        return get(key, ...)
+    end
+end
+
 function S.eq(a, b, msg)
     if a ~= b then error((msg or "") .. ": expected " .. tostring(b) .. ", got " .. tostring(a), 2) end
 end

@@ -489,6 +489,8 @@ Singleton {
         property bool popupOnUnknown
         // Night light (hyprsunset) color temperature in Kelvin.
         property int nightLightKelvin
+        // Every screen has its own workspaces 1-10 (lua/lib/workspaces.lua).
+        property bool perMonitorWorkspaces
         // { <identity>: 0..100 }: DDC brightness of external screens.
         property var brightness
     }

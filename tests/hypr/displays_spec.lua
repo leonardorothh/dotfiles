@@ -78,7 +78,14 @@ S.test("hdr on and off", function()
     S.eq(on.bitdepth, 10, "bitdepth")
 end)
 
+S.test("per monitor workspaces: the primary takes no workspace rule", function()
+    S.per_monitor(true)
+    local D = require("lib.displays")
+    S.eq(D.specs(profile(nil, nil, TV), PORTS).workspace, nil, "workspace")
+end)
+
 S.test("primary holds workspace 1", function()
+    S.per_monitor(false)
     local D = require("lib.displays")
     local w = D.specs(profile(nil, nil, TV), PORTS).workspace
     S.eq(w.workspace, "1", "workspace")
@@ -138,6 +145,7 @@ S.test("apply_active with nothing saved does nothing", function()
 end)
 
 S.test("apply_file applies with live ports", function()
+    S.per_monitor(false)
     with_home(nil, function(home)
         local json = require("lib.json")
         local path = home .. "/p.json"

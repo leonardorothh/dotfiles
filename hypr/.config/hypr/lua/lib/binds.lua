@@ -136,8 +136,10 @@ local WINDOW = {
     float = function() return hl.dsp.window.float({ action = "toggle" }) end,
     fullscreen = function() return hl.dsp.window.fullscreen() end,
     pseudo = function() return hl.dsp.window.pseudo() end,
-    workspace = function(n) return hl.dsp.focus({ workspace = tonumber(n) }) end,
-    movetoworkspace = function(n) return hl.dsp.window.move({ workspace = tonumber(n) }) end,
+    -- Through lib/workspaces.lua: with workspaces per monitor, 1-10 are those
+    -- of the focused one.
+    workspace = function(n) return require("lib.workspaces").focus(tonumber(n)) end,
+    movetoworkspace = function(n) return require("lib.workspaces").move_window(tonumber(n)) end,
 }
 
 -- action: { type = "exec", command } | { type = "shell", target, fn, args }

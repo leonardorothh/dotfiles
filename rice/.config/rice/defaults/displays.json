@@ -3,5 +3,6 @@
   "active": "",
   "popupOnUnknown": true,
   "nightLightKelvin": 4000,
+  "perMonitorWorkspaces": true,
   "brightness": {}
 }
