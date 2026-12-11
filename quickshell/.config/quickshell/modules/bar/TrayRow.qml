@@ -52,26 +52,14 @@ Row {
                     ShellState.trayMenuItem = menuOpen ? null : modelData;
             }
 
-            // Only marks the item whose menu is open: hover grows the icon.
-            Rectangle {
-                anchors.fill: parent
-                radius: height / 2
-                color: Colors.alpha(Colors.primary, 0.18)
-                opacity: entry.menuOpen ? 1 : 0
-
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Appearance.anim.fast
-                    }
-                }
-            }
-
             IconImage {
                 anchors.centerIn: parent
                 implicitSize: Appearance.island.trayIcon
                 source: TrayIcons.source(entry.modelData.icon)
                 asynchronous: true
-                scale: area.pressed ? 0.88 : (area.containsMouse ? 1.12 : 1)
+                // Stays grown while its menu is open, which also marks the item.
+                // A right click only opens the menu, so it does not shrink the icon.
+                scale: area.pressedButtons & (Qt.LeftButton | Qt.MiddleButton) ? 0.88 : (area.containsMouse || entry.menuOpen ? 1.12 : 1)
 
                 Behavior on scale {
                     NumberAnimation {

@@ -280,6 +280,14 @@ Item {
         }
     }
 
+    // Click anywhere else in the tab closes an open tray menu.
+    // Below the tray: on top it would take the pointer cursor from the icons.
+    MouseArea {
+        anchors.fill: parent
+        visible: ShellState.trayMenuItem !== null
+        onClicked: ShellState.trayMenuItem = null
+    }
+
     // One capsule behind all tray icons, so they read on any theme.
     Rectangle {
         anchors.fill: tray
@@ -296,13 +304,6 @@ Item {
         anchors.rightMargin: root.pad
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 2
-    }
-
-    // Click anywhere else in the tab closes an open tray menu.
-    MouseArea {
-        anchors.fill: parent
-        visible: ShellState.trayMenuItem !== null
-        onClicked: ShellState.trayMenuItem = null
     }
 
     TrayMenu {
