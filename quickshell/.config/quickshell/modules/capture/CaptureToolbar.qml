@@ -81,6 +81,11 @@ Rectangle {
                 icon: "\u{f036c}" // microphone
                 label: I18n.tr("Microphone")
             }
+            Sound {
+                key: "webcam"
+                icon: "\u{f05a0}" // webcam
+                label: I18n.tr("Webcam")
+            }
         }
 
         Row {

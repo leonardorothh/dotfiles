@@ -50,7 +50,9 @@ Singleton {
             maxFps: 60,
             quality: "high",
             systemSound: true,
-            microphone: false
+            microphone: false,
+            webcam: false,
+            webcamDevice: "/dev/video0"
         })
     function value(key) {
         const user = Settings.capture ? Settings.capture[key] : undefined;
@@ -173,7 +175,24 @@ Singleton {
         });
         starter.command = ["setsid", "-f", "sh", _record, "run", output, "--"].concat(args);
         starter.restart();
+        if (value("webcam"))
+            webcam.running = true;
     }
+
+    // The webcam picture in a corner while recording: it is part of the screen,
+    // so it lands in the video. Closed as soon as the recording ends.
+    Process {
+        id: webcam
+        command: ["mpv", "av://v4l2:" + root.value("webcamDevice"), "--profile=low-latency", "--untimed", "--no-audio", "--no-osc", "--no-input-default-bindings", "--really-quiet", "--wayland-app-id=atol-webcam", "--title=atol-webcam", "--autofit=320", "--vf=hflip"]
+        onExited: code => {
+            // 4 is mpv's code for being stopped by a signal.
+            if (code !== 0 && code !== 4 && root.value("webcam"))
+                root._notify(I18n.tr("The webcam did not open"), I18n.tr("The recording continues without it"));
+        }
+    }
+    // The recorder never showed up, or ended: no camera left on.
+    on_GraceChanged: if (_grace === 0 && !recording)
+        webcam.running = false
 
     // A moment for the overlay to leave the screen.
     Timer {
@@ -189,6 +208,7 @@ Singleton {
     }
 
     function stop() {
+        webcam.running = false;
         starter.stop();
         if (recording)
             _control("stop");
@@ -227,6 +247,8 @@ Singleton {
         _state = null;
         if (_grace > 0)
             _grace--;
+        if (_grace === 0)
+            webcam.running = false;
         const result = /^result (\d+) (.*)$/.exec(lines[1] ?? "");
         if (result)
             _finished(Number(result[1]), result[2], lines[2] ?? "");

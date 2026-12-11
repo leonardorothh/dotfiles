@@ -50,6 +50,20 @@ hl.window_rule({
     move              = "(monitor_w-window_w-40) (monitor_h*0.04)",
 })
 
+-- The webcam picture shown while recording (services/Capture.qml): a small
+-- floating window in the bottom right corner, on every workspace, that never
+-- takes the keyboard.
+hl.window_rule({
+    name             = "atol-webcam",
+    match            = { class = "^atol-webcam$" },
+    float            = true,
+    pin              = true,
+    no_initial_focus = true,
+    keep_aspect_ratio = true,
+    border_size      = 0,
+    move             = "(monitor_w-window_w-30) (monitor_h-window_h-30)",
+})
+
 -- Dialogs float and center instead of splitting the tile. The GTK portal
 -- only ever shows dialogs (file pickers, screen share, permissions); the
 -- titles catch the native GTK file choosers apps open themselves. Titles are

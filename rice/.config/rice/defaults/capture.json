@@ -4,5 +4,7 @@
     "maxFps": 60,
     "quality": "high",
     "systemSound": true,
-    "microphone": false
+    "microphone": false,
+    "webcam": false,
+    "webcamDevice": "/dev/video0"
 }
