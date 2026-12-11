@@ -15,6 +15,8 @@ printf '#!/bin/sh\n[ "$1" = get ] && echo old\nexit 0\n' >"$tmp/bin/gsettings"
 printf '#!/bin/sh\nexit 0\n' >"$tmp/bin/hyprctl"
 chmod +x "$tmp/bin"/*
 export PATH="$tmp/bin:$PATH" XDG_CONFIG_HOME="$tmp/cfg" XDG_RUNTIME_DIR="$tmp/run"
+# Without a display apply-cursor.sh leaves the live XWayland cursor alone.
+unset DISPLAY
 ini=$tmp/cfg/gtk-3.0/settings.ini
 
 # waits <expected line> <script> <args...>

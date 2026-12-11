@@ -20,6 +20,9 @@ flock 9
 
 hyprctl setcursor "$theme" "$size" >/dev/null
 
+# XWayland keeps its own root cursor, which setcursor leaves untouched.
+python3 "$(dirname "$0")/x-root-cursor.py" "$theme" "$size"
+
 # Apps started by a keybind inherit Hyprland's environment, which is otherwise
 # only refreshed on reload. The name goes into Lua code, so check it first.
 if [[ $theme =~ ^[A-Za-z0-9\ ._+-]+$ ]]; then
