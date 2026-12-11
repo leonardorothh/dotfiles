@@ -138,8 +138,11 @@ Singleton {
         } else if (adapter.discoverableTimeout === 0) {
             adapter.discoverableTimeout = _savedDiscoverableTimeout;
         }
-        adapter.discoverable = on;
-        adapter.pairable = on;
+        // A powered off adapter refuses both writes.
+        if (adapter.enabled) {
+            adapter.discoverable = on;
+            adapter.pairable = on;
+        }
         _syncScan();
     }
 
