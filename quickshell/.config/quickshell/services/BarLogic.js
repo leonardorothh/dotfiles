@@ -5,7 +5,7 @@
 
 // The draft's keys. Their defaults (and so their types) are in
 // ~/.config/rice/defaults/bar.json: the functions below take that object.
-const keys = ["notch", "showWeather", "showDate", "showTime", "showBattery", "topGap", "height", "padding", "customOpacity", "opacity", "pillWorkspaces", "workspaceMin", "visualizer", "order"];
+const keys = ["notch", "showWeather", "showDate", "showTime", "showBattery", "topGap", "height", "padding", "customOpacity", "opacity", "pillWorkspaces", "workspaceMin", "visualizer", "showTailscale", "order"];
 
 // Numeric keys: [min, max, whole number].
 const ranges = {
@@ -48,7 +48,7 @@ function parse(key, text, defaults) {
 
 // The groups of the pill the user can reorder, in their default order. The
 // ones that come and go (recording, equalizer, focus timer) stay leftmost.
-const orderItems = ["workspaces", "weather", "date", "clock", "battery"];
+const orderItems = ["workspaces", "weather", "date", "clock", "battery", "tailscale"];
 
 // A saved order as a clean list: known names only, no repeats, in the order
 // given, with the missing ones after them in the default order. A wrong type
@@ -98,7 +98,9 @@ function segments(opts, state) {
         weather: on.includes("showWeather"),
         date: on.includes("showDate"),
         clock: on.includes("showTime"),
-        battery: on.includes("showBattery")
+        battery: on.includes("showBattery"),
+        // Only while it is connected: it cannot be the pill's only content.
+        tailscale: opts.showTailscale === true && state.tailscale === true
     };
     return [
         ["recording", state.recording === true],

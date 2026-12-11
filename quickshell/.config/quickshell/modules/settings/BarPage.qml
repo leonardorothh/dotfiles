@@ -154,6 +154,11 @@ Column {
             hint: I18n.tr("Charge level, red when low")
             key: "showBattery"
         }
+        ContentRow {
+            label: I18n.tr("Tailscale")
+            hint: I18n.tr("An icon while it is connected")
+            key: "showTailscale"
+        }
         SwitchRow {
             label: I18n.tr("Audio visualizer")
             description: I18n.tr("Equalizer in the bar while music plays")
@@ -180,7 +185,8 @@ Column {
                         weather: { label: I18n.tr("Temperature"), key: "showWeather" },
                         date: { label: I18n.tr("Date"), key: "showDate" },
                         clock: { label: I18n.tr("Time"), key: "showTime" },
-                        battery: { label: I18n.tr("Battery"), key: "showBattery" }
+                        battery: { label: I18n.tr("Battery"), key: "showBattery" },
+                        tailscale: { label: I18n.tr("Tailscale"), key: "showTailscale" }
                     })[modelData]
 
                 label: info.label
