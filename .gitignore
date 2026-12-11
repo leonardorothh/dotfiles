@@ -13,3 +13,6 @@ gtk/.config/gtk-3.0/gtk.css
 gtk/.config/gtk-4.0/gtk.css
 qt/.config/qt5ct/colors/rice.conf
 qt/.config/qt6ct/colors/rice.conf
+
+# written by Quickshell for qmlls, points into the runtime directory
+.qmlls.ini
