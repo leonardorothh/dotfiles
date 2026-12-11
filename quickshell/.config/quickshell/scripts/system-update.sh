@@ -24,9 +24,16 @@ notify() { notify-send -a "System update" -h boolean:x-rice-show-summary:true "$
 has() { command -v "$1" >/dev/null; }
 safety() { sh "$dir/update-safety.sh" "$@" 9>&-; }
 
+# Fails, with a notification, when a build for the next boot reported errors.
+boot_ok() {
+    broken=$(safety boot "$mark") && return 0
+    notify -u critical "$(_t "Do not restart yet")" "$(_t "The kernel or boot image reported errors: %1" "$broken")"
+    return 1
+}
+
 # Shown after an update that went through.
 after_update() {
-    if safety reboot; then
+    if boot_ok && safety reboot; then
         notify -u critical "$(_t "Restart the computer")" "$(_t "The kernel was updated: some devices only work again after a restart.")"
     fi
     aside=$(safety pacnew)
@@ -63,12 +70,18 @@ case $1 in
         # The shell only watches the lock once it knows about the run.
         qs ipc call updates probe 9>&-
         safety backup >/dev/null
+        if ! safety snapshot; then
+            _t "No snapshot before this update"; echo
+        fi
+        mark=$(safety mark)
         if [ "$1" = --run-aur ]; then
             yay -Sua 9>&-
         else
             # pacman first, on its own: `yay -Syu` stops before the
             # repositories when the AUR does not answer.
-            sudo pacman -Syu 9>&-
+            # The keyring first: with an old one, new packages fail to verify.
+            sudo pacman -Sy --needed --noconfirm archlinux-keyring 9>&- &&
+                sudo pacman -Syu 9>&-
             has yay && yay -Sua 9>&-
             # Also after a failed or cancelled run.
             has flatpak && flatpak update 9>&-
@@ -96,8 +109,11 @@ if ! safety snapshot >>"$log" 2>&1; then
     notify -u critical "$(_t "No snapshot before this update")" "$(_t "Details in %1" "$log")"
 fi
 
+mark=$(safety mark)
+pacman_run() { SUDO_ASKPASS="$dir/askpass.sh" sudo -A pacman "$@" --noconfirm >>"$log" 2>&1 9>&-; }
 failed=
-SUDO_ASKPASS="$dir/askpass.sh" sudo -A pacman -Syu --noconfirm >>"$log" 2>&1 9>&- || failed=1
+# The keyring first: with an old one, new packages fail to verify.
+{ pacman_run -Sy --needed archlinux-keyring && pacman_run -Syu; } || failed=1
 if [ -z "$failed" ] && has flatpak; then
     flatpak update -y --noninteractive >>"$log" 2>&1 9>&- || failed=1
 fi
@@ -124,6 +140,7 @@ sh "$dir/run-migrations.sh" >>"$log" 2>&1 9>&-
 qs ipc call updates check
 
 if [ -n "$failed" ]; then
+    boot_ok
     offer_terminal --run -u critical "$(_t "System update failed")" "$(_t "Details in %1" "$log")"
     exit 1
 elif [ -n "$aur" ]; then

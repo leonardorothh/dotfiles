@@ -6,14 +6,18 @@
 #                               to ~/.local/state/rice/backups/<date>/ (keeps 5)
 #   update-safety.sh snapshot   a Timeshift snapshot, when Timeshift is set up
 #                               (exit 0 also when it is not)
+#   update-safety.sh mark       prints where the pacman log ends now
+#   update-safety.sh boot MARK  fails and prints the errors when a kernel module
+#                               or boot image build failed after MARK
 #   update-safety.sh reboot     succeeds when the running kernel was replaced
 #   update-safety.sh pacnew     prints the configuration files pacman left aside
-# Test hooks: RICE_MIN_FREE_MB, RICE_MODULES, RICE_ETC.
+# Test hooks: RICE_MIN_FREE_MB, RICE_MODULES, RICE_ETC, RICE_PACMAN_LOG.
 export LC_ALL=C.UTF-8
 state=${XDG_STATE_HOME:-${HOME:-}/.local/state}/rice/backups
 settings=${XDG_CONFIG_HOME:-${HOME:-}/.config}/rice/settings
 modules=${RICE_MODULES:-/usr/lib/modules}
 etc=${RICE_ETC:-/etc}
+paclog=${RICE_PACMAN_LOG:-/var/log/pacman.log}
 has() { command -v "$1" >/dev/null 2>&1; }
 
 case ${1:-} in
@@ -48,6 +52,19 @@ snapshot)
     grep -q '"backup_device_uuid" *: *"[^"]' "$etc/timeshift/timeshift.json" 2>/dev/null || exit 0
     SUDO_ASKPASS="${0%/*}/askpass.sh" sudo -A timeshift --create --scripted --comments "Before a system update"
     ;;
+mark)
+    if [ -r "$paclog" ]; then wc -l <"$paclog"; else echo 0; fi
+    ;;
+boot)
+    # mkinitcpio and dkms can fail while pacman still succeeds: only the log
+    # tells. /boot itself is readable by root alone.
+    [ -r "$paclog" ] || exit 0
+    found=$(tail -n "+$((${2:-0} + 1))" "$paclog" |
+        grep -E '\[ALPM-SCRIPTLET\] (==> ERROR|.*errors were encountered during the build)')
+    [ -n "$found" ] || exit 0
+    echo "$found" | tail -n 3 | sed 's/^.*\[ALPM-SCRIPTLET\] //'
+    exit 1
+    ;;
 reboot)
     # Without its modules the running kernel cannot load anything new (USB
     # devices, VPN) until a restart.
@@ -57,7 +74,7 @@ pacnew)
     find "$etc" \( -name '*.pacnew' -o -name '*.pacsave' \) 2>/dev/null
     ;;
 *)
-    echo "Usage: update-safety.sh space|backup|snapshot|reboot|pacnew" >&2
+    echo "Usage: update-safety.sh space|backup|snapshot|mark|boot|reboot|pacnew" >&2
     exit 2
     ;;
 esac

@@ -14,10 +14,10 @@ not_called() { ! called "$1"; }
 
 # A fresh sandbox: $bin is the whole PATH.
 setup() {
-    rm -rf "$dir/bin" "$dir/run" "$dir/cache" "$dir/calls"
+    rm -rf "$dir/bin" "$dir/run" "$dir/cache" "$dir/calls" "$dir/pacman.log"
     bin=$dir/bin
     mkdir -p "$bin" "$dir/run" "$dir/cache"
-    for tool in sh env cat rm sleep grep mkdir dirname flock setsid timeout; do
+    for tool in sh env cat rm sleep grep mkdir dirname flock setsid timeout wc tail sed; do
         ln -s "$(command -v "$tool")" "$bin/$tool"
     done
     stub sudo 'exit ${SUDO_EXIT:-0}'
@@ -31,7 +31,7 @@ stub() {
     printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\n%s\n' "$1" "$dir" "$2" > "$bin/$1"
     chmod +x "$bin/$1"
 }
-run() { env -i PATH="$bin" XDG_RUNTIME_DIR="$dir/run" XDG_CACHE_HOME="$dir/cache" "$@" </dev/null >"$dir/out" 2>&1; }
+run() { env -i PATH="$bin" XDG_RUNTIME_DIR="$dir/run" XDG_CACHE_HOME="$dir/cache" RICE_PACMAN_LOG="$dir/pacman.log" "$@" </dev/null >"$dir/out" 2>&1; }
 
 setup
 run "$script"
@@ -128,6 +128,21 @@ setup
 stub yay 'sleep 5'
 run RICE_AUR_TIMEOUT=1 "$script"
 check "stalled AUR query times out" called "^notify-send .*System updated, could not check the AUR"
+
+setup
+run "$script"
+check "keyring before the rest" called "^sudo -A pacman -Sy --needed archlinux-keyring --noconfirm$"
+check "keyring comes first" sh -c "grep '^sudo' '$dir/calls' | { read -r first; case \$first in *archlinux-keyring*) ;; *) exit 1 ;; esac; }"
+
+setup
+stub sudo 'case "$*" in *-Syu*) echo "[now] [ALPM-SCRIPTLET] ==> ERROR: module not found" >>"'"$dir"'/pacman.log" ;; esac'
+run "$script"
+check "boot build error is announced" called "^notify-send .*Do not restart yet .*module not found"
+
+setup
+echo "[old] [ALPM-SCRIPTLET] ==> ERROR: an old failure" >"$dir/pacman.log"
+run "$script"
+check "old errors are ignored" not_called "Do not restart yet"
 
 [ "$failures" = 0 ] && echo "ALL PASS"
 exit "$failures"
