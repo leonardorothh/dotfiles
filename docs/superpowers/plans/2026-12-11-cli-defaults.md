@@ -23,7 +23,7 @@ Goal: define the CLI tools Atol Shell ships by default and configure them one at
 | 7 | Git and containers | lazygit, github-cli, lazydocker. |
 | 8 | tmux | Config, bindings consistent with kitty. |
 | 9 | cliamp | Dropped: not shipped, to avoid bloat. |
-| 10 | Neovim | Separate plan. |
+| 10 | Neovim | Done: see `2026-12-11-neovim.md`. |
 | 11 | Close | Package lists, README, test on a clean environment. |
 | 12 | Open questions (later) | Review every recommendation below with the user: skipped tools, tobi-try, mise, github-cli, AI agents, docker, development toolchain, script utilities. |
 
@@ -39,7 +39,7 @@ Goal: define the CLI tools Atol Shell ships by default and configure them one at
 | github-cli | default | Small and useful on its own. Not an alternative to an AI agent. |
 | claude-code, opencode | optional | A public shell should not force an AI vendor. |
 | docker, compose, buildx | optional "dev" group | Runs a daemon, and the `docker` group is equivalent to root. |
-| tree-sitter-cli, luarocks | decide with Neovim | Only needed by the editor. |
+| tree-sitter-cli, luarocks | skip | The Neovim setup does not use them. |
 | usage, clang, llvm, ruby | skip | Omarchy's own development needs. |
 | rust | skip | Already handled by rustup on this machine. |
 | jq, imagemagick, grim, slurp, wl-clipboard, brightnessctl | done | Already in `core.txt`. |

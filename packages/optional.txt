@@ -20,3 +20,10 @@ timeshift               # snapshot before an update
 wireless-regdb          # correct Wi-Fi channels and power for the country
 brave-origin-bin        # (AUR) alternative default browser
 greetd                  # Atol login screen (tools/install-greeter.sh)
+lua-language-server     # Neovim: Lua language server
+bash-language-server    # Neovim: Bash
+pyright                 # Neovim: Python
+typescript-language-server # Neovim: JavaScript and TypeScript
+vscode-html-languageserver # Neovim: HTML
+vscode-css-languageserver  # Neovim: CSS
+clang                   # Neovim: C and C++ (clangd); QML needs nothing extra
