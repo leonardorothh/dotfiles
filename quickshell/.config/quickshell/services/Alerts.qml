@@ -148,6 +148,7 @@ Singleton {
         if (!r.alert)
             return;
         const critical = r.alert === "critical";
+        Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/hook.sh", "battery-low", String(Math.round(Power.percentage * 100))]);
         _showEvent(r.alert, critical ? Config.alerts.criticalMs : Config.alerts.lowMs);
         // Into the notification history. The hint keeps Notifs from
         // announcing it a second time.

@@ -110,6 +110,8 @@ Singleton {
         Settings.theme.variant = pick.variant;
         Settings.theme.mode = pick.mode;
         switched();
+        // The user's own hooks (~/.config/rice/hooks).
+        Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/hook.sh", "theme-set", theme, pick.variant]);
         return true;
     }
 

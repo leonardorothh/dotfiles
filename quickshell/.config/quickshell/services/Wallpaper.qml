@@ -182,6 +182,9 @@ Singleton {
     }
 
     function _start(path, targets, testOnly) {
+        // The user's own hooks (~/.config/rice/hooks).
+        if (!testOnly)
+            Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/hook.sh", "wallpaper-set", path]);
         applying = path;
         _path = path;
         _colors = !testOnly && (targets.length === 0 || targets.includes(colorSource));

@@ -137,6 +137,8 @@ fi
 release_lock
 # Pending settings migrations (a dotfiles pull may have brought some).
 sh "$dir/run-migrations.sh" >>"$log" 2>&1 9>&-
+# The user's own hooks (~/.config/rice/hooks/post-update[.d]).
+bash "$dir/hook.sh" post-update "$([ -n "$failed" ] && echo 1 || echo 0)" >>"$log" 2>&1 9>&-
 qs ipc call updates check
 
 if [ -n "$failed" ]; then
