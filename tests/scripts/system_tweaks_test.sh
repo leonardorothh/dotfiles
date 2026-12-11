@@ -73,6 +73,18 @@ ROOT=$dir sh "$script" --apply >/dev/null || failures=1
 check "bluetooth: a chosen value stays" not grep -q '^Privacy = device$' "$bluez"
 ROOT=$dir sh "$script" --revert >/dev/null || failures=1
 
+unit=$dir/etc/systemd/system/atol-mt7925-bluetooth-shutdown.service
+ROOT=$dir sh "$script" --apply >/dev/null || failures=1
+check "no MT7925: no service" not test -e "$unit"
+mkdir -p "$dir/sys/bus/pci/devices/0000:01:00.0"
+echo 0x14c3 >"$dir/sys/bus/pci/devices/0000:01:00.0/vendor"
+echo 0x7925 >"$dir/sys/bus/pci/devices/0000:01:00.0/device"
+ROOT=$dir sh "$script" --apply >/dev/null || failures=1
+check "MT7925: service written" grep -q '^ExecStop=-/usr/bin/modprobe -r btusb btmtk$' "$unit"
+rm -r "$dir/sys"
+ROOT=$dir sh "$script" --revert >/dev/null || failures=1
+check "MT7925: revert removes it without the card" not test -e "$unit"
+
 check "bad option" not sh -c "ROOT=$dir sh '$script' --nope 2>/dev/null"
 
 exit $failures

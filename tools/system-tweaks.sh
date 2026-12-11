@@ -93,6 +93,43 @@ options rtw88_pci disable_aspm=Y
 CONF
 fi
 
+# MediaTek MT7925 / AMD RZ717 (Wi-Fi 7 + Bluetooth): after a warm reboot its
+# Bluetooth can stay missing until a full power off. Unloading the driver on
+# the way down avoids it. Adapted from Omarchy (MIT license).
+has_pci() { # vendor device
+    for pci in "${root:-}"/sys/bus/pci/devices/*; do
+        [ "$(cat "$pci/vendor" 2>/dev/null)" = "$1" ] && [ "$(cat "$pci/device" 2>/dev/null)" = "$2" ] && return 0
+    done
+    return 1
+}
+if [ "$mode" = revert ] || has_pci 0x14c3 0x7925 || has_pci 0x14c3 0x0717; then
+    unit=atol-mt7925-bluetooth-shutdown.service
+    # Disabled while the file is still there, and not stopped: stopping it now
+    # would unload Bluetooth under the running session.
+    if [ "$mode" = revert ] && [ -z "$root" ] && [ -e "$etc/systemd/system/$unit" ]; then
+        systemctl disable "$unit"
+    fi
+    file "systemd/system/$unit" 644 "MediaTek MT7925: Bluetooth comes back after a reboot" <<'CONF'
+[Unit]
+Description=Unload MediaTek MT7925 Bluetooth before shutdown or reboot
+Before=bluetooth.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/true
+ExecStop=-/usr/bin/modprobe -r btusb btmtk
+TimeoutStopSec=3
+
+[Install]
+WantedBy=multi-user.target
+CONF
+    if [ "$mode" = apply ] && [ -z "$root" ]; then
+        systemctl daemon-reload
+        systemctl enable --now "$unit"
+    fi
+fi
+
 # Wi-Fi channels and power allowed in the country of the time zone. The file
 # comes with wireless-regdb; a country already set there is left alone.
 regdom=$etc/conf.d/wireless-regdom
