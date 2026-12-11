@@ -55,16 +55,15 @@ Item {
         check("clamp", [B.sanitize("topGap", 99, defs), B.sanitize("height", 2, defs), B.sanitize("padding", 12.6, defs), B.sanitize("opacity", 0, defs), B.sanitize("workspaceMin", 50, defs)], [16, 24, 13, 0.3, 10]);
         check("wrong type", [B.sanitize("height", "tall", defs), B.sanitize("notch", "yes", defs), B.sanitize("opacity", null, defs), B.sanitize("topGap", NaN, defs)], [30, defs.notch, defs.opacity, 6]);
         check("parse ipc", [B.parse("notch", "true", defs), B.parse("notch", "false", defs), B.parse("height", "36", defs), B.parse("height", "abc", defs), B.parse("height", "", defs)], [true, false, 36, 30, 30]);
-        check("default order", B.cleanOrder(d.order), ["workspaces", "weather", "date", "clock", "battery", "tailscale"]);
-        check("tailscale only while connected", [B.segments(with_({ showTailscale: true }), none), B.segments(with_({ showTailscale: true }), Object.assign({}, none, { tailscale: true }))], [["clock"], ["clock", "tailscale"]]);
+        check("default order", B.cleanOrder(d.order), ["workspaces", "weather", "date", "clock", "battery"]);
         check("order cleaned", [B.cleanOrder(["clock", "bogus", "clock", "date"]), B.cleanOrder("x"), B.cleanOrder(undefined)],
-            [["clock", "date", "workspaces", "weather", "battery", "tailscale"], B.orderItems, B.orderItems]);
+            [["clock", "date", "workspaces", "weather", "battery"], B.orderItems, B.orderItems]);
         check("order moves", [B.moveItem(["a", "b", "c"], 0, 1), B.moveItem(["a", "b", "c"], 0, -1), B.moveItem(["a", "b", "c"], 2, -1)],
             [["b", "a", "c"], ["a", "b", "c"], ["a", "c", "b"]]);
         check("pill follows order", B.segments(with_({ showDate: true, showBattery: true, order: ["battery", "clock", "date", "weather", "workspaces"] }),
             { focus: true, playing: true, hasBattery: true }), ["equalizer", "focus", "battery", "clock", "date"]);
         check("order sanitize and parse", [B.sanitize("order", ["date"], d), B.parse("order", "clock, date", d)],
-            [["date", "workspaces", "weather", "clock", "battery", "tailscale"], ["clock", "date", "workspaces", "weather", "battery", "tailscale"]]);
+            [["date", "workspaces", "weather", "clock", "battery"], ["clock", "date", "workspaces", "weather", "battery"]]);
         check("12h", B.timeFormats(false), { time: "hh:mm AP", ampm: "AP" });
         check("24h", B.timeFormats(true), { time: "HH:mm", ampm: "" });
         const at = (h, m) => new Date(2026, 11, 5, h, m);

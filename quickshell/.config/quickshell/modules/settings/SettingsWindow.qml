@@ -66,9 +66,9 @@ Scope {
             icon: "\u{f0570}",
             group: 1,
             ready: true,
-            keywords: ["Notch mode", "Bar height", "Margins", "Bar opacity", "Bar modules", "Workspace dots", "Temperature", "Date", "Time", "Battery in the bar", "Tailscale icon", "Audio visualizer", "Order", "Weather city", "Show dock", "Dock position", "Dock icon size", "Dock distance from the edge", "Dock full width", "Magnification", "Dock opacity", "All applications button", "Pinned apps"],
+            keywords: ["Notch mode", "Bar height", "Margins", "Bar opacity", "Bar modules", "Workspace dots", "Temperature", "Date", "Time", "Battery in the bar", "Audio visualizer", "Order", "Weather city", "Show dock", "Dock position", "Dock icon size", "Dock distance from the edge", "Dock full width", "Magnification", "Dock opacity", "All applications button", "Pinned apps"],
             aliases: ["barra", "dock", "magnificacao", "fixar", "altura da dock", "largura da dock", "opacidade da dock", "ilha", "notch", "relogio", "workspace", "bateria na barra", "temperatura", "clima"],
-            at: ({"Bar height": "Height", "Margins": "Side padding", "Bar modules": "Content", "Workspace dots": "Workspaces", "Battery in the bar": "Battery", "Tailscale icon": "Tailscale", "Weather city": "City", "Dock position": "Position", "Dock icon size": "Icon size", "Dock distance from the edge": "Distance from the edge", "Dock full width": "Full width", "Pinned apps": "Show dock"})
+            at: ({"Bar height": "Height", "Margins": "Side padding", "Bar modules": "Content", "Workspace dots": "Workspaces", "Battery in the bar": "Battery", "Weather city": "City", "Dock position": "Position", "Dock icon size": "Icon size", "Dock distance from the edge": "Distance from the edge", "Dock full width": "Full width", "Pinned apps": "Show dock"})
         },
         {
             id: "windows",

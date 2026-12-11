@@ -25,8 +25,7 @@ GridLayout {
             recording: Capture.recording,
             playing: Media.isPlaying && Visualizer.available,
             hasBattery: Power.hasBattery,
-            hasWeather: Weather.configured,
-            tailscale: Tailscale.connected
+            hasWeather: Weather.configured
         })
     readonly property var segments: Logic.segments(BarSettings, state)
 
@@ -92,17 +91,6 @@ GridLayout {
             color: Focus.paused ? Colors.foregroundMuted : Colors.foreground
             font.weight: Appearance.font.weight.semibold
             font.features: { "tnum": 1 }
-        }
-    }
-
-    // Tailscale, only while connected.
-    Segment {
-        name: "tailscale"
-        Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            icon: "\u{f0582}" // vpn
-            color: Colors.primary
-            font.pixelSize: Appearance.font.size.normal + 1
         }
     }
 

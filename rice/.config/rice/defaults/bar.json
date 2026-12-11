@@ -12,6 +12,5 @@
     "pillWorkspaces": false,
     "workspaceMin": 5,
     "visualizer": true,
-    "showTailscale": false,
-    "order": ["workspaces", "weather", "date", "clock", "battery", "tailscale"]
+    "order": ["workspaces", "weather", "date", "clock", "battery"]
 }

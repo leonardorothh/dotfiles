@@ -34,7 +34,6 @@ Singleton {
     property bool pillWorkspaces
     property int workspaceMin
     property bool visualizer
-    property bool showTailscale
     // Pill groups, left to right (BarLogic.orderItems).
     property var order
 

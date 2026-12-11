@@ -344,7 +344,6 @@ Singleton {
         property int workspaceMin
         // Equalizer in the bar while music plays (runs cava).
         property bool visualizer
-        property bool showTailscale
         // Pill groups, left to right.
         property var order
     }
