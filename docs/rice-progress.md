@@ -534,3 +534,16 @@ Decisions: `design/references/plymouth/brief.md`.
 - `tools/install-plymouth.sh` now installs `atol` by default and swaps the UKI splash for the logo.
 - Verified: rendered frames, simulated preview, `sh -n` on the installer.
 - Not verified: the Plymouth script itself, which only runs at boot, and the password and question prompts.
+
+## Fastfetch redesign (2026-12-10)
+
+- Reference: `design/references/fastfetch/`. On the right a bare list (os, kernel, terminal,
+  shell, wm, cpu, gpu, packages) with right-aligned values. On the left, in kitty, the Atol ring orbits the A as on the boot splash,
+  the A breathes gently and a few stars rise past it; kitty plays the frames, so the prompt returns at once.
+  Other terminals get the braille art in `logo.txt`. The GIF logos are gone.
+- `fastfetch/.config/fastfetch/atol-fetch.py` draws the screen; fastfetch only supplies the data.
+  The fish `fastfetch` function runs it when called without arguments. There is no fastfetch
+  config file.
+- `fastfetch/.config/fastfetch/orbit.bin` comes from `tools/gen-fetch-art.py` (needs Pillow),
+  which reuses the geometry of `tools/gen-plymouth.py`. The script paints it with the accent.
+  `logo.txt` is a braille raster of `assets/logo/atol-symbol-small.svg`.

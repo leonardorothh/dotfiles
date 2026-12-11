@@ -76,12 +76,9 @@ end
 
 # Custom Functions
 
-function fastfetch --description "Run fastfetch with a random GIF logo if available"
-    set -l gifs $HOME/.config/fastfetch/gifs/*.gif
-
-    if count $gifs > /dev/null; and not contains -- --logo $argv; and not contains -- -l $argv
-        set -l chosen_gif (random choice $gifs)
-        command fastfetch --logo "$chosen_gif" $argv
+function fastfetch --description "Atol system summary; plain fastfetch when given arguments"
+    if test (count $argv) -eq 0
+        $HOME/.config/fastfetch/atol-fetch.py
     else
         command fastfetch $argv
     end
