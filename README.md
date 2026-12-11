@@ -45,7 +45,7 @@ containers are not filtered by `ufw`.
 
 The terminal settings are for fish. To make it your login shell: `chsh -s /usr/bin/fish`.
 
-`packages/optional.txt` lists what each extra feature needs. `tools/system-tweaks.sh` shows
+`docs/hardware.md` covers fixes for specific hardware. `packages/optional.txt` lists what each extra feature needs. `tools/system-tweaks.sh` shows
 (and, with `--apply`, makes) a few optional changes under `/etc`.
 
 ## Terminal kit

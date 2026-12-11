@@ -547,3 +547,35 @@ Decisions: `design/references/plymouth/brief.md`.
 - `fastfetch/.config/fastfetch/orbit.bin` comes from `tools/gen-fetch-art.py` (needs Pillow),
   which reuses the geometry of `tools/gen-plymouth.py`. The script paints it with the accent.
   `logo.txt` is a braille raster of `assets/logo/atol-symbol-small.svg`.
+
+## Omarchy parity, Settings overhaul and rename to Atol (2026-12-11)
+
+Details of the overnight part: `omarchy-analysis/REPORT-2026-12-11.md`.
+
+- Done: network, Bluetooth and monitor items of the Omarchy analysis (per-monitor workspaces
+  included); the ideas list (actions menu, SUPER+K shortcuts screen, OCR/QR, reminders, web apps,
+  default apps, hooks, `atol` command, webcam in recordings, battery history, world clock, disk
+  speed test, restore defaults).
+- Settings: search scrolls to the option, 16 sections in four groups separated by a line, every
+  page works from the keyboard (`services/TabNav.qml`), drafts follow outside changes.
+- Renamed `rice` to `atol` everywhere (package `atol/`, `~/.config/atol`, command, skill). The only
+  `rice` strings left recognise what was written before (global DNS, firewall rule tags, proxy
+  file, `scripts/rename-from-rice.sh`).
+- The Tailscale bar icon was added and then removed at the user's request.
+- MT7925 Bluetooth fix in `tools/system-tweaks.sh`; hardware notes in `docs/hardware.md`.
+
+### Pending
+
+- External screen test (monitor or projector): checklist in `pendentes.md` (local file).
+- Fingerprint and FIDO2: postponed until the shell has more users (`pendentes.md`).
+- Shell memory use: about 366 MB PSS, about 315 MB before this round (measured at different times).
+- Install script for a clean Arch, then reinstall with btrfs.
+- The installed login screen still uses the old name; `sudo sh tools/install-greeter.sh` updates it.
+
+### Working notes
+
+- The stow links point at the working tree: switching branches changes the live shell. Do risky
+  moves in a `git worktree`, and update `main` with `git fetch . <branch>:main`.
+- Live UI tests: `ydotool` (needs access to `/dev/uinput`, granted by hand until the next reboot)
+  and the `qs ipc call settingsView find|seek|focused|index|unreachable|extent` hooks.
+- Tests: `bash tests/run-all.sh` (84 pass).
