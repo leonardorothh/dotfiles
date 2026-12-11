@@ -4,7 +4,8 @@ import qs.config
 import qs.services
 
 // The launcher, shown by the island in its "launcher" mode: a search field,
-// a tab strip (Apps, Calculator, Emoji, Clipboard) and the current page.
+// a tab strip (Apps, Calculator, Emoji, Clipboard, Actions) and the current
+// page.
 // The search field keeps keyboard focus; every key is routed from it:
 //   Tab / Shift+Tab  switch tab        Up / Down  move the selection
 //   Left / Right     switch tab (move in the Emoji grid)
@@ -30,17 +31,23 @@ Item {
         {
             name: "Clipboard",
             icon: "\u{f014c}" // clipboard-outline
+        },
+        {
+            name: "Actions",
+            icon: "\u{f0241}" // flash
         }
     ]
-    readonly property var pages: [appsPage, calcPage, emojiPage, clipboardPage]
+    readonly property var pages: [appsPage, calcPage, emojiPage, clipboardPage, actionsPage]
     property int current: 0
     readonly property Item currentPage: pages[current] ?? appsPage
 
     signal closeRequested
 
-    // Called by the island every time the launcher opens.
+    // Called by the island every time the launcher opens. Tab 5 is the
+    // Actions tab asking for a reminder.
     function open(tab) {
-        current = tab ?? 0;
+        actionsPage.reminding = tab === 5;
+        current = tab === 5 ? 4 : (tab ?? 0);
         search.text = "";
         Clipboard.refresh();
         for (const p of pages)
@@ -51,6 +58,7 @@ Item {
         selectTab((current + delta + tabs.length) % tabs.length);
     }
     function selectTab(i) {
+        actionsPage.reminding = false;
         current = i;
         search.text = "";
         currentPage.reset();
@@ -217,7 +225,7 @@ Item {
                         }
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: tab.modelData.name
+                            text: I18n.tr(tab.modelData.name) // i18n-dynamic: launcher tabs
                             color: tab.tint
                             font.pixelSize: Appearance.font.size.small + 1
                             font.weight: Appearance.font.weight.semibold
@@ -275,6 +283,15 @@ Item {
             query: root.current === 3 ? search.text : ""
             visible: opacity > 0
             opacity: root.current === 3 ? 1 : 0
+            onDone: root.closeRequested()
+            Behavior on opacity { NumberAnimation { duration: Appearance.anim.fast } }
+        }
+        ActionsPage {
+            id: actionsPage
+            anchors.fill: parent
+            query: root.current === 4 ? search.text : ""
+            visible: opacity > 0
+            opacity: root.current === 4 ? 1 : 0
             onDone: root.closeRequested()
             Behavior on opacity { NumberAnimation { duration: Appearance.anim.fast } }
         }

@@ -43,6 +43,17 @@ hl.layer_rule({
   ignore_alpha = 0.2,
 })
 
+-- Keyboard shortcuts screen: it dims the whole screen, so no slide.
+hl.layer_rule({
+  name = "rice-keys",
+  match = {
+    namespace = "rice-keys",
+  },
+  no_anim = true,
+  blur = true,
+  ignore_alpha = 0.2,
+})
+
 -- Capture overlay: it shows a frozen picture of the screen, which must not
 -- fade or slide in.
 hl.layer_rule({

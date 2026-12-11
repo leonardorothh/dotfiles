@@ -27,7 +27,7 @@ ipc("app.calculator", "Calculator", "Apps", "XF86Calculator", "launcher open cal
 -- Shell
 B.bind("shell.lock", "Lock screen", "Shell", mod .. " + L", exec(vars.lock), nil, run(vars.lock))
 ipc("shell.settings", "Settings", "Shell", mod .. " + I", "settings toggle")
-ipc("shell.keybinds", "Keyboard shortcuts", "Shell", mod .. " + K", "settings open input")
+ipc("shell.keybinds", "Keyboard shortcuts", "Shell", mod .. " + K", "keys toggle")
 ipc("shell.dashboard", "Dashboard", "Shell", mod .. " + D", "island toggle")
 -- Projection popup (Mirror / Extend / External only / Laptop only).
 ipc("shell.displays", "Display mode", "Shell", mod .. " + P", "displays popup")
@@ -42,6 +42,15 @@ ipc("shell.dnd", "Toggle do not disturb", "Shell", mod .. " + N", "notifs dnd")
 ipc("shell.gamemode", "Toggle game mode", "Shell", mod .. " + SHIFT + G", "gamemode toggle")
 ipc("shell.caffeine", "Toggle caffeine", "Shell", mod .. " + SHIFT + C", "caffeine toggle")
 ipc("shell.nightlight", "Toggle night light", "Shell", mod .. " + SHIFT + N", "nightlight toggle")
+-- Settings pages, on Omarchy's panel keys.
+ipc("settings.network", "Network settings", "Shell", mod .. " + CTRL + N", "settings open network")
+ipc("settings.bluetooth", "Bluetooth settings", "Shell", mod .. " + CTRL + B", "settings open bluetooth")
+ipc("settings.sound", "Sound settings", "Shell", mod .. " + CTRL + A", "settings open sound")
+ipc("settings.displays", "Display settings", "Shell", mod .. " + CTRL + D", "settings open displays")
+ipc("settings.power", "Power settings", "Shell", mod .. " + CTRL + P", "settings open power")
+-- The launcher's list of actions, and a reminder typed there.
+ipc("shell.actions", "Actions menu", "Shell", mod .. " + CTRL + O", "launcher open actions")
+ipc("reminder.set", "Set a reminder", "Shell", mod .. " + CTRL + R", "launcher open reminder")
 -- Notifications.
 -- "equal" is the key printed with + (= alone, + with Shift).
 ipc("notifications.clear", "Clear all notifications", "Shell", mod .. " + equal", "notifs clear")
@@ -56,6 +65,11 @@ ipc("screenshot.region", "Screenshot", "Screenshot", "Print", "capture open shot
 ipc("capture.record", "Record screen / stop recording", "Screenshot", mod .. " + SHIFT + R", "capture record")
 B.bind("tool.color_picker", "Pick a color", "Screenshot", mod .. " + Print", exec("hyprpicker -a"), nil,
     run("hyprpicker -a"))
+local extract = "~/.config/quickshell/scripts/capture-extract.sh "
+B.bind("tool.ocr", "Copy text from the screen", "Screenshot", mod .. " + CTRL + Print", exec(extract .. "text"), nil,
+    run(extract .. "text"))
+B.bind("tool.qr", "Read a QR code on the screen", "Screenshot", mod .. " + SHIFT + Print", exec(extract .. "qr"), nil,
+    run(extract .. "qr"))
 
 -- Screen zoom around the cursor.
 B.bind("zoom.in", "Zoom in", "Shell", mod .. " + CTRL + Z", function()
@@ -79,6 +93,32 @@ B.bind("window.fullscreen", "Toggle fullscreen", "Windows", mod .. " + F", hl.ds
     run("Toggle fullscreen"))
 B.bind("window.split", "Toggle split", "Windows", mod .. " + J", hl.dsp.layout("togglesplit"), nil,
     run("Toggle split direction"))
+
+-- Pop the focused window out: floating, pinned on every workspace and centered
+-- at 60 % of the screen; again puts it back in the tiles.
+local function pop_window()
+    local w = hl.get_active_window()
+    if not w then return end
+    local sel = "address:" .. w.address
+    if w.pinned then
+        hl.dispatch(hl.dsp.window.pin({ window = sel }))
+        hl.dispatch(hl.dsp.window.float({ action = "disable", window = sel }))
+        return
+    end
+    local m = w.monitor
+    hl.dispatch(hl.dsp.window.float({ action = "enable", window = sel }))
+    if m then
+        local scale = (m.scale and m.scale > 0) and m.scale or 1
+        hl.dispatch(hl.dsp.window.resize({ x = math.floor(m.width / scale * 0.6), y = math.floor(m.height / scale * 0.6), window = sel }))
+    end
+    hl.dispatch(hl.dsp.window.center({ window = sel }))
+    hl.dispatch(hl.dsp.window.pin({ window = sel }))
+    hl.dispatch(hl.dsp.window.bring_to_top())
+end
+-- Also run by the launcher's action (hyprctl eval).
+atol_pop_window = pop_window
+B.bind("window.pop", "Pop window out (floating, pinned)", "Windows", mod .. " + O", pop_window, nil,
+    run("Pop window out"))
 
 -- ALT+Tab / ALT+SHIFT+Tab: next / previous window across every workspace
 -- (ordered by workspace, then by age), raised on top. Hyprland's own

@@ -13,7 +13,12 @@ Item {
 
     signal done
 
+    // Session action waiting for the second Enter.
+    property string armed: ""
+    onQueryChanged: armed = ""
+
     function reset() {
+        armed = "";
         list.reset();
     }
     function move(dx, dy) {
@@ -23,7 +28,16 @@ Item {
         const entry = list.model[list.currentIndex];
         if (!entry)
             return;
-        Apps.launch(entry);
+        if (entry.action) {
+            // Session actions ask for a second Enter, in the Actions tab.
+            if (entry.action.confirm && armed !== entry.action.id) {
+                armed = entry.action.id;
+                return;
+            }
+            Actions.run(entry.action);
+        } else {
+            Apps.launch(entry);
+        }
         done();
     }
     function removeCurrent() {
@@ -38,23 +52,40 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: Appearance.spacing.sm
         anchors.rightMargin: Appearance.spacing.sm
-        model: Apps.query(root.query)
+        // Apps first, then the shell's actions that match what was typed.
+        model: Apps.query(root.query).concat(root.query.trim() ? Actions.query(root.query).map(a => ({
+                    action: a,
+                    name: a.name
+                })) : [])
 
         delegate: LauncherRow {
             required property var modelData
             required property int index
 
             title: modelData.name
-            subtitle: modelData.genericName || modelData.comment || ""
+            subtitle: modelData.action ? (root.armed === modelData.action.id ? I18n.tr("Press Enter again to confirm") : I18n.tr("Action")) : modelData.genericName || modelData.comment || ""
             onClicked: {
                 list.currentIndex = index;
                 root.activate();
             }
 
-            AppIcon {
-                source: modelData.icon
-                fallback: "\u{f003b}" // apps
-                size: Appearance.launcher.iconSize
+            Item {
+                width: Appearance.launcher.iconSize
+                height: Appearance.launcher.iconSize
+
+                AppIcon {
+                    visible: !modelData.action
+                    source: modelData.action ? "" : modelData.icon
+                    fallback: "\u{f003b}" // apps
+                    size: Appearance.launcher.iconSize
+                }
+                Icon {
+                    anchors.centerIn: parent
+                    visible: !!modelData.action
+                    icon: modelData.action?.icon ?? ""
+                    color: Colors.primary
+                    font.pixelSize: Appearance.launcher.iconSize - 8
+                }
             }
         }
     }

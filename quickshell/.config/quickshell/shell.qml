@@ -6,6 +6,7 @@ import qs.config
 import qs.modules.bar
 import qs.modules.capture
 import qs.modules.dock
+import qs.modules.keys
 import qs.modules.lock
 import qs.modules.screensaver
 import qs.modules.settings
@@ -19,6 +20,7 @@ ShellRoot {
     LockScreen {}
     ScreensaverWindows {}
     SettingsWindow {}
+    KeysWindow {}
 
     Component.onCompleted: {
         // Touch Colors so the singleton starts loading at startup.

@@ -171,7 +171,7 @@ Scope {
                     island.toggleLauncher();
                 }
                 function open(tab: string): void {
-                    island.openLauncher(Math.max(0, ["apps", "calculator", "emoji", "clipboard"].indexOf(tab.toLowerCase())));
+                    island.openLauncher(Math.max(0, ["apps", "calculator", "emoji", "clipboard", "actions", "reminder"].indexOf(tab.toLowerCase())));
                 }
                 function close(): void {
                     island.collapse();
