@@ -221,6 +221,8 @@ Singleton {
         property bool clock24h
         // Qt format of the date in the bar pill (DateTimeLogic.shortDates).
         property string shortDate
+        // Time zones of the world clock (services/WorldClock.qml).
+        property var worldClocks
     }
 
     SettingsDomain {

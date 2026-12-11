@@ -11,7 +11,16 @@ Item {
             console.log("PASS " + name);
         } else {
             failures++;
-            console.log("FAIL " + name + ": got " + g + " want " + w);
+            check("offset east", L.offsetMinutes("+0530"), 330);
+        check("offset west", L.offsetMinutes("-0300\n"), -180);
+        check("bad offset", L.offsetMinutes("UTC"), null);
+        const noon = new Date(2026, 11, 11, 12, 0);
+        const there = L.shifted(noon, -noon.getTimezoneOffset() + 13 * 60);
+        check("thirteen hours ahead", [there.getDate(), there.getHours()], [12, 1]);
+        check("it is tomorrow there", L.dayShift(noon, there), 1);
+        check("city name", L.cityName("America/Argentina/Buenos_Aires"), "Buenos Aires");
+
+        console.log("FAIL " + name + ": got " + g + " want " + w);
         }
     }
 

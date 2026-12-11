@@ -1,4 +1,5 @@
 {
     "clock24h": false,
-    "shortDate": "ddd d"
+    "shortDate": "ddd d",
+    "worldClocks": []
 }

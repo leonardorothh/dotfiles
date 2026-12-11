@@ -112,6 +112,22 @@ Item {
                 color: Colors.foregroundMuted
                 font.pixelSize: Appearance.font.size.small
             }
+            // Other places, when any is set (Settings > Date & Time).
+            Row {
+                visible: WorldClock.entries.length > 0
+                spacing: Appearance.spacing.md
+
+                Repeater {
+                    model: WorldClock.entries.slice(0, 3)
+
+                    StyledText {
+                        required property var modelData
+                        text: modelData.city + " " + modelData.time
+                        color: Colors.foregroundMuted
+                        font.pixelSize: Appearance.font.size.small
+                    }
+                }
+            }
             Row {
                 visible: Weather.configured
                 topPadding: Appearance.spacing.xs

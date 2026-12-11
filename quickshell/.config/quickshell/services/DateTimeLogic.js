@@ -117,3 +117,28 @@ function isGenerated(name, generated) {
 function validLocale(name) {
     return /^[a-z]{2,3}_[A-Z]{2}\.UTF-8$/.test(name);
 }
+
+// ---- World clock --------------------------------------------------------
+
+// "+0530" / "-0300" (date +%z) -> minutes east of UTC, or null.
+function offsetMinutes(text) {
+    const m = String(text ?? "").trim().match(/^([+-])(\d\d)(\d\d)$/);
+    return m ? (m[1] === "-" ? -1 : 1) * (parseInt(m[2]) * 60 + parseInt(m[3])) : null;
+}
+
+// A Date whose local fields are the wall clock `offset` minutes east of UTC.
+function shifted(now, offset) {
+    return new Date(now.getTime() + (offset + now.getTimezoneOffset()) * 60000);
+}
+
+// +1 / -1 when that clock is already on another day than here, else 0.
+function dayShift(now, there) {
+    const day = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+    return day(there) - day(now);
+}
+
+// "America/Sao_Paulo" -> "Sao Paulo".
+function cityName(zone) {
+    const parts = String(zone).split("/");
+    return parts[parts.length - 1].replace(/_/g, " ");
+}

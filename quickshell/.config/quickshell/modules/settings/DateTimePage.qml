@@ -145,6 +145,49 @@ Column {
 
     SettingsCard {
         width: parent.width
+        title: I18n.tr("World clock")
+
+        Repeater {
+            model: WorldClock.entries
+
+            SettingRow {
+                required property var modelData
+                icon: "\u{f0150}" // clock-outline
+                label: modelData.city
+                description: modelData.day > 0 ? I18n.tr("Tomorrow") : modelData.day < 0 ? I18n.tr("Yesterday") : I18n.tr("Today")
+                control: Row {
+                    spacing: Appearance.spacing.md
+                    StyledText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: modelData.time
+                        font.weight: Appearance.font.weight.semibold
+                        font.features: ({
+                                "tnum": 1
+                            })
+                    }
+                    IconButton {
+                        icon: "\u{f0156}" // close
+                        onClicked: WorldClock.remove(modelData.zone)
+                    }
+                }
+            }
+        }
+        SettingRow {
+            label: I18n.tr("Add a city")
+            description: I18n.tr("The first three also show in the dashboard")
+            control: Dropdown {
+                width: 240
+                popupHeight: 320
+                searchable: true
+                model: DateTime.zones.map(Logic.zoneLabel)
+                current: I18n.tr("Choose…")
+                onSelected: value => WorldClock.add(Logic.zoneName(value))
+            }
+        }
+    }
+
+    SettingsCard {
+        width: parent.width
         title: I18n.tr("Regional formats")
 
         SettingRow {
