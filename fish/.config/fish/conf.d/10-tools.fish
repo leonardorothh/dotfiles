@@ -17,6 +17,16 @@ set -gx FZF_ALT_C_OPTS "--preview 'eza --tree --level=2 --icons=always --color=a
 
 set -gx RIPGREP_CONFIG_PATH $HOME/.config/ripgrep/config
 
+# Pager. LESS is a variable, not a lesskey file: git sets its own LESS when the
+# variable is missing, which would override the file.
+set -gx PAGER less
+set -gx LESS '-R -F -i -M -j5'
+
+# Man pages: bold in red, underline in blue, from the terminal palette. groff
+# must emit overstrike (-c) for less to recolor them.
+set -gx MANPAGER 'less --use-color -Dd+r -Du+b'
+set -gx MANROFFOPT -c
+
 if status is-interactive
     # Disable default Fish welcome greeting
     set -g fish_greeting

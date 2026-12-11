@@ -29,7 +29,7 @@ cd ~/dotfiles
 sudo pacman -S --needed $(grep -vh '^#' packages/core.txt)
 # optional: the default terminal kit
 sudo pacman -S --needed $(grep -vh '^#' packages/cli.txt)
-stow bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell rice ripgrep
+stow bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell rice ripgrep tealdeer
 ```
 
 `packages/optional.txt` lists what each extra feature needs. `tools/system-tweaks.sh` shows

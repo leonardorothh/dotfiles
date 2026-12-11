@@ -12,3 +12,9 @@ fd
 ripgrep
 eza
 bat
+
+# Reading
+less
+man-db
+man-pages
+tealdeer

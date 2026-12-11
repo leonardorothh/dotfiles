@@ -1,0 +1,4 @@
+# Download the pages again every 30 days, when tldr runs.
+[updates]
+auto_update = true
+auto_update_interval_hours = 720
