@@ -19,7 +19,7 @@ Item {
     // for the wallpaper: until it decodes (up to a second when it is not
     // cached, e.g. after a suspend) the surface is black, and the dark
     // island vanished into it, leaving only the name and the picture.
-    opacity: shown && !lock.unlocking ? 1 : 0
+    opacity: shown && !lock.leaving ? 1 : 0
     property bool shown: false
     // The image starts as Null and only then turns Loading: wait for an end.
     readonly property bool backgroundReady: wallpaper.source == "" || wallpaper.status === Image.Ready || wallpaper.status === Image.Error
@@ -76,8 +76,7 @@ Item {
         id: clock
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        // Moves down while the password card is open, so it is never covered.
-        anchors.topMargin: Appearance.lock.clockTop + (island.current === "password" ? Math.max(0, island.y + island.cardHeight + Appearance.spacing.lg - Appearance.lock.clockTop) : 0)
+        anchors.topMargin: Appearance.lock.clockTop
         spacing: -Appearance.spacing.sm
 
         Behavior on anchors.topMargin {
@@ -139,6 +138,16 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: BarSettings.notch ? 0 : Appearance.lock.islandTop
+    }
+
+    // Wrong password, lockout.
+    StyledText {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: island.bottom
+        anchors.topMargin: Appearance.spacing.sm
+        text: island.message
+        font.pixelSize: Appearance.font.size.small
+        color: Colors.overImage
     }
 
     // ---- Corners ----------------------------------------------------------

@@ -6,8 +6,8 @@ import qs.modules.bar
 
 // The lock screen's island. The bar's own island is hidden under the lock
 // surface, so this one takes its place:
-//   rest      pill with a lock icon, the user's picture and name
-//   password  card with the picture, the name and the password field
+//   rest      pill with a padlock, the user's picture and name
+//   password  the same pill, with the password field in place of the name
 //   osd       volume / brightness (the media keys work while locked)
 //   alert     charger, battery and idle warnings
 IslandShape {
@@ -17,37 +17,32 @@ IslandShape {
     required property var lock
     readonly property string current: lock.view.current
 
-    // Height of the open card, so the clock can move out of its way.
-    readonly property int cardHeight: card.implicitHeight + Appearance.lock.cardPad * 2
-
-    readonly property int restHeight: Math.max(Appearance.island.pillHeight, Appearance.lock.pillAvatar + Appearance.spacing.sm)
+    readonly property bool identity: current === "rest" || current === "password"
+    // What to say under the island ("" outside the password state).
+    readonly property string message: current === "password" ? pill.message : ""
 
     width: {
         switch (current) {
-        case "password":
-            return Appearance.lock.cardWidth;
         case "osd":
             return Math.max(Appearance.lock.pillWidth, osd.implicitWidth);
         case "alert":
             return Math.max(Appearance.lock.pillWidth, alert.implicitWidth);
         default:
-            return Math.max(Appearance.lock.pillWidth, pill.implicitWidth + Appearance.island.pillPadding * 2);
+            return pill.implicitWidth;
         }
     }
     height: {
         switch (current) {
-        case "password":
-            return cardHeight;
         case "osd":
             return osd.implicitHeight;
         case "alert":
             return alert.implicitHeight;
         default:
-            return restHeight;
+            return pill.implicitHeight;
         }
     }
-    radius: current === "password" ? Appearance.rounding.large + 6 : height / 2
-    danger: current === "password" && field.hasError
+    radius: height / 2
+    danger: current === "password" && pill.hasError
     hovered: current === "rest" && restHover.hovered
 
     Behavior on width {
@@ -64,13 +59,6 @@ IslandShape {
             easing.overshoot: Appearance.anim.morphOvershoot
         }
     }
-    Behavior on radius {
-        NumberAnimation {
-            duration: Appearance.anim.slow
-            easing.type: Appearance.anim.curve
-        }
-    }
-
     // Wrong password: the whole island shakes.
     property real shakeX: 0
     transform: Translate {
@@ -111,69 +99,23 @@ IslandShape {
         }
     }
 
-    // ---- Rest -------------------------------------------------------------
+    // ---- Name / password --------------------------------------------------
 
-    Fade {
-        name: "rest"
+    // Faded, never hidden: the password field inside keeps the keyboard.
+    IdentityPill {
+        id: pill
+        lock: root.lock
+        typing: root.current === "password"
+        anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: pill.implicitWidth
-        implicitHeight: pill.implicitHeight
-        visible: opacity > 0
+        width: implicitWidth
+        height: implicitHeight
+        opacity: root.identity ? 1 : 0
 
-        Row {
-            id: pill
-            spacing: Appearance.spacing.sm
-
-            Icon {
-                anchors.verticalCenter: parent.verticalCenter
-                icon: "\u{f033e}" // lock
-                color: Colors.alpha(Colors.foreground, 0.7)
-            }
-            Avatar {
-                anchors.verticalCenter: parent.verticalCenter
-                size: Appearance.lock.pillAvatar
-            }
-            StyledText {
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, Appearance.lock.fieldWidth)
-                elide: Text.ElideRight
-                text: Settings.displayName
-                font.weight: Appearance.font.weight.semibold
-            }
-        }
-    }
-
-    // ---- Password ---------------------------------------------------------
-
-    // Never hidden or disabled: the field inside keeps the keyboard in every
-    // state, so the first key typed already goes into the password.
-    Fade {
-        name: "password"
-        y: Appearance.lock.cardPad
-        implicitWidth: card.implicitWidth
-        implicitHeight: card.implicitHeight
-
-        Column {
-            id: card
-            spacing: Appearance.spacing.sm
-
-            Avatar {
-                anchors.horizontalCenter: parent.horizontalCenter
-                size: Appearance.lock.cardAvatar
-            }
-            StyledText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.min(implicitWidth, field.width)
-                elide: Text.ElideRight
-                text: Settings.displayName
-                font.pixelSize: Appearance.lock.nameSize
-                font.weight: Appearance.font.weight.semibold
-            }
-            PasswordField {
-                id: field
-                lock: root.lock
-                width: Appearance.lock.cardWidth - Appearance.lock.cardPad * 2
-                clickable: root.current === "password"
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Appearance.anim.normal
+                easing.type: Appearance.anim.curve
             }
         }
     }

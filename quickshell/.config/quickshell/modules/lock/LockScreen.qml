@@ -24,8 +24,9 @@ Scope {
     property int failures: 0
     // Bumped on every failure so the surfaces can shake the field.
     property int failSerial: 0
-    // True while the fade-out runs, after PAM accepted the password.
+    // PAM accepted the password: the padlock opens, then the surfaces fade out.
     property bool unlocking: false
+    property bool leaving: false
     // What the island shows.
     readonly property LockViewState view: LockViewState {
         lock: root
@@ -52,6 +53,7 @@ Scope {
         error = "";
         failures = 0;
         unlocking = false;
+        leaving = false;
         view.reset();
     }
 
@@ -84,9 +86,17 @@ Scope {
         onError: err => root.fail(I18n.tr("Authentication error: %1").arg(PamError.toString(err)))
     }
 
-    // Let the surfaces fade out before the lock goes away.
+    // Let the padlock open, then the surfaces fade out before the lock goes away.
     Timer {
         id: unlockTimer
+        interval: Appearance.anim.unlock
+        onTriggered: {
+            root.leaving = true;
+            leaveTimer.restart();
+        }
+    }
+    Timer {
+        id: leaveTimer
         interval: Appearance.anim.slow
         onTriggered: {
             Session._unlocked();

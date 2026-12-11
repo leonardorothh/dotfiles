@@ -76,6 +76,8 @@ Singleton {
         readonly property int fast: Math.round(150 * root._animFactor)
         readonly property int normal: Math.round(250 * root._animFactor)
         readonly property int slow: Math.round(400 * root._animFactor)
+        // The padlock opening after a right password, before the screen leaves.
+        readonly property int unlock: Math.round(900 * root._animFactor)
         readonly property int curve: Easing.OutCubic
         // Shape morphs (the island) overshoot a little, like a spring.
         readonly property int morphCurve: Easing.OutBack
@@ -156,7 +158,6 @@ Singleton {
         readonly property int dateSize: root.s(22)
         readonly property int clockTop: root.s(72)        // date baseline area from the top
         readonly property int avatarSize: root.s(52)
-        readonly property int nameSize: root.s(15)
         readonly property int bottomMargin: root.s(64)    // hint baseline from the bottom
         readonly property int fieldWidth: root.s(220)
         readonly property int fieldHeight: root.s(32)
@@ -165,13 +166,10 @@ Singleton {
         // Media card after a click: big cover, album, seek bar with times.
         readonly property int mediaExpandedWidth: root.s(440)
         readonly property int mediaExpandedCover: root.s(128)
-        // Island at the top: gap above it, picture in the pill, password card.
+        // Island at the top: gap above it, picture in the pill.
         readonly property int islandTop: root.s(6)
         readonly property int pillAvatar: root.s(22)
-        readonly property int pillWidth: root.s(300)     // narrowest the island gets
-        readonly property int cardWidth: root.s(420)
-        readonly property int cardAvatar: root.s(64)
-        readonly property int cardPad: root.s(16)
+        readonly property int pillWidth: root.s(300)     // the island's width (OSD and alerts may grow it)
         readonly property int edgeMargin: root.s(24)      // power buttons
         readonly property int powerButton: root.s(44)
         readonly property int powerIcon: root.s(20)
@@ -179,7 +177,7 @@ Singleton {
         readonly property int blurMax: 64
         readonly property real dim: 0.28          // black overlay on the wallpaper
         readonly property real lightCard: 0.82    // card and button fill in light themes
-        readonly property int hideFieldMs: 15000  // an empty field closes the password card
+        readonly property int hideFieldMs: 15000  // an empty field gives the name back
         readonly property int backgroundWaitMs: 1500  // longest the fade-in waits for the wallpaper
         readonly property int shakeDistance: root.s(10)
     }
