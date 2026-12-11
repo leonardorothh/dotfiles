@@ -4,6 +4,9 @@
 - Atualize pelo menos uma vez por semana. Muito tempo sem atualizar é o que mais quebra no Arch.
 - Use Configurações > Sistema > Update (ou `yay -Syu`). **Nunca** `pacman -Sy pacote`: atualização
   parcial quebra bibliotecas.
+- O update cria um snapshot do Timeshift e atualiza o `archlinux-keyring` primeiro (a única exceção
+  ao `-Sy`, porque o `-Syu` vem em seguida). Se avisar **Não reinicie ainda**, um módulo ou a imagem
+  de boot falhou: leia `/var/log/pacman.log` e corrija antes de reiniciar.
 - Antes de uma atualização grande, veja as notícias em archlinux.org.
 - Não desligue nem suspenda no meio. Reinicie quando o aviso de kernel aparecer.
 - `.pacnew` listado depois do update: compare com `sudo pacdiff` (`pacman-contrib`).
@@ -44,14 +47,16 @@ O greeter usa uma cópia própria do shell em `/usr/share/atol-greeter`.
 | Tela travada sem campo de senha | `Ctrl+Alt+F3`, login, `qs -d` (o shell retoma o lock sozinho) |
 | Hyprland com erro | `hyprctl configerrors` |
 | Mudança nossa quebrou algo | `git log --oneline`, depois `git revert <commit>` |
-| Sistema não sobe | Kernel `linux-lts` no menu de boot; depois `pacman -U` do pacote antigo em `/var/cache/pacman/pkg` |
+| Sistema não sobe | Segunda entrada do menu do GRUB (`linux-lts`, criada por `tools/backup-kernel.sh`); depois `pacman -U` do pacote antigo em `/var/cache/pacman/pkg` |
 | Pacote novo quebrou | A lista de versões de antes está em `~/.local/state/rice/backups/` |
+| Voltar o sistema inteiro | `sudo timeshift --restore` (não mexe no `/home`; sem boot, use o kernel reserva ou o pendrive) |
 
 ## Rotina
 
 | Quando | O quê |
 |---|---|
 | Semanal | Update; `git push` dos dotfiles |
+| Mensal | Apagar snapshots antigos (`sudo timeshift --delete`), ficando com os 5 últimos |
 | Mensal | `systemctl --failed`; `journalctl -p err -b`; `coredumpctl list` |
 | Mensal | `pacman -Qtdq` (órfãos); espaço com `df -h` |
 | Trimestral | Restaurar um backup de teste |
