@@ -26,9 +26,7 @@ There is no installer yet, and a clean install has not been tested end to end.
 ```sh
 git clone <this repository> ~/dotfiles
 cd ~/dotfiles
-sudo pacman -S --needed $(grep -vh '^#' packages/core.txt)
-# optional: the default terminal kit
-sudo pacman -S --needed $(grep -vh '^#' packages/cli.txt)
+sudo pacman -S --needed $(grep -vh '^#' packages/core.txt packages/cli.txt)
 stow bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell rice ripgrep tealdeer
 ```
 

@@ -15,9 +15,6 @@ flatpak                 # Flatpak updates
 yay                     # AUR updates (from the AUR itself)
 lm_sensors              # extra temperature sensors
 fastfetch               # system information on the System page and in the terminal
-btop                    # themed system monitor
-fish                    # themed shell
-starship                # themed prompt
 mpv                     # video
 timeshift               # snapshot before an update
 wireless-regdb          # correct Wi-Fi channels and power for the country

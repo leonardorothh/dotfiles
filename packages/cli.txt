@@ -1,9 +1,5 @@
-# Default terminal kit. The shell works without it. One name per line; "#" comments.
+# Default terminal kit. Comes with the system, like core.txt. One name per line; "#" comments.
 # Install: pacman -S --needed $(grep -vh '^#' cli.txt)
-
-# Shell and prompt
-fish
-starship
 
 # Search and navigation
 fzf
@@ -18,3 +14,6 @@ less
 man-db
 man-pages
 tealdeer
+
+# Disk
+dua-cli

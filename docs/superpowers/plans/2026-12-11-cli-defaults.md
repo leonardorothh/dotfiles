@@ -6,7 +6,7 @@ Goal: define the CLI tools Atol Shell ships by default and configure them one at
 
 1. Propose the settings, get approval, apply, test, then commit when asked.
 2. Prefer the terminal's ANSI colors. Kitty is already themed by matugen, so tools that use ANSI follow the palette without a new template.
-3. New packages go in `packages/cli.txt` (new file: the default terminal kit). `core.txt` stays "the shell does not work without it".
+3. New packages go in `packages/cli.txt` (the default terminal kit). Both `core.txt` and `cli.txt` come with the system; fish, starship and btop are in `core.txt`.
 4. Each configured tool gets its own stow package.
 5. Package installs need sudo, so the user runs them.
 

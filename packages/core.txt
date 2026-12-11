@@ -1,4 +1,4 @@
-# Packages the shell does not work without. One name per line; "#" comments.
+# Packages that come with the system. One name per line; "#" comments.
 # Install: pacman -S --needed $(grep -vh '^#' core.txt)
 
 # Session and shell
@@ -56,6 +56,11 @@ grim
 slurp
 pacman-contrib
 util-linux
+
+# Terminal shell, prompt and system monitor
+fish
+starship
+btop
 
 # Default apps (changeable in settings)
 kitty
