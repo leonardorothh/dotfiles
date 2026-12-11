@@ -1,15 +1,7 @@
-# Add common user and toolchain binary directories if they exist
-set -l custom_paths \
+# User binary directories, highest priority first.
+# fish_add_path skips the ones that do not exist; -m moves entries that are
+# already listed, so a saved universal path cannot change the order.
+fish_add_path -g -m \
     $HOME/.local/bin \
     $HOME/.cargo/bin \
-    $HOME/go/bin \
-    $HOME/.npm-global/bin \
-    $HOME/.local/share/pnpm \
-    $HOME/.cabal/bin \
-    $HOME/.ghcup/bin
-
-for dir in $custom_paths
-    if test -d $dir
-        fish_add_path -g $dir
-    end
-end
+    $HOME/go/bin
