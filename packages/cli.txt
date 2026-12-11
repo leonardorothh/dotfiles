@@ -1,0 +1,14 @@
+# Default terminal kit. The shell works without it. One name per line; "#" comments.
+# Install: pacman -S --needed $(grep -vh '^#' cli.txt)
+
+# Shell and prompt
+fish
+starship
+
+# Search and navigation
+fzf
+zoxide
+fd
+ripgrep
+eza
+bat

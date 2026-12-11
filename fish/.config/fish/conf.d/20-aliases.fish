@@ -13,10 +13,6 @@ if type -q eza
     alias lt "eza --color=auto --tree --level=2 --icons=auto"
 end
 
-if type -q zoxide
-    alias cd z
-end
-
 abbr -a ff fastfetch
 abbr -a ... 'cd ../..'
 
@@ -27,3 +23,13 @@ abbr -a gc 'git commit'
 abbr -a gd 'git diff'
 abbr -a gp 'git push'
 abbr -a gl 'git log --oneline --graph'
+
+abbr -a h 'cd ~'
+abbr -a s 'sudo pacman -S'
+
+# System update: yay also covers the AUR; plain pacman when it is not installed
+if type -q yay
+    abbr -a up 'yay -Syu'
+else
+    abbr -a up 'sudo pacman -Syu'
+end

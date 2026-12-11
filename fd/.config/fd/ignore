@@ -1,0 +1,4 @@
+# Directories fd always skips.
+.git/
+node_modules/
+target/

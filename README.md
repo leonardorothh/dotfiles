@@ -27,7 +27,9 @@ There is no installer yet, and a clean install has not been tested end to end.
 git clone <this repository> ~/dotfiles
 cd ~/dotfiles
 sudo pacman -S --needed $(grep -vh '^#' packages/core.txt)
-stow btop cava fastfetch fish fontconfig gtk hypr kitty matugen qt quickshell rice
+# optional: the default terminal kit
+sudo pacman -S --needed $(grep -vh '^#' packages/cli.txt)
+stow bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell rice ripgrep
 ```
 
 `packages/optional.txt` lists what each extra feature needs. `tools/system-tweaks.sh` shows

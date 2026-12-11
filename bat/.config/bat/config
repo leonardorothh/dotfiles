@@ -1,0 +1,3 @@
+# The ansi theme follows the terminal palette.
+--theme=ansi
+--style=numbers,changes,header

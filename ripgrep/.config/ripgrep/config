@@ -1,0 +1,4 @@
+# ripgrep defaults, loaded through RIPGREP_CONFIG_PATH.
+--smart-case
+--hidden
+--glob=!.git
