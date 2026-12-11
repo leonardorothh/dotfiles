@@ -579,3 +579,14 @@ Details of the overnight part: `omarchy-analysis/REPORT-2026-12-11.md`.
 - Live UI tests: `ydotool` (needs access to `/dev/uinput`, granted by hand until the next reboot)
   and the `qs ipc call settingsView find|seek|focused|index|unreachable|extent` hooks.
 - Tests: `bash tests/run-all.sh` (84 pass).
+
+## Installer (2026-12-11)
+
+- `install.sh` at the repo root, for an Arch that already boots. Decisions by the user: system
+  pieces are asked one by one; the only personal apps are Obsidian and VS Code with its settings
+  and extensions (`packages/personal.txt`, `packages/vscode-extensions.txt`).
+- Verified: `tests/scripts/install_test.sh` (stand-in tools, real stow in a temporary home) and a
+  dry run on this machine.
+- Verified in an `archlinux` Docker container (2026-12-11): every listed package installed, links,
+  groups, services enabled, 23 VS Code extensions, `Hyprland --verify-config`, and a second run.
+- Not verified: boot, graphical session, Plymouth and backup kernel. Needs a VM or a real install.

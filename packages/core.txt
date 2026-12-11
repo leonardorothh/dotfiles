@@ -14,6 +14,7 @@ xdg-utils
 xdg-user-dirs
 polkit
 stow
+sudo
 
 # Look: palette, wallpaper, fonts, themes
 matugen
@@ -22,6 +23,7 @@ imagemagick
 inter-font
 ttf-jetbrains-mono-nerd
 noto-fonts
+noto-fonts-cjk
 noto-fonts-emoji
 adw-gtk-theme
 papirus-icon-theme
@@ -32,6 +34,7 @@ glib2
 # Sound
 pipewire
 pipewire-pulse
+pipewire-alsa
 wireplumber
 libpulse
 

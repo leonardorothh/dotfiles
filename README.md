@@ -28,22 +28,25 @@ with colors generated from the wallpaper by **matugen**.
 
 ## Install
 
-There is no installer yet, and a clean install has not been tested end to end.
+Start from an Arch system that already boots, with a user in sudoers and a network connection
+(what `archinstall` leaves behind). The installer has not been tested end to end on a clean
+machine yet.
 
 ```sh
+sudo pacman -S --needed git
 git clone <this repository> ~/dotfiles
 cd ~/dotfiles
-sudo pacman -S --needed $(grep -vh '^#' packages/core.txt packages/cli.txt)
-stow bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell atol ripgrep tealdeer git lazygit tmux nvim
-# Docker starts on first use
-sudo systemctl enable --now docker.socket
+sh install.sh --dry-run   # only shows what it would do
+sh install.sh
 ```
 
-To run `docker` without `sudo`, add your user to the `docker` group and log in again:
-`sudo usermod -aG docker $USER`. Members of that group have root access. Ports published by
-containers are not filtered by `ufw`.
+It installs the packages in `packages/`, links the configs with stow and enables the services.
+Everything else is a question: optional features, Obsidian and VS Code, the login screen, the
+boot splash, the backup kernel and the changes under `/etc`. Files it would replace are moved to
+`~/.local/state/atol/install-backup/`. Running it again is safe.
 
-The terminal settings are for fish. To make it your login shell: `chsh -s /usr/bin/fish`.
+Members of the `docker` group have root access, and ports published by containers are not
+filtered by `ufw`.
 
 `docs/hardware.md` covers fixes for specific hardware. `packages/optional.txt` lists what each extra feature needs. `tools/system-tweaks.sh` shows
 (and, with `--apply`, makes) a few optional changes under `/etc`.
