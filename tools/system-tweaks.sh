@@ -145,6 +145,33 @@ revert)
     ;;
 esac
 
+# Bluetooth LE privacy, so that controllers keep their pairing. main.conf has
+# no drop-in folder either, and a value already chosen there is left alone.
+bluez=$etc/bluetooth/main.conf
+case $mode in
+show)
+    printf '\n/etc/bluetooth/main.conf: Privacy = device (BLE controllers keep their pairing; LE devices paired before may need pairing again)\n'
+    ;;
+apply)
+    if [ -f "$bluez" ] && ! grep -q '^[[:space:]]*Privacy[[:space:]]*=' "$bluez"; then
+        rest=$(awk -v begin="$mark_begin" -v end="$mark_end" '
+            { print }
+            /^\[General\][[:space:]]*$/ && !done { print begin; print "Privacy = device"; print end; done = 1 }
+            END { if (!done) { print "[General]"; print begin; print "Privacy = device"; print end } }
+        ' "$bluez")
+        printf '%s\n' "$rest" >"$bluez"
+        echo "updated /etc/bluetooth/main.conf"
+    fi
+    ;;
+revert)
+    if [ -f "$bluez" ] && grep -q "^$mark_begin\$" "$bluez"; then
+        rest=$(sed "/^$mark_begin\$/,/^$mark_end\$/d" "$bluez")
+        printf '%s\n' "$rest" >"$bluez"
+        echo "restored /etc/bluetooth/main.conf"
+    fi
+    ;;
+esac
+
 # Weekly removal of old package versions (keeps the last three).
 case $mode in
 show) printf '\npaccache.timer: enabled, so the package cache stops growing\n' ;;

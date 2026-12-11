@@ -58,6 +58,21 @@ check "apply twice: one block" test "$(grep -c '^deny = 10$' "$faillock")" = 1
 ROOT=$dir sh "$script" --revert >/dev/null || failures=1
 check "revert: faillock as before" cmp -s "$faillock" "$dir/original"
 check "revert: drop-ins gone" not test -e "$dir/etc/systemd/journald.conf.d/50-atol.conf"
+mkdir -p "$dir/etc/bluetooth"
+bluez=$dir/etc/bluetooth/main.conf
+printf '[General]\n#Privacy = off\n\n[BR]\n' >"$bluez"
+cp "$bluez" "$dir/bluez-original"
+ROOT=$dir sh "$script" --apply >/dev/null || failures=1
+check "bluetooth: privacy under [General]" test "$(sed -n 3p "$bluez")" = "Privacy = device"
+ROOT=$dir sh "$script" --apply >/dev/null || failures=1
+check "bluetooth: apply twice, one line" test "$(grep -c '^Privacy = device$' "$bluez")" = 1
+ROOT=$dir sh "$script" --revert >/dev/null || failures=1
+check "bluetooth: reverted" cmp -s "$bluez" "$dir/bluez-original"
+printf '[General]\nPrivacy = off\n' >"$bluez"
+ROOT=$dir sh "$script" --apply >/dev/null || failures=1
+check "bluetooth: a chosen value stays" not grep -q '^Privacy = device$' "$bluez"
+ROOT=$dir sh "$script" --revert >/dev/null || failures=1
+
 check "bad option" not sh -c "ROOT=$dir sh '$script' --nope 2>/dev/null"
 
 exit $failures
