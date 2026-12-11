@@ -115,3 +115,8 @@ function pskKeyMgmt(rows, ssid) {
     }
     return sae ? "sae" : "wpa-psk";
 }
+
+// nmcli's way of saying that no access point matched the profile.
+function notFound(errorText) {
+    return /No network with SSID|network could not be found/i.test(String(errorText ?? ""));
+}

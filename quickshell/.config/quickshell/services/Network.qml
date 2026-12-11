@@ -337,8 +337,9 @@ Singleton {
     }
 
     // A new profile that autoconnects only once it has worked, and is removed
-    // when it does not: no half-made "saved network" is left behind.
-    function _addAndUp(ssidName, fields, secretProperty, secret, enterprise) {
+    // when it does not: no half-made "saved network" is left behind. `retry`
+    // may take over a failure (it gets the error text and returns true).
+    function _addAndUp(ssidName, fields, secretProperty, secret, enterprise, retry) {
         const args = ["connection", "add", "type", "wifi", "ifname", wifiIfname, "con-name", ssidName, "ssid", ssidName, "connection.autoconnect", "no"];
         nm(args.concat(fields), (ok, out, e) => {
             const m = out.match(/\(([0-9a-f-]{36})\)/);
@@ -347,7 +348,10 @@ Singleton {
                 return;
             }
             const uuid = m[1];
-            const fail = text => nm(["connection", "delete", "uuid", uuid], () => _finish(ssidName, false, text, enterprise));
+            const fail = text => nm(["connection", "delete", "uuid", uuid], () => {
+                if (!(retry && retry(text)))
+                    _finish(ssidName, false, text, enterprise);
+            });
             const up = () => nm(["connection", "up", "uuid", uuid], (ok2, o2, e2) => {
                 if (!ok2) {
                     fail(e2);
@@ -419,7 +423,7 @@ Singleton {
 
     // ---- Saved profiles -------------------------------------------------
 
-    // [{uuid, name, ssid, autoconnect, lastUsed, active, enterprise, hidden}]
+    // [{uuid, name, ssid, autoconnect, lastUsed, active, enterprise, hidden, keyMgmt}]
     property var saved: []
 
     function savedFor(ssidName) {
@@ -459,7 +463,8 @@ Singleton {
                     const b = extra[r.uuid] ?? {};
                     r.ssid = b["802-11-wireless.ssid"] ?? r.name;
                     r.hidden = b["802-11-wireless.hidden"] === "yes";
-                    r.enterprise = (b["802-11-wireless-security.key-mgmt"] ?? "").includes("eap");
+                    r.keyMgmt = b["802-11-wireless-security.key-mgmt"] ?? "";
+                    r.enterprise = r.keyMgmt.includes("eap");
                 }
                 rows.sort((a, b) => b.lastUsed - a.lastUsed);
                 root.saved = rows;
@@ -616,7 +621,7 @@ Singleton {
                 needsEnterprise = ssidName;
             else
                 needsPassword = ssidName;
-        } else if (/No network with SSID|network could not be found/i.test(e)) {
+        } else if (Logic.notFound(e)) {
             text = I18n.tr("Network not found");
         } else {
             const m = e.match(/Error:\s*(.*)/);
@@ -700,9 +705,10 @@ Singleton {
         }
         _start(ssidName);
         const secured = security === "psk";
-        const sec = secured ? ["wifi-sec.key-mgmt", "wpa-psk"] : [];
         // A profile left by an earlier attempt is updated, never duplicated.
         const known = saved.find(s => s.ssid === ssidName && !s.enterprise);
+        // A WPA3 profile keeps its key management.
+        const sec = secured ? ["wifi-sec.key-mgmt", known?.keyMgmt === "sae" ? "sae" : "wpa-psk"] : [];
         if (known) {
             const up = () => nm(["connection", "up", "uuid", known.uuid], (ok, o, e) => _finish(ssidName, ok, e, false));
             nm(["connection", "modify", "uuid", known.uuid, "wifi.hidden", "yes"].concat(sec), (ok, o, e) => {
@@ -715,7 +721,16 @@ Singleton {
             });
             return true;
         }
-        _addAndUp(ssidName, ["wifi.hidden", "yes"].concat(sec), secured ? "wifi-sec.psk" : "", psk, false);
+        // A hidden network is not in the scan, so its security is unknown: one
+        // that only takes WPA3 is "not found" with WPA2, and gets a second try.
+        const add = (keys, retry) => _addAndUp(ssidName, ["wifi.hidden", "yes"].concat(keys), secured ? "wifi-sec.psk" : "", psk, false, retry);
+        add(sec, !secured ? null : text => {
+            if (!Logic.notFound(text))
+                return false;
+            _start(ssidName);
+            add(["wifi-sec.key-mgmt", "sae"], null);
+            return true;
+        });
         return true;
     }
 

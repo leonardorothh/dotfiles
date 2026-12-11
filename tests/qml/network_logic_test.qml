@@ -68,6 +68,10 @@ Item {
         check("parse json", N.parseJson("[1]"), [1]);
         check("parse junk", N.parseJson("nope"), []);
 
+        check("not found: scan", N.notFound("Error: No network with SSID 'x' found."), true);
+        check("not found: activation", N.notFound("Error: Connection activation failed: The Wi-Fi network could not be found."), true);
+        check("a wrong password is not 'not found'", N.notFound("Error: Secrets were required, but not provided."), false);
+
         console.log(failures ? failures + " FAILED" : "ALL PASS");
         Qt.exit(failures ? 1 : 0);
     }
