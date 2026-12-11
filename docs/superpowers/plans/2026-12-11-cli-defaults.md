@@ -32,26 +32,28 @@ Goal: define the CLI tools Atol Shell ships by default and configure them one at
 - Steps 1 to 8 and 10: done and committed. Step 9: dropped.
 - Step 11, package lists and README: done. `playerctl` and the default viewers
   (`loupe`, `papers`, `mousepad`, `mpv`) are now in `core.txt`, `unzip` in `cli.txt`.
-- Step 11, clean environment test: pending. Plan: an Arch Docker container, install `core.txt`
-  and `cli.txt`, stow as a new user, open fish, Neovim and tmux. Graphical parts are not covered.
-- Step 12: pending.
+- Step 11, clean environment test: postponed by the user, not run. Plan: an Arch Docker
+  container, install `core.txt` and `cli.txt`, stow as a new user, open fish, Neovim and tmux.
+  Graphical parts are not covered.
+- Step 12: done. The decisions are below.
 - Open: the default browser (`brave-origin-bin`, AUR) is not installed by `core.txt`; only
   Firefox is. Leave it to the future installer.
 
-## Recommendations (pending approval, step 12)
+## Decisions (step 12)
 
-| Item | Recommendation | Reason |
+| Item | Decision | Reason |
 |------|----------------|--------|
 | bash-completion | skip | The login shell is fish. |
 | plocate | skip | fzf and fd cover the need; plocate adds a background index. |
 | bluetui, impala, wiremix | skip | The shell panels already cover Bluetooth, Wi-Fi and audio. |
-| tobi-try | skip by default | Manager for dated throwaway project folders. Personal taste. |
-| mise | optional | Worth it with several language runtimes; it would replace fnm. |
+| tobi-try | skip | Manager for dated throwaway project folders. Personal taste. |
+| mise | skip | fnm stays. |
 | github-cli | default | Small and useful on its own. Not an alternative to an AI agent. |
-| claude-code, opencode | optional | A public shell should not force an AI vendor. |
-| docker, compose, buildx | optional "dev" group | Runs a daemon, and the `docker` group is equivalent to root. |
+| claude-code, opencode | not listed | A public shell should not force an AI vendor. |
+| docker, compose, buildx | default | Runs a daemon, and the `docker` group is equivalent to root. |
 | tree-sitter-cli, luarocks | skip | The Neovim setup does not use them. |
-| usage, clang, llvm, ruby | skip | Omarchy's own development needs. |
+| usage, llvm, ruby | skip | Omarchy's own development needs. |
+| clang | optional | Neovim uses clangd for C and C++. |
 | rust | skip | Already handled by rustup on this machine. |
 | jq, imagemagick, grim, slurp, wl-clipboard, brightnessctl | done | Already in `core.txt`. |
 | playerctl | done | Added to `core.txt` in step 11. |
