@@ -3,7 +3,7 @@
 // Rules of the keyboard shortcuts screen (modules/keys/KeysWindow.qml): which
 // binds to list, folded how, under which heading.
 
-const ORDER = ["Shell", "Apps", "Windows", "Focus", "Workspaces", "Monitors", "Screenshot", "Media", "Mouse", "System", "Custom"];
+const ORDER = ["Apps", "Shell", "Windows", "Focus", "Workspaces", "Monitors", "Screenshot", "Media", "Mouse", "System", "Custom"];
 
 const ARROWS = { left: "←", right: "→", up: "↑", down: "↓" };
 
