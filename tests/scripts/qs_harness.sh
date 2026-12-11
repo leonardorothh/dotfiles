@@ -23,9 +23,13 @@ singleton_stub() {
     printf 'pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton {\n%s\n}\n' "$2" > "$tmp/config/$1"
 }
 
-# Runs $tmp/config offscreen; the log goes to $tmp/qs.log.
+# Runs $tmp/config offscreen; the log goes to $tmp/qs.log. The copy never
+# reaches the live session: with a throwaway HOME the shell services read
+# empty settings and would apply them to Hyprland (blur and shadows off) or,
+# over D-Bus, to the desktop settings.
 run_config() {
-    PATH="$tmp/bin:$PATH" QT_QPA_PLATFORM=offscreen timeout "${1:-15}" qs -p "$tmp/config" > "$tmp/qs.log" 2>&1
+    env -u HYPRLAND_INSTANCE_SIGNATURE DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/no-bus" \
+        PATH="$tmp/bin:$PATH" QT_QPA_PLATFORM=offscreen timeout "${1:-15}" qs -p "$tmp/config" > "$tmp/qs.log" 2>&1
 }
 
 # expect <name> <text that must be in the log>
