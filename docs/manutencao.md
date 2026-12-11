@@ -25,7 +25,7 @@ O greeter usa uma cópia própria do shell em `/usr/share/atol-greeter`.
 - Depois de atualizar o shell, o Qt ou o Quickshell: rodar o instalador de novo.
 - Para não aparecer texto nem cursor piscando entre as telas: acrescentar
   `quiet loglevel=3 vt.global_cursor_default=0` em `/etc/kernel/cmdline` e
-  rodar `sudo mkinitcpio -P` (o boot é por UKI; a linha do GRUB não vale).
+  rodar `sudo mkinitcpio -P` (o boot é por UKI; a linha do bootloader não vale).
 - Para esconder a linha do `fsck` no boot e o aviso do watchdog ao desligar:
   `sudo sh tools/quiet-boot.sh` (`--undo` desfaz). Ele guarda uma cópia da
   imagem anterior em `/boot/EFI/atol-backup/`.
@@ -54,7 +54,7 @@ do `git pull`, `stow atol`. As suas pastas passam para `atol` no primeiro iníci
 | Tela travada sem campo de senha | `Ctrl+Alt+F3`, login, `qs -d` (o shell retoma o lock sozinho) |
 | Hyprland com erro | `hyprctl configerrors` |
 | Mudança nossa quebrou algo | `git log --oneline`, depois `git revert <commit>` |
-| Sistema não sobe | Segunda entrada do menu do GRUB (`linux-lts`, criada por `tools/backup-kernel.sh`); depois `pacman -U` do pacote antigo em `/var/cache/pacman/pkg` |
+| Sistema não sobe | Segunda entrada do menu de boot (`linux-lts`, criada por `tools/backup-kernel.sh`); depois `pacman -U` do pacote antigo em `/var/cache/pacman/pkg` |
 | Pacote novo quebrou | A lista de versões de antes está em `~/.local/state/atol/backups/` |
 | Voltar o sistema inteiro | `sudo timeshift --restore` (não mexe no `/home`; sem boot, use o kernel reserva ou o pendrive) |
 

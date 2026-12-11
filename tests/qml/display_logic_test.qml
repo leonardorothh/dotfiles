@@ -59,6 +59,10 @@ Item {
         check("set key ignores order", [D.setKey([laptop, projector]), D.setKey([projector, laptop])], ["HDMI-A-1|Lenovo 0x9050", "HDMI-A-1|Lenovo 0x9050"]);
         check("Hyprland fallback output is not a screen", D.realOutputs([laptop, out(9, "FALLBACK", "")]).map(o => o.name), ["eDP-1"]);
         check("internal ports", ["eDP-1", "LVDS-1", "DSI-1", "HDMI-A-1", "DP-2"].map(D.isInternal), [true, true, true, false, false]);
+        check("mode question: a single monitor has nothing to choose", D.asksForMode([{ name: "Virtual-1" }]), false);
+        check("mode question: a laptop alone", D.asksForMode([{ name: "eDP-1" }]), false);
+        check("mode question: laptop and external", D.asksForMode([{ name: "eDP-1" }, { name: "HDMI-A-1" }]), true);
+        check("mode question: two external monitors", D.asksForMode([{ name: "DP-1" }, { name: "HDMI-A-1" }]), true);
 
         check("valid scales of the laptop", D.validScales(1366, 768), [1, 2]);
         const fhd = D.validScales(1920, 1080);

@@ -56,12 +56,21 @@ if ! mkinitcpio -P; then
     die "mkinitcpio failed: previous configuration and image restored."
 fi
 
+# How to get back in when the new image does not boot depends on the bootloader.
+if [ -f /boot/loader/loader.conf ]; then
+    rescue="If the system does not boot, pick the LTS entry in the boot menu (tools/backup-kernel.sh adds it),
+or boot the Arch ISO, mount the EFI partition and copy EFI/atol-backup/arch-linux.efi
+over EFI/Linux/arch-linux.efi."
+else
+    rescue="If the system does not boot, press c in the GRUB menu and type:
+  search --file --set=root /EFI/atol-backup/arch-linux.efi
+  chainloader /EFI/atol-backup/arch-linux.efi
+  boot"
+fi
+
 cat <<EOF
 
 Done. Reboot to see it.
-If the system does not boot, press c in the GRUB menu and type:
-  search --file --set=root /EFI/atol-backup/arch-linux.efi
-  chainloader /EFI/atol-backup/arch-linux.efi
-  boot
+$rescue
 then run: sudo sh $(cd "$(dirname "$0")" && pwd)/quiet-boot.sh --undo
 EOF

@@ -1,12 +1,13 @@
 #!/bin/sh
-# Puts linux-lts in the GRUB menu as a backup kernel. Run with sudo.
+# Puts linux-lts in the boot menu as a backup kernel. Run with sudo.
 #
 #   sudo sh tools/backup-kernel.sh          apply
 #   sudo sh tools/backup-kernel.sh --undo   put the previous preset back
 #
-# GRUB lists the unified images (UKI) in /boot/EFI/Linux, highest file name
-# first, and boots the first one. The name below must sort after
-# arch-linux.efi, or the backup kernel becomes the default.
+# GRUB and systemd-boot both list the unified images (UKI) in /boot/EFI/Linux.
+# GRUB boots the highest file name first, so the name below must sort after
+# arch-linux.efi, or the backup kernel becomes the default. systemd-boot picks
+# the newest version, which is the main kernel.
 # The image is built without autodetect, so it also works as a fallback when
 # the hardware or the main image's module selection is the problem.
 set -eu
@@ -52,6 +53,6 @@ echo
 ls -lh /boot/EFI/Linux
 cat <<EOF
 
-Done. Reboot and pick the second entry in the GRUB menu once, to check it
+Done. Reboot and pick the second entry in the boot menu once, to check it
 boots. "uname -r" must end in -lts. The first entry stays the default.
 EOF

@@ -71,6 +71,11 @@ else
     fi
     has_hook || sed -i -E '/^HOOKS=/ s/([( ])kms([ )])/\1kms plymouth\2/' "$hooks"
     has_splash || sed -i '1s/$/ splash/' "$cmdline"
+    # Without these the kernel and systemd print over the splash. Anything
+    # already set is left alone; --undo keeps them (they are harmless).
+    for param in quiet loglevel=3 vt.global_cursor_default=0; do
+        grep -qE "(^| )${param%%=*}(=| |$)" "$cmdline" || sed -i "1s/\$/ $param/" "$cmdline"
+    done
     plymouth-set-default-theme "$theme"
     if [ "$theme" = atol ]; then
         sed -i -E "/^default_options=/ s|--splash [^ \"]+|--splash $atol_splash|" "$preset"
@@ -90,12 +95,21 @@ fi
 
 [ -z "$undo" ] || { echo "Done. The splash is off from the next boot."; exit 0; }
 
+# How to get back in when the new image does not boot depends on the bootloader.
+if [ -f /boot/loader/loader.conf ]; then
+    rescue="If the system does not boot, pick the LTS entry in the boot menu (tools/backup-kernel.sh adds it),
+or boot the Arch ISO, mount the EFI partition and copy EFI/atol-backup/arch-linux.efi
+over EFI/Linux/arch-linux.efi."
+else
+    rescue="If the system does not boot, press c in the GRUB menu and type:
+  search --file --set=root /EFI/atol-backup/arch-linux.efi
+  chainloader /EFI/atol-backup/arch-linux.efi
+  boot"
+fi
+
 cat <<EOF
 
 Done, theme: $theme. Reboot to see it.
-If the system does not boot, press c in the GRUB menu and type:
-  search --file --set=root /EFI/atol-backup/arch-linux.efi
-  chainloader /EFI/atol-backup/arch-linux.efi
-  boot
+$rescue
 then run: sudo sh $(cd "$(dirname "$0")" && pwd)/install-plymouth.sh --undo
 EOF

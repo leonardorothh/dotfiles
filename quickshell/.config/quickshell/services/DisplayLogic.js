@@ -33,6 +33,13 @@ function isInternal(port) {
     return port.startsWith("eDP") || port.startsWith("LVDS") || port.startsWith("DSI");
 }
 
+// Whether a set of screens is worth asking about (extend, mirror, external
+// only): there must be an external screen and something to choose between.
+// A desktop with one monitor, or a VM, has nothing to choose.
+function asksForMode(outputs) {
+    return outputs.length > 1 && outputs.some(o => !isInternal(o.name));
+}
+
 // { port: identity }. Identity = EDID description (stable across ports),
 // the port when it is empty; identical descriptions get "@port".
 function identities(outputs) {

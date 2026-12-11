@@ -492,7 +492,7 @@ Singleton {
             // went away: nothing shows a picture, bring the panel back.
             if (L.needsRescue(profile))
                 apply(_copy(profile), false);
-            if (hasExternal && Settings.displays.popupOnUnknown)
+            if (L.asksForMode(outputs) && Settings.displays.popupOnUnknown)
                 popupRequested = true;
         }
         // Lid already closed (read at start, or closed while docked).

@@ -590,3 +590,14 @@ Details of the overnight part: `omarchy-analysis/REPORT-2026-12-11.md`.
 - Verified in an `archlinux` Docker container (2026-12-11): every listed package installed, links,
   groups, services enabled, 23 VS Code extensions, `Hyprland --verify-config`, and a second run.
 - Not verified: boot, graphical session, Plymouth and backup kernel. Needs a VM or a real install.
+
+### VM test of the installer (2026-12-11)
+- Ran `install.sh` in a QEMU VM (archinstall, btrfs, systemd-boot with UKI): shell, greeter, Plymouth
+  and the LTS backup entry all work. The user confirmed.
+- Found and fixed: the "Display mode" popup opened on every start for a single monitor (the VM
+  screen counts as external); `DisplayLogic.asksForMode` now needs two or more screens.
+- `install-plymouth.sh` now adds `quiet loglevel=3 vt.global_cursor_default=0` when missing, and the
+  boot scripts print rescue steps for systemd-boot as well as GRUB.
+- VM only: it hands the kernel a serial console, which puts Plymouth in text mode. The VM's
+  `/etc/kernel/cmdline` carries `plymouth.ignore-serial-consoles`; real machines do not need it.
+- Not verified: why the system steps did not run in the user's first VM run (they did on a rerun).
