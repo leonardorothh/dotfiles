@@ -55,5 +55,7 @@ ShellRoot {
         Capture.active;
         // Night light IPC (SUPER+SHIFT+N) and the hyprsunset check.
         NightLight.available;
+        // Copy the look to the login screen (nothing without it).
+        GreeterSync.key;
     }
 }

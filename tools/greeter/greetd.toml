@@ -1,0 +1,7 @@
+# Written by tools/install-greeter.sh (the previous file is config.toml.orig).
+[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/share/atol-greeter/session.sh"
+user = "greeter"

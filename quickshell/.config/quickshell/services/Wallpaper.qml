@@ -103,6 +103,8 @@ Singleton {
             _rerenderPending = true;
             return;
         }
+        if (Quickshell.env("ATOL_GREETER") === "1")
+            return;
         if (!current) {
             console.warn("Wallpaper: no current wallpaper, theme applies on the next change");
             return;
@@ -116,7 +118,8 @@ Singleton {
     // The matugen outputs are not versioned: on a fresh install none exists,
     // so render once when the shell starts and any of them is missing.
     property bool _queried: false
-    readonly property bool _readyToCheck: _queried && Settings.loaded
+    // The login screen draws its own copy: never seed or render there.
+    readonly property bool _readyToCheck: _queried && Settings.loaded && Quickshell.env("ATOL_GREETER") !== "1"
     on_ReadyToCheckChanged: if (_readyToCheck) {
         if (!current && Settings.wallpaper.defaultImage)
             seeder.running = true;

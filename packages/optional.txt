@@ -22,3 +22,4 @@ mpv                     # video
 timeshift               # snapshot before an update
 wireless-regdb          # correct Wi-Fi channels and power for the country
 brave-origin-bin        # (AUR) alternative default browser
+greetd                  # Atol login screen (tools/install-greeter.sh)
