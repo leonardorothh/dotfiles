@@ -89,6 +89,13 @@ Column {
             }
         }
         SettingRow {
+            label: I18n.tr("Last 24 hours")
+            description: I18n.tr("Green while charging")
+            below: BatteryHistory {
+                width: parent.width
+            }
+        }
+        SettingRow {
             visible: Power.health >= 0
             label: I18n.tr("Health")
             description: I18n.tr("Capacity compared with a new battery")
