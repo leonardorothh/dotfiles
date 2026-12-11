@@ -1,0 +1,9 @@
+[Plymouth Theme]
+Name=Atol
+Description=Atol symbol with an orbiting ring and a Pac-Man load bar.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/atol
+ScriptFile=/usr/share/plymouth/themes/atol/atol.script
+ConsoleLogBackgroundColor=0x00000000

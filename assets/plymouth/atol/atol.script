@@ -1,0 +1,142 @@
+# Atol boot splash: the logo with its orbiting ring, and Pac-Man eating dots.
+# Images come from tools/gen-plymouth.py.
+
+LOGO_FRAMES = 72;
+TICKS_PER_TURN = 150;     # Plymouth refreshes at 50 Hz: one turn in 3 s
+DOTS = 12;
+DOT_SPACING = 22;
+EATER_STEP = 2;           # pixels per tick
+TICKS_PER_MOUTH = 5;
+
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+center_x = Window.GetX() + Window.GetWidth() / 2;
+center_y = Window.GetY() + Window.GetHeight() / 2;
+
+# Shutdown and reboot run the mouth from right to left.
+mode = Plymouth.GetMode();
+leaving = mode == "shutdown" || mode == "reboot";
+
+for (i = 0; i < LOGO_FRAMES; i++)
+  logo_images[i] = Image("logo-" + i + ".png");
+
+if (leaving)
+  side = "left";
+else
+  side = "right";
+
+for (i = 0; i < 3; i++)
+  eater_images[i] = Image("eater-" + side + "-" + i + ".png");
+
+logo = Sprite(logo_images[0]);
+logo.SetPosition(center_x - logo_images[0].GetWidth() / 2,
+                 center_y - logo_images[0].GetHeight() / 2, 1);
+
+dot_image = Image("dot.png");
+eater_size = eater_images[0].GetWidth();
+bar_width = (DOTS - 1) * DOT_SPACING;
+bar_left = center_x - bar_width / 2;
+bar_y = center_y + logo_images[0].GetHeight() / 2 + 40;
+
+for (i = 0; i < DOTS; i++)
+  {
+    dot_x[i] = bar_left + i * DOT_SPACING;
+    dot[i] = Sprite(dot_image);
+    dot[i].SetPosition(dot_x[i] - dot_image.GetWidth() / 2,
+                       bar_y - dot_image.GetHeight() / 2, 1);
+  }
+
+eater = Sprite(eater_images[0]);
+tick = 0;
+travel = 0;
+mouth_cycle = [0, 1, 2, 1];
+
+fun refresh_callback ()
+  {
+    frame = Math.Int(tick * LOGO_FRAMES / TICKS_PER_TURN) % LOGO_FRAMES;
+    logo.SetImage(logo_images[frame]);
+
+    # The eater enters before the first dot and leaves after the last one.
+    distance = travel - eater_size;
+    if (leaving)
+      x = bar_left + bar_width - distance;
+    else
+      x = bar_left + distance;
+
+    mouth = mouth_cycle[Math.Int(tick / TICKS_PER_MOUTH) % 4];
+    eater.SetImage(eater_images[mouth]);
+    eater.SetPosition(x - eater_size / 2, bar_y - eater_size / 2, 2);
+
+    for (i = 0; i < DOTS; i++)
+      {
+        if (leaving)
+          eaten = dot_x[i] >= x;
+        else
+          eaten = dot_x[i] <= x;
+        dot[i].SetOpacity(!eaten);
+      }
+
+    tick++;
+    travel += EATER_STEP;
+    if (travel > bar_width + 2 * eater_size)
+      travel = 0;
+  }
+
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# ----------------------------------------------------------------------------
+# Questions from the boot (disk password, confirmations). They sit under the
+# load bar; without them an encrypted disk would wait on a blank screen.
+
+prompt = Sprite();
+answer = Sprite();
+bullets_shown = 0;
+
+fun place_line (sprite, image, y)
+  {
+    sprite.SetImage(image);
+    sprite.SetPosition(center_x - image.GetWidth() / 2, y, 10);
+    sprite.SetOpacity(1);
+  }
+
+fun hide_bullets ()
+  {
+    for (i = 0; i < bullets_shown; i++)
+      bullet[i].SetOpacity(0);
+  }
+
+fun display_password_callback (text, count)
+  {
+    place_line(prompt, Image.Text(text, 1, 1, 1), bar_y + 50);
+    answer.SetOpacity(0);
+    hide_bullets();
+    for (i = 0; i < count; i++)
+      {
+        if (i >= global.bullets_shown)
+          {
+            bullet[i] = Sprite(dot_image);
+            global.bullets_shown = i + 1;
+          }
+        bullet[i].SetPosition(center_x - count * 14 / 2 + i * 14, bar_y + 90, 10);
+        bullet[i].SetOpacity(1);
+      }
+  }
+
+fun display_question_callback (text, entry)
+  {
+    hide_bullets();
+    place_line(prompt, Image.Text(text, 1, 1, 1), bar_y + 50);
+    place_line(answer, Image.Text(entry, 1, 1, 1), bar_y + 80);
+  }
+
+fun display_normal_callback ()
+  {
+    prompt.SetOpacity(0);
+    answer.SetOpacity(0);
+    hide_bullets();
+  }
+
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+Plymouth.SetDisplayQuestionFunction(display_question_callback);
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
