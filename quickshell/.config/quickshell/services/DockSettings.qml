@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import "DockLogic.js" as Logic
+import "SettingsLogic.js" as SettingsLogic
 
 // The dock's options (Settings > Bar & Dock), with a live preview.
 //
@@ -53,6 +54,24 @@ Singleton {
     function revert() {
         for (const k of keys)
             root[k] = _saved(k);
+        _remember();
+    }
+
+    // What was saved when the draft last looked (SettingsLogic.follow).
+    property var _seen: ({})
+    function _remember() {
+        const seen = {};
+        for (const k of keys)
+            seen[k] = _saved(k);
+        _seen = seen;
+    }
+    function _follow() {
+        for (const k of keys) {
+            const v = SettingsLogic.follow(_seen[k], root[k], _saved(k));
+            if (v !== undefined && !_same(v, root[k]))
+                root[k] = v;
+        }
+        _remember();
     }
     // Defaults file (~/.config/rice/defaults/dock.json).
     function resetDefaults() {
@@ -60,11 +79,10 @@ Singleton {
             root[k] = Logic.sanitize(k, Settings.dock.defaults[k], Settings.dock.defaults);
     }
 
-    // Saved values changed (load, save, hand edit): take them, unless the
-    // settings window is open with a draft of its own.
+    // Saved values changed (load, save, hand edit, a pin from the dock): take
+    // them. With the window open, only where the draft was not edited.
     readonly property string _savedState: JSON.stringify(keys.map(k => _saved(k)))
-    on_SavedStateChanged: if (!ShellState.settingsOpen)
-        revert()
+    on_SavedStateChanged: ShellState.settingsOpen ? _follow() : revert()
 
     // A reload keeps the settings window open, and this draft starts before
     // the files are read: take the saved values once they are there.

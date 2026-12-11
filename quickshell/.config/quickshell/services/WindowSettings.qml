@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import "SettingsLogic.js" as SettingsLogic
 
 // Hyprland window options (Settings > Windows), with a live preview like
 // `Look` and `Input`.
@@ -190,19 +191,25 @@ Singleton {
         _saving = true;
         Settings.hyprland = _clone(draft) ?? {};
         _saving = false;
+        _seen = _clone(Settings.hyprland) ?? {};
     }
     function revert() {
         draft = _clone(Settings.hyprland) ?? {};
+        _seen = _clone(draft);
         _preview();
     }
 
-    // Saved values changed (load, hand edit): follow them unless the
-    // settings window is open with a draft.
+    // What was saved when the draft last looked (SettingsLogic.follow).
+    property var _seen: ({})
+
+    // Saved values changed (load, hand edit): follow them; with the settings
+    // window open, only where the draft was not edited.
     function _sync() {
         if (_saving)
             return;
-        if (!ShellState.settingsOpen || !dirty)
-            draft = _clone(Settings.hyprland) ?? {};
+        const saved = _clone(Settings.hyprland) ?? {};
+        draft = ShellState.settingsOpen ? SettingsLogic.follow(_seen, draft, saved) : saved;
+        _seen = _clone(saved);
     }
     Connections {
         target: Settings

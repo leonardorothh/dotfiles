@@ -93,3 +93,23 @@ function sparse(values, defaults, user, groups) {
 function text(value) {
     return JSON.stringify(value, null, 4) + "\n";
 }
+
+// A draft follows the saved values wherever it was not edited. `seen` is what
+// was saved when the draft last looked, `draft` what it holds, `saved` what is
+// saved now. Objects are followed key by key, so one edited option does not
+// freeze its neighbours.
+function follow(seen, draft, saved) {
+    const copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+    if (equal(draft, seen))
+        return copy(saved);
+    if (isObject(seen) && isObject(draft) && isObject(saved)) {
+        const out = {};
+        for (const k of Object.keys(Object.assign({}, draft, saved))) {
+            const v = follow(seen[k], draft[k], saved[k]);
+            if (v !== undefined)
+                out[k] = v;
+        }
+        return out;
+    }
+    return draft;
+}

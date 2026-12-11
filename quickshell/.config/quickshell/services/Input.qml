@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import "KeyboardLogic.js" as Keyboard
+import "SettingsLogic.js" as SettingsLogic
 
 // Keyboard, pointer, touchpad and global shortcuts (Settings > Keyboard &
 // Mouse), with a live preview like `Look`.
@@ -527,6 +528,7 @@ Singleton {
         Settings.shortcuts.overrides = overrides;
         Settings.shortcuts.custom = custom;
         _saving = false;
+        _remember();
         if (reload)
             reloadTimer.restart();
     }
@@ -534,8 +536,23 @@ Singleton {
         draftInput = _clone(Settings.input) ?? {};
         draftOverrides = _clone(Settings.shortcuts.overrides) ?? [];
         draftCustom = _clone(Settings.shortcuts.custom) ?? [];
+        _remember();
         _applyInput();
         _applyShortcuts();
+    }
+
+    // What was saved when the draft last looked (SettingsLogic.follow).
+    property var _seen: ({
+            input: {},
+            overrides: [],
+            custom: []
+        })
+    function _remember() {
+        _seen = {
+            input: _clone(Settings.input) ?? {},
+            overrides: _clone(Settings.shortcuts.overrides) ?? [],
+            custom: _clone(Settings.shortcuts.custom) ?? []
+        };
     }
 
     // Settings.json is written with Qt.callLater; reload after it landed.
@@ -545,16 +562,16 @@ Singleton {
         onTriggered: Quickshell.execDetached(["hyprctl", "reload"])
     }
 
-    // Saved values changed (load, hand edit): follow them unless the
-    // settings window is open with a draft.
+    // Saved values changed (load, hand edit): follow them; with the settings
+    // window open, only where the draft was not edited.
     function _sync() {
         if (_saving)
             return;
-        if (!ShellState.settingsOpen || !dirty) {
-            draftInput = _clone(Settings.input) ?? {};
-            draftOverrides = _clone(Settings.shortcuts.overrides) ?? [];
-            draftCustom = _clone(Settings.shortcuts.custom) ?? [];
-        }
+        const take = (seen, draft, saved) => ShellState.settingsOpen ? SettingsLogic.follow(seen, draft, saved) : (_clone(saved) ?? draft);
+        draftInput = take(_seen.input, draftInput, Settings.input);
+        draftOverrides = take(_seen.overrides, draftOverrides, Settings.shortcuts.overrides);
+        draftCustom = take(_seen.custom, draftCustom, Settings.shortcuts.custom);
+        _remember();
     }
     Connections {
         target: Settings

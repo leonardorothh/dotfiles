@@ -52,6 +52,15 @@ Item {
         check("unknown user keys kept", L.sparse(d, d, { old: 1, proxy: { extra: 2 } }, g), { proxy: { extra: 2 }, old: 1 });
         check("text form", L.text({ a: 1 }), "{\n    \"a\": 1\n}\n");
 
+        check("untouched draft follows", L.follow({ a: 1 }, { a: 1 }, { a: 2 }), { a: 2 });
+        check("edited key stays, others follow", L.follow({ a: 1, b: 1 }, { a: 5, b: 1 }, { a: 2, b: 3 }), { a: 5, b: 3 });
+        check("nested groups follow key by key", L.follow({ g: { x: 1, y: 1 } }, { g: { x: 9, y: 1 } }, { g: { x: 1, y: 2 } }), { g: { x: 9, y: 2 } });
+        check("a key added by the draft stays", L.follow({}, { a: 1 }, {}), { a: 1 });
+        check("a key removed from the file goes", L.follow({ a: 1, b: 1 }, { a: 1, b: 1 }, { a: 1 }), { a: 1 });
+        check("an edited list stays", L.follow([1], [1, 2], [3]), [1, 2]);
+        check("a flat value follows", L.follow("a", "a", "b"), "b");
+        check("a flat edit stays", L.follow("a", "c", "b"), "c");
+
         console.log(failures === 0 ? "ALL PASS" : failures + " FAILED");
         Qt.exit(failures === 0 ? 0 : 1);
     }

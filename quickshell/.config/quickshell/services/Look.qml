@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "SettingsLogic.js" as SettingsLogic
 
 // Look of the shell and the desktop, with a live preview.
 //
@@ -68,6 +69,26 @@ Singleton {
     function revert() {
         for (const k of keys)
             root[k] = Settings.appearance[k];
+        _remember();
+    }
+
+    // What was saved when the draft last looked (SettingsLogic.follow).
+    property var _seen: ({})
+    function _remember() {
+        const seen = {};
+        for (const k of keys)
+            seen[k] = Settings.appearance[k];
+        _seen = seen;
+    }
+    // A saved value changed while the window is open (a theme switched by a
+    // keybind, a hand edit): take it where the draft was not edited.
+    function _follow() {
+        for (const k of keys) {
+            const v = SettingsLogic.follow(_seen[k], root[k], Settings.appearance[k]);
+            if (v !== undefined && v !== root[k])
+                root[k] = v;
+        }
+        _remember();
     }
 
     // Defaults file (~/.config/rice/defaults/appearance.json), for
@@ -177,11 +198,13 @@ Singleton {
         }
     }
 
-    // A pending draft is kept while the settings window is open; when it is
+    // Pending edits are kept while the settings window is open; when it is
     // closed (or never opened), the saved values win.
     function _sync() {
         if (!ShellState.settingsOpen)
             revert();
+        else
+            _follow();
     }
 
     Connections {
