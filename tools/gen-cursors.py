@@ -2,7 +2,8 @@
 """Generate the Atol cursor themes (Atol-Dark and Atol-Light).
 
 Every cursor is an SVG drawn on a 32-unit grid: soft rounded shapes, a body
-in the theme's fill with a contrasting outline and a light drop shadow, and
+in the theme's fill with a contrasting outline, a thin outer rim and a light
+drop shadow, and
 coral details (the busy ring, badges). The busy cursor is the logo's tilted
 ring with a coral arc running around it.
 
@@ -53,6 +54,7 @@ THEMES = {
 }
 
 OUTLINE = 3.0  # outline stroke width; half of it shows outside the body
+RIM = 1.2  # outer rim, outside the outline
 
 # Canonical shapes (the cursor-shape-v1 names) and the names that alias them.
 ALIASES = {
@@ -238,11 +240,21 @@ SHAPES = {
 }
 
 
-def svg(fragment):
+def svg(fragment, rim):
+    """The finished cursor. Around the whole silhouette goes a thin rim in
+    the fill color: without it the outline disappears on a background of its
+    own color and the cursor looks smaller there."""
+    key = rim.lstrip("#")  # ids are shared by every SVG on the HTML page
+    copies = "".join(
+        f'<g transform="translate({RIM * math.cos(a):.2f} {RIM * math.sin(a):.2f})">'
+        f'<g filter="url(#r{key})">{fragment}</g></g>'
+        for a in (math.tau * i / 12 for i in range(12)))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{GRID}" height="{GRID}" viewBox="0 0 {GRID} {GRID}">'
             '<defs><filter id="s" x="-30%" y="-30%" width="160%" height="160%">'
             '<feDropShadow dx="0" dy="0.8" stdDeviation="0.8" flood-color="#000" flood-opacity="0.35"/>'
-            f'</filter></defs><g filter="url(#s)">{fragment}</g></svg>\n')
+            f'</filter><filter id="r{key}" x="-30%" y="-30%" width="160%" height="160%">'
+            f'<feFlood flood-color="{rim}"/><feComposite in2="SourceAlpha" operator="in"/>'
+            f'</filter></defs><g filter="url(#s)">{copies}{fragment}</g></svg>\n')
 
 
 # --- Xcursor -------------------------------------------------------------------
@@ -302,11 +314,13 @@ def build_theme(name, theme, out_root):
             images = []
             for f in frames:
                 file = shape_dir / (f"{shape}-{f:02d}.svg" if animated else f"{shape}.svg")
-                file.write_text(svg(draw(theme, f)))
+                file.write_text(svg(draw(theme, f), theme["fill"]))
                 meta.append(f"define_size = 0, {file.name}" + (f", {FRAME_MS}" if animated else ""))
                 for size in XCURSOR_SIZES:
                     k = size / GRID
-                    images.append((size, round(hx * k), round(hy * k), FRAME_MS if animated else 0,
+                    # Halves round up, as Hyprland does with the hyprcursor hotspot:
+                    # round() would move it a pixel over XWayland windows.
+                    images.append((size, int(hx * k + 0.5), int(hy * k + 0.5), FRAME_MS if animated else 0,
                                    rasterize(file, size, tmp)))
             (shape_dir / "meta.hl").write_text("\n".join(meta) + "\n")
             images.sort(key=lambda i: i[0])  # frames of one size stay together, in order
@@ -335,7 +349,7 @@ def preview(out_file):
             files = []
             for shape, (draw, hx, hy, animated) in SHAPES.items():
                 s = tmp / f"{name}-{shape}.svg"
-                s.write_text(svg(draw(theme, 3)))
+                s.write_text(svg(draw(theme, 3), theme["fill"]))
                 p = tmp / f"{name}-{shape}.png"
                 subprocess.run(["rsvg-convert", "-w", "64", "-h", "64", "-o", str(p), str(s)], check=True)
                 files.append(str(p))
@@ -356,7 +370,7 @@ CSS_CURSORS = {
 }
 
 
-def animated_svg(fragment):
+def animated_svg(fragment, rim):
     """The busy ring's arc turning with SMIL, for the HTML page."""
     import re
 
@@ -365,7 +379,7 @@ def animated_svg(fragment):
         return (f'stroke-dasharray="{dash} {gap}" stroke-dashoffset="{offset}">'
                 f'<animate attributeName="stroke-dashoffset" from="{offset}" to="{offset - dash - gap:.2f}" '
                 f'dur="{FRAMES * FRAME_MS / 1000:.2f}s" repeatCount="indefinite"/></ellipse>')
-    return re.sub(r'stroke-dasharray="([\d.]+) ([\d.]+)" stroke-dashoffset="([-\d.]+)"/>', turn, svg(fragment))
+    return re.sub(r'stroke-dasharray="([\d.]+) ([\d.]+)" stroke-dashoffset="([-\d.]+)"/>', turn, svg(fragment, rim))
 
 
 def html(out_file):
@@ -377,7 +391,7 @@ def html(out_file):
         tiles = []
         for name, theme in THEMES.items():
             for bg in ("dark", "light"):
-                art = animated_svg(draw(theme, 0)) if animated else svg(draw(theme, 0))
+                art = (animated_svg if animated else svg)(draw(theme, 0), theme["fill"])
                 tiles.append(f'<div class="tile {bg}" title="{name} on {bg}">{art}'
                              f'<i class="hot" style="left:{hx / GRID * 100:.2f}%;top:{hy / GRID * 100:.2f}%"></i></div>')
         names = [shape] + ALIASES[shape]
@@ -438,7 +452,7 @@ and hash aliases (symlinks in <code>cursors/</code>, overrides in hyprcursor).</
 <div class="grid" id="grid">{"".join(cards)}</div>
 <h2 class="sizes">Xcursor sizes (default arrow and busy ring)</h2>
 <div class="scale">{"".join(
-        f'<figure><div class="tile {bg}" style="width:{sz + 24}px;--size:{sz}px">{svg(SHAPES[sh][0](THEMES[t], 0)) if sh == "default" else animated_svg(SHAPES[sh][0](THEMES[t], 0))}</div>{t} {sz}px</figure>'
+        f'<figure><div class="tile {bg}" style="width:{sz + 24}px;--size:{sz}px">{(svg if sh == "default" else animated_svg)(SHAPES[sh][0](THEMES[t], 0), THEMES[t]["fill"])}</div>{t} {sz}px</figure>'
         for t in THEMES for sh in ("default", "wait") for sz in XCURSOR_SIZES for bg in (("dark",) if t == "Atol-Dark" else ("light",)))}</div>
 </main>
 <script>
