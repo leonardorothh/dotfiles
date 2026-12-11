@@ -206,6 +206,11 @@ Column {
         }
     }
 
+    DiskSpeedCard {
+        width: parent.width
+        active: root.visible && ShellState.settingsOpen
+    }
+
     // --- Shell ---
     SettingsCard {
         id: shellCard

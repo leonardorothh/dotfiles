@@ -51,6 +51,8 @@ ShellRoot {
         Displays.outputs;
         // Update checks IPC (idle until the System page or `updates check`).
         Updates.checking;
+        // Disk speed test IPC (idle until a page or IPC starts it).
+        DiskSpeed.running;
         // Screenshot and recording IPC.
         Capture.active;
         // Night light IPC (SUPER+SHIFT+N) and the hyprsunset check.
