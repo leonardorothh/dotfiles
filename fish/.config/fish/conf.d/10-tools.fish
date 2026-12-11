@@ -17,6 +17,11 @@ set -gx FZF_ALT_C_OPTS "--preview 'eza --tree --level=2 --icons=always --color=a
 
 set -gx RIPGREP_CONFIG_PATH $HOME/.config/ripgrep/config
 
+# Editor for git and other tools; without it git looks for vi
+if type -q nvim
+    set -gx EDITOR nvim
+end
+
 # Pager. LESS is a variable, not a lesskey file: git sets its own LESS when the
 # variable is missing, which would override the file.
 set -gx PAGER less

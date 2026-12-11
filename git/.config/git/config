@@ -1,0 +1,16 @@
+# Git defaults. Name, email and personal settings go in ~/.gitconfig, which
+# overrides this file.
+[init]
+	defaultBranch = main
+[pull]
+	rebase = true
+[rebase]
+	autoStash = true
+[push]
+	autoSetupRemote = true
+[merge]
+	conflictStyle = zdiff3
+[diff]
+	algorithm = histogram
+[branch]
+	sort = -committerdate

@@ -27,8 +27,14 @@ There is no installer yet, and a clean install has not been tested end to end.
 git clone <this repository> ~/dotfiles
 cd ~/dotfiles
 sudo pacman -S --needed $(grep -vh '^#' packages/core.txt packages/cli.txt)
-stow bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell rice ripgrep tealdeer
+stow bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell rice ripgrep tealdeer git lazygit
+# Docker starts on first use
+sudo systemctl enable --now docker.socket
 ```
+
+To run `docker` without `sudo`, add your user to the `docker` group and log in again:
+`sudo usermod -aG docker $USER`. Members of that group have root access. Ports published by
+containers are not filtered by `ufw`.
 
 `packages/optional.txt` lists what each extra feature needs. `tools/system-tweaks.sh` shows
 (and, with `--apply`, makes) a few optional changes under `/etc`.

@@ -17,3 +17,17 @@ tealdeer
 
 # Disk
 dua-cli
+
+# Editor
+neovim
+
+# Git
+git
+lazygit
+github-cli
+
+# Containers
+docker
+docker-buildx
+docker-compose
+lazydocker

@@ -1,0 +1,5 @@
+# The default colors are the terminal's ANSI colors, so they follow the palette.
+gui:
+  nerdFontsVersion: "3"
+  showRandomTip: false
+disableStartupPopups: true

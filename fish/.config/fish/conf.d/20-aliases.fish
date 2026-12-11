@@ -23,6 +23,7 @@ abbr -a gc 'git commit'
 abbr -a gd 'git diff'
 abbr -a gp 'git push'
 abbr -a gl 'git log --oneline --graph'
+abbr -a lg lazygit
 
 abbr -a h 'cd ~'
 abbr -a s 'sudo pacman -S'
