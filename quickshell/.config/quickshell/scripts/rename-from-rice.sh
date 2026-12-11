@@ -19,14 +19,27 @@ move() { # old new
     [ -e "$2" ] || { mkdir -p "${2%/*}" && mv -- "$1" "$2"; }
 }
 
+# Like move, but a folder that already exists under the new name is filled:
+# Hyprland may have reloaded and written its cache there first.
+merge() { # old new
+    if [ -d "$1" ] && [ ! -L "$1" ] && [ -d "$2" ]; then
+        # One subshell per level, so the loop variables do not clash.
+        for entry in "$1"/* "$1"/.[!.]*; do
+            [ -e "$entry" ] && (merge "$entry" "$2/${entry##*/}")
+        done
+        rmdir "$1" 2>/dev/null
+        return 0
+    fi
+    move "$1" "$2"
+}
+
 for item in settings user hooks settings.json settings.json.migrated; do
     move "$cfg/rice/$item" "$cfg/atol/$item"
 done
-for item in migrations backups backup monitors; do
-    move "$state/rice/$item" "$state/atol/$item"
-done
-move "$data/rice" "$data/atol"
-move "$cache/rice" "$cache/atol"
+unlink -- "$state/rice/migrations.lock" 2>/dev/null
+merge "$state/rice" "$state/atol"
+merge "$data/rice" "$data/atol"
+merge "$cache/rice" "$cache/atol"
 
 # Saved paths into the moved data folder (the profile picture).
 for file in "$cfg/atol/settings"/*.json; do
@@ -39,6 +52,5 @@ done
 for link in "$cfg/rice"/*; do
     if [ -L "$link" ] && [ ! -e "$link" ]; then unlink -- "$link"; fi
 done
-unlink -- "$state/rice/migrations.lock" 2>/dev/null
-rmdir "$cfg/rice" "$state/rice" 2>/dev/null
+rmdir "$cfg/rice" 2>/dev/null
 exit 0

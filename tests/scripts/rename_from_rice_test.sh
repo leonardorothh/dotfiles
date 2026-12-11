@@ -26,6 +26,16 @@ check "old folders gone" not test -e "$dir/.config/rice"
 run
 check "twice is harmless" test -f "$dir/.config/atol/settings/profile.json"
 
+mkdir -p "$dir/.cache/rice/wallpapers" "$dir/.cache/atol/wallpapers"
+: >"$dir/.cache/rice/wallpapers/a.jpg"
+: >"$dir/.cache/rice/usage.json"
+echo new >"$dir/.cache/atol/binds.json"
+echo old >"$dir/.cache/rice/binds.json"
+run
+check "cache folders are merged" test -f "$dir/.cache/atol/wallpapers/a.jpg"
+check "cache files follow" test -f "$dir/.cache/atol/usage.json"
+check "a newer file stays" grep -q new "$dir/.cache/atol/binds.json"
+
 mkdir -p "$dir/.config/rice/settings"
 echo old >"$dir/.config/rice/settings/profile.json"
 run
