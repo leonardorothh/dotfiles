@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "AppsLogic.js" as Logic
 
 // Desktop applications for the launcher: fuzzy search weighted by how often
 // each app was launched. Usage counts live in Config.launcher.usageFile.
@@ -22,9 +23,10 @@ Singleton {
         usage = u;
         usageFile.setText(JSON.stringify(u));
         // Not entry.execute(): the shell's own environment keeps the cursor it
-        // started with, so a later change has to be passed on.
+        // started with, so a later change has to be passed on. execute() would
+        // also ignore Terminal=true.
         Quickshell.execDetached({
-            command: entry.command,
+            command: Logic.launchCommand(entry.command, entry.runInTerminal, Settings.apps.terminal),
             workingDirectory: entry.workingDirectory,
             environment: Look.cursorEnvironment
         });
