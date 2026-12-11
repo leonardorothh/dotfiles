@@ -13,13 +13,13 @@ Column {
     spacing: Appearance.spacing.xl
 
     readonly property var kinds: [
-        { key: "browser", label: I18n.tr("Web browser"), category: "WebBrowser", hint: "SUPER + B" },
-        { key: "terminal", label: I18n.tr("Terminal"), category: "TerminalEmulator", hint: "SUPER + T" },
-        { key: "fileManager", label: I18n.tr("File manager"), category: "FileManager", hint: "SUPER + E" },
-        { key: "textEditor", label: I18n.tr("Text editor"), category: "TextEditor", hint: "" },
-        { key: "imageViewer", label: I18n.tr("Image viewer"), category: "Graphics", hint: "" },
-        { key: "pdfViewer", label: I18n.tr("PDF viewer"), category: "Viewer", hint: "" },
-        { key: "videoPlayer", label: I18n.tr("Video player"), category: "Player", hint: "" }
+        { key: "browser", label: I18n.tr("Web browser"), category: "WebBrowser", bind: "app.browser" },
+        { key: "terminal", label: I18n.tr("Terminal"), category: "TerminalEmulator", bind: "app.terminal" },
+        { key: "fileManager", label: I18n.tr("File manager"), category: "FileManager", bind: "app.files" },
+        { key: "textEditor", label: I18n.tr("Text editor"), category: "TextEditor", bind: "" },
+        { key: "imageViewer", label: I18n.tr("Image viewer"), category: "Graphics", bind: "" },
+        { key: "pdfViewer", label: I18n.tr("PDF viewer"), category: "Viewer", bind: "" },
+        { key: "videoPlayer", label: I18n.tr("Video player"), category: "Player", bind: "" }
     ]
 
     readonly property var entries: DesktopEntries.applications.values.filter(e => !e.noDisplay)
@@ -71,7 +71,8 @@ Column {
                 required property var modelData
                 readonly property var choices: root.entriesOf(modelData.category)
                 label: modelData.label
-                description: modelData.hint
+                // The shortcut that opens it, as the user has it.
+                description: Input.shortcuts.find(s => s.id === modelData.bind && !s.disabled)?.keys ?? ""
                 control: Dropdown {
                     width: 240
                     popupHeight: 280

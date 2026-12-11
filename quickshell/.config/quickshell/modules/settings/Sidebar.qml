@@ -65,6 +65,15 @@ Item {
         return hits;
     }
 
+    // A section opened from elsewhere (a link, a keybind) is scrolled into view.
+    function reveal() {
+        const at = sections.findIndex(s => s.id === current);
+        if (at >= 0 && query.trim() === "")
+            list.positionViewAtIndex(at, ListView.Contain);
+    }
+    onCurrentChanged: Qt.callLater(reveal)
+    onHeightChanged: Qt.callLater(reveal)
+
     function focusSearch() {
         search.forceActiveFocus();
     }

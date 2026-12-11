@@ -55,12 +55,14 @@ Column {
         title: I18n.tr("Updates")
 
         SettingRow {
-            label: Updates.updating ? I18n.tr("Updating…") : Updates.checking ? I18n.tr("Checking…") : ({
+            // The last answer stays up while the next one is fetched.
+            readonly property string known: ({
                     "pending": I18n.tr("Updates available"),
                     "none": I18n.tr("System is up to date"),
                     "failed": I18n.tr("Could not check")
-                })[Updates.state] ?? I18n.tr("Updates")
-            description: Updates.updating || Updates.checking || !Updates.detail ? "" : (Updates.state === "failed" ? I18n.tr("Failed: %1").arg(Updates.detail) : Updates.detail)
+                })[Updates.state] ?? ""
+            label: Updates.updating ? I18n.tr("Updating…") : known || (Updates.checking ? I18n.tr("Checking…") : I18n.tr("Updates"))
+            description: Updates.checking && known ? I18n.tr("Checking…") : Updates.updating || !Updates.detail ? "" : (Updates.state === "failed" ? I18n.tr("Failed: %1").arg(Updates.detail) : Updates.detail)
             control: Row {
                 spacing: Appearance.spacing.sm
                 PillButton {
