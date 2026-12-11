@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.config
 import qs.services
 
@@ -12,6 +13,7 @@ Item {
     property color fill: Colors.primary
     property bool interactive: false
     property int thickness: 3
+    property bool tabStop: interactive && TabNav.inside(root)
 
     readonly property bool dragging: area.pressed
     readonly property bool hovered: area.containsMouse
@@ -29,6 +31,24 @@ Item {
     signal released(real value)
 
     implicitHeight: thickness
+    activeFocusOnTab: tabStop && enabled
+
+    // Left/Right in steps of 5 %.
+    Keys.onPressed: event => {
+        if (!tabStop || (event.key !== Qt.Key_Left && event.key !== Qt.Key_Right))
+            return;
+        event.accepted = true;
+        const v = Math.max(0, Math.min(1, shown + (event.key === Qt.Key_Left ? -0.05 : 0.05)));
+        _dragValue = v;
+        hold.restart();
+        moved(v);
+        released(v);
+    }
+
+    FocusRing {
+        id: ring
+        radius: height / 2
+    }
 
     function _at(x) {
         return Math.max(0, Math.min(1, x / width));
@@ -98,6 +118,8 @@ Item {
         preventStealing: true
 
         onPressed: mouse => {
+            if (root.tabStop)
+                ring.byMouse();
             root._dragValue = root._at(mouse.x);
             root.moved(root._dragValue);
         }

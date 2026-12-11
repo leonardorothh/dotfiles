@@ -122,3 +122,14 @@ O passo padrão de volume e brilho é 5 % (`volumeStep` e `brightnessStep` em `i
 | Fechar a tampa | Ação escolhida em Energia e bateria (padrão: suspender) |
 | Abrir a tampa | Volta da ação da tampa |
 | Botão de ligar | Ação escolhida em Energia e bateria (padrão: suspender) |
+
+## Dentro das Configurações
+
+| Tecla | Ação |
+|---|---|
+| Tab / Shift+Tab | Próximo / anterior controle |
+| Espaço ou Enter | Acionar o controle em foco; abrir um menu |
+| ← / → | Mudar um seletor ou controle deslizante (Home e End vão às pontas) |
+| ↑ / ↓ | Trocar de seção na barra lateral; andar num menu aberto |
+| Esc | Fechar o menu ou sair do campo; de novo, fecha a janela |
+| `/` ou Ctrl+F | Ir para a busca |

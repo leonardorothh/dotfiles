@@ -406,12 +406,19 @@ Column {
                                 source: Look.folderIcon(parent.modelData)
                                 asynchronous: true
                             }
+                            KeyTarget {
+                                id: swatchKeys
+                                onActivated: Look.set(folderRow.modelData.key, parent.modelData)
+                            }
                             MouseArea {
                                 id: swatchArea
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: Look.set(folderRow.modelData.key, parent.modelData)
+                                onClicked: {
+                                    swatchKeys.byMouse();
+                                    Look.set(folderRow.modelData.key, parent.modelData);
+                                }
                             }
                         }
                     }

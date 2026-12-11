@@ -12,7 +12,7 @@ Rectangle {
     property string text: ""
     property bool highlighted: false
     property bool enabled: true
-    property bool tabStop: false
+    property bool tabStop: TabNav.inside(root)
     property color accent: Colors.primary
 
     signal clicked

@@ -15,7 +15,7 @@ Item {
     property bool previewFont: false
     property bool searchable: model.length > 8
     property int popupHeight: 280
-    property bool tabStop: false
+    property bool tabStop: TabNav.inside(root)
 
     signal selected(string value)
 
@@ -89,8 +89,23 @@ Item {
         // opens above it, and it never reaches past the window.
         property bool upward: false
         property real room: root.popupHeight
-        readonly property real wanted: Math.min(root.popupHeight, (root.searchable ? 40 : 0) + list.contentHeight + 12)
+        readonly property real wanted: Math.min(root.popupHeight, (root.searchable ? 40 : 0) + Math.max(28, list.contentHeight) + 12)
+        // The page the button is on: scrolling it closes the list, which
+        // would otherwise float away from its button.
+        property Item scroller: null
+        Connections {
+            target: popup.scroller
+            enabled: popup.opened
+            function onContentYChanged() {
+                popup.close();
+            }
+        }
+
         onAboutToShow: {
+            let p = root.parent;
+            while (p && p.flickableDirection === undefined)
+                p = p.parent;
+            scroller = p;
             const top = root.mapToItem(null, 0, 0).y;
             const windowHeight = root.Window.height;
             if (windowHeight <= 0) {
@@ -149,8 +164,22 @@ Item {
                     font.family: Appearance.font.text
                     font.pixelSize: Appearance.font.size.normal
                     clip: true
-                    Keys.onReturnPressed: if (list.count > 0)
-                        root.pick(list.model[0])
+                    // The list is driven from the filter.
+                    onTextChanged: list.currentIndex = 0
+                    Keys.onPressed: event => {
+                        if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
+                            list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + (event.key === Qt.Key_Down ? 1 : -1)));
+                            list.positionViewAtIndex(list.currentIndex, ListView.Contain);
+                        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            if (list.count > 0)
+                                root.pick(list.model[Math.max(0, list.currentIndex)]);
+                        } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+                            popup.close();
+                        } else {
+                            return;
+                        }
+                        event.accepted = true;
+                    }
 
                     StyledText {
                         anchors.fill: parent
@@ -159,6 +188,14 @@ Item {
                         color: Colors.foregroundMuted
                     }
                 }
+            }
+
+            StyledText {
+                visible: list.count === 0
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: I18n.tr("No results")
+                color: Colors.foregroundMuted
             }
 
             ListView {
@@ -190,7 +227,7 @@ Item {
                     width: list.width
                     height: 28
                     radius: Appearance.rounding.small
-                    color: modelData === root.current ? Colors.alpha(Colors.primary, 0.22) : (rowArea.containsMouse || (list.activeFocus && ListView.isCurrentItem) ? Colors.alpha(Colors.foreground, 0.08) : "transparent")
+                    color: modelData === root.current ? Colors.alpha(Colors.primary, 0.22) : (rowArea.containsMouse || ((list.activeFocus || filter.activeFocus) && ListView.isCurrentItem) ? Colors.alpha(Colors.foreground, 0.08) : "transparent")
 
                     StyledText {
                         anchors.left: parent.left

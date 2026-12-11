@@ -18,6 +18,9 @@ Item {
     // `label`: the setting on that page to go to ("" = the top of the page).
     signal opened(string id, string label)
 
+    // The section list has the keyboard (Up/Down change section).
+    readonly property bool listFocused: list.activeFocus
+
     // Result the keyboard is on.
     property int picked: 0
     onQueryChanged: picked = 0
@@ -102,6 +105,7 @@ Item {
 
         TextInput {
             id: search
+            activeFocusOnTab: true
             anchors.left: glass.right
             anchors.leftMargin: Appearance.spacing.sm
             anchors.right: clear.left
@@ -115,6 +119,10 @@ Item {
             Keys.onReturnPressed: root.openResult(root.picked)
             Keys.onEnterPressed: root.openResult(root.picked)
             Keys.onDownPressed: {
+                if (root.query.trim() === "") {
+                    list.forceActiveFocus();
+                    return;
+                }
                 root.picked = Math.min(root.results.length - 1, root.picked + 1);
                 list.positionViewAtIndex(root.picked, ListView.Contain);
             }
@@ -147,7 +155,10 @@ Item {
             visible: search.text !== ""
             icon: "\u{f0156}" // close
             color: Colors.foregroundMuted
-            onClicked: search.text = ""
+            onClicked: {
+                search.text = "";
+                search.forceActiveFocus();
+            }
         }
     }
 
@@ -162,6 +173,27 @@ Item {
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
         model: root.query.trim() ? root.results : root.sections
+        // One Tab stop: Up and Down walk the sections (or the results).
+        activeFocusOnTab: true
+        keyNavigationEnabled: false
+        Keys.onPressed: event => {
+            const step = event.key === Qt.Key_Down ? 1 : event.key === Qt.Key_Up ? -1 : 0;
+            if (root.query.trim() !== "") {
+                if (step !== 0)
+                    root.picked = Math.max(0, Math.min(root.results.length - 1, root.picked + step));
+                else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                    root.openResult(root.picked);
+                else
+                    return;
+            } else {
+                if (step === 0)
+                    return;
+                const at = root.sections.findIndex(s => s.id === root.current);
+                const next = root.sections[Math.max(0, Math.min(root.sections.length - 1, at + step))];
+                root.opened(next.id, "");
+            }
+            event.accepted = true;
+        }
 
         delegate: Item {
             id: entry
@@ -183,6 +215,8 @@ Item {
                 anchors.topMargin: entry.gap
                 radius: 9
                 color: entry.isCurrent ? Colors.alpha(Colors.primary, 0.2) : (area.containsMouse ? Colors.alpha(Colors.foreground, 0.06) : "transparent")
+                border.width: entry.isCurrent && list.activeFocus ? 2 : 0
+                border.color: Colors.alpha(Colors.primary, 0.8)
 
                 Behavior on color {
                     ColorAnimation {

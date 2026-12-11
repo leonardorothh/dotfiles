@@ -230,6 +230,50 @@ Scope {
                 function scroll(y: int): void {
                     scroller.contentY = Math.max(0, Math.min(y, scroller.contentHeight - scroller.height));
                 }
+                // "Type|row label|own text|where|visible" of what has the
+                // keyboard (Tab tests).
+                function focused(): string {
+                    const item = frame.focused;
+                    if (!item)
+                        return "none";
+                    let row = "", where = "window";
+                    for (let a = item; a; a = a.parent) {
+                        if (!row && (a.label || a.title))
+                            row = a.label || a.title;
+                        if (a === page.item)
+                            where = "page";
+                        if (a === sidebar)
+                            where = "sidebar";
+                    }
+                    const type = String(item).split("(")[0].replace(/_QMLTYPE_\d+|_QML_\d+|QQuick/g, "");
+                    const text = item.text ?? item.current ?? item.placeholder ?? item.icon ?? "";
+                    const at = item.mapToItem(where === "page" ? scroller.contentItem : null, 0, 0);
+                    return [type, row, String(text), where, item.visible && item.width > 0, Math.round(at.x) + "," + Math.round(at.y)].join("|");
+                }
+                // Things on the page a click works on but Tab does not reach.
+                function unreachable(): string {
+                    const out = [];
+                    const stop = i => i.activeFocusOnTab === true;
+                    const walk = item => {
+                        if (!item || !item.visible || item.height <= 0 || item.enabled === false)
+                            return;
+                        const type = String(item).split("(")[0];
+                        if (type.includes("MouseArea") || type.includes("TextInput")) {
+                            const parent = item.parent;
+                            const reached = stop(item) || stop(parent) || (parent.parent && stop(parent.parent)) || Array.from(parent.children).some(stop);
+                            if (!reached) {
+                                let row = "";
+                                for (let a = parent; a && !row; a = a.parent)
+                                    row = a.label || a.title || "";
+                                out.push(type.replace("QQuick", "") + "|" + row + "|" + String(parent).split("(")[0].replace(/_QMLTYPE_\d+|_QML_\d+|QQuick/g, "") + "|" + Math.round(item.width) + "x" + Math.round(item.height));
+                            }
+                        }
+                        for (const child of item.children)
+                            walk(child);
+                    };
+                    walk(page.item);
+                    return out.join("\n");
+                }
                 // Where a label is on the current page, or -1 (search tests).
                 function find(label: string): int {
                     const item = locator.find(label);
@@ -264,6 +308,35 @@ Scope {
                 anchors.fill: parent
                 color: Colors.alpha(Colors.background, Appearance.settings.backgroundOpacity)
                 focus: true
+                // Controls in here take the keyboard (services/TabNav.qml).
+                readonly property bool keyboardNav: true
+
+                // The keyboard is never left on nothing: a field or button that
+                // closes or hides with the focus hands it back to the window,
+                // so Esc, "/" and Tab keep working. Not while the window is in
+                // the background, where the field must keep its focus.
+                function keepFocus() {
+                    if (!Window.active)
+                        return;
+                    // On nothing, on something hidden, or fallen back to the
+                    // window's own root (a hidden field loses it by itself).
+                    let lost = !focused || !focused.visible;
+                    for (let a = frame.parent; a && !lost; a = a.parent)
+                        lost = a === focused;
+                    if (!lost)
+                        return;
+                    // A form that closed: back to what opened it.
+                    if (cameFrom && cameFrom !== focused && cameFrom.visible && cameFrom.enabled)
+                        cameFrom.forceActiveFocus(Qt.TabFocusReason);
+                    else
+                        forceActiveFocus();
+                }
+                Connections {
+                    target: frame.focused
+                    function onVisibleChanged() {
+                        Qt.callLater(frame.keepFocus);
+                    }
+                }
 
                 // Under everything: a click on nothing leaves a text field.
                 MouseArea {
@@ -273,7 +346,17 @@ Scope {
 
                 // What has the keyboard is kept on screen (Tab).
                 readonly property Item focused: Window.activeFocusItem
-                onFocusedChanged: Qt.callLater(revealFocused)
+                // The last two places the keyboard was on the page.
+                property Item stop: null
+                property Item cameFrom: null
+                onFocusedChanged: {
+                    if (focused && focused !== stop && focused !== frame && focused.visible && focused.activeFocusOnTab) {
+                        cameFrom = stop;
+                        stop = focused;
+                    }
+                    Qt.callLater(keepFocus);
+                    Qt.callLater(revealFocused);
+                }
                 function revealFocused() {
                     let item = focused;
                     while (item && item !== page.item)
@@ -288,14 +371,31 @@ Scope {
                         scroller.contentY = Math.min(scroller.contentHeight - scroller.height, y + focused.height + margin - scroller.height);
                 }
 
-                // Tab with the keyboard nowhere yet: the page's first control.
-                Keys.onTabPressed: event => {
-                    const first = page.item?.nextItemInFocusChain(true);
-                    if (first && !(focused?.activeFocusOnTab ?? false))
-                        first.forceActiveFocus(Qt.TabFocusReason);
-                    else
-                        event.accepted = false;
+                // Tab from something that is no Tab stop (nothing yet, a field
+                // left with Esc): on from there if it is on the page, else the
+                // page's first control.
+                function tabOn(forward) {
+                    let from = focused;
+                    while (from && from !== page.item)
+                        from = from.parent;
+                    const start = from ? focused : page.item;
+                    let next = start?.nextItemInFocusChain(forward);
+                    // Past what is inside the start: leaving a field with Esc
+                    // keeps the keyboard on its frame, and Tab must not go
+                    // straight back into it.
+                    for (let n = 0; from && n < 4 && next; n++) {
+                        let inside = next;
+                        while (inside && inside !== start)
+                            inside = inside.parent;
+                        if (!inside)
+                            break;
+                        next = next.nextItemInFocusChain(forward);
+                    }
+                    if (next)
+                        next.forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason);
                 }
+                Keys.onTabPressed: event => (focused?.activeFocusOnTab ?? false) ? event.accepted = false : tabOn(true)
+                Keys.onBacktabPressed: event => (focused?.activeFocusOnTab ?? false) ? event.accepted = false : tabOn(false)
 
                 Keys.onEscapePressed: ShellState.settingsOpen = false
                 Keys.onPressed: event => {
@@ -316,10 +416,11 @@ Scope {
                     sections: root.sections
                     targetOf: root.targetOf
                     current: ShellState.settingsSection
+                    enabled: !BluetoothAgent.showInSettings
                     onOpened: (id, label) => {
                         ShellState.navigateSettings(id);
                         // A search keeps the keyboard, for the next result.
-                        if (sidebar.query === "")
+                        if (sidebar.query === "" && !sidebar.listFocused)
                             frame.forceActiveFocus();
                         locator.seek(label);
                     }
@@ -377,6 +478,7 @@ Scope {
 
                 Flickable {
                     id: scroller
+                    enabled: !BluetoothAgent.showInSettings
                     anchors.top: header.bottom
                     anchors.bottom: parent.bottom
                     anchors.left: divider.right
@@ -730,6 +832,8 @@ Scope {
                     border.width: 1
                     border.color: Colors.alpha(Colors.border, 0.6)
                     opacity: root.draftDirty ? 1 : 0
+                    // Gone, not only see-through: Tab must not reach it.
+                    visible: opacity > 0
 
                     Behavior on anchors.bottomMargin {
                         NumberAnimation {

@@ -9,7 +9,7 @@ Item {
 
     property bool checked: false
     property bool enabled: true
-    property bool tabStop: false
+    property bool tabStop: TabNav.inside(root)
 
     signal toggled
 

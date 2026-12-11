@@ -64,6 +64,7 @@ Column {
 
         TextInput {
             id: input
+            activeFocusOnTab: true
             anchors.fill: parent
             anchors.leftMargin: Appearance.spacing.md
             anchors.rightMargin: Appearance.spacing.md

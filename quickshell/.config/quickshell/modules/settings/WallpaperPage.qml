@@ -270,13 +270,22 @@ Column {
                             }
                         }
 
+                        KeyTarget {
+                            id: thumbKeys
+                            radius: Appearance.rounding.normal
+                            onActivated: if (!Wallpaper.busy)
+                                Wallpaper.apply(cell.filePath, root.target)
+                        }
                         MouseArea {
                             id: area
                             anchors.fill: parent
                             hoverEnabled: true
                             enabled: !Wallpaper.busy
                             cursorShape: cell.isCurrent ? Qt.ArrowCursor : Qt.PointingHandCursor
-                            onClicked: Wallpaper.apply(cell.filePath, root.target)
+                            onClicked: {
+                                thumbKeys.byMouse();
+                                Wallpaper.apply(cell.filePath, root.target);
+                            }
                         }
                     }
                 }
@@ -345,10 +354,18 @@ Column {
                         border.width: Settings.wallpaper.fillColor === modelData ? 2 : 1
                         border.color: Settings.wallpaper.fillColor === modelData ? Colors.primary : Colors.alpha(Colors.border, 0.6)
 
+                        KeyTarget {
+                            id: fillKeys
+                            radius: height / 2
+                            onActivated: root.setFit("fillColor", parent.modelData)
+                        }
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: root.setFit("fillColor", parent.modelData)
+                            onClicked: {
+                                fillKeys.byMouse();
+                                root.setFit("fillColor", parent.modelData);
+                            }
                         }
                     }
                 }

@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.config
 import qs.services
 
@@ -14,6 +15,7 @@ Item {
     property real value: 0
     // Hide the dots when there are more steps than this (dense ranges).
     property int maxDots: 24
+    property bool tabStop: TabNav.inside(root)
 
     signal moved(real value)
     signal committed(real value)
@@ -40,6 +42,35 @@ Item {
     }
 
     implicitHeight: 22
+    activeFocusOnTab: tabStop && enabled
+
+    // Left/Right one step, Home/End the ends.
+    Keys.onPressed: event => {
+        if (!tabStop)
+            return;
+        let v;
+        if (event.key === Qt.Key_Left)
+            v = shown - stepSize;
+        else if (event.key === Qt.Key_Right)
+            v = shown + stepSize;
+        else if (event.key === Qt.Key_Home)
+            v = from;
+        else if (event.key === Qt.Key_End)
+            v = to;
+        else
+            return;
+        event.accepted = true;
+        v = Math.max(from, Math.min(to, v));
+        if (v !== shown) {
+            moved(v);
+            _commit(v);
+        }
+    }
+
+    FocusRing {
+        id: ring
+        radius: height / 2
+    }
 
     function _valueAt(x) {
         const f = Math.max(0, Math.min(1, (x - knob.width / 2) / (width - knob.width)));
@@ -129,6 +160,8 @@ Item {
             }
         }
         onPressed: mouse => {
+            if (root.tabStop)
+                ring.byMouse();
             root._drag = root.shown;
             pick(mouse.x);
         }

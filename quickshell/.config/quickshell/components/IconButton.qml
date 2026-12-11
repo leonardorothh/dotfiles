@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.config
 import qs.services
 
@@ -11,12 +12,26 @@ Item {
     property color color: Colors.foreground
     property bool enabled: true
     property int size: 28
+    property bool tabStop: TabNav.inside(root)
 
     signal clicked
 
     implicitWidth: size
     implicitHeight: size
     opacity: enabled ? 1 : 0.4
+    activeFocusOnTab: tabStop && enabled
+
+    Keys.onPressed: event => {
+        if (tabStop && enabled && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
+            event.accepted = true;
+            clicked();
+        }
+    }
+
+    FocusRing {
+        id: ring
+        radius: height / 2
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -51,6 +66,10 @@ Item {
         hoverEnabled: true
         enabled: root.enabled
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onClicked: {
+            if (root.tabStop)
+                ring.byMouse();
+            root.clicked();
+        }
     }
 }

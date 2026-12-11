@@ -276,6 +276,12 @@ Column {
                     Rectangle {
                         id: place
                         required property var modelData
+                        function pick() {
+                            const chosen = place.modelData;
+                            cityField.text = "";
+                            cityField.unfocus();
+                            Weather.choose(chosen);
+                        }
                         width: parent.width
                         height: 30
                         radius: height / 2
@@ -288,19 +294,16 @@ Column {
                             elide: Text.ElideRight
                             text: place.modelData.label
                         }
+                        KeyTarget {
+                            radius: height / 2
+                            onActivated: place.pick()
+                        }
                         MouseArea {
                             id: hover
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            // choose() empties `places`, which destroys this
-                            // delegate: touch the field before it.
-                            onClicked: {
-                                const chosen = place.modelData;
-                                cityField.text = "";
-                                cityField.unfocus();
-                                Weather.choose(chosen);
-                            }
+                            onClicked: place.pick()
                         }
                     }
                 }

@@ -14,7 +14,7 @@ Rectangle {
     property bool password: false
     property bool valid: true
     property alias inputFocus: input.activeFocus
-    property bool tabStop: false
+    property bool tabStop: TabNav.inside(root)
     property bool _shown: false
 
     signal accepted
@@ -24,8 +24,11 @@ Rectangle {
         input.forceActiveFocus();
     }
 
+    // Leaves the field. The keyboard stays on its frame (not nowhere), so
+    // Esc and Tab keep working from here.
     function unfocus() {
-        input.focus = false;
+        if (input.activeFocus)
+            root.forceActiveFocus();
     }
 
     implicitWidth: 220
@@ -63,6 +66,7 @@ Rectangle {
                 event.accepted = true;
             } else if (event.key === Qt.Key_Escape) {
                 root.canceled();
+                root.unfocus();
                 event.accepted = true;
             }
         }

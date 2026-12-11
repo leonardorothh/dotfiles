@@ -51,11 +51,19 @@ Item {
             }
         }
 
+        KeyTarget {
+            id: cardKeys
+            radius: Appearance.settings.cardRadius
+            onActivated: root.picked(root.shown.variant)
+        }
         MouseArea {
             id: area
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.picked(root.shown.variant)
+            onClicked: {
+                cardKeys.byMouse();
+                root.picked(root.shown.variant);
+            }
         }
     }
 
@@ -108,12 +116,20 @@ Item {
                     color: parent.isSel ? Colors.onAccent : Colors.foregroundMuted
                     font.pixelSize: Appearance.font.size.small - 1
                 }
+                KeyTarget {
+                    id: chipKeys
+                    radius: height / 2
+                    onActivated: root.picked(parent.modelData.variant)
+                }
                 MouseArea {
                     id: chipArea
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.picked(parent.modelData.variant)
+                    onClicked: {
+                        chipKeys.byMouse();
+                        root.picked(parent.modelData.variant);
+                    }
                 }
             }
         }

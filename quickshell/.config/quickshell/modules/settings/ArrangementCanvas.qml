@@ -115,13 +115,20 @@ Item {
                 }
             }
 
+            KeyTarget {
+                id: boxKeys
+                onActivated: root.picked(box.modelData.id)
+            }
             MouseArea {
                 id: drag
                 anchors.fill: parent
                 cursorShape: root.rects.length > 1 ? Qt.SizeAllCursor : Qt.PointingHandCursor
                 drag.target: root.rects.length > 1 ? box : null
                 drag.threshold: 4
-                onPressed: root.picked(box.modelData.id)
+                onPressed: {
+                    boxKeys.byMouse();
+                    root.picked(box.modelData.id);
+                }
                 onReleased: {
                     if (drag.drag.active || box.x !== root.offX + (box.modelData.x - root.minX) * root.k)
                         root._drop(box.index, box);

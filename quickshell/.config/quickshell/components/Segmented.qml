@@ -10,7 +10,7 @@ Rectangle {
 
     property var options: []
     property string current: ""
-    property bool tabStop: false
+    property bool tabStop: TabNav.inside(root)
 
     signal selected(string value)
 

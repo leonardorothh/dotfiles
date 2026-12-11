@@ -24,8 +24,10 @@ Rectangle {
 
     Connections {
         target: root.control
-        function onActiveFocusChanged() {
-            if (!root.control.activeFocus)
+        // `focus`, not activeFocus: switching windows and back keeps it, so
+        // a clicked control does not grow a ring on return.
+        function onFocusChanged() {
+            if (!root.control.focus)
                 root._mouse = false;
         }
     }
