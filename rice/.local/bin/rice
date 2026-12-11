@@ -1,0 +1,165 @@
+#!/bin/bash
+# One command for the Atol shell. Questions answer in JSON where there is
+# something to read; actions go to the running shell (qs ipc call) or to the
+# same helper scripts the shell uses.
+shell=${XDG_CONFIG_HOME:-$HOME/.config}/quickshell
+scripts=$shell/scripts
+
+usage() {
+    cat <<'EOF'
+usage: rice <command>
+
+  network status|list            state and networks in range (JSON)
+  network connect <ssid>         asks for the password in the terminal
+  network disconnect|forget <name>|on|off
+  bluetooth status               adapter and devices (JSON)
+  bluetooth scan on|off
+  display list|popup             screens (JSON), or the display mode popup
+  theme list|current|toggle|set <name> [variant]
+  wallpaper <picture>
+  capture shot|record|screen     the capture tool
+  capture text|qr|color          read the screen
+  reminder <minutes> [message] | list | clear
+  speedtest net|disk             run it and print the result (JSON)
+  webapp add <name> <url> [icon] | remove <name> | list
+  transcode <file> jpg|png|mp4|gif [size]
+  restore <area> | undo <area>   settings back to defaults (and back again)
+  settings [section]             open Settings
+  keys                           keyboard shortcuts on screen
+  lock | suspend
+  reload                         Hyprland config
+  restart                        the shell
+  ipc <target> <function> [args] anything else the shell offers
+EOF
+}
+
+die() {
+    echo "rice: $1" >&2
+    exit "${2:-1}"
+}
+ipc() {
+    command -v qs >/dev/null 2>&1 || die "quickshell is not installed" 3
+    qs ipc call "$@"
+}
+need() { [[ $# -gt 0 && -n $1 ]] || die "missing argument (see rice help)" 2; }
+
+# Runs a speed test through the shell and waits for it.
+wait_for() { # target function
+    ipc "$1" "$2" start >/dev/null || return 1
+    local state phase
+    for _ in $(seq 120); do
+        sleep 1
+        state=$(ipc "$1" "$2" status) || return 1
+        phase=$(jq -r .phase <<<"$state")
+        [[ $phase == done || $phase == error ]] && break
+    done
+    echo "$state"
+    [[ $phase == done ]]
+}
+
+command=${1:-help}
+shift 2>/dev/null
+case $command in
+help | -h | --help) usage ;;
+network)
+    case ${1:-status} in
+    status) ipc network info | jq '{wifiEnabled, current, ethernet, vpnActive, portal}' ;;
+    list) ipc network info | jq .networks ;;
+    connect)
+        need "${2:-}"
+        # --ask: the password never goes on a command line.
+        exec nmcli --ask device wifi connect "$2"
+        ;;
+    disconnect) ipc network disconnect ;;
+    forget)
+        need "${2:-}"
+        ipc network forget "$2"
+        ;;
+    on | off) exec nmcli radio wifi "$1" ;;
+    *) die "unknown network command: $1" 2 ;;
+    esac
+    ;;
+bluetooth)
+    case ${1:-status} in
+    status) ipc bluetooth info | jq . ;;
+    scan)
+        need "${2:-}"
+        ipc bluetooth scan "$2"
+        ;;
+    *) die "unknown bluetooth command: $1" 2 ;;
+    esac
+    ;;
+display)
+    case ${1:-list} in
+    list) hyprctl monitors all -j | jq '[.[] | {name, description, width, height, refreshRate, scale, x, y, disabled, mirrorOf}]' ;;
+    popup) ipc displays popup ;;
+    *) die "unknown display command: $1" 2 ;;
+    esac
+    ;;
+theme)
+    case ${1:-current} in
+    list) ipc theme list ;;
+    current) ipc theme current ;;
+    toggle) ipc theme toggleMode ;;
+    set)
+        need "${2:-}"
+        ipc theme set "$2" "${3:-}"
+        ;;
+    *) die "unknown theme command: $1" 2 ;;
+    esac
+    ;;
+wallpaper)
+    need "${1:-}"
+    [[ -f $1 ]] || die "no such picture: $1"
+    ipc wallpaper set "$(realpath -- "$1")"
+    ;;
+capture)
+    case ${1:-shot} in
+    shot) ipc capture open shot region ;;
+    record) ipc capture record ;;
+    screen) ipc capture screen ;;
+    text | qr) exec bash "$scripts/capture-extract.sh" "$1" ;;
+    color) exec hyprpicker -a ;;
+    *) die "unknown capture command: $1" 2 ;;
+    esac
+    ;;
+reminder)
+    need "${1:-}"
+    exec bash "$scripts/reminder.sh" "$@"
+    ;;
+speedtest)
+    case ${1:-} in
+    net) wait_for network speedtest ;;
+    disk) wait_for disk speedtest ;;
+    *) die "rice speedtest net|disk" 2 ;;
+    esac
+    ;;
+webapp) exec bash "$scripts/webapp.sh" "$@" ;;
+transcode)
+    need "${1:-}"
+    exec bash "$scripts/transcode.sh" "$@"
+    ;;
+restore | undo)
+    need "${1:-}"
+    if [[ $command == undo ]]; then
+        bash "$scripts/restore-defaults.sh" undo "$1"
+    else
+        bash "$scripts/restore-defaults.sh" "$1"
+    fi
+    code=$?
+    ((code == 3)) && die "nothing to $command in $1" 3
+    ((code == 0)) || exit "$code"
+    # Hyprland reads its own areas on a reload.
+    case $1 in hyprland | input | shortcuts | displays) hyprctl reload >/dev/null ;; esac
+    ;;
+settings)
+    if [[ -n ${1:-} ]]; then ipc settings open "$1"; else ipc settings toggle; fi
+    ;;
+keys) ipc keys toggle ;;
+lock) ipc lock lock ;;
+suspend) exec systemctl suspend ;;
+reload) exec hyprctl reload ;;
+restart) exec "$scripts/restart-shell.sh" ;;
+ipc) ipc "$@" ;;
+*) die "unknown command: $command (see rice help)" 2 ;;
+esac
