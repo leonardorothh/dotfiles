@@ -10,7 +10,8 @@ fail=0
 check() { if "${@:2}"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
 has() { grep -qxF -- "$2" "$1"; }
 
-mkdir -p "$tmp/bin" "$tmp/gs" "$tmp/repo" "$tmp/cfg"/{gtk-3.0,gtk-4.0,qt5ct,qt6ct}
+mkdir -p "$tmp/bin" "$tmp/gs" "$tmp/repo" "$tmp/cfg"/{gtk-3.0,gtk-4.0,qt5ct,qt6ct,kitty}
+: >"$tmp/cfg/kitty/kitty.conf"
 cat >"$tmp/bin/gsettings" <<'SH'
 #!/usr/bin/env bash
 if [[ $1 == get ]]; then cat "$GS_DIR/$3" 2>/dev/null || echo "''"
@@ -40,6 +41,7 @@ check "qt5 fixed" has "$tmp/cfg/qt5ct/qt5ct.conf" 'fixed="JetBrainsMono Nerd Fon
 check "qt6 general" has "$tmp/cfg/qt6ct/qt6ct.conf" 'general="SF Pro Text,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"'
 check "qt6 fixed" has "$tmp/cfg/qt6ct/qt6ct.conf" 'fixed="JetBrainsMono Nerd Font Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"'
 check "other section untouched" has "$tmp/cfg/qt6ct/qt6ct.conf" "general=keep"
+check "kitty size follows" has "$tmp/cfg/kitty/font-size.conf" "font_size 12.0"
 
 snapshot() { cat "$tmp/cfg"/*/*.{ini,conf} "$tmp/gs/log"; stat -L -c %y "$tmp/cfg"/*/*.{ini,conf}; }
 before=$(snapshot)

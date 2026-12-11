@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Applies the UI font to GTK and Qt applications.
+# Applies the UI font to GTK and Qt applications, and its size to kitty.
 #
 #   apply-fonts.sh <family> <size-px>
 #
@@ -8,6 +8,8 @@
 #   monospace-font-name.
 # - gtk-3.0/gtk-4.0 settings.ini gtk-font-name.
 # - qt5ct/qt6ct [Fonts] general (UI family) and fixed (monospace), Regular.
+# - kitty/font-size.conf (generated, included by kitty.conf): the terminal
+#   follows the UI text size, 13 px in the shell being 12 pt there.
 # Idempotent: only rewrites what differs. Missing files are skipped.
 
 set -u
@@ -74,5 +76,17 @@ for v in 5 6; do
     set_key "$file" Fonts general "\"$family,$pt,$rest\"" || status=1
     set_key "$file" Fonts fixed "\"$mono,$pt,$rest\"" || status=1
 done
+
+if [[ -f $cfg/kitty/kitty.conf ]]; then
+    wanted="font_size $((size > 7 ? size - 1 : 6)).0"
+    if [[ ! -f $cfg/kitty/font-size.conf || $(<"$cfg/kitty/font-size.conf") != "$wanted" ]]; then
+        if printf '%s\n' "$wanted" >"$cfg/kitty/font-size.conf"; then
+            # Running terminals re-read their config (not from a test dir).
+            [[ $cfg == "$HOME/.config" ]] && pkill -USR1 -x -u "$(id -u)" kitty
+        else
+            status=1
+        fi
+    fi
+fi
 
 exit $status
