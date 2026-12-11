@@ -494,3 +494,43 @@ Analysis in `omarchy-analysis/` (quattro branch). Branch `feat/omarchy-parity`.
 
 Not seen on screen yet: the translated weekdays, notification labels and age, the cleared and the translated network
 errors, the band selector after a wrong password, and the polkit warning notification.
+
+## Greeter (2026-12-10)
+Branch `feat/greeter`. Design and architecture: `design/references/greeter/brief.md`.
+
+- `greeter.qml` + `modules/greeter/`: the lock screen's layout with user list, session list and keyboard layout.
+- `services/GreeterSync.qml` exports the look to `/var/cache/atol-greeter/<user>` (`qs ipc call greeter sync`).
+- `tools/install-greeter.sh` (`--enable`, `--disable`, `--stage <dir>`), `tools/greeter/` (session, Hyprland
+  config, greetd config, preview, fake greetd).
+- Verified: tests (`greeter_*`, full suite 75/75), preview window, staged copy in a nested Hyprland.
+- Installed and enabled on this machine (2026-12-10).
+- Next: first real boot, run by the user. Check: password field focused, wrong password, session starts
+  with the usual environment, keyboard layout, suspend/restart/shutdown buttons.
+- Verified by the user (2026-12-10): login as a second account into GNOME, then back to their own Hyprland
+  session.
+- Not verified: the greeter on several monitors.
+- If the boot fails: `Ctrl+Alt+F2`, then `sudo sh ~/dotfiles/tools/install-greeter.sh --disable`. Logs of the
+  last run: `/var/lib/atol-greeter/{hyprland,qs}.log`; of a hung one: `sudo ls /run/user/$(id -u greeter)/`.
+
+### Password pill and opening padlock (2026-12-10)
+The lock screen and the greeter no longer open a password card: the island stays a pill, the name gives way to the
+password field, and after a right password the padlock opens before the screen leaves
+(`modules/lock/IdentityPill.qml`, `components/LockGlyph.qml`, `Appearance.anim.unlock`).
+
+- Verified: preview window screenshots of both screens, `lock_logic_test`, `greeter_auth_test`,
+  `greeter_data_test`.
+- The first real boot of the greeter worked (confirmed by the user, with the old card layout).
+- Next: the user reboots to test. The greeter shows the new layout only after `sudo sh tools/install-greeter.sh`
+  (the installed copy was still the old one when this was written).
+- Check: greeter and `SUPER+L` with a wrong and a right password, the padlock animation and its speed.
+- Not verified: the real unlock of the session lock. If it sticks: `Ctrl+Alt+F3`, log in,
+  `WAYLAND_DISPLAY=wayland-1 qs -d`, then type the password again.
+
+## Plymouth theme (2026-12-10)
+Decisions: `design/references/plymouth/brief.md`.
+
+- White Atol symbol on black with the ring orbiting in 3D; Pac-Man eating dots in a loop, backwards at shutdown.
+- `tools/gen-plymouth.py` writes the images; `assets/plymouth/atol/atol.script` animates them.
+- `tools/install-plymouth.sh` now installs `atol` by default and swaps the UKI splash for the logo.
+- Verified: rendered frames, simulated preview, `sh -n` on the installer.
+- Not verified: the Plymouth script itself, which only runs at boot, and the password and question prompts.
