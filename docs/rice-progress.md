@@ -477,3 +477,20 @@ Analysis in `omarchy-analysis/` (quattro branch). Branch `feat/omarchy-parity`.
   `services/ScreensaverEffects.js`, picked at random as on omarchy.org/screensaver.
 - On by default after 2.5 minutes idle (Omarchy's 150 s); lock stays at 5.
 - Verified by the user (2026-12-10): it starts on its own by idle time.
+
+## Fixes after the parity session (2026-12-10)
+- Network page: current connection and quality cards stay while connecting (checked by the user on video); the missing
+  gateway is looked up every second; a failure is cleared when the page leaves the screen; "network could not be
+  found" is translated; the band selector keeps its place after a failed attempt.
+- Updates: the terminal run calls `pacman -Syu` before `yay -Sua`, so an unreachable AUR no longer skips the
+  repositories.
+- Translations: notification age "now", weekday initials, and the shell's own app names in notification groups.
+- Tests: `qs_harness.sh` cuts the copied shell off from Hyprland and D-Bus. Before, `run-all.sh` turned blur and
+  shadows off in the live session.
+- Polkit: after a crash restart the shell can fail to register as agent, and every `pkexec` then waits forever
+  (seen as an SSH switch stuck grey). It now notifies; a clean restart fixes it (SSH off confirmed by the user).
+- Crashes on QML reload and on `qs kill`: quickshell 0.3.2 is built against Qt 6.12.0, the system has 6.12.1.
+  Waiting for the rebuilt package from `extra`.
+
+Not seen on screen yet: the translated weekdays, notification labels and age, the cleared and the translated network
+errors, the band selector after a wrong password, and the polkit warning notification.
