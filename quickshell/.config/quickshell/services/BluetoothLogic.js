@@ -35,3 +35,30 @@ function sinkFor(nodes, address) {
 function arrived(before, now) {
     return now.filter(address => !before.includes(address));
 }
+
+// Rows of "Other devices". Devices announcing the same name (several earbuds,
+// or one device over classic and LE) fold into one expandable row; every
+// address stays selectable. A group opens by itself while one of its devices
+// is pairing or has an error to show. `devices` are {address, name, pairing}.
+function discoveryRows(devices, open, errorAddress) {
+    const groups = new Map();
+    for (const d of devices) {
+        if (!groups.has(d.name))
+            groups.set(d.name, []);
+        groups.get(d.name).push(d);
+    }
+    const rows = [];
+    groups.forEach((members, name) => {
+        if (members.length === 1) {
+            rows.push({ key: members[0].address, address: members[0].address, nested: false });
+            return;
+        }
+        const forced = members.some(d => d.pairing || d.address === errorAddress);
+        const expanded = forced || !!(open ?? {})[name];
+        rows.push({ key: "group:" + name, group: name, count: members.length, expanded: expanded });
+        if (expanded)
+            for (const d of members)
+                rows.push({ key: d.address, address: d.address, nested: true });
+    });
+    return rows;
+}

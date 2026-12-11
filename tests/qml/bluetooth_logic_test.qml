@@ -38,6 +38,15 @@ Item {
         check("new ones", B.arrived(["a"], ["a", "b"]), ["b"]);
         check("one left", B.arrived(["a", "b"], ["b"]), []);
 
+        const dev = (address, name, pairing) => ({ address: address, name: name, pairing: !!pairing });
+        const buds = [dev("01", "Buds"), dev("02", "Buds"), dev("03", "Mouse")];
+        check("same name folds", B.discoveryRows(buds, {}, "").map(r => r.key), ["group:Buds", "03"]);
+        check("group count", B.discoveryRows(buds, {}, "")[0].count, 2);
+        check("open group lists members", B.discoveryRows(buds, { Buds: true }, "").map(r => r.key), ["group:Buds", "01", "02", "03"]);
+        check("members are nested", B.discoveryRows(buds, { Buds: true }, "")[1].nested, true);
+        check("pairing opens the group", B.discoveryRows([dev("01", "Buds"), dev("02", "Buds", true)], {}, "").length, 3);
+        check("an error opens the group", B.discoveryRows(buds, {}, "02")[0].expanded, true);
+
         console.log(failures ? failures + " FAILED" : "ALL PASS");
         Qt.exit(failures ? 1 : 0);
     }

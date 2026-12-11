@@ -1,8 +1,10 @@
 import QtQuick
+import Quickshell
 import Quickshell.Bluetooth
 import qs.components
 import qs.config
 import qs.services
+import "../../services/BluetoothLogic.js" as Logic
 
 // Settings > Bluetooth. Adapter power and name, paired devices (connect,
 // disconnect, battery, and a fold-out with rename, trusted, block, remove)
@@ -25,6 +27,19 @@ Column {
     // Row of a paired device that folds open with the less used actions.
     property string openDevice: ""     // address of the folded-open row
     property string confirmRemove: ""  // address waiting for "Remove?"
+
+    // Found devices, same names folded together.
+    property var openGroups: ({})
+    readonly property var foundRows: Logic.discoveryRows(BluetoothStatus.others.map(d => ({
+                    address: d.address,
+                    name: BluetoothStatus.displayName(d),
+                    pairing: d.pairing
+                })), openGroups, BluetoothStatus.lastErrorDevice)
+    function toggleGroup(name) {
+        const next = Object.assign({}, openGroups);
+        next[name] = !next[name];
+        openGroups = next;
+    }
 
     // Inline text field (rename): Enter commits, Esc cancels.
     component NameField: Rectangle {
@@ -258,21 +273,45 @@ Column {
         visible: BluetoothStatus.enabled
 
         Repeater {
-            model: BluetoothStatus.others
+            // Matched by key: a new advertisement keeps the delegates.
+            model: ScriptModel {
+                values: root.foundRows
+                objectProp: "key"
+            }
 
             SettingRow {
                 id: otherRow
                 required property var modelData
-                readonly property var dev: modelData
-                readonly property bool hasError: BluetoothStatus.lastErrorDevice === dev.address && BluetoothStatus.lastError !== ""
+                readonly property var row: root.foundRows.find(r => r.key === modelData.key) ?? modelData
+                readonly property bool isGroup: row.group !== undefined
+                readonly property var dev: isGroup ? null : BluetoothStatus.others.find(d => d.address === row.address) ?? null
+                readonly property bool hasError: dev !== null && BluetoothStatus.lastErrorDevice === dev.address && BluetoothStatus.lastError !== ""
 
-                icon: BluetoothStatus.deviceIcon(dev)
-                label: BluetoothStatus.displayName(dev)
-                description: dev.pairing ? I18n.tr("Pairing...") : (hasError ? BluetoothStatus.lastError : "")
-                control: PillButton {
-                    text: otherRow.dev.pairing ? I18n.tr("Cancel") : I18n.tr("Pair")
-                    highlighted: !otherRow.dev.pairing
-                    onClicked: otherRow.dev.pairing ? BluetoothStatus.cancelPair(otherRow.dev) : BluetoothStatus.pair(otherRow.dev)
+                icon: isGroup ? "\u{f00af}" : BluetoothStatus.deviceIcon(dev) // bluetooth
+                iconColor: row.nested ? Colors.foregroundMuted : Colors.foreground
+                label: isGroup ? row.group : BluetoothStatus.displayName(dev)
+                description: {
+                    if (isGroup)
+                        return I18n.tr("%1 devices with this name").arg(row.count);
+                    if (dev?.pairing)
+                        return I18n.tr("Pairing...");
+                    if (hasError)
+                        return BluetoothStatus.lastError;
+                    // Same name: the address tells them apart.
+                    return row.nested ? row.address : "";
+                }
+                control: Row {
+                    IconButton {
+                        visible: otherRow.isGroup
+                        icon: otherRow.row.expanded ? "\u{f0143}" : "\u{f0140}" // chevron-up / chevron-down
+                        onClicked: root.toggleGroup(otherRow.row.group)
+                    }
+                    PillButton {
+                        visible: !otherRow.isGroup
+                        text: otherRow.dev?.pairing ? I18n.tr("Cancel") : I18n.tr("Pair")
+                        highlighted: !otherRow.dev?.pairing
+                        onClicked: otherRow.dev.pairing ? BluetoothStatus.cancelPair(otherRow.dev) : BluetoothStatus.pair(otherRow.dev)
+                    }
                 }
             }
         }
