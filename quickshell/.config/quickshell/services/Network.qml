@@ -576,6 +576,13 @@ Singleton {
     property string needsPassword: ""   // SSID whose password field is open
     property string needsEnterprise: "" // SSID whose Enterprise form is open
 
+    // The Network page left the screen: a failure already read is not shown again.
+    function clearError() {
+        lastError = { text: "", ssid: "" };
+        needsPassword = "";
+        needsEnterprise = "";
+    }
+
     function _start(ssidName) {
         lastError = { text: "", ssid: "" };
         needsPassword = "";
@@ -609,7 +616,7 @@ Singleton {
                 needsEnterprise = ssidName;
             else
                 needsPassword = ssidName;
-        } else if (/No network with SSID/i.test(e)) {
+        } else if (/No network with SSID|network could not be found/i.test(e)) {
             text = I18n.tr("Network not found");
         } else {
             const m = e.match(/Error:\s*(.*)/);

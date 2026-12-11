@@ -36,6 +36,7 @@ Column {
     // so the held height is not left blank.
     property bool heldCurrent: false
     property bool heldQuality: false
+    property string heldUuid: "" // keeps the band selector, and so the height
 
     // Released later: a failed attempt reopens its form right after.
     onEngagedChanged: engaged ? holding = true : Qt.callLater(release)
@@ -52,6 +53,7 @@ Column {
             heldHeight = above.implicitHeight;
             heldCurrent = Network.activeWifi !== null;
             heldQuality = NetQuality.ifname !== "";
+            heldUuid = currentSaved?.uuid ?? "";
             scanTime.stop();
             scanning = false;
         } else {
@@ -88,7 +90,10 @@ Column {
         if (wanted)
             rescan();
     }
-    Component.onDestruction: Network.scan(false, root)
+    Component.onDestruction: {
+        Network.scan(false, root);
+        Network.clearError();
+    }
 
     Timer {
         id: scanTime
@@ -166,7 +171,12 @@ Column {
             root.readLocks();
         }
     }
-    onShownChanged: readLocks()
+    onShownChanged: {
+        if (shown)
+            readLocks();
+        else
+            Network.clearError();
+    }
     // On screen: secrets are read and probes run only then.
     readonly property bool shown: visible && ShellState.settingsOpen
 
@@ -238,10 +248,12 @@ Column {
                         width: parent.width
                         // A sized Loader sizes its item: read the implicit height.
                         height: item?.offered ? item.implicitHeight : 0
-                        active: root.shown && root.currentSaved !== null
+                        readonly property string uuid: root.currentSaved?.uuid ?? (root.holding && !currentRow.linked ? root.heldUuid : "")
+                        active: root.shown && uuid !== ""
+                        enabled: currentRow.linked
                         sourceComponent: BandSelector {
-                            uuid: root.currentSaved?.uuid ?? ""
-                            ssid: Network.ssid
+                            uuid: bandLoader.uuid
+                            ssid: currentRow.linked ? Network.ssid : root.listSsid
                         }
                     }
 
