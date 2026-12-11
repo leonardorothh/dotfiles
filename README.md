@@ -36,8 +36,29 @@ To run `docker` without `sudo`, add your user to the `docker` group and log in a
 `sudo usermod -aG docker $USER`. Members of that group have root access. Ports published by
 containers are not filtered by `ufw`.
 
+The terminal settings are for fish. To make it your login shell: `chsh -s /usr/bin/fish`.
+
 `packages/optional.txt` lists what each extra feature needs. `tools/system-tweaks.sh` shows
 (and, with `--apply`, makes) a few optional changes under `/etc`.
+
+## Terminal kit
+
+`packages/cli.txt` comes with the system, along with fish, starship and btop. The tools use the
+terminal's 16 colors, so they follow the wallpaper and theme.
+
+| Area | What you get |
+|---|---|
+| Terminal | kitty: `Ctrl+Shift+Enter` splits, `Ctrl+Shift+T` opens a tab, `Alt+1`..`9` switches tabs |
+| Shell | fish with a starship prompt, git abbreviations (`gs`, `ga`, `gc`) and `up` to update |
+| Navigation | `cd` learns your folders (zoxide). `Ctrl+R` history, `Ctrl+T` files, `Alt+C` folders (fzf) |
+| Files | `ls` is eza, `cat` is bat, search with `fd` and `rg` |
+| Help and disk | `man` in color, short examples with `tldr`, disk usage with `dua i` |
+| Sessions | tmux with prefix `Ctrl+Space` (`Ctrl+B` also works). `t` attaches to the main session |
+| Git and containers | lazygit (`lg`), GitHub CLI (`gh`), Docker and lazydocker |
+| Editor | Neovim, small config. Leader is `Space`; press it and wait to see the keys |
+
+Neovim downloads its two plugins on the first start. Its language servers are optional: each one
+turns on when installed (see `packages/optional.txt`).
 
 ## Layout
 

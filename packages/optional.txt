@@ -15,11 +15,12 @@ flatpak                 # Flatpak updates
 yay                     # AUR updates (from the AUR itself)
 lm_sensors              # extra temperature sensors
 fastfetch               # system information on the System page and in the terminal
-mpv                     # video
+zenity                  # file picker for wallpapers, ufw profiles and VPN files
 timeshift               # snapshot before an update
 wireless-regdb          # correct Wi-Fi channels and power for the country
 brave-origin-bin        # (AUR) alternative default browser
 greetd                  # Atol login screen (tools/install-greeter.sh)
+plymouth                # Atol boot splash (tools/install-plymouth.sh)
 lua-language-server     # Neovim: Lua language server
 bash-language-server    # Neovim: Bash
 pyright                 # Neovim: Python

@@ -18,6 +18,9 @@ tealdeer
 # Disk
 dua-cli
 
+# Archives
+unzip
+
 # Sessions
 tmux
 

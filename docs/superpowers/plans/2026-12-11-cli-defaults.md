@@ -27,6 +27,17 @@ Goal: define the CLI tools Atol Shell ships by default and configure them one at
 | 11 | Close | Package lists, README, test on a clean environment. |
 | 12 | Open questions (later) | Review every recommendation below with the user: skipped tools, tobi-try, mise, github-cli, AI agents, docker, development toolchain, script utilities. |
 
+## Progress (2026-12-11)
+
+- Steps 1 to 8 and 10: done and committed. Step 9: dropped.
+- Step 11, package lists and README: done. `playerctl` and the default viewers
+  (`loupe`, `papers`, `mousepad`, `mpv`) are now in `core.txt`, `unzip` in `cli.txt`.
+- Step 11, clean environment test: pending. Plan: an Arch Docker container, install `core.txt`
+  and `cli.txt`, stow as a new user, open fish, Neovim and tmux. Graphical parts are not covered.
+- Step 12: pending.
+- Open: the default browser (`brave-origin-bin`, AUR) is not installed by `core.txt`; only
+  Firefox is. Leave it to the future installer.
+
 ## Recommendations (pending approval, step 12)
 
 | Item | Recommendation | Reason |
@@ -43,7 +54,7 @@ Goal: define the CLI tools Atol Shell ships by default and configure them one at
 | usage, clang, llvm, ruby | skip | Omarchy's own development needs. |
 | rust | skip | Already handled by rustup on this machine. |
 | jq, imagemagick, grim, slurp, wl-clipboard, brightnessctl | done | Already in `core.txt`. |
-| playerctl | add to a package list | Used by the Hyprland bindings but listed nowhere. |
+| playerctl | done | Added to `core.txt` in step 11. |
 | pamixer | skip | The shell uses wpctl. |
 | gum, socat, expac, inxi, xmlstarlet | skip | No Atol script uses them. |
-| unzip, whois, inetutils | unzip default, others skip | unzip is expected everywhere. |
+| unzip, whois, inetutils | unzip done, others skip | unzip is in `cli.txt`. |

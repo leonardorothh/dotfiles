@@ -45,6 +45,7 @@ upower
 power-profiles-daemon
 brightnessctl
 hyprsunset
+playerctl
 
 # Tools the shell calls
 curl
@@ -66,3 +67,7 @@ btop
 kitty
 nautilus
 firefox
+loupe
+papers
+mpv
+mousepad
