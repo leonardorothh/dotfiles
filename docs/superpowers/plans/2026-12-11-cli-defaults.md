@@ -22,7 +22,7 @@ Goal: define the CLI tools Atol Shell ships by default and configure them one at
 | 6 | Monitoring and disk | btop (review only, already themed), dua-cli instead of dust. |
 | 7 | Git and containers | lazygit, github-cli, lazydocker. |
 | 8 | tmux | Config, bindings consistent with kitty. |
-| 9 | cliamp | Install from the AUR and configure. Omarchy's repository has no cliamp config file. |
+| 9 | cliamp | Dropped: not shipped, to avoid bloat. |
 | 10 | Neovim | Separate plan. |
 | 11 | Close | Package lists, README, test on a clean environment. |
 | 12 | Open questions (later) | Review every recommendation below with the user: skipped tools, tobi-try, mise, github-cli, AI agents, docker, development toolchain, script utilities. |
