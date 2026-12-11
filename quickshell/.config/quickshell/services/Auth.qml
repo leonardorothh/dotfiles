@@ -96,6 +96,15 @@ Singleton {
         onFlowChanged: root._advance()
     }
 
+    // Without the registration every pkexec waits for a prompt that never
+    // comes (seen after Quickshell restarted itself from a crash).
+    Timer {
+        interval: 5000
+        running: true
+        onTriggered: if (!agent.isRegistered)
+            Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "Atol", I18n.tr("Password prompts are unavailable"), I18n.tr("Log out and in again to change system settings.")])
+    }
+
     // The shown flow: errors and completion.
     Connections {
         target: root.kind === "polkit" ? root.flow : null
