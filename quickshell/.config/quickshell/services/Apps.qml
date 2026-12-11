@@ -21,7 +21,13 @@ Singleton {
         u[entry.id] = (u[entry.id] ?? 0) + 1;
         usage = u;
         usageFile.setText(JSON.stringify(u));
-        entry.execute();
+        // Not entry.execute(): the shell's own environment keeps the cursor it
+        // started with, so a later change has to be passed on.
+        Quickshell.execDetached({
+            command: entry.command,
+            workingDirectory: entry.workingDirectory,
+            environment: Look.cursorEnvironment
+        });
     }
 
     // Match score of `query` (lowercase) in `text`, or -1 when it does not

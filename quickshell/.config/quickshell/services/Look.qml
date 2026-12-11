@@ -241,6 +241,14 @@ Singleton {
     }
 
     // Cursor: Hyprland now, GTK/gsettings for apps (scripts/apply-cursor.sh).
+    // For programs the shell starts.
+    readonly property var cursorEnvironment: activeCursorTheme === "" ? ({}) : ({
+            XCURSOR_THEME: activeCursorTheme,
+            XCURSOR_SIZE: String(cursorSize),
+            HYPRCURSOR_THEME: activeCursorTheme,
+            HYPRCURSOR_SIZE: String(cursorSize)
+        })
+
     readonly property string _cursorState: activeCursorTheme + "/" + cursorSize
     on_CursorStateChanged: cursorTimer.restart()
 

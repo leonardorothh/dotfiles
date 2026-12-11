@@ -5,6 +5,7 @@
 #
 # - Hyprland: `hyprctl setcursor` (live; at start Hyprland reads the saved
 #   values from ~/.config/rice/settings/appearance.json, see hypr lua/lib/settings.lua).
+#   Its environment is updated too, for apps it starts later.
 # - gsettings cursor-theme / cursor-size (GTK on Wayland, libadwaita).
 # - gtk-3.0/gtk-4.0 settings.ini (apps that read the file, on next start).
 # Idempotent: only rewrites what differs.
@@ -18,6 +19,16 @@ exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rice-appconf.lock"
 flock 9
 
 hyprctl setcursor "$theme" "$size" >/dev/null
+
+# Apps started by a keybind inherit Hyprland's environment, which is otherwise
+# only refreshed on reload. The name goes into Lua code, so check it first.
+if [[ $theme =~ ^[A-Za-z0-9\ ._+-]+$ ]]; then
+    lua=
+    for prefix in XCURSOR HYPRCURSOR; do
+        lua+="hl.env('${prefix}_THEME', '$theme') hl.env('${prefix}_SIZE', '$size') "
+    done
+    hyprctl eval "$lua" >/dev/null
+fi
 
 gs() {
     [[ $(gsettings get org.gnome.desktop.interface "$1") == "$2" ]] ||
