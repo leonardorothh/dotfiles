@@ -24,6 +24,14 @@ notify() { notify-send -a "System update" -h boolean:x-atol-show-summary:true "$
 has() { command -v "$1" >/dev/null; }
 safety() { sh "$dir/update-safety.sh" "$@" 9>&-; }
 
+# A Timeshift snapshot, when Timeshift is set up. sudo runs from this shell, not
+# from a helper script: without a terminal it remembers the password per parent
+# process, and pacman would ask for it again.
+snapshot() {
+    safety timeshift || return 0
+    SUDO_ASKPASS="$dir/askpass.sh" sudo -A timeshift --create --scripted --comments "Before a system update" 9>&-
+}
+
 # Fails, with a notification, when a build for the next boot reported errors.
 boot_ok() {
     broken=$(safety boot "$mark") && return 0
@@ -70,7 +78,7 @@ case $1 in
         # The shell only watches the lock once it knows about the run.
         qs ipc call updates probe 9>&-
         safety backup >/dev/null
-        if ! safety snapshot; then
+        if ! snapshot; then
             _t "No snapshot before this update"; echo
         fi
         mark=$(safety mark)
@@ -105,7 +113,7 @@ if ! safety space; then
 fi
 notify "$(_t "Update started")"
 safety backup >>"$log" 2>&1 || echo "backup of the package lists failed" >>"$log"
-if ! safety snapshot >>"$log" 2>&1; then
+if ! snapshot >>"$log" 2>&1; then
     notify -u critical "$(_t "No snapshot before this update")" "$(_t "Details in %1" "$log")"
 fi
 

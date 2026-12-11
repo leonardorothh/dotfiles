@@ -17,7 +17,7 @@ setup() {
     rm -rf "$dir/bin" "$dir/run" "$dir/cache" "$dir/calls" "$dir/pacman.log"
     bin=$dir/bin
     mkdir -p "$bin" "$dir/run" "$dir/cache"
-    for tool in sh env cat rm sleep grep mkdir dirname flock setsid timeout wc tail sed; do
+    for tool in sh env cat rm sleep grep mkdir dirname flock setsid timeout wc tail sed sort; do
         ln -s "$(command -v "$tool")" "$bin/$tool"
     done
     stub sudo 'exit ${SUDO_EXIT:-0}'
@@ -31,7 +31,7 @@ stub() {
     printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\n%s\n' "$1" "$dir" "$2" > "$bin/$1"
     chmod +x "$bin/$1"
 }
-run() { env -i PATH="$bin" XDG_RUNTIME_DIR="$dir/run" XDG_CACHE_HOME="$dir/cache" ATOL_PACMAN_LOG="$dir/pacman.log" "$@" </dev/null >"$dir/out" 2>&1; }
+run() { env -i PATH="$bin" XDG_RUNTIME_DIR="$dir/run" XDG_CACHE_HOME="$dir/cache" ATOL_PACMAN_LOG="$dir/pacman.log" ATOL_ETC="$dir/etc" "$@" </dev/null >"$dir/out" 2>&1; }
 
 setup
 run "$script"
@@ -143,6 +143,27 @@ setup
 echo "[old] [ALPM-SCRIPTLET] ==> ERROR: an old failure" >"$dir/pacman.log"
 run "$script"
 check "old errors are ignored" not_called "Do not restart yet"
+
+# Without a terminal sudo remembers the password per parent process: the
+# snapshot and pacman must share one, or the island asks twice.
+setup
+mkdir -p "$dir/etc/timeshift"
+echo '{ "backup_device_uuid" : "abcd" }' >"$dir/etc/timeshift/timeshift.json"
+stub timeshift 'exit 0'
+stub sudo 'echo $PPID >>"'"$dir"'/parents"'
+rm -f "$dir/parents"
+run "$script"
+check "snapshot before the update" called "^sudo -A timeshift --create --scripted"
+check "one sudo parent, one password" test "$(sort -u "$dir/parents" | wc -l)" = 1
+
+setup
+mkdir -p "$dir/etc/timeshift"
+echo '{ "backup_device_uuid" : "abcd" }' >"$dir/etc/timeshift/timeshift.json"
+stub timeshift 'exit 0'
+stub sudo 'case "$*" in *timeshift*) exit 1 ;; esac'
+run "$script"
+check "failed snapshot is announced" called "^notify-send .*No snapshot before this update"
+check "update goes on without a snapshot" called "^sudo -A pacman -Syu --noconfirm$"
 
 [ "$failures" = 0 ] && echo "ALL PASS"
 exit "$failures"

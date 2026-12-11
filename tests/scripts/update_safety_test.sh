@@ -36,16 +36,11 @@ check "backup: keeps five" test "$(ls -d "$backups"/????-??-??_??-??-?? | wc -l)
 check "backup: oldest dropped" not test -e "$backups/2020-01-01_00-00-00"
 check "backup: other folders left alone" test -d "$backups/mine"
 
-: >"$dir/calls"
-check "snapshot: not configured is not an error" run sh "$script" snapshot
-check "snapshot: not configured does nothing" not called "^sudo"
+check "timeshift: not configured" not run sh "$script" timeshift
 echo '{ "backup_device_uuid" : "" }' >"$dir/etc/timeshift/timeshift.json"
-run sh "$script" snapshot
-check "snapshot: no device does nothing" not called "^sudo"
+check "timeshift: no device" not run sh "$script" timeshift
 echo '{ "backup_device_uuid" : "abcd" }' >"$dir/etc/timeshift/timeshift.json"
-check "snapshot: configured" run sh "$script" snapshot
-check "snapshot: through askpass" called "^sudo -A timeshift --create --scripted"
-check "snapshot: failure is reported" not run SUDO_EXIT=1 sh "$script" snapshot
+check "timeshift: configured" run sh "$script" timeshift
 
 mkdir -p "$dir/modules/$(uname -r)"
 check "reboot: same kernel" not run sh "$script" reboot

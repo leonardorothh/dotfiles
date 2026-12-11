@@ -4,8 +4,8 @@
 #   update-safety.sh space      fails when / is almost full
 #   update-safety.sh backup     writes the package lists and the Atol settings
 #                               to ~/.local/state/atol/backups/<date>/ (keeps 5)
-#   update-safety.sh snapshot   a Timeshift snapshot, when Timeshift is set up
-#                               (exit 0 also when it is not)
+#   update-safety.sh timeshift  succeeds when Timeshift is set up (the snapshot
+#                               itself is taken by system-update.sh)
 #   update-safety.sh mark       prints where the pacman log ends now
 #   update-safety.sh boot MARK  fails and prints the errors when a kernel module
 #                               or boot image build failed after MARK
@@ -46,11 +46,10 @@ backup)
     done
     echo "$dir"
     ;;
-snapshot)
-    has timeshift || exit 0
+timeshift)
     # Installed but never configured: there is nowhere to write to.
-    grep -q '"backup_device_uuid" *: *"[^"]' "$etc/timeshift/timeshift.json" 2>/dev/null || exit 0
-    SUDO_ASKPASS="${0%/*}/askpass.sh" sudo -A timeshift --create --scripted --comments "Before a system update"
+    has timeshift &&
+        grep -q '"backup_device_uuid" *: *"[^"]' "$etc/timeshift/timeshift.json" 2>/dev/null
     ;;
 mark)
     if [ -r "$paclog" ]; then wc -l <"$paclog"; else echo 0; fi
@@ -74,7 +73,7 @@ pacnew)
     find "$etc" \( -name '*.pacnew' -o -name '*.pacsave' \) 2>/dev/null
     ;;
 *)
-    echo "Usage: update-safety.sh space|backup|snapshot|mark|boot|reboot|pacnew" >&2
+    echo "Usage: update-safety.sh space|backup|timeshift|mark|boot|reboot|pacnew" >&2
     exit 2
     ;;
 esac
